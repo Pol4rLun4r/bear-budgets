@@ -1,0 +1,108 @@
+// define os valores padrão e utilitários de cópia das configurações do aplicativo
+
+/** campos de referência de item exibidos por padrão no modo simples */
+export const defaultItemReferenceSimpleFields: ItemReferenceVisibleField[] = ["internalCode"];
+
+/** campos de valores do item exibidos por padrão no modo simples */
+export const defaultItemValuesSimpleFields: ItemValuesVisibleField[] = [
+    "historyPrice",
+    "discount",
+    "boarding",
+    "delivery",
+    "purchaseShipping",
+    "totalWithoutTaxes",
+    "markupValue",
+    "ipiValue",
+    "stValue",
+    "totalWithIPIandST",
+    "totalWithAll",
+    "finalUnitValue",
+];
+
+/** valores numéricos padrão usados ao criar itens */
+export const defaultItemValueDefaults = {
+    defaultMarkup: 40,
+    defaultBoarding: 0,
+    defaultDelivery: 3,
+};
+
+/** opções válidas para os modos de entrada de valores padrão do item */
+export const defaultItemValueModeOptions = {
+    defaultBoardingMode: ["calendarDays", "businessDays", "date"],
+} as const;
+
+/** configuração inicial completa usada na primeira execução do aplicativo */
+export const DEFAULT_APP_SETTINGS: AppSettings = {
+    version: 9,
+    general: {
+        automaticUpdates: true,
+    },
+    appearance: {
+        colorScheme: "auto",
+    },
+    interface: {
+        budgetTable: {
+            defaultSimpleMode: true,
+            defaultTagEditingEnabled: true,
+            defaultQuotationStatus: 0,
+            simpleModeVisibleColumns: [
+                "description",
+                "internalCode",
+                "unitPrice",
+                "quantity",
+                "totalWithAdditions",
+                "shippingAndDelivery",
+                "markupPercentage",
+            ],
+        },
+        itemForm: {
+            itemReference: {
+                defaultSimpleMode: false,
+                simpleModeVisibleFields: [...defaultItemReferenceSimpleFields],
+            },
+            itemValues: {
+                defaultSimpleMode: false,
+                simpleModeVisibleFields: [...defaultItemValuesSimpleFields],
+                ...defaultItemValueDefaults,
+                defaultBoardingMode: "calendarDays",
+            },
+        },
+    },
+};
+
+/** cria uma cópia independente das configurações para evitar mutações externas */
+export const cloneSettings = (settings: AppSettings): AppSettings => ({
+    version: settings.version,
+    general: {
+        automaticUpdates: settings.general.automaticUpdates,
+    },
+    appearance: {
+        colorScheme: settings.appearance.colorScheme,
+    },
+    interface: {
+        budgetTable: {
+            defaultSimpleMode: settings.interface.budgetTable.defaultSimpleMode,
+            defaultTagEditingEnabled: settings.interface.budgetTable.defaultTagEditingEnabled,
+            defaultQuotationStatus: settings.interface.budgetTable.defaultQuotationStatus,
+            simpleModeVisibleColumns: [...settings.interface.budgetTable.simpleModeVisibleColumns],
+        },
+        itemForm: {
+            itemReference: {
+                defaultSimpleMode: settings.interface.itemForm.itemReference.defaultSimpleMode,
+                simpleModeVisibleFields: [
+                    ...settings.interface.itemForm.itemReference.simpleModeVisibleFields,
+                ],
+            },
+            itemValues: {
+                defaultSimpleMode: settings.interface.itemForm.itemValues.defaultSimpleMode,
+                simpleModeVisibleFields: [
+                    ...settings.interface.itemForm.itemValues.simpleModeVisibleFields,
+                ],
+                defaultMarkup: settings.interface.itemForm.itemValues.defaultMarkup,
+                defaultBoarding: settings.interface.itemForm.itemValues.defaultBoarding,
+                defaultBoardingMode: settings.interface.itemForm.itemValues.defaultBoardingMode,
+                defaultDelivery: settings.interface.itemForm.itemValues.defaultDelivery,
+            },
+        },
+    },
+});

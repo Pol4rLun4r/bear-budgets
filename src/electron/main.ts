@@ -48,8 +48,8 @@ const main = () => {
         createFakeData(db); // cria dados fake em modo de desenvolvimento
 
         // funções principais do app
-        ipcHandlers(db, settingsStore, marginsStore); // registo dos handlers antes de abrir a janela
-        windowEvents(focusOrCreateMainWindow); // registo dos eventos da janela
+        ipcHandlers(db, settingsStore, marginsStore); // registro dos handlers antes de abrir a janela
+        windowEvents(focusOrCreateMainWindow); // registro dos eventos da janela
         createMainWindow(); // cria a janela principal do aplicativo
         setupAutoUpdater(settingsStore.get().general.automaticUpdates); // verifica atualizações, inclusive durante o desenvolvimento
     }).catch((error: unknown) => {
