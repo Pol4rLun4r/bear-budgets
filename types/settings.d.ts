@@ -1,0 +1,118 @@
+// tipos das configurações e preferências do aplicativo
+
+/** colunas da tabela de orçamento */
+type BudgetTableColumn =
+    | "description"
+    | "internalCode"
+    | "unitPrice"
+    | "quantity"
+    | "totalWithAdditions"
+    | "shippingAndDelivery"
+    | "markupPercentage"
+    | "totalWithoutAdditions"
+    | "unitPriceWithoutAdditions"
+    | "unitMarkup"
+    | "totalMarkup"
+    | "st"
+    | "ipiPercentage"
+    | "ipiValue"
+    | "purchaseShipping"
+    | "extraValue"
+    | "totalWithIpiAndSt";
+
+/** campos visíveis no formulário de referência do item */
+type ItemReferenceVisibleField =
+    | "internalCode"
+    | "manufacturerCode"
+    | "ncm"
+    | "notes"
+    | "links";
+
+/** campos visíveis no formulário de valores do item */
+type ItemValuesVisibleField =
+    | "historyPrice"
+    | "ipi"
+    | "st"
+    | "extraValue"
+    | "discount"
+    | "boarding"
+    | "delivery"
+    | "purchaseShipping"
+    | "totalWithoutTaxes"
+    | "markupValue"
+    | "ipiValue"
+    | "stValue"
+    | "totalWithIPIandST"
+    | "totalWithAll"
+    | "finalUnitValue";
+
+/** modos de entrada para o campo de embarque */
+type BoardingInputMode = "calendarDays" | "businessDays" | "date";
+
+/** esquema de cores do aplicativo */
+type AppColorScheme = "auto" | "light" | "dark";
+
+/** configurações completas do aplicativo, com todos os valores definidos. */
+type AppSettings = {
+    version: 9;
+    general: {
+        automaticUpdates: boolean;
+    };
+    appearance: {
+        colorScheme: AppColorScheme;
+    };
+    interface: {
+        budgetTable: {
+            defaultSimpleMode: boolean;
+            defaultTagEditingEnabled: boolean;
+            defaultQuotationStatus: QuotationStatus;
+            simpleModeVisibleColumns: BudgetTableColumn[];
+        };
+        itemForm: {
+            itemReference: {
+                defaultSimpleMode: boolean;
+                simpleModeVisibleFields: ItemReferenceVisibleField[];
+            };
+            itemValues: {
+                defaultSimpleMode: boolean;
+                simpleModeVisibleFields: ItemValuesVisibleField[];
+                defaultMarkup: number;
+                defaultBoarding: number;
+                defaultBoardingMode: BoardingInputMode;
+                defaultDelivery: number;
+            };
+        };
+    };
+};
+
+/** atualização parcial das configurações; somente os campos informados são alterados. */
+type AppSettingsUpdate = {
+    general?: {
+        automaticUpdates?: boolean;
+    };
+    appearance?: {
+        colorScheme?: AppColorScheme;
+    };
+    interface?: {
+        budgetTable?: {
+            defaultSimpleMode?: boolean;
+            defaultTagEditingEnabled?: boolean;
+            defaultQuotationStatus?: QuotationStatus;
+            simpleModeVisibleColumns?: BudgetTableColumn[];
+        };
+        itemForm?: {
+            itemReference?: {
+                defaultSimpleMode?: boolean;
+                simpleModeVisibleFields?: ItemReferenceVisibleField[];
+            };
+            itemValues?: {
+                defaultSimpleMode?: boolean;
+                simpleModeVisibleFields?: ItemValuesVisibleField[];
+                defaultMarkup?: number;
+                defaultBoarding?: number;
+                defaultBoardingMode?: BoardingInputMode;
+                defaultDelivery?: number;
+            };
+        };
+    };
+};

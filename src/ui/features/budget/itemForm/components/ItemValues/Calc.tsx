@@ -52,7 +52,7 @@ const Calc = ({
         (state) => state.settings.value?.interface.itemForm.itemValues.simpleModeVisibleFields ?? [],
     );
     const visibleFields = new Set(simpleModeVisibleFields);
-    const isVisible = (field: ItemValuesSimpleField) =>
+    const isVisible = (field: ItemValuesVisibleField) =>
         !simpleMode || visibleFields.has(field);
 
     const {

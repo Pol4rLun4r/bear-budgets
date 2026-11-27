@@ -1,6 +1,8 @@
+// tipos centrais do domínio de cotações e itens
+
 // --------------- Quotation ---------------
 
-// cotação
+/** dados da cotação */
 type Quotation = {
     id?: number;
     status?: QuotationStatus | undefined;
@@ -11,9 +13,10 @@ type Quotation = {
     updated_at?: string;
 };
 
-// 0 = rascunho, 1 = enviado, 2 = revisar, 3 = declinado
+/** status da cotação: 0 = rascunho, 1 = enviado, 2 = revisar, 3 = declinado */
 type QuotationStatus = 0 | 1 | 2 | 3;
 
+/** dados de um item preparados para inclusão em uma cotação. */
 type QuotationItemToAdd = {
     item_reference: ItemReference;
     item_values: Omit<ItemValues, "id" | "item_reference_id" | "created_at" | "updated_at" | "tag"> & {
@@ -22,6 +25,7 @@ type QuotationItemToAdd = {
     reference_links: Pick<ReferenceLink, "content">[];
 };
 
+/** link da cotação, representando uma associação entre uma cotação e um item */
 type QuotationLink = {
     id?: number;
     quotation_id: number;
@@ -31,7 +35,7 @@ type QuotationLink = {
     updated_at?: string;
 };
 
-/** Uma linha da cotação completa */
+/** uma linha da cotação completa */
 type QuotationDetailLine = {
     quotation_link_id: number;
     item_reference: ItemReference;
@@ -47,7 +51,7 @@ type QuotationFull = {
 
 // --------------- Item ---------------
 
-// referência do item – dados mestres (descrição, código, NCM). Criada uma vez
+/** referência do item – dados mestres (descrição, código, NCM). Criada uma vez */
 type ItemReference = {
     id?: number;
     description: string;
@@ -59,6 +63,7 @@ type ItemReference = {
     updated_at?: string;
 };
 
+/** link da referência do item */
 type ReferenceLink = {
     id?: number;
     item_reference_id: number;
@@ -66,10 +71,13 @@ type ReferenceLink = {
     created_at?: string;
 }
 
-// valores do item – dados mutáveis (preço, quantidade, etc)
+/** tag do valor do item */
 type ItemValueTag = 0 | 1 | 2 | 3;
+
+/** tipo de desconto do item */
 type ItemDiscountType = "fixed" | "percentage";
 
+/** valores do item – dados de preço, quantidade, impostos, etc. Criados a cada cotação */
 type ItemValues = {
     id?: number;
     item_reference_id: number;
@@ -90,10 +98,12 @@ type ItemValues = {
     updated_at?: string;
 };
 
+/** type que apresenta os dados de um item, incluindo referência, valores e links */
 type ItemWithReferenceLinks = ItemReference & {
     reference_links: ReferenceLink[];
 };
 
+/** dados de referência atualizáveis; campos opcionais podem ser omitidos ou definidos como null para limpar o valor. */
 type UpdatableItemReference = Omit<
     ItemReference,
     "internal_code" | "manufacturer_code" | "ncm" | "notes"
@@ -104,18 +114,20 @@ type UpdatableItemReference = Omit<
     notes?: string | null;
 };
 
+/** payload para atualizar a referência do item */
 type UpdateItemReferencePayload = {
     item_reference: UpdatableItemReference;
     reference_links: Pick<ReferenceLink, "id" | "content">[];
 };
 
+/** type que apresenta os dados de um item */
 type ItemData = {
     item_reference: ItemReference;
     item_values: ItemValues;
     reference_links: ReferenceLink[];
 };
 
-// type que presenta os detalhes de um item
+/** type que apresenta os detalhes de um item */
 type ItemDetails = {
     item_with_reference_links: ItemWithReferenceLinks;
     item_values_records: number | undefined;

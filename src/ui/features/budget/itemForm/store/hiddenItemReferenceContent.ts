@@ -2,7 +2,7 @@ export const hasHiddenItemReferenceContent = (
     itemReference: Partial<ItemReference>,
     referenceLinks: Partial<ReferenceLink>[],
     pendingLinkContent: string | undefined,
-    visibleFields: ItemReferenceSimpleField[],
+    visibleFields: ItemReferenceVisibleField[],
 ) => {
     const visibleFieldsSet = new Set(visibleFields);
 

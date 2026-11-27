@@ -14,8 +14,11 @@
     "module": "esnext",
     "types": [
       "vite/client",
-      "./types",
-      "./types/quotation"
+      "./types/IPC",
+      "./types/app",
+      "./types/domain",
+      "./types/margins",
+      "./types/settings"
     ],
     "skipLibCheck": true,
     /* Bundler mode */

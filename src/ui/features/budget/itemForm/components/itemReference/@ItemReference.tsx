@@ -20,9 +20,9 @@ const ItemReference = ({ scope }: { scope: ItemFormScope }) => {
     (state) => state.settings.value?.interface.itemForm.itemReference.simpleModeVisibleFields ?? [],
   );
   const visibleFields = new Set(simpleModeVisibleFields);
-  const isVisible = (field: ItemReferenceSimpleField) =>
+  const isVisible = (field: ItemReferenceVisibleField) =>
     !switchMode || visibleFields.has(field);
-  const gridFields: ItemReferenceSimpleField[] = ["internalCode", "manufacturerCode", "ncm"];
+  const gridFields: ItemReferenceVisibleField[] = ["internalCode", "manufacturerCode", "ncm"];
   const hasGridFields = gridFields.some(isVisible);
   const hasAdditionalFields = isVisible("notes") || isVisible("links");
 

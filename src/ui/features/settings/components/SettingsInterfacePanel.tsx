@@ -43,7 +43,7 @@ interface SettingsInterfacePanelProps {
     settings?: AppSettings['interface'];
     dirty: boolean;
     saving: boolean;
-    onChange: (update: SettingsUpdate) => void;
+    onChange: (update: AppSettingsUpdate) => void;
     onSave: () => void;
     onRequestClose: () => void;
 }

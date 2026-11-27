@@ -1,13 +1,8 @@
-// --------------- utils ---------------
-declare const __APP_VERSION__: string;
+// tipos globais da comunicação ipc entre processos e da api exposta ao renderer
 
-type WithUndefined<T> = {
-    [K in keyof T]: T[K] | undefined;
-};
+// --------------- Quotation IPC ---------------
 
-// --------------- Quotation-API ---------------
-
-/** Dados da cotação aceitos na criação. O status é opcional e inicia como rascunho. */
+/** dados da cotação aceitos na criação. O status é opcional e inicia como rascunho. */
 type CreateQuotationData = Pick<Quotation, "notes" | "amount" | "total_value" | "status">;
 
 /** dados da cotação aceitos na criação. */
@@ -34,7 +29,7 @@ interface UpdateQuotation {
     }[];
 };
 
-// --------------- Item-API ---------------
+// --------------- Item IPC ---------------
 type GetReferenceLinks = ReferenceLink['item_reference_id'];
 
 type GetByReferenceId = ItemValues['item_reference_id'];
@@ -64,7 +59,7 @@ type AddToQuotationPayload = {
     }[];
 };
 
-// --------------- channels and API ---------------
+// --------------- IPC channels and API ---------------
 type EventPayloadMapping = {
     // quotation
     "quotation:create": Result<QuotationLink[] | undefined>;
@@ -106,150 +101,7 @@ type EventPayloadMapping = {
     "margins:remove": CustomMargin[];
 }
 
-type CustomMargin = {
-    id: string;
-    name: string;
-    percentage: number;
-};
-
-type NewCustomMargin = Omit<CustomMargin, "id">;
-
-type BudgetTableColumn =
-    | "description"
-    | "internalCode"
-    | "unitPrice"
-    | "quantity"
-    | "totalWithAdditions"
-    | "shippingAndDelivery"
-    | "markupPercentage"
-    | "totalWithoutAdditions"
-    | "unitPriceWithoutAdditions"
-    | "unitMarkup"
-    | "totalMarkup"
-    | "st"
-    | "ipiPercentage"
-    | "ipiValue"
-    | "purchaseShipping"
-    | "extraValue"
-    | "totalWithIpiAndSt";
-
-type ItemReferenceSimpleField =
-    | "internalCode"
-    | "manufacturerCode"
-    | "ncm"
-    | "notes"
-    | "links";
-type ItemValuesSimpleField =
-    | "historyPrice"
-    | "ipi"
-    | "st"
-    | "extraValue"
-    | "discount"
-    | "boarding"
-    | "delivery"
-    | "purchaseShipping"
-    | "totalWithoutTaxes"
-    | "markupValue"
-    | "ipiValue"
-    | "stValue"
-    | "totalWithIPIandST"
-    | "totalWithAll"
-    | "finalUnitValue";
-
-type BoardingInputMode = "calendarDays" | "businessDays" | "date";
-
-type AppSettings = {
-    version: 9;
-    general: {
-        automaticUpdates: boolean;
-    };
-    appearance: {
-        colorScheme: AppColorScheme;
-    };
-    interface: {
-        budgetTable: {
-            defaultSimpleMode: boolean;
-            defaultTagEditingEnabled: boolean;
-            defaultQuotationStatus: QuotationStatus;
-            simpleModeVisibleColumns: BudgetTableColumn[];
-        };
-        itemForm: {
-            itemReference: {
-                defaultSimpleMode: boolean;
-                simpleModeVisibleFields: ItemReferenceSimpleField[];
-            };
-            itemValues: {
-                defaultSimpleMode: boolean;
-                simpleModeVisibleFields: ItemValuesSimpleField[];
-                defaultMarkup: number;
-                defaultBoarding: number;
-                defaultBoardingMode: BoardingInputMode;
-                defaultDelivery: number;
-            };
-        };
-    };
-};
-
-type AppColorScheme = "auto" | "light" | "dark";
-
-type SettingsUpdate = {
-    general?: {
-        automaticUpdates?: boolean;
-    };
-    appearance?: {
-        colorScheme?: AppColorScheme;
-    };
-    interface?: {
-        budgetTable?: {
-            defaultSimpleMode?: boolean;
-            defaultTagEditingEnabled?: boolean;
-            defaultQuotationStatus?: QuotationStatus;
-            simpleModeVisibleColumns?: BudgetTableColumn[];
-        };
-        itemForm?: {
-            itemReference?: {
-                defaultSimpleMode?: boolean;
-                simpleModeVisibleFields?: ItemReferenceSimpleField[];
-            };
-            itemValues?: {
-                defaultSimpleMode?: boolean;
-                simpleModeVisibleFields?: ItemValuesSimpleField[];
-                defaultMarkup?: number;
-                defaultBoarding?: number;
-                defaultBoardingMode?: BoardingInputMode;
-                defaultDelivery?: number;
-            };
-        };
-    };
-};
-
-type ChangeLogState = {
-    version: string;
-    unread: boolean;
-};
-
-type AppUpdateStatus =
-    | "idle"
-    | "unsupported"
-    | "checking"
-    | "not-available"
-    | "available"
-    | "downloading"
-    | "downloaded"
-    | "preparing"
-    | "installing"
-    | "finalizing"
-    | "error";
-
-type AppUpdateState = {
-    status: AppUpdateStatus;
-    version?: string;
-    percent?: number;
-    error?: string;
-    automatic?: boolean;
-};
-
-// --------------- API ---------------
+// --------------- IPC API ---------------
 type SuccessResponse<T> = {
     success: true;
     data: T;
@@ -301,7 +153,7 @@ interface NewsAPI {
 
 interface SettingsAPI {
     get(): Promise<AppSettings>;
-    update(settings: SettingsUpdate): Promise<AppSettings>;
+    update(settings: AppSettingsUpdate): Promise<AppSettings>;
 }
 
 interface MarginsAPI {

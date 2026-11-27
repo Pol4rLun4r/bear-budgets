@@ -4,7 +4,7 @@ import SettingsOption from './SettingsOption';
 import ItemFormDefaultValues from './ItemFormDefaultValues';
 import classes from '../Settings.module.css';
 
-type SimpleFormField = ItemReferenceSimpleField | ItemValuesSimpleField;
+type SimpleFormField = ItemReferenceVisibleField | ItemValuesVisibleField;
 
 interface ItemFormSettingsCardProps<T extends SimpleFormField> {
     title: string;

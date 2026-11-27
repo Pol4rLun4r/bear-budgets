@@ -7,7 +7,7 @@ export const loadSettings = createAsyncThunk(
 
 export const updateSettings = createAsyncThunk(
     "settings/update",
-    async (settings: SettingsUpdate) => window.api.settings.update(settings),
+    async (settings: AppSettingsUpdate) => window.api.settings.update(settings),
 );
 
 interface SettingsState {

@@ -149,7 +149,7 @@ describe("settings store", () => {
                     itemReference: DEFAULT_APP_SETTINGS.interface.itemForm.itemReference,
                     itemValues: {
                         defaultSimpleMode: true,
-                        simpleModeVisibleFields: ["ipi"] as ItemValuesSimpleField[],
+                        simpleModeVisibleFields: ["ipi"] as ItemValuesVisibleField[],
                     },
                 },
             },
@@ -573,7 +573,7 @@ describe("settings store", () => {
                 interface: {
                     itemForm: {
                         itemValues: {
-                            simpleModeVisibleFields: ["unknown-field" as ItemValuesSimpleField],
+                            simpleModeVisibleFields: ["unknown-field" as ItemValuesVisibleField],
                         },
                     },
                 },

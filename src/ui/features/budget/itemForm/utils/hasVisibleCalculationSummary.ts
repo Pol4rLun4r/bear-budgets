@@ -1,4 +1,4 @@
-const calculationSummaryFields: ItemValuesSimpleField[] = [
+const calculationSummaryFields: ItemValuesVisibleField[] = [
     "totalWithoutTaxes",
     "markupValue",
     "ipiValue",
@@ -9,7 +9,7 @@ const calculationSummaryFields: ItemValuesSimpleField[] = [
     "finalUnitValue",
 ];
 
-const calculationDetailFields: ItemValuesSimpleField[] = [
+const calculationDetailFields: ItemValuesVisibleField[] = [
     "ipiValue",
     "stValue",
     "totalWithIPIandST",
@@ -22,7 +22,7 @@ const calculationDetailFields: ItemValuesSimpleField[] = [
 // indica se o resumo do cálculo deve aparecer, conforme o modo simples e os campos visíveis
 const hasVisibleCalculationSummary = (
     simpleMode: boolean,
-    visibleFields: readonly ItemValuesSimpleField[],
+    visibleFields: readonly ItemValuesVisibleField[],
 ) => {
     if (!simpleMode) return true;
 
@@ -36,7 +36,7 @@ const hasVisibleCalculationSummary = (
 
 export const hasVisibleCalculationDetails = (
     simpleMode: boolean,
-    visibleFields: readonly ItemValuesSimpleField[],
+    visibleFields: readonly ItemValuesVisibleField[],
 ) =>
     !simpleMode ||
     calculationDetailFields.some((field) => visibleFields.includes(field)) ||

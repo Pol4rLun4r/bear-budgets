@@ -17,7 +17,7 @@ interface SettingsTabsProps {
     onRequestClose: () => void;
 }
 
-const applyUpdate = (settings: AppSettings, update: SettingsUpdate): AppSettings => {
+const applyUpdate = (settings: AppSettings, update: AppSettingsUpdate): AppSettings => {
     const nextSettings = {
         ...settings,
         ...(update.general && {
@@ -73,7 +73,7 @@ const SettingsTabs = ({ onDirtyChange, onRequestClose }: SettingsTabsProps) => {
         onDirtyChange(dirty);
     }, [dirty, onDirtyChange]);
 
-    const updateDraft = (update: SettingsUpdate) => {
+    const updateDraft = (update: AppSettingsUpdate) => {
         setDraft((current) => current ? applyUpdate(current, update) : current);
     };
 

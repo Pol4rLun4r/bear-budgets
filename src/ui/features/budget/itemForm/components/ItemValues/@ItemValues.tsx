@@ -34,14 +34,14 @@ const ItemValues = ({
         (state) => state.settings.value?.interface.itemForm.itemValues.simpleModeVisibleFields ?? [],
     );
     const visibleFields = new Set(simpleModeVisibleFields);
-    const isVisible = (field: ItemValuesSimpleField) =>
+    const isVisible = (field: ItemValuesVisibleField) =>
         !switchMode || visibleFields.has(field);
-    const optionalInputFields: ItemValuesSimpleField[] = [
+    const optionalInputFields: ItemValuesVisibleField[] = [
         "ipi",
         "st",
         "extraValue",
     ];
-    const deliveryFields: ItemValuesSimpleField[] = [
+    const deliveryFields: ItemValuesVisibleField[] = [
         "boarding",
         "delivery",
         "purchaseShipping",

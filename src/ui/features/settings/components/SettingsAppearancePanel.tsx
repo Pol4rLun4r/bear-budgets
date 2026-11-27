@@ -17,7 +17,7 @@ interface SettingsAppearancePanelProps {
     settings?: AppSettings['appearance'];
     dirty: boolean;
     saving: boolean;
-    onChange: (update: SettingsUpdate) => void;
+    onChange: (update: AppSettingsUpdate) => void;
     onSave: () => void;
     onRequestClose: () => void;
 }

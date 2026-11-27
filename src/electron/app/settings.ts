@@ -55,8 +55,8 @@ const legacyItemReferenceSimpleFields = new Set<string>([
     "links",
 ]);
 const legacyItemValuesSimpleFields = new Set<string>(["ipi", "st", "extraValue"]);
-const defaultItemReferenceSimpleFields: ItemReferenceSimpleField[] = ["internalCode"];
-const defaultItemValuesSimpleFields: ItemValuesSimpleField[] = [
+const defaultItemReferenceSimpleFields: ItemReferenceVisibleField[] = ["internalCode"];
+const defaultItemValuesSimpleFields: ItemValuesVisibleField[] = [
     "historyPrice",
     "discount",
     "boarding",
@@ -389,7 +389,7 @@ const validateSettings = (value: unknown): AppSettings => {
                 }
                 : {
                     itemReference: validateSimpleFormSettings<
-                        ItemReferenceSimpleField,
+                        ItemReferenceVisibleField,
                         typeof DEFAULT_APP_SETTINGS.interface.itemForm.itemReference
                     >(
                         isRecord(itemForm) ? itemForm.itemReference : undefined,
@@ -400,7 +400,7 @@ const validateSettings = (value: unknown): AppSettings => {
                             : DEFAULT_APP_SETTINGS.interface.itemForm.itemReference,
                     ),
                     itemValues: validateSimpleFormSettings<
-                        ItemValuesSimpleField,
+                        ItemValuesVisibleField,
                         typeof DEFAULT_APP_SETTINGS.interface.itemForm.itemValues
                     >(
                         isRecord(itemForm) ? itemForm.itemValues : undefined,
@@ -552,7 +552,7 @@ const validateSimpleFormUpdate = <T extends string>(
     return update;
 };
 
-const validateUpdate = (value: unknown): SettingsUpdate => {
+const validateUpdate = (value: unknown): AppSettingsUpdate => {
     const allowedBudgetTableKeys = [
         "defaultSimpleMode",
         "defaultTagEditingEnabled",
@@ -566,9 +566,9 @@ const validateUpdate = (value: unknown): SettingsUpdate => {
         throw new Error("Invalid settings update.");
     }
 
-    const interfaceUpdate: NonNullable<SettingsUpdate["interface"]> = {};
-    let generalUpdate: SettingsUpdate["general"];
-    let appearanceUpdate: SettingsUpdate["appearance"];
+    const interfaceUpdate: NonNullable<AppSettingsUpdate["interface"]> = {};
+    let generalUpdate: AppSettingsUpdate["general"];
+    let appearanceUpdate: AppSettingsUpdate["appearance"];
 
     if ("general" in value) {
         if (
@@ -608,7 +608,7 @@ const validateUpdate = (value: unknown): SettingsUpdate => {
             throw new Error("Invalid settings update: invalid budget table settings.");
         }
 
-        const update: NonNullable<SettingsUpdate["interface"]>["budgetTable"] = {};
+        const update: NonNullable<AppSettingsUpdate["interface"]>["budgetTable"] = {};
         if ("defaultSimpleMode" in budgetTable) {
             if (typeof budgetTable.defaultSimpleMode !== "boolean") {
                 throw new Error("Invalid settings update: defaultSimpleMode must be a boolean.");
@@ -645,16 +645,16 @@ const validateUpdate = (value: unknown): SettingsUpdate => {
             throw new Error("Invalid settings update: invalid item form settings.");
         }
 
-        const itemFormUpdate: NonNullable<SettingsUpdate["interface"]>["itemForm"] = {};
+        const itemFormUpdate: NonNullable<AppSettingsUpdate["interface"]>["itemForm"] = {};
         if ("itemReference" in itemForm) {
-            itemFormUpdate.itemReference = validateSimpleFormUpdate<ItemReferenceSimpleField>(
+            itemFormUpdate.itemReference = validateSimpleFormUpdate<ItemReferenceVisibleField>(
                 itemForm.itemReference,
                 itemReferenceSimpleFields,
                 "itemReference",
             );
         }
         if ("itemValues" in itemForm) {
-            itemFormUpdate.itemValues = validateSimpleFormUpdate<ItemValuesSimpleField>(
+            itemFormUpdate.itemValues = validateSimpleFormUpdate<ItemValuesVisibleField>(
                 itemForm.itemValues,
                 itemValuesSimpleFields,
                 "itemValues",
@@ -740,7 +740,7 @@ export const createSettingsStore = (filePath: string) => {
         return cloneSettings(currentSettings);
     };
 
-    const update = (input: SettingsUpdate): Promise<AppSettings> => {
+    const update = (input: AppSettingsUpdate): Promise<AppSettings> => {
         const operation = writeQueue.then(async () => {
             if (!currentSettings) {
                 throw new Error("Settings store has not been initialized.");

@@ -2,11 +2,6 @@ import { app } from "electron";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-interface ChangeLogState {
-    version: string;
-    unread: boolean;
-}
-
 interface PersistedChangeLogState {
     lastReadVersion: string;
 }

@@ -1,6 +1,6 @@
-export const defaultItemReferenceSimpleFields: ItemReferenceSimpleField[] = ["internalCode"];
+export const defaultItemReferenceSimpleFields: ItemReferenceVisibleField[] = ["internalCode"];
 
-export const defaultItemValuesSimpleFields: ItemValuesSimpleField[] = [
+export const defaultItemValuesSimpleFields: ItemValuesVisibleField[] = [
     "historyPrice",
     "discount",
     "boarding",
@@ -38,7 +38,7 @@ export const itemValuesRequiredFields = [
 ];
 
 export const itemReferenceSimpleFields: {
-    id: ItemReferenceSimpleField;
+    id: ItemReferenceVisibleField;
     label: string;
     description: string;
 }[] = [
@@ -70,7 +70,7 @@ export const itemReferenceSimpleFields: {
 ];
 
 export const itemValuesSimpleFields: {
-    id: ItemValuesSimpleField;
+    id: ItemValuesVisibleField;
     label: string;
     description: string;
 }[] = [
