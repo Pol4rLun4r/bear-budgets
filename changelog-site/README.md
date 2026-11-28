@@ -21,6 +21,8 @@ O Vite abre o site em `http://127.0.0.1:5174/bear-budgets/`.
 
 O renderizador usa `react-markdown` sem habilitar HTML arbitrário. Links abrem em uma nova aba. Imagens relativas são resolvidas a partir do endereço-base publicado.
 
+O modal **Novidades** do aplicativo carrega o artigo publicado correspondente à versão instalada. Por isso, o campo `version` em `src/data/releases.ts` precisa corresponder exatamente à versão do aplicativo. Cada artigo fica disponível em `/changelogs/<versão>/`, por exemplo `https://pol4rlun4r.github.io/bear-budgets/changelogs/4.20.0/`; o parâmetro `embed=1` oculta o cabeçalho e o rodapé quando o site é aberto dentro do modal. O build gera uma página estática para cada versão cadastrada.
+
 As páginas ficam em `src/pages/`, componentes reutilizáveis em `src/components/`, tipos em `src/types/`, e utilitários em `src/utils/`.
 
 ## Build e publicação

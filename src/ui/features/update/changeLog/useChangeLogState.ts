@@ -5,6 +5,7 @@ import { createElement, useCallback, useEffect, useRef, useState } from "react";
 export const useChangeLogState = () => {
     const [isUnread, setIsUnread] = useState<boolean>();
     const [version, setVersion] = useState<string>();
+    const [loadError, setLoadError] = useState(false);
     const hasMarkedRead = useRef(false);
 
     useEffect(() => {
@@ -12,12 +13,15 @@ export const useChangeLogState = () => {
 
         void window.api.news.getState()
             .then((state) => {
-                if (!isActive || hasMarkedRead.current) return;
+                if (!isActive) return;
 
-                setIsUnread(state.unread);
                 setVersion(state.version);
+                if (!hasMarkedRead.current) setIsUnread(state.unread);
             })
             .catch((error: unknown) => {
+                if (!isActive) return;
+
+                setLoadError(true);
                 console.error("Failed to load application news state:", error);
                 notifications.show({
                     title: "Não foi possível carregar as novidades",
@@ -66,5 +70,5 @@ export const useChangeLogState = () => {
         }
     }, [isUnread]);
 
-    return { isUnread, markAsRead };
+    return { isUnread, version, loadError, markAsRead };
 };

@@ -53,6 +53,14 @@ a {
     flex-direction: column;
 }
 
+.site-embedded .site-container {
+    min-height: 0;
+}
+
+.site-embedded .release-page {
+    padding-top: 22px;
+}
+
 .site-header {
     height: 82px;
     display: flex;

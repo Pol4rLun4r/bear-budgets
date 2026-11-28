@@ -24,7 +24,7 @@
     "dev:electron": "npm run transpile:electron && electron .",
     "dev:test-database": "npm run rebuild:electron && cross-env NODE_ENV=database npm-run-all --parallel dev:react dev:electron",
     "build": "tsc -b && vite build",
-    "build:changelog-site": "vite build --config changelog-site/vite.config.ts",
+    "build:changelog-site": "vite build --config changelog-site/vite.config.ts && node changelog-site/scripts/generate-release-routes.mjs",
     "typecheck:changelog-site": "tsc --project changelog-site/tsconfig.json",
     "lint": "eslint .",
     "preview": "vite preview",

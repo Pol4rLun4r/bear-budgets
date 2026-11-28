@@ -10,18 +10,19 @@ import { theme } from "./theme";
 
 export const App = () => {
     const { selectedRelease, openRelease, closeRelease } = useReleaseNavigation();
+    const isEmbedded = new URLSearchParams(window.location.search).get("embed") === "1";
 
     return (
         <MantineProvider forceColorScheme="dark" theme={theme}>
-            <div className="site">
+            <div className={isEmbedded ? "site site-embedded" : "site"}>
                 <Container size="lg" className="site-container">
-                    <SiteHeader onNavigateHome={closeRelease} />
+                    {!isEmbedded && <SiteHeader onNavigateHome={closeRelease} />}
                     {selectedRelease ? (
                         <ReleasePage release={selectedRelease} onBack={closeRelease} />
                     ) : (
                         <HomePage releases={releases} onOpenRelease={openRelease} />
                     )}
-                    <SiteFooter />
+                    {!isEmbedded && <SiteFooter />}
                 </Container>
             </div>
         </MantineProvider>

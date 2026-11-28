@@ -1,68 +1,81 @@
-import { Badge, Group, Paper, Stack, Text, Title } from "@mantine/core";
-import { IconNews, IconSparkles } from "@tabler/icons-react";
+import { Anchor, Loader, Stack, Text } from "@mantine/core";
+import { useEffect, useState } from "react";
 
-import { changeLogEntries } from "../changeLog.data";
-import { formatChangeLogGroupDate, groupChangeLogEntries } from "../changeLog.utils";
 import classes from "../ChangeLog.module.css";
-import { ChangeLogEntryCard } from "./ChangeLogEntryCard";
 
-export const ChangeLogModalContent = () => {
-    const dateGroups = groupChangeLogEntries(changeLogEntries);
-    const latestDate = dateGroups[0]?.date;
+const CHANGELOG_SITE_URL = "https://pol4rlun4r.github.io/bear-budgets/";
+
+interface ChangeLogModalContentProps {
+    version?: string;
+    loadError: boolean;
+}
+
+const getReleaseUrl = (version: string) => {
+    const url = new URL(`changelogs/${encodeURIComponent(version)}/`, CHANGELOG_SITE_URL);
+    url.searchParams.set("embed", "1");
+
+    return url.toString();
+};
+
+export const ChangeLogModalContent = ({ version, loadError }: ChangeLogModalContentProps) => {
+    const releaseUrl = version ? getReleaseUrl(version) : undefined;
+    const [loadedUrl, setLoadedUrl] = useState<string>();
+    const [timedOutUrl, setTimedOutUrl] = useState<string>();
+
+    useEffect(() => {
+        if (!releaseUrl || loadedUrl === releaseUrl) return;
+
+        const timeout = window.setTimeout(() => setTimedOutUrl(releaseUrl), 15_000);
+        return () => window.clearTimeout(timeout);
+    }, [loadedUrl, releaseUrl]);
 
     return (
-        <Stack className={classes.content} gap="lg">
-            <Paper className={classes.intro} withBorder radius="lg" p="lg">
-                <Badge
-                    className={classes.introBadge}
-                    leftSection={<IconSparkles size={15} />}
-                    size="md"
-                    variant="light"
-                    color="violet"
-                >
-                    DIÁRIO DE ATUALIZAÇÕES
-                </Badge>
-                <Title order={2} className={classes.introTitle}>
-                    Acompanhe as novidades
-                </Title>
-                <Group className={classes.totalBadge} gap="xs">
-                    <IconNews size={16} />
-                    <Text size="sm">
-                        {changeLogEntries.length} {changeLogEntries.length === 1 ? "novidade" : "novidades"}
-                    </Text>
-                </Group>
-            </Paper>
-
-            <Stack gap="sm">
-                <Group justify="space-between" align="baseline">
-                    <Title order={4}>Últimas atualizações</Title>
-                    <Text className={classes.orderHint} size="sm">Em ordem da mais recente</Text>
-                </Group>
-                <Stack gap="lg">
-                    {dateGroups.map((group) => (
-                        <Stack key={formatChangeLogGroupDate(group.date)} gap="sm">
-                            <Group className={classes.dateHeading} gap="sm" wrap="nowrap">
-                                <Text size="sm" fw={700}>
-                                    {formatChangeLogGroupDate(group.date)}
-                                </Text>
-                                <div className={classes.dateHeadingLine} />
-                                <Text className={classes.dateCount} size="sm">
-                                    {group.entries.length} {group.entries.length === 1 ? "novidade" : "novidades"}
-                                </Text>
-                            </Group>
-                            <Stack gap="sm">
-                                {group.entries.map((entry) => (
-                                    <ChangeLogEntryCard
-                                        key={`${entry.title}-${entry.date.toISOString()}`}
-                                        entry={entry}
-                                        isLatest={latestDate?.getTime() === entry.date.getTime()}
-                                    />
-                                ))}
-                            </Stack>
-                        </Stack>
-                    ))}
+        <div className={classes.remoteContent}>
+            {releaseUrl ? (
+                <iframe
+                    key={releaseUrl}
+                    className={classes.remoteFrame}
+                    src={releaseUrl}
+                    title={`Novidades da versão ${version}`}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+                    onLoad={() => setLoadedUrl(releaseUrl)}
+                />
+            ) : (
+                <Stack className={classes.remoteMessage} align="center" justify="center" gap="sm">
+                    {loadError ? (
+                        <>
+                            <Text ta="center">Não foi possível identificar a versão atual das novidades.</Text>
+                            <Anchor href={CHANGELOG_SITE_URL} target="_blank" rel="noreferrer">
+                                Abrir novidades no navegador
+                            </Anchor>
+                        </>
+                    ) : (
+                        <>
+                            <Loader color="violet" size="sm" />
+                            <Text c="dimmed">Carregando novidades…</Text>
+                        </>
+                    )}
                 </Stack>
-            </Stack>
-        </Stack>
+            )}
+            {releaseUrl && loadedUrl !== releaseUrl && (
+                <Stack className={classes.remoteOverlay} align="center" justify="center" gap="sm" role="status">
+                    {timedOutUrl === releaseUrl ? (
+                        <>
+                            <Text ta="center">As novidades ainda não carregaram. Verifique sua conexão.</Text>
+                            <Anchor href={releaseUrl} target="_blank" rel="noreferrer">
+                                Abrir novidades no navegador
+                            </Anchor>
+                        </>
+                    ) : (
+                        <>
+                            <Loader color="violet" size="sm" />
+                            <Text c="dimmed">Carregando novidades…</Text>
+                        </>
+                    )}
+                </Stack>
+            )}
+        </div>
     );
 };
