@@ -1,3 +1,5 @@
+import { isValidMarkupOptionValue } from "./markupList";
+
 export const isDefinedNonNegative = (value: unknown): boolean => {
   if (value === null || value === undefined) return false;
   if (typeof value === 'string' && value.trim() === '') return false;
@@ -7,8 +9,7 @@ export const isDefinedNonNegative = (value: unknown): boolean => {
 };
 
 export const isDefinedMarkup = (value: unknown): boolean => {
-  if (value === null || value === undefined) return false;
-  if (typeof value === 'string' && value.trim() === '') return false;
+  if (typeof value !== "string" && typeof value !== "number") return false;
 
-  return Number.isFinite(Number(value));
+  return isValidMarkupOptionValue(String(value));
 };

@@ -20,7 +20,9 @@ const legacyInterfaceSettings = (version: number) => ({
 
 const legacySettings = (version: number) => ({
     version,
-    general: DEFAULT_APP_SETTINGS.general,
+    general: {
+        automaticUpdates: DEFAULT_APP_SETTINGS.general.automaticUpdates,
+    },
     interface: legacyInterfaceSettings(version),
 });
 
@@ -45,6 +47,7 @@ describe("settings store", () => {
         expect(savedSettings).toEqual(DEFAULT_APP_SETTINGS);
         expect(store.get()).toEqual(DEFAULT_APP_SETTINGS);
         expect(store.get().general.automaticUpdates).toBe(true);
+        expect(store.get().general.autoOpenNews).toBe(true);
         expect(store.get().interface.itemForm).toEqual({
             itemReference: {
                 defaultSimpleMode: false,
@@ -93,6 +96,31 @@ describe("settings store", () => {
         );
     });
 
+    it("enables automatic changelog opening when migrating version 11 settings", async () => {
+        await writeFile(settingsPath, JSON.stringify({
+            ...legacySettings(11),
+            version: 11,
+            appearance: DEFAULT_APP_SETTINGS.appearance,
+        }));
+
+        const store = createSettingsStore(settingsPath);
+        await store.initialize();
+
+        expect(store.get().version).toBe(12);
+        expect(store.get().general.autoOpenNews).toBe(true);
+        expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
+    });
+
+    it("persists the automatic changelog opening preference", async () => {
+        const store = createSettingsStore(settingsPath);
+        await store.initialize();
+
+        const settings = await store.update({ general: { autoOpenNews: false } });
+
+        expect(settings.general.autoOpenNews).toBe(false);
+        expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(settings);
+    });
+
     it("migrates existing item form preferences while preserving their selections", async () => {
         await writeFile(settingsPath, JSON.stringify({
             version: 1,
@@ -114,7 +142,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(11);
+        expect(store.get().version).toBe(12);
         expect(store.get().interface.budgetTable.defaultTagEditingEnabled).toBe(true);
         expect(store.get().interface.itemForm).toEqual({
             itemReference: {
@@ -167,7 +195,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(11);
+        expect(store.get().version).toBe(12);
         expect(store.get().interface.itemForm.itemValues).toEqual({
             defaultSimpleMode: true,
             simpleModeVisibleFields: ["ipi", "discount"],
@@ -195,7 +223,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(11);
+        expect(store.get().version).toBe(12);
         expect(store.get().interface.budgetTable.defaultTagEditingEnabled).toBe(true);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -212,7 +240,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(11);
+        expect(store.get().version).toBe(12);
         expect(store.get().general.automaticUpdates).toBe(true);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -238,7 +266,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(11);
+        expect(store.get().version).toBe(12);
         expect(store.get().interface.itemForm.itemValues.defaultBoardingMode).toBe("calendarDays");
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -256,7 +284,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(11);
+        expect(store.get().version).toBe(12);
         expect(store.get().interface.budgetTable.defaultQuotationStatus).toBe(0);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -283,7 +311,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(11);
+        expect(store.get().version).toBe(12);
         expect(store.get().interface.itemForm.itemValues.simpleModeVisibleFields).toContain("discount");
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -309,7 +337,7 @@ describe("settings store", () => {
 
         expect(store.get().interface.scalePercent).toBe(100);
         expect(store.get().interface.autoScale).toBe(true);
-        expect(store.get().version).toBe(11);
+        expect(store.get().version).toBe(12);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
 
@@ -324,7 +352,7 @@ describe("settings store", () => {
 
         expect(store.get().interface.scalePercent).toBe(100);
         expect(store.get().interface.autoScale).toBe(true);
-        expect(store.get().version).toBe(11);
+        expect(store.get().version).toBe(12);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
 

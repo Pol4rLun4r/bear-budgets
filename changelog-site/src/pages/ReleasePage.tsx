@@ -22,15 +22,17 @@ export const ReleasePage = ({ release, onBack }: ReleasePageProps) => (
                 <IconArrowLeft size={15} />
                 Todas as novidades
             </Anchor>
-            <Badge variant="light" color="violet">
-                VERSÃO {release.version}
+            <Badge variant="light" color={release.isDraft ? "orange" : "violet"}>
+                {release.isDraft ? "RASCUNHO · PRÉVIA" : `VERSÃO ${release.version}`}
             </Badge>
         </Group>
 
         <article>
             <Group className="article-meta" gap="xs">
-                <span className="live-dot" />
-                <Text size="sm">Versão {release.version}</Text>
+                {!release.isDraft && <span className="live-dot" />}
+                <Text size="sm">
+                    {release.isDraft ? `Prévia da versão ${release.version}` : `Versão ${release.version}`}
+                </Text>
                 <span className="meta-separator">·</span>
                 <Text size="sm">{release.dateLabel}</Text>
             </Group>

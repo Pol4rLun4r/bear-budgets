@@ -21,7 +21,7 @@ const DiscountTypeToggle = ({ value, onChange }: DiscountTypeToggleProps) => {
                 aria-label={`Alterar tipo do desconto para ${nextLabel}`}
                 onClick={() => onChange(nextType)}
             >
-                {nextType === "percentage"
+                {value === "percentage"
                     ? <IconPercentage size={18} />
                     : <IconCurrencyReal size={18} />}
             </ActionIcon>

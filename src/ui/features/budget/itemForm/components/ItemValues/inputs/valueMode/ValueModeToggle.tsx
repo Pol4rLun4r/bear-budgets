@@ -33,7 +33,7 @@ const ValueModeToggle = ({
                     flexShrink: 0,
                 }}
             >
-                {nextValue === "percentage"
+                {value === "percentage"
                     ? <IconPercentage size={18} />
                     : <IconCurrencyReal size={18} />}
             </ActionIcon>

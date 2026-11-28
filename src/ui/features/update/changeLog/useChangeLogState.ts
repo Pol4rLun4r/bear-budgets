@@ -2,7 +2,7 @@ import { notifications } from "@mantine/notifications";
 import { IconSparkles } from "@tabler/icons-react";
 import { createElement, useCallback, useEffect, useRef, useState } from "react";
 
-export const useChangeLogState = () => {
+export const useChangeLogState = (autoOpenNews: boolean) => {
     const [isUnread, setIsUnread] = useState<boolean>();
     const [version, setVersion] = useState<string>();
     const [loadError, setLoadError] = useState(false);
@@ -38,6 +38,10 @@ export const useChangeLogState = () => {
 
     useEffect(() => {
         if (!isUnread) return;
+        if (autoOpenNews) {
+            notifications.hide("app-news-available");
+            return;
+        }
 
         const versionLabel = version ? `A versão ${version}` : "A nova versão";
         notifications.show({
@@ -49,7 +53,7 @@ export const useChangeLogState = () => {
             position: "bottom-left",
             autoClose: false,
         });
-    }, [isUnread, version]);
+    }, [autoOpenNews, isUnread, version]);
 
     const markAsRead = useCallback(async () => {
         if (isUnread === false) return;

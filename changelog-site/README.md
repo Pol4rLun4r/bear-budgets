@@ -18,10 +18,13 @@ O Vite abre o site em `http://127.0.0.1:5174/bear-budgets/`.
 2. Crie o Markdown correspondente em `src/content/`, usando a versão no nome (por exemplo, `4.21.0.md`).
 3. Use imagens em Markdown com caminhos relativos, como `images/budget-preview.svg`, ou URLs públicas.
 4. Coloque mídias locais em `public/`. Elas são incluídas no site publicado, não no instalador do aplicativo.
+5. Para revisar uma prévia antes da publicação, marque a entrada com `isDraft: true`. O site identifica o conteúdo como rascunho; remova essa propriedade quando a versão for publicada.
 
 O renderizador usa `react-markdown` sem habilitar HTML arbitrário. Links abrem em uma nova aba. Imagens relativas são resolvidas a partir do endereço-base publicado.
 
-O modal **Novidades** do aplicativo carrega o artigo publicado correspondente à versão instalada. Por isso, o campo `version` em `src/data/releases.ts` precisa corresponder exatamente à versão do aplicativo. Cada artigo fica disponível em `/changelogs/<versão>/`, por exemplo `https://pol4rlun4r.github.io/bear-budgets/changelogs/4.20.0/`; o parâmetro `embed=1` oculta o cabeçalho e o rodapé quando o site é aberto dentro do modal. O build gera uma página estática para cada versão cadastrada.
+A página inicial destaca a release mais recente e mostra até três registros no total. Quando houver mais versões, o link **Ver todos os registros** abre o arquivo completo em `/changelogs/`.
+
+O modal **Novidades** do aplicativo carrega o artigo publicado correspondente à versão instalada. Por isso, o campo `version` em `src/data/releases.ts` precisa corresponder exatamente à versão do aplicativo. Cada artigo fica disponível em `/changelogs/<versão>/`, por exemplo `https://pol4rlun4r.github.io/bear-budgets/changelogs/4.20.0/`; o parâmetro `embed=1` oculta o cabeçalho e o rodapé quando o site é aberto dentro do modal. O build gera uma página estática para o arquivo e outra para cada versão cadastrada.
 
 As páginas ficam em `src/pages/`, componentes reutilizáveis em `src/components/`, tipos em `src/types/`, e utilitários em `src/utils/`.
 

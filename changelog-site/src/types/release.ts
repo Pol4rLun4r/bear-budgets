@@ -5,4 +5,5 @@ export interface Release {
     title: string;
     summary: string;
     content: string;
+    isDraft?: boolean;
 }

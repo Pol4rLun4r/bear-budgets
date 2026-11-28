@@ -41,8 +41,16 @@ const SettingsGeneralPanel = ({
                     color="red"
                     variant="light"
                     leftSection={<IconTrash size={16} />}
-                    disabled={saving || settings?.automaticUpdates === true}
-                    onClick={() => onChange({ general: { automaticUpdates: true } })}
+                    disabled={saving || (
+                        settings?.automaticUpdates === true &&
+                        settings?.autoOpenNews === true
+                    )}
+                    onClick={() => onChange({
+                        general: {
+                            automaticUpdates: true,
+                            autoOpenNews: true,
+                        },
+                    })}
                 >
                     Restaurar padrões gerais
                 </Button>
@@ -82,6 +90,15 @@ const SettingsGeneralPanel = ({
                             disabled={!settings}
                             onChange={(automaticUpdates) => onChange({
                                 general: { automaticUpdates },
+                            })}
+                        />
+                        <SettingsOption
+                            label="Abrir novidades após uma atualização"
+                            description="Abre o diário automaticamente ao iniciar a nova versão. Se desativado, você recebe uma notificação."
+                            checked={settings?.autoOpenNews ?? true}
+                            disabled={!settings}
+                            onChange={(autoOpenNews) => onChange({
+                                general: { autoOpenNews },
                             })}
                         />
                     </Stack>

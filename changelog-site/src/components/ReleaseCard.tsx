@@ -40,8 +40,12 @@ export const ReleaseCard = ({ release, releaseCount, onOpen }: ReleaseCardProps)
                     <Badge variant="light" color="violet" size="xs">
                         VERSÃO {release.version}
                     </Badge>
-                    <Badge variant="light" color="gray" size="xs">
-                        Novidades e melhorias
+                    <Badge
+                        variant="light"
+                        color={release.isDraft ? "orange" : "gray"}
+                        size="xs"
+                    >
+                        {release.isDraft ? "RASCUNHO" : "Novidades e melhorias"}
                     </Badge>
                 </Group>
                 <Title order={3}>{release.title}</Title>

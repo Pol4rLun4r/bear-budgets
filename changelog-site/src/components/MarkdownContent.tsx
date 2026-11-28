@@ -1,4 +1,5 @@
 import { Anchor, Image, Modal } from "@mantine/core";
+import { IconSparkles, IconTool, IconTrendingUp } from "@tabler/icons-react";
 import Markdown from "react-markdown";
 import { useState } from "react";
 
@@ -11,6 +12,22 @@ const resolveImageSource = (source: string | undefined) => {
     if (/^https?:\/\//i.test(source)) return source;
 
     return `${import.meta.env.BASE_URL}${source.replace(/^\.\//, "")}`;
+};
+
+const getSectionIcon = (title: string) => {
+    if (title.startsWith("Nova funcionalidade")) {
+        return { Icon: IconSparkles, className: "new-feature" };
+    }
+
+    if (title === "Melhorias") {
+        return { Icon: IconTrendingUp, className: "improvements" };
+    }
+
+    if (title === "Correções") {
+        return { Icon: IconTool, className: "corrections" };
+    }
+
+    return null;
 };
 
 export const MarkdownContent = ({ content }: MarkdownContentProps) => {
@@ -34,6 +51,22 @@ export const MarkdownContent = ({ content }: MarkdownContentProps) => {
                                 >
                                     <Image src={imageSource} alt="" radius="lg" />
                                 </button>
+                            );
+                        },
+                        h2: ({ children }) => {
+                            const title = typeof children === "string" ? children : "";
+                            const section = getSectionIcon(title);
+                            const SectionIcon = section?.Icon;
+
+                            return (
+                                <h2 className={`markdown-section-heading ${section?.className ?? ""}`}>
+                                    {SectionIcon && (
+                                        <span className="markdown-section-icon" aria-hidden="true">
+                                            <SectionIcon size={22} stroke={1.8} />
+                                        </span>
+                                    )}
+                                    <span>{children}</span>
+                                </h2>
                             );
                         },
                         a: ({ href, children }) => (

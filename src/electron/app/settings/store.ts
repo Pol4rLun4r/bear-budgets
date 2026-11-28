@@ -35,7 +35,7 @@ export const createSettingsStore = (filePath: string) => {
         const settings = validateSettings(parsedSettings);
 
         // regrava somente arquivos antigos que foram convertidos para a versão atual
-        if (isRecord(parsedSettings) && parsedSettings.version !== 11) {
+        if (isRecord(parsedSettings) && parsedSettings.version !== 12) {
             store.store = settings;
         }
         currentSettings = settings;

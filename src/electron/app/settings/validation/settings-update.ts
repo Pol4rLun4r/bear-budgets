@@ -95,9 +95,15 @@ const settingsUpdateSchema = z.strictObject(
             {
                 automaticUpdates: z.boolean({
                     error: "Invalid settings update: invalid general settings.",
-                }),
+                }).optional(),
+                autoOpenNews: z.boolean({
+                    error: "Invalid settings update: invalid general settings.",
+                }).optional(),
             },
             { error: "Invalid settings update: invalid general settings." },
+        ).refine(
+            (settings) => Object.keys(settings).length > 0,
+            { error: "Invalid settings update: general settings are empty." },
         ).optional(),
         appearance: z.strictObject(
             {

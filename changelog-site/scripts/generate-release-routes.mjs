@@ -27,4 +27,8 @@ for (const version of versions) {
     await copyFile(buildIndex, path.join(routeDirectory, "index.html"));
 }
 
+await mkdir(routePrefix, { recursive: true });
+await copyFile(buildIndex, path.join(routePrefix, "index.html"));
+await copyFile(buildIndex, path.join(siteDirectory, "dist/404.html"));
+
 console.log(`Generated static changelog routes for ${versions.length} release(s).`);

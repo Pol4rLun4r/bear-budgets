@@ -66,7 +66,7 @@ const settingsFileSchema = z.strictObject(
             error: fileSchemaError,
         }).int({
             error: fileSchemaError,
-        }).refine((version) => version >= 1 && version <= 11, {
+        }).refine((version) => version >= 1 && version <= 12, {
             error: fileSchemaError,
         }),
         general: z.strictObject(
@@ -74,6 +74,9 @@ const settingsFileSchema = z.strictObject(
                 automaticUpdates: z.boolean({
                     error: "Invalid settings file: invalid general settings.",
                 }),
+                autoOpenNews: z.boolean({
+                    error: "Invalid settings file: invalid general settings.",
+                }).optional(),
             },
             { error: "Invalid settings file: invalid general settings." },
         ).optional(),
@@ -127,6 +130,17 @@ const settingsFileSchema = z.strictObject(
         context.addIssue({
             code: "custom",
             path: ["general"],
+            message: "Invalid settings file: invalid general settings.",
+        });
+    }
+
+    if (
+        (version < 12 && general?.autoOpenNews !== undefined) ||
+        (version >= 12 && general?.autoOpenNews === undefined)
+    ) {
+        context.addIssue({
+            code: "custom",
+            path: ["general", "autoOpenNews"],
             message: "Invalid settings file: invalid general settings.",
         });
     }
@@ -254,10 +268,12 @@ export const validateSettings = (value: unknown): AppSettings => {
 
     // completa campos introduzidos em versões posteriores e padroniza a versão atual
     const validatedSettings: AppSettings = {
-        version: 11,
+        version: 12,
         general: {
             automaticUpdates: general?.automaticUpdates ??
                 DEFAULT_APP_SETTINGS.general.automaticUpdates,
+            autoOpenNews: general?.autoOpenNews ??
+                DEFAULT_APP_SETTINGS.general.autoOpenNews,
         },
         appearance: {
             colorScheme: appearance?.colorScheme ??
