@@ -29,7 +29,7 @@ As páginas ficam em `src/pages/`, componentes reutilizáveis em `src/components
 npm run build:changelog-site
 ```
 
-O build independente fica em `changelog-site/dist/`. A configuração em `vite.config.ts` usa `/bear-budgets/` como base do GitHub Pages. O workflow `.github/workflows/publish-changelogs.yml` publica essa pasta quando há alterações no branch `refactor`.
+O build independente fica em `changelog-site/dist/`. A configuração em `vite.config.ts` usa `/bear-budgets/` como base do GitHub Pages. O workflow `.github/workflows/publish-changelogs.yml` publica essa pasta quando há alterações na branch `changelogs`.
 
 Para habilitar a primeira publicação, abra **Settings > Pages** no GitHub e selecione **GitHub Actions** como fonte de publicação.
 

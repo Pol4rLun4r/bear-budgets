@@ -3,7 +3,7 @@ name: Publish changelog site
 on:
   push:
     branches:
-      - refactor
+      - changelogs
     paths:
       - "changelog-site/**"
       - "package.json"
