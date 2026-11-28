@@ -1,5 +1,5 @@
 // mantine
-import { Divider, Group, Stack, UnstyledButton, Text } from "@mantine/core";
+import { Divider, Group, Stack, Text, UnstyledButton } from "@mantine/core";
 
 // components
 import UnitPrice from "./inputs/UnitPrice";
@@ -9,6 +9,7 @@ import IPI from "./inputs/IPI";
 import ST from "./inputs/ST";
 import Markup from "./inputs/Markup";
 import PurchaseShipping from "./inputs/PurchaseShipping";
+import ShippingFee from "./inputs/ShippingFee";
 import Discount from "./inputs/Discount";
 import ExtraValue from "./inputs/ExtraValue";
 import Boarding from "./inputs/Boarding/@Boarding";
@@ -17,9 +18,14 @@ import HistoryPrice from "./HistoryPrice/@HistoryPrice";
 
 // redux
 import { ItemFormScope, resetItemValues } from "../../store/itemForm.slice";
-import { getSwitchModeValuesForm } from "../../store/itemForm.selectors";
 import { useAppDispatch, useAppSelector } from "@/app/reduxHooks";
 import { applyDefaultItemValues } from "../../store/itemForm.slice";
+import {
+    getDefaultItemValues,
+    getSimpleModeVisibleValuesFields,
+    getSwitchModeValuesForm,
+} from "../../store/itemForm.selectors";
+
 import hasVisibleCalculationSummary from "../../utils/hasVisibleCalculationSummary";
 
 const ItemValues = ({
@@ -30,30 +36,38 @@ const ItemValues = ({
     showInlineCalc?: boolean;
 }) => {
     const switchMode = useAppSelector(getSwitchModeValuesForm);
-    const simpleModeVisibleFields = useAppSelector(
-        (state) => state.settings.value?.interface.itemForm.itemValues.simpleModeVisibleFields ?? [],
-    );
+
+    const simpleModeVisibleFields = useAppSelector(getSimpleModeVisibleValuesFields);
+
+    const defaultItemValues = useAppSelector(getDefaultItemValues);
+
     const visibleFields = new Set(simpleModeVisibleFields);
+
     const isVisible = (field: ItemValuesVisibleField) =>
         !switchMode || visibleFields.has(field);
+
     const optionalInputFields: ItemValuesVisibleField[] = [
         "ipi",
         "st",
-        "extraValue",
+        "purchaseShipping",
     ];
+
     const deliveryFields: ItemValuesVisibleField[] = [
         "boarding",
         "delivery",
-        "purchaseShipping",
     ];
+
+    const hasOptionalInputFields = optionalInputFields.some(isVisible);
+    const hasDeliveryFields =
+        deliveryFields.some(isVisible) || isVisible("purchaseShipping");
+    const hasAdditionalFields =
+        isVisible("extraValue") || isVisible("discount");
+
     const hasVisibleCalculations = hasVisibleCalculationSummary(
         switchMode,
         simpleModeVisibleFields,
     );
     const dispatch = useAppDispatch();
-    const defaultItemValues = useAppSelector(
-        (state) => state.settings.value?.interface.itemForm.itemValues,
-    );
 
     const handleClear = () => {
         dispatch(resetItemValues(scope));
@@ -69,34 +83,44 @@ const ItemValues = ({
 
     return (
         <Stack gap="md">
-            <Group align="flex-end" style={{ position: "relative" }}>
-                <UnstyledButton style={{ position: 'absolute', right: 0, top: 0 }} onClick={() => handleClear()} >
-                    <Text c={'violet'}>Limpar dados</Text>
-                </UnstyledButton>
-                {isVisible("historyPrice") && <HistoryPrice scope={scope} />}
-                <UnitPrice scope={scope} />
-                <Quantity scope={scope} />
-                <Markup scope={scope} />
-            </Group>
-            <Stack gap="md">
-                {optionalInputFields.some(isVisible) && (
-                    <Group grow justify="center" align="flex-end">
-                        {isVisible("ipi") && <IPI scope={scope} />}
-                        {isVisible("st") && <ST scope={scope} />}
-                        {isVisible("extraValue") && <ExtraValue scope={scope} />}
-                    </Group>
+            <Stack gap="xs">
+                <Group align="flex-end" style={{ position: "relative" }}>
+                    <UnstyledButton style={{ position: "absolute", right: 0, top: 0 }} onClick={handleClear}>
+                        <Text c="violet">Limpar dados</Text>
+                    </UnstyledButton>
+                    {isVisible("historyPrice") && <HistoryPrice scope={scope} />}
+                    <UnitPrice scope={scope} />
+                    <Quantity scope={scope} />
+                    <Markup scope={scope} />
+                </Group>
+                {hasOptionalInputFields && (
+                    <>
+                        <Divider my={0} />
+                        <Group grow justify="center" align="flex-end">
+                            {isVisible("ipi") && <IPI scope={scope} />}
+                            {isVisible("st") && <ST scope={scope} />}
+                            {isVisible("purchaseShipping") && <PurchaseShipping scope={scope} />}
+                        </Group>
+                    </>
                 )}
-                {deliveryFields.some(isVisible) && (
-                    <Group justify="center" align="flex-end">
-                        {isVisible("boarding") && <Boarding scope={scope} />}
-                        {isVisible("delivery") && <Delivery scope={scope} />}
-                        {isVisible("purchaseShipping") && <PurchaseShipping scope={scope} />}
-                    </Group>
+                {hasDeliveryFields && (
+                    <>
+                        <Divider my={0} />
+                        <Group justify="center" align="flex-end">
+                            {isVisible("boarding") && <Boarding scope={scope} />}
+                            {isVisible("delivery") && <Delivery scope={scope} />}
+                            {isVisible("purchaseShipping") && <ShippingFee />}
+                        </Group>
+                    </>
                 )}
-                {isVisible("discount") && (
-                    <Group justify="center" align="flex-end">
-                        <Discount scope={scope} />
-                    </Group>
+                {hasAdditionalFields && (
+                    <>
+                        <Divider my={0} />
+                        <Group grow justify="center" align="flex-end">
+                            {isVisible("extraValue") && <ExtraValue scope={scope} />}
+                            {isVisible("discount") && <Discount scope={scope} />}
+                        </Group>
+                    </>
                 )}
             </Stack>
             {showInlineCalc && hasVisibleCalculations && (

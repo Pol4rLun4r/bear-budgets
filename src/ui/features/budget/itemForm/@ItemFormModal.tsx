@@ -6,7 +6,11 @@ import { useMediaQuery } from "@mantine/hooks";
 import { useAppSelector } from "@/app/reduxHooks";
 import type { ItemFormScope } from "./store/itemForm.slice";
 import { BudgetFormScope } from "../budgetForm/store/@rootReducer";
-import { getStepState, getSwitchModeValuesForm } from "./store/itemForm.selectors";
+import {
+    getSimpleModeVisibleValuesFields,
+    getStepState,
+    getSwitchModeValuesForm,
+} from "./store/itemForm.selectors";
 
 // components
 import ItemForm from "./@ItemForm";
@@ -41,9 +45,7 @@ const ItemFormModal = ({
     });
     const step = useAppSelector((state) => getStepState(state, scope));
     const simpleMode = useAppSelector(getSwitchModeValuesForm);
-    const simpleModeVisibleFields = useAppSelector(
-        (state) => state.settings.value?.interface.itemForm.itemValues.simpleModeVisibleFields ?? [],
-    );
+    const simpleModeVisibleFields = useAppSelector(getSimpleModeVisibleValuesFields);
     const showAsideCalc =
         isWideLayout &&
         step === 1 &&

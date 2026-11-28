@@ -14,6 +14,8 @@ type MantineProps = Omit<
     | "w"
     | "radius"
     | "leftSection"
+    | "leftSectionWidth"
+    | "leftSectionPointerEvents"
     | "decimalSeparator"
     | "thousandSeparator"
     | "decimalScale"
@@ -31,12 +33,13 @@ type MantineProps = Omit<
 
 interface CurrencyInputProps extends MantineProps {
     value: number | undefined;
-    label: string;
+    label?: string;
     onValueChange: (value: number | undefined) => void;
     placeholder?: string;
     width?: string | number;
     withAsterisk?: boolean;
     mode?: "currency" | "percentage";
+    hideModeIcon?: boolean;
     onFocus?: NumberInputProps["onFocus"];
     onBlur?: NumberInputProps["onBlur"];
     onPaste?: NumberInputProps["onPaste"];
@@ -50,6 +53,7 @@ const CurrencyInput = ({
     width,
     withAsterisk,
     mode = 'currency',
+    hideModeIcon = false,
     onFocus,
     onBlur,
     onPaste,
@@ -118,9 +122,13 @@ const CurrencyInput = ({
             w={width}
             radius="lg"
             leftSection={
-                mode === "currency"
-                    ? <IconCurrencyReal size={18} />
-                    : <IconPercentage size={18} />
+                hideModeIcon
+                    ? undefined
+                    : (
+                    mode === "currency"
+                        ? <IconCurrencyReal size={18} />
+                        : <IconPercentage size={18} />
+                )
             }
             decimalSeparator=","
             thousandSeparator={focused || mode === "percentage" ? false : "."}

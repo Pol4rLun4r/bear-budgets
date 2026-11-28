@@ -1,0 +1,17 @@
+.field {
+    width: 100%;
+}
+
+.control {
+    width: 100%;
+    gap: 0;
+}
+
+.input {
+    flex: 1;
+    min-width: 0;
+}
+
+.input :global(input) {
+    border-radius: 0 var(--mantine-radius-lg) var(--mantine-radius-lg) 0;
+}

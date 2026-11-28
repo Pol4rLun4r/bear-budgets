@@ -3,7 +3,10 @@ import { Divider, SimpleGrid, Stack } from "@mantine/core"
 
 // redux
 import { useAppSelector } from "@/app/reduxHooks"
-import { getSwitchModeReferenceForm } from "../../store/itemForm.selectors"
+import {
+  getSimpleModeVisibleReferenceFields,
+  getSwitchModeReferenceForm,
+} from "../../store/itemForm.selectors"
 import type { ItemFormScope } from "../../store/itemForm.slice";
 
 // components
@@ -16,21 +19,24 @@ import Links from "./inputs/links/@Links";
 
 const ItemReference = ({ scope }: { scope: ItemFormScope }) => {
   const switchMode = useAppSelector(getSwitchModeReferenceForm);
-  const simpleModeVisibleFields = useAppSelector(
-    (state) => state.settings.value?.interface.itemForm.itemReference.simpleModeVisibleFields ?? [],
-  );
+  const simpleModeVisibleFields = useAppSelector(getSimpleModeVisibleReferenceFields);
   const visibleFields = new Set(simpleModeVisibleFields);
+
   const isVisible = (field: ItemReferenceVisibleField) =>
     !switchMode || visibleFields.has(field);
+
   const gridFields: ItemReferenceVisibleField[] = ["internalCode", "manufacturerCode", "ncm"];
-  const hasGridFields = gridFields.some(isVisible);
+
+  const visibleGridFields = gridFields.filter(isVisible);
+  const hasGridFields = visibleGridFields.length > 0;
+
   const hasAdditionalFields = isVisible("notes") || isVisible("links");
 
   return (
       <Stack gap="md">
         <Description scope={scope} />
         {hasGridFields && (
-          <SimpleGrid cols={{ base: 1, sm: switchMode ? 1 : 3 }} spacing="sm">
+          <SimpleGrid cols={visibleGridFields.length} spacing="sm">
             {isVisible("internalCode") && <InternalCode scope={scope} />}
             {isVisible("manufacturerCode") && <ManufacturerCode scope={scope} />}
             {isVisible("ncm") && <NCM scope={scope} />}

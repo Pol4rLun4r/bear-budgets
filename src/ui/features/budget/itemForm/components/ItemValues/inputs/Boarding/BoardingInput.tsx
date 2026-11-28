@@ -55,10 +55,16 @@ const BoardingInput = ({ baseDate, value, defaultMode, onChange }: BoardingInput
     const styleConfig = {
         input: classes['boarding-number-input'],
     }
-    const configInputs = { leftSection: <IconCalendar size={18} />, w: '50%', radius: 'lg', label: 'Embarque', classNames: { ...styleConfig } };
+    const configInputs = {
+        leftSection: <IconCalendar size={18} />,
+        flex: 1,
+        radius: 'lg',
+        label: 'Embarque',
+        classNames: { ...styleConfig },
+    };
 
     return (
-        <Group gap="0" flex={1} align="flex-end">
+        <Group gap={0} flex={1} align="flex-end">
             {mode === 'calendarDays' && (
                 <NumberInput
                     {...configInputs}
@@ -180,10 +186,16 @@ const BoardingInput = ({ baseDate, value, defaultMode, onChange }: BoardingInput
                 </Popover>
             )}
             <Select
-                w={'50%'}
+                style={{
+                    width: mode === 'date' ? 64 : 72,
+                    flexShrink: 0,
+                }}
                 radius={'lg'}
-                withAlignedLabels
                 allowDeselect={false}
+                withCheckIcon={false}
+                rightSection={<span aria-hidden="true" />}
+                rightSectionWidth={0}
+                rightSectionPointerEvents="none"
                 value={mode}
                 onChange={(value) => {
                     if (value === 'calendarDays' || value === 'businessDays' || value === 'date') {
@@ -191,14 +203,32 @@ const BoardingInput = ({ baseDate, value, defaultMode, onChange }: BoardingInput
                     }
                 }}
                 data={[
-                    { label: 'D/ corridos', value: 'calendarDays' },
-                    { label: 'D/ úteis', value: 'businessDays' },
-                    { label: 'Calendário', value: 'date' },
+                    { label: 'Corr.', value: 'calendarDays' },
+                    { label: 'Úteis', value: 'businessDays' },
+                    { label: 'Data', value: 'date' },
                 ]}
-
                 classNames={{
                     input: classes['boarding-select-input'],
                 }}
+                styles={{
+                    input: {
+                        backgroundColor: 'var(--mantine-color-violet-light)',
+                        borderColor: 'transparent',
+                        color: 'var(--mantine-color-violet-light-color)',
+                    },
+                }}
+                renderOption={({ option, checked }) => (
+                    <span
+                        style={{
+                            color: checked
+                                ? 'var(--mantine-color-violet-6)'
+                                : 'var(--mantine-color-text)',
+                            fontWeight: checked ? 600 : 400,
+                        }}
+                    >
+                        {option.label}
+                    </span>
+                )}
             />
         </Group>
     )
