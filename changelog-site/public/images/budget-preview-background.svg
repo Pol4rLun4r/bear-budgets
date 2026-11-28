@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 920 640" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="backdrop" x1="62" y1="28" x2="851" y2="610" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#34303F"/>
+      <stop offset="1" stop-color="#1A1B1E"/>
+    </linearGradient>
+    <radialGradient id="violetGlow" cx="0" cy="0" r="1" gradientTransform="matrix(-152 151 -151 -152 786 111)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9775FA" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#9775FA" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="purpleGlow" cx="0" cy="0" r="1" gradientTransform="matrix(188 0 0 188 143 581)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7950F2" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#7950F2" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="920" height="640" fill="url(#backdrop)"/>
+  <circle cx="786" cy="111" r="151" fill="url(#violetGlow)"/>
+  <circle cx="143" cy="581" r="188" fill="url(#purpleGlow)"/>
+  <path d="M0 482c153-69 274 82 450 18 174-63 294-125 470-49v189H0V482Z" fill="#17181B" fill-opacity=".55"/>
+</svg>

@@ -20,9 +20,12 @@
   "scripts": {
     "dev": "npm run rebuild:electron && cross-env NODE_ENV=development npm-run-all --parallel dev:react dev:electron",
     "dev:react": "vite",
+    "dev:changelog-site": "vite --config changelog-site/vite.config.ts",
     "dev:electron": "npm run transpile:electron && electron .",
     "dev:test-database": "npm run rebuild:electron && cross-env NODE_ENV=database npm-run-all --parallel dev:react dev:electron",
     "build": "tsc -b && vite build",
+    "build:changelog-site": "vite build --config changelog-site/vite.config.ts",
+    "typecheck:changelog-site": "tsc --project changelog-site/tsconfig.json",
     "lint": "eslint .",
     "preview": "vite preview",
     "transpile:electron": "tsc --project src/electron/tsconfig.json",
