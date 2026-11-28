@@ -39,9 +39,3 @@
 .asideDetails {
     left: calc(100% + var(--mantine-spacing-md));
 }
-
-@media (max-width: 79.99em) {
-    .aside {
-        display: none;
-    }
-}

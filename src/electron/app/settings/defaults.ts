@@ -33,7 +33,7 @@ export const defaultItemValueModeOptions = {
 
 /** configuração inicial completa usada na primeira execução do aplicativo */
 export const DEFAULT_APP_SETTINGS: AppSettings = {
-    version: 9,
+    version: 11,
     general: {
         automaticUpdates: true,
     },
@@ -41,6 +41,8 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
         colorScheme: "auto",
     },
     interface: {
+        autoScale: true,
+        scalePercent: 100,
         budgetTable: {
             defaultSimpleMode: true,
             defaultTagEditingEnabled: true,
@@ -80,6 +82,8 @@ export const cloneSettings = (settings: AppSettings): AppSettings => ({
         colorScheme: settings.appearance.colorScheme,
     },
     interface: {
+        autoScale: settings.interface.autoScale,
+        scalePercent: settings.interface.scalePercent,
         budgetTable: {
             defaultSimpleMode: settings.interface.budgetTable.defaultSimpleMode,
             defaultTagEditingEnabled: settings.interface.budgetTable.defaultTagEditingEnabled,

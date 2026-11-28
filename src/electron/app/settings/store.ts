@@ -35,7 +35,7 @@ export const createSettingsStore = (filePath: string) => {
         const settings = validateSettings(parsedSettings);
 
         // regrava somente arquivos antigos que foram convertidos para a versão atual
-        if (isRecord(parsedSettings) && parsedSettings.version !== 9) {
+        if (isRecord(parsedSettings) && parsedSettings.version !== 11) {
             store.store = settings;
         }
         currentSettings = settings;
@@ -59,6 +59,8 @@ export const createSettingsStore = (filePath: string) => {
             const settingsUpdate = validateUpdate(input);
             const generalUpdate = settingsUpdate.general;
             const appearanceUpdate = settingsUpdate.appearance;
+            const interfaceAutoScaleUpdate = settingsUpdate.interface?.autoScale;
+            const interfaceScaleUpdate = settingsUpdate.interface?.scalePercent;
             const budgetTableUpdate = settingsUpdate.interface?.budgetTable;
             const itemFormUpdate = settingsUpdate.interface?.itemForm;
             const nextSettings = validateSettings({
@@ -77,6 +79,12 @@ export const createSettingsStore = (filePath: string) => {
                 }),
                 interface: {
                     ...currentSettings.interface,
+                    ...(interfaceAutoScaleUpdate !== undefined && {
+                        autoScale: interfaceAutoScaleUpdate,
+                    }),
+                    ...(interfaceScaleUpdate !== undefined && {
+                        scalePercent: interfaceScaleUpdate,
+                    }),
                     ...(budgetTableUpdate && {
                         budgetTable: {
                             ...currentSettings.interface.budgetTable,

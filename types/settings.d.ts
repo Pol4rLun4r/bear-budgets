@@ -54,7 +54,7 @@ type AppColorScheme = "auto" | "light" | "dark";
 
 /** configurações completas do aplicativo, com todos os valores definidos. */
 type AppSettings = {
-    version: 9;
+    version: 11;
     general: {
         automaticUpdates: boolean;
     };
@@ -62,6 +62,8 @@ type AppSettings = {
         colorScheme: AppColorScheme;
     };
     interface: {
+        autoScale: boolean;
+        scalePercent: number;
         budgetTable: {
             defaultSimpleMode: boolean;
             defaultTagEditingEnabled: boolean;
@@ -94,6 +96,8 @@ type AppSettingsUpdate = {
         colorScheme?: AppColorScheme;
     };
     interface?: {
+        autoScale?: boolean;
+        scalePercent?: number;
         budgetTable?: {
             defaultSimpleMode?: boolean;
             defaultTagEditingEnabled?: boolean;

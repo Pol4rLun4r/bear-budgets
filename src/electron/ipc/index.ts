@@ -10,16 +10,18 @@ import settingsHandlers from "./settings.handlers.js";
 import marginsHandlers from "./margins.handlers.js";
 import type { createSettingsStore } from "../app/settings.js";
 import type { createMarginsStore } from "../app/margins.js";
+import type { setApplicationScaleSettings } from "../windows/mainWindow.js";
 
 const ipcHandlers = (
     db: Database,
     settingsStore: ReturnType<typeof createSettingsStore>,
     marginsStore: ReturnType<typeof createMarginsStore>,
+    applyApplicationScale: typeof setApplicationScaleSettings,
 ) => {
     windowHandlers();
     updaterHandlers();
     changeLogHandlers();
-    settingsHandlers(settingsStore);
+    settingsHandlers(settingsStore, applyApplicationScale);
     marginsHandlers(marginsStore);
     quotationHandlers(db);
     itemHandlers(db);

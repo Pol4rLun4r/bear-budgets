@@ -66,7 +66,7 @@ const settingsFileSchema = z.strictObject(
             error: fileSchemaError,
         }).int({
             error: fileSchemaError,
-        }).refine((version) => version >= 1 && version <= 9, {
+        }).refine((version) => version >= 1 && version <= 11, {
             error: fileSchemaError,
         }),
         general: z.strictObject(
@@ -87,6 +87,8 @@ const settingsFileSchema = z.strictObject(
         ).optional(),
         interface: z.strictObject(
             {
+                autoScale: z.boolean().optional(),
+                scalePercent: z.number().int().min(75).max(150).optional(),
                 budgetTable: z.strictObject(
                     {
                         defaultSimpleMode: z.boolean(),
@@ -134,6 +136,28 @@ const settingsFileSchema = z.strictObject(
             code: "custom",
             path: ["appearance"],
             message: "Invalid settings file: invalid appearance settings.",
+        });
+    }
+
+    if (
+        (version < 10 && interfaceSettings.scalePercent !== undefined) ||
+        (version >= 10 && interfaceSettings.scalePercent === undefined)
+    ) {
+        context.addIssue({
+            code: "custom",
+            path: ["interface", "scalePercent"],
+            message: "Invalid settings file: invalid interface settings.",
+        });
+    }
+
+    if (
+        (version < 11 && interfaceSettings.autoScale !== undefined) ||
+        (version >= 11 && interfaceSettings.autoScale === undefined)
+    ) {
+        context.addIssue({
+            code: "custom",
+            path: ["interface", "autoScale"],
+            message: "Invalid settings file: invalid interface settings.",
         });
     }
 
@@ -230,7 +254,7 @@ export const validateSettings = (value: unknown): AppSettings => {
 
     // completa campos introduzidos em versões posteriores e padroniza a versão atual
     const validatedSettings: AppSettings = {
-        version: 9,
+        version: 11,
         general: {
             automaticUpdates: general?.automaticUpdates ??
                 DEFAULT_APP_SETTINGS.general.automaticUpdates,
@@ -240,6 +264,10 @@ export const validateSettings = (value: unknown): AppSettings => {
                 DEFAULT_APP_SETTINGS.appearance.colorScheme,
         },
         interface: {
+            autoScale: interfaceSettings.autoScale ??
+                DEFAULT_APP_SETTINGS.interface.autoScale,
+            scalePercent: interfaceSettings.scalePercent ??
+                DEFAULT_APP_SETTINGS.interface.scalePercent,
             budgetTable: {
                 defaultSimpleMode: budgetTable.defaultSimpleMode,
                 defaultTagEditingEnabled: budgetTable.defaultTagEditingEnabled ??

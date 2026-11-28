@@ -15,7 +15,11 @@ import ipcHandlers from "./ipc/index.js";
 
 // windows
 import { windowEvents } from "./app/windowEvents.js";
-import { createMainWindow, focusOrCreateMainWindow } from "./windows/mainWindow.js";
+import {
+    createMainWindow,
+    focusOrCreateMainWindow,
+    setApplicationScaleSettings,
+} from "./windows/mainWindow.js";
 
 // setups
 import { setupSingleInstance } from "./app/singleInstance.js";
@@ -43,12 +47,16 @@ const main = () => {
         db = createDatabase(dbPath); // cria a conexão com o banco de dados
         await settingsStore.initialize();
         await marginsStore.initialize();
+        setApplicationScaleSettings(
+            settingsStore.get().interface.scalePercent,
+            settingsStore.get().interface.autoScale,
+        );
 
         // função para dev
         createFakeData(db); // cria dados fake em modo de desenvolvimento
 
         // funções principais do app
-        ipcHandlers(db, settingsStore, marginsStore); // registro dos handlers antes de abrir a janela
+        ipcHandlers(db, settingsStore, marginsStore, setApplicationScaleSettings); // registro dos handlers antes de abrir a janela
         windowEvents(focusOrCreateMainWindow); // registro dos eventos da janela
         createMainWindow(); // cria a janela principal do aplicativo
         setupAutoUpdater(settingsStore.get().general.automaticUpdates); // verifica atualizações, inclusive durante o desenvolvimento

@@ -1,6 +1,5 @@
 // mantine
-import { Box, em, Modal } from "@mantine/core";
-import { useMediaQuery } from "@mantine/hooks";
+import { Box, Modal } from "@mantine/core";
 
 // redux
 import { useAppSelector } from "@/app/reduxHooks";
@@ -40,14 +39,10 @@ const ItemFormModal = ({
     scope,
     budgetScope,
 }: ItemFormModalProps) => {
-    const isWideLayout = useMediaQuery(`(min-width: ${em(1280)})`, true, {
-        getInitialValueInEffect: false,
-    });
     const step = useAppSelector((state) => getStepState(state, scope));
     const simpleMode = useAppSelector(getSwitchModeValuesForm);
     const simpleModeVisibleFields = useAppSelector(getSimpleModeVisibleValuesFields);
     const showAsideCalc =
-        isWideLayout &&
         step === 1 &&
         hasVisibleCalculationSummary(simpleMode, simpleModeVisibleFields);
     const showDetailsCalc =
@@ -77,7 +72,7 @@ const ItemFormModal = ({
                             scope={scope}
                             budgetScope={budgetScope}
                             closeModal={onClose}
-                            showInlineCalc={!isWideLayout}
+                            showInlineCalc={false}
                         />
                     </Modal.Body>
                     <CalcAside

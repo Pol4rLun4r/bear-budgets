@@ -31,6 +31,14 @@ const applyUpdate = (settings: AppSettings, update: AppSettingsUpdate): AppSetti
     if (!interfaceUpdate) return nextSettings;
 
     const nextInterface = { ...settings.interface };
+    if (interfaceUpdate.autoScale !== undefined) {
+        nextInterface.autoScale = interfaceUpdate.autoScale;
+    }
+
+    if (interfaceUpdate.scalePercent !== undefined) {
+        nextInterface.scalePercent = interfaceUpdate.scalePercent;
+    }
+
     if (interfaceUpdate.budgetTable) {
         nextInterface.budgetTable = {
             ...settings.interface.budgetTable,

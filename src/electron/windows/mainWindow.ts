@@ -4,9 +4,41 @@ import { BrowserWindow, Menu, MenuItem } from "electron";
 // utils
 import { isDev, isTestDatabase } from "../utils/env.js";
 import { getPreloadPath, getUIPath } from "../utils/pathResolver.js";
+import { getApplicationZoomFactor } from "./applicationScale.js";
 
 // windows
 import { setupWindowNavigationGuards } from "./navigation.js";
+
+let applicationScaleSettings = {
+    autoScale: true,
+    scalePercent: 100,
+};
+
+const applyApplicationScale = (window: BrowserWindow) => {
+    if (window.isDestroyed()) return;
+
+    const [width, height] = window.getContentSize();
+    const zoomFactor = getApplicationZoomFactor({
+        ...applicationScaleSettings,
+        width,
+        height,
+    });
+
+    if (window.webContents.getZoomFactor() !== zoomFactor) {
+        window.webContents.setZoomFactor(zoomFactor);
+    }
+};
+
+export const setApplicationScaleSettings = (
+    scalePercent: number,
+    autoScale: boolean,
+) => {
+    applicationScaleSettings = { scalePercent, autoScale };
+
+    for (const window of BrowserWindow.getAllWindows()) {
+        applyApplicationScale(window);
+    }
+};
 
 /** Função para criar a janela principal do aplicativo */
 export const createMainWindow = () => {
@@ -27,6 +59,9 @@ export const createMainWindow = () => {
         minHeight: 650,
         frame: false
     });
+
+    applyApplicationScale(win);
+    win.on("resize", () => applyApplicationScale(win));
 
     // configura as proteções de navegação para a janela principal
     setupWindowNavigationGuards(win);

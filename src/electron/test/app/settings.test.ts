@@ -11,10 +11,17 @@ const legacyBudgetTableSettings = () => ({
     simpleModeVisibleColumns: [...DEFAULT_APP_SETTINGS.interface.budgetTable.simpleModeVisibleColumns],
 });
 
+const legacyInterfaceSettings = (version: number) => ({
+    ...(version >= 10 && { scalePercent: DEFAULT_APP_SETTINGS.interface.scalePercent }),
+    ...(version >= 11 && { autoScale: DEFAULT_APP_SETTINGS.interface.autoScale }),
+    budgetTable: DEFAULT_APP_SETTINGS.interface.budgetTable,
+    itemForm: DEFAULT_APP_SETTINGS.interface.itemForm,
+});
+
 const legacySettings = (version: number) => ({
     version,
     general: DEFAULT_APP_SETTINGS.general,
-    interface: DEFAULT_APP_SETTINGS.interface,
+    interface: legacyInterfaceSettings(version),
 });
 
 describe("settings store", () => {
@@ -107,7 +114,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(9);
+        expect(store.get().version).toBe(11);
         expect(store.get().interface.budgetTable.defaultTagEditingEnabled).toBe(true);
         expect(store.get().interface.itemForm).toEqual({
             itemReference: {
@@ -144,7 +151,7 @@ describe("settings store", () => {
         const version2Settings = {
             version: 2,
             interface: {
-                ...DEFAULT_APP_SETTINGS.interface,
+                ...legacyInterfaceSettings(2),
                 budgetTable: legacyBudgetTableSettings(),
                 itemForm: {
                     itemReference: DEFAULT_APP_SETTINGS.interface.itemForm.itemReference,
@@ -160,7 +167,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(9);
+        expect(store.get().version).toBe(11);
         expect(store.get().interface.itemForm.itemValues).toEqual({
             defaultSimpleMode: true,
             simpleModeVisibleFields: ["ipi", "discount"],
@@ -176,7 +183,7 @@ describe("settings store", () => {
         const version3Settings = {
             version: 3,
             interface: {
-                ...DEFAULT_APP_SETTINGS.interface,
+                ...legacyInterfaceSettings(3),
                 budgetTable: {
                     defaultSimpleMode: true,
                     simpleModeVisibleColumns: [...DEFAULT_APP_SETTINGS.interface.budgetTable.simpleModeVisibleColumns],
@@ -188,7 +195,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(9);
+        expect(store.get().version).toBe(11);
         expect(store.get().interface.budgetTable.defaultTagEditingEnabled).toBe(true);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -197,7 +204,7 @@ describe("settings store", () => {
         await writeFile(settingsPath, JSON.stringify({
             version: 4,
             interface: {
-                ...DEFAULT_APP_SETTINGS.interface,
+                ...legacyInterfaceSettings(4),
                 budgetTable: legacyBudgetTableSettings(),
             },
         }));
@@ -205,7 +212,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(9);
+        expect(store.get().version).toBe(11);
         expect(store.get().general.automaticUpdates).toBe(true);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -219,7 +226,7 @@ describe("settings store", () => {
             ...legacySettings(5),
             version: 5,
             interface: {
-                ...DEFAULT_APP_SETTINGS.interface,
+                ...legacyInterfaceSettings(5),
                 budgetTable: legacyBudgetTableSettings(),
                 itemForm: {
                     ...DEFAULT_APP_SETTINGS.interface.itemForm,
@@ -231,7 +238,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(9);
+        expect(store.get().version).toBe(11);
         expect(store.get().interface.itemForm.itemValues.defaultBoardingMode).toBe("calendarDays");
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -241,7 +248,7 @@ describe("settings store", () => {
             ...legacySettings(6),
             version: 6,
             interface: {
-                ...DEFAULT_APP_SETTINGS.interface,
+                ...legacyInterfaceSettings(6),
                 budgetTable: legacyBudgetTableSettings(),
             },
         }));
@@ -249,7 +256,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(9);
+        expect(store.get().version).toBe(11);
         expect(store.get().interface.budgetTable.defaultQuotationStatus).toBe(0);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -262,7 +269,7 @@ describe("settings store", () => {
             ...legacySettings(7),
             version: 7,
             interface: {
-                ...DEFAULT_APP_SETTINGS.interface,
+                ...legacyInterfaceSettings(7),
                 itemForm: {
                     ...DEFAULT_APP_SETTINGS.interface.itemForm,
                     itemValues: {
@@ -276,7 +283,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(9);
+        expect(store.get().version).toBe(11);
         expect(store.get().interface.itemForm.itemValues.simpleModeVisibleFields).toContain("discount");
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -289,6 +296,95 @@ describe("settings store", () => {
 
         expect(store.get().appearance.colorScheme).toBe("auto");
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(DEFAULT_APP_SETTINGS);
+    });
+
+    it("migrates version 9 settings with the default application scale", async () => {
+        await writeFile(settingsPath, JSON.stringify({
+            ...legacySettings(9),
+            appearance: DEFAULT_APP_SETTINGS.appearance,
+        }));
+
+        const store = createSettingsStore(settingsPath);
+        await store.initialize();
+
+        expect(store.get().interface.scalePercent).toBe(100);
+        expect(store.get().interface.autoScale).toBe(true);
+        expect(store.get().version).toBe(11);
+        expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
+    });
+
+    it("migrates version 10 settings with automatic scaling enabled", async () => {
+        await writeFile(settingsPath, JSON.stringify({
+            ...legacySettings(10),
+            appearance: DEFAULT_APP_SETTINGS.appearance,
+        }));
+
+        const store = createSettingsStore(settingsPath);
+        await store.initialize();
+
+        expect(store.get().interface.scalePercent).toBe(100);
+        expect(store.get().interface.autoScale).toBe(true);
+        expect(store.get().version).toBe(11);
+        expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
+    });
+
+    it("persists the automatic scale preference", async () => {
+        const store = createSettingsStore(settingsPath);
+        await store.initialize();
+
+        const settings = await store.update({
+            interface: { autoScale: false },
+        });
+
+        expect(settings.interface.autoScale).toBe(false);
+
+        const restartedStore = createSettingsStore(settingsPath);
+        await restartedStore.initialize();
+        expect(restartedStore.get().interface.autoScale).toBe(false);
+    });
+
+    it("persists the selected application scale", async () => {
+        const store = createSettingsStore(settingsPath);
+        await store.initialize();
+
+        const settings = await store.update({
+            interface: { scalePercent: 125 },
+        });
+
+        expect(settings.interface.scalePercent).toBe(125);
+
+        const restartedStore = createSettingsStore(settingsPath);
+        await restartedStore.initialize();
+        expect(restartedStore.get().interface.scalePercent).toBe(125);
+    });
+
+    it("rejects application scales outside the supported range", async () => {
+        const store = createSettingsStore(settingsPath);
+        await store.initialize();
+        const initialSettings = store.get();
+
+        for (const scalePercent of [0, 74, 151, 100.5]) {
+            await expect(
+                store.update({
+                    interface: { scalePercent },
+                }),
+            ).rejects.toThrow("scalePercent must be between 75 and 150");
+        }
+
+        expect(store.get()).toEqual(initialSettings);
+    });
+
+    it("rejects a non-boolean automatic scale preference", async () => {
+        const store = createSettingsStore(settingsPath);
+        await store.initialize();
+        const initialSettings = store.get();
+
+        await expect(
+            store.update({
+                interface: { autoScale: "true" as unknown as boolean },
+            }),
+        ).rejects.toThrow("autoScale must be a boolean");
+        expect(store.get()).toEqual(initialSettings);
     });
 
     it("persists the automatic update preference", async () => {

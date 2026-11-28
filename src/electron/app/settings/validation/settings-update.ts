@@ -109,6 +109,18 @@ const settingsUpdateSchema = z.strictObject(
         ).optional(),
         interface: z.strictObject(
             {
+                autoScale: z.boolean({
+                    error: "Invalid settings update: autoScale must be a boolean.",
+                }).optional(),
+                scalePercent: z.number({
+                    error: "Invalid settings update: scalePercent must be between 75 and 150.",
+                }).int({
+                    error: "Invalid settings update: scalePercent must be between 75 and 150.",
+                }).min(75, {
+                    error: "Invalid settings update: scalePercent must be between 75 and 150.",
+                }).max(150, {
+                    error: "Invalid settings update: scalePercent must be between 75 and 150.",
+                }).optional(),
                 budgetTable: budgetTableUpdateSchema.optional(),
                 itemForm: itemFormUpdateSchema.optional(),
             },
@@ -120,6 +132,8 @@ const settingsUpdateSchema = z.strictObject(
     (settings) =>
         settings.general !== undefined ||
         settings.appearance !== undefined ||
+        settings.interface?.autoScale !== undefined ||
+        settings.interface?.scalePercent !== undefined ||
         settings.interface?.budgetTable !== undefined ||
         settings.interface?.itemForm !== undefined,
     { error: "Invalid settings update: at least one setting is required." },

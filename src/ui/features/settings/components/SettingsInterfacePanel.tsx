@@ -4,8 +4,10 @@ import {
     Button,
     Group,
     ActionIcon,
+    Checkbox,
     Paper,
     Select,
+    Slider,
     Stack,
     Tabs,
     Text,
@@ -58,8 +60,15 @@ const SettingsInterfacePanel = ({
 }: SettingsInterfacePanelProps) => {
     const categorySettings = settings?.budgetTable;
     const itemFormSettings = settings?.itemForm;
+    const autoScale = settings?.autoScale;
+    const scalePercent = settings?.scalePercent;
 
-    if (!categorySettings || !itemFormSettings) return null;
+    if (
+        !categorySettings ||
+        !itemFormSettings ||
+        autoScale === undefined ||
+        scalePercent === undefined
+    ) return null;
 
     const visibleColumns = new Set(categorySettings.simpleModeVisibleColumns);
     const statusOptions = Object.values(quotationStatusOptions);
@@ -74,6 +83,8 @@ const SettingsInterfacePanel = ({
     const referenceSettings = itemFormSettings.itemReference;
     const valuesSettings = itemFormSettings.itemValues;
     const isDefault =
+        autoScale &&
+        scalePercent === 100 &&
         categorySettings.defaultSimpleMode &&
         categorySettings.defaultTagEditingEnabled &&
         categorySettings.defaultQuotationStatus === 0 &&
@@ -89,6 +100,8 @@ const SettingsInterfacePanel = ({
 
     const restoreDefaults = () => onChange({
         interface: {
+            autoScale: true,
+            scalePercent: 100,
             budgetTable: {
                 defaultSimpleMode: true,
                 defaultTagEditingEnabled: true,
@@ -124,6 +137,53 @@ const SettingsInterfacePanel = ({
             />
             <div className={classes.interfaceScrollArea}>
                 <Stack gap="lg">
+                <Paper className={classes.exampleCard} radius="lg" p="md" withBorder>
+                    <Stack gap="sm">
+                        <Group justify="space-between" align="flex-start" gap="md">
+                            <Stack gap={4}>
+                                <Title order={5}>Escala do aplicativo</Title>
+                                <Text size="sm" c="dimmed">
+                                    Ajuste o tamanho de toda a interface, incluindo textos e ícones.
+                                    A barra de título e a navegação lateral também acompanham a escala.
+                                </Text>
+                            </Stack>
+                            <Badge size="lg" variant="light">
+                                {autoScale ? "Automático" : `${scalePercent}%`}
+                            </Badge>
+                        </Group>
+                        <Checkbox
+                            label="Ajustar escala automaticamente"
+                            description="Em janelas de até 1280 × 670 px, a escala será reduzida para 80%. Nos demais tamanhos, será 100%."
+                            checked={autoScale}
+                            onChange={(event) => onChange({
+                                interface: { autoScale: event.currentTarget.checked },
+                            })}
+                        />
+                        <Slider
+                            aria-label="Escala do aplicativo"
+                            thumbLabel="Escala do aplicativo"
+                            thumbValueText={(value) => `${value}%`}
+                            min={75}
+                            max={150}
+                            step={5}
+                            value={scalePercent}
+                            disabled={autoScale}
+                            label={(value) => `${value}%`}
+                            marks={[
+                                { value: 75, label: "75%" },
+                                { value: 100, label: "100%" },
+                                { value: 125, label: "125%" },
+                                { value: 150, label: "150%" },
+                            ]}
+                            onChange={(value) => onChange({
+                                interface: { scalePercent: value },
+                            })}
+                        />
+                        <Text mt="sm" size="xs" c="dimmed">
+                            A escala será aplicada ao salvar as alterações da interface. 100% é o tamanho padrão.
+                        </Text>
+                    </Stack>
+                </Paper>
                 <Tabs
                     defaultValue="budgets"
                     variant="outline"
