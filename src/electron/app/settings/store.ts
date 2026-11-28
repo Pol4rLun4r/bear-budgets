@@ -1,35 +1,42 @@
-/** coordena o estado em memória, a validação e a persistência das configurações */
+/** gerencia o ciclo de vida das configurações, da leitura e validação até a persistência */
+import ElectronStore from "electron-store";
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { DEFAULT_APP_SETTINGS, cloneSettings } from "./defaults.js";
 import { isRecord, validateSettings, validateUpdate } from "./validation.js";
-import { isErrorWithCode, persistSettings, readSettingsFile } from "./persistence.js";
 
 /** cria um armazenamento de configurações associado ao caminho de arquivo informado */
 export const createSettingsStore = (filePath: string) => {
     let currentSettings: AppSettings | undefined;
+    let persistedSettings: ElectronStore<AppSettings> | undefined;
 
-    /** ordena as gravações para impedir que atualizações concorrentes se sobrescrevam */
+    /** serializa as gravações para impedir que atualizações concorrentes se sobrescrevam */
     let writeQueue = Promise.resolve();
 
     /** carrega, valida e migra as configurações ou cria o arquivo com os padrões */
     const initialize = async (): Promise<void> => {
-        let contents: string;
-        try {
-            contents = await readSettingsFile(filePath);
-        } catch (error) {
-            if (!isErrorWithCode(error, "ENOENT")) {
-                throw error;
-            }
+        const resolvedFilePath = path.resolve(filePath);
+        const store = new ElectronStore<AppSettings>({
+            name: path.basename(resolvedFilePath, path.extname(resolvedFilePath)),
+            cwd: path.dirname(resolvedFilePath),
+            fileExtension: path.extname(resolvedFilePath).slice(1) || "json",
+            clearInvalidConfig: false,
+        });
+        persistedSettings = store;
 
+        if (!existsSync(store.path)) {
             const defaults = cloneSettings(DEFAULT_APP_SETTINGS);
-            await persistSettings(filePath, defaults);
+            store.store = defaults;
             currentSettings = defaults;
             return;
         }
 
-        const parsedSettings: unknown = JSON.parse(contents);
+        const parsedSettings: unknown = store.store;
         const settings = validateSettings(parsedSettings);
+
+        // regrava somente arquivos antigos que foram convertidos para a versão atual
         if (isRecord(parsedSettings) && parsedSettings.version !== 9) {
-            await persistSettings(filePath, settings);
+            store.store = settings;
         }
         currentSettings = settings;
     };
@@ -45,7 +52,7 @@ export const createSettingsStore = (filePath: string) => {
     /** valida, aplica e persiste uma atualização, mantendo a ordem das gravações */
     const update = (input: AppSettingsUpdate): Promise<AppSettings> => {
         const operation = writeQueue.then(async () => {
-            if (!currentSettings) {
+            if (!currentSettings || !persistedSettings) {
                 throw new Error("Settings store has not been initialized.");
             }
 
@@ -91,7 +98,7 @@ export const createSettingsStore = (filePath: string) => {
                 },
             });
 
-            await persistSettings(filePath, nextSettings);
+            persistedSettings.store = nextSettings;
             currentSettings = nextSettings;
             return cloneSettings(currentSettings);
         });

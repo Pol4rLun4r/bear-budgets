@@ -1,4 +1,4 @@
-// define os valores padrão e utilitários de cópia das configurações do aplicativo
+/** define as configurações padrão do aplicativo e funções para copiá-las com segurança */
 
 /** campos de referência de item exibidos por padrão no modo simples */
 export const defaultItemReferenceSimpleFields: ItemReferenceVisibleField[] = ["internalCode"];

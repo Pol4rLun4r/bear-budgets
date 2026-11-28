@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createSettingsStore, DEFAULT_APP_SETTINGS } from "../../app/settings.js";
+import { validateUpdate } from "../../app/settings/validation/settings-update.js";
 
 const legacyBudgetTableSettings = () => ({
     defaultSimpleMode: DEFAULT_APP_SETTINGS.interface.budgetTable.defaultSimpleMode,
@@ -318,6 +319,17 @@ describe("settings store", () => {
         expect(store.get()).toEqual(initialSettings);
     });
 
+    it("rejects unknown keys in settings updates", () => {
+        expect(() =>
+            validateUpdate({
+                general: {
+                    automaticUpdates: false,
+                    unexpected: true,
+                },
+            }),
+        ).toThrow("invalid general settings");
+    });
+
     it("persists the selected color scheme", async () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
@@ -528,9 +540,11 @@ describe("settings store", () => {
             { defaultMarkup: 40.5 },
             { defaultBoarding: -1 },
             { defaultBoarding: 2.5 },
+            { defaultBoarding: Number.MAX_SAFE_INTEGER + 1 },
             { defaultBoardingMode: "unknown" as BoardingInputMode },
             { defaultDelivery: -1 },
             { defaultDelivery: 1.5 },
+            { defaultDelivery: Number.MAX_SAFE_INTEGER + 1 },
         ];
 
         for (const value of invalidValues) {
@@ -589,5 +603,24 @@ describe("settings store", () => {
 
         await expect(store.initialize()).rejects.toThrow();
         expect(await readFile(settingsPath, "utf8")).toBe("{invalid json");
+    });
+
+    it("rejects unknown keys in an existing settings file", async () => {
+        const invalidSettings = {
+            ...DEFAULT_APP_SETTINGS,
+            interface: {
+                ...DEFAULT_APP_SETTINGS.interface,
+                budgetTable: {
+                    ...DEFAULT_APP_SETTINGS.interface.budgetTable,
+                    unexpected: true,
+                },
+            },
+        };
+        const contents = JSON.stringify(invalidSettings);
+        await writeFile(settingsPath, contents, "utf8");
+        const store = createSettingsStore(settingsPath);
+
+        await expect(store.initialize()).rejects.toThrow("invalid budget table settings");
+        expect(await readFile(settingsPath, "utf8")).toBe(contents);
     });
 });

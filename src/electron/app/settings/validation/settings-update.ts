@@ -1,221 +1,158 @@
 /** valida alterações parciais de configurações recebidas pela api ipc */
-import { defaultItemValueDefaults, defaultItemValueModeOptions } from "../defaults.js";
+import { z } from "zod";
 import {
-    isAppColorScheme,
-    isBoardingInputMode,
-    isQuotationStatus,
-    isRecord,
-    hasOnlyKeys,
-    validateColumns,
-    validateDefaultItemValue,
-    validateSimpleFields,
-    itemReferenceSimpleFields,
-    itemValuesSimpleFields,
+    budgetTableColumnsSchema,
+    itemReferenceFieldsSchema,
+    itemValuesFieldsSchema,
+    nonNegativeIntegerSchema,
 } from "./helpers.js";
 
-/** valida as alterações permitidas para uma seção simples do formulário de item */
-const validateSimpleFormUpdate = <T extends string>(
-    value: unknown,
-    allowedFields: Set<string>,
-    settingName: string,
-    allowItemValueDefaults = false,
-): {
-    defaultSimpleMode?: boolean;
-    simpleModeVisibleFields?: T[];
-    defaultMarkup?: number;
-    defaultBoarding?: number;
-    defaultBoardingMode?: BoardingInputMode;
-    defaultDelivery?: number;
-} => {
-    const allowedSimpleFormKeys = [
-        "defaultSimpleMode",
-        "simpleModeVisibleFields",
-        ...(allowItemValueDefaults ? Object.keys(defaultItemValueDefaults) : []),
-        ...(allowItemValueDefaults ? Object.keys(defaultItemValueModeOptions) : []),
-    ];
-    if (
-        !isRecord(value) ||
-        !hasOnlyKeys(value, allowedSimpleFormKeys)
-    ) {
-        throw new Error(`Invalid settings update: invalid ${settingName} settings.`);
-    }
+/** valida os modos aceitos para a entrada do prazo de embarque */
+const boardingInputModeSchema = z.enum(["calendarDays", "businessDays", "date"], {
+    error: "Invalid settings update: itemValues.defaultBoardingMode is invalid.",
+});
 
-    const update: {
-        defaultSimpleMode?: boolean;
-        simpleModeVisibleFields?: T[];
-        defaultMarkup?: number;
-        defaultBoarding?: number;
-        defaultBoardingMode?: BoardingInputMode;
-        defaultDelivery?: number;
-    } = {};
-    if ("defaultSimpleMode" in value) {
-        if (typeof value.defaultSimpleMode !== "boolean") {
-            throw new Error(
-                `Invalid settings update: ${settingName}.defaultSimpleMode must be a boolean.`,
-            );
-        }
-        update.defaultSimpleMode = value.defaultSimpleMode;
-    }
-    if ("simpleModeVisibleFields" in value) {
-        update.simpleModeVisibleFields = validateSimpleFields(
-            value.simpleModeVisibleFields,
-            allowedFields,
-            `${settingName}.simpleModeVisibleFields`,
-        );
-    }
-    if (allowItemValueDefaults) {
-        for (const key of Object.keys(defaultItemValueDefaults)) {
-            if (!(key in value)) continue;
+/** valida os status de cotação aceitos em uma atualização */
+const quotationStatusSchema = z.union(
+    [z.literal(0), z.literal(1), z.literal(2), z.literal(3)],
+    { error: "Invalid settings update: defaultQuotationStatus is invalid." },
+);
 
-            const numericValue = validateDefaultItemValue(
-                key,
-                value[key],
-                `Invalid settings update: ${settingName}`,
-            );
+/** valida atualizações não vazias das preferências de referência de item */
+const itemReferenceUpdateSchema = z.strictObject(
+    {
+        defaultSimpleMode: z.boolean({
+            error: "Invalid settings update: itemReference.defaultSimpleMode must be a boolean.",
+        }).optional(),
+        simpleModeVisibleFields: itemReferenceFieldsSchema.optional(),
+    },
+    { error: "Invalid settings update: invalid itemReference settings." },
+).refine(
+    (settings) => Object.keys(settings).length > 0,
+    { error: "Invalid settings update: itemReference settings are empty." },
+);
 
-            if (key === "defaultMarkup") update.defaultMarkup = numericValue;
-            if (key === "defaultBoarding") update.defaultBoarding = numericValue;
-            if (key === "defaultDelivery") update.defaultDelivery = numericValue;
-        }
-        if ("defaultBoardingMode" in value) {
-            if (!isBoardingInputMode(value.defaultBoardingMode)) {
-                throw new Error(
-                    `Invalid settings update: ${settingName}.defaultBoardingMode is invalid.`,
-                );
-            }
-            update.defaultBoardingMode = value.defaultBoardingMode;
-        }
-    }
-    if (Object.keys(update).length === 0) {
-        throw new Error(`Invalid settings update: ${settingName} settings are empty.`);
-    }
+/** valida atualizações não vazias dos valores padrão do formulário de item */
+const itemValuesUpdateSchema = z.strictObject(
+    {
+        defaultSimpleMode: z.boolean({
+            error: "Invalid settings update: itemValues.defaultSimpleMode must be a boolean.",
+        }).optional(),
+        simpleModeVisibleFields: itemValuesFieldsSchema.optional(),
+        defaultMarkup: nonNegativeIntegerSchema(
+            "Invalid settings update: itemValues.defaultMarkup is invalid.",
+        ).max(1000, {
+            error: "Invalid settings update: itemValues.defaultMarkup is invalid.",
+        }).optional(),
+        defaultBoarding: nonNegativeIntegerSchema(
+            "Invalid settings update: itemValues.defaultBoarding is invalid.",
+        ).optional(),
+        defaultBoardingMode: boardingInputModeSchema.optional(),
+        defaultDelivery: nonNegativeIntegerSchema(
+            "Invalid settings update: itemValues.defaultDelivery is invalid.",
+        ).optional(),
+    },
+    { error: "Invalid settings update: invalid itemValues settings." },
+).refine(
+    (settings) => Object.keys(settings).length > 0,
+    { error: "Invalid settings update: itemValues settings are empty." },
+);
 
-    return update;
+/** valida atualizações não vazias das preferências da tabela de orçamento */
+const budgetTableUpdateSchema = z.strictObject(
+    {
+        defaultSimpleMode: z.boolean({
+            error: "Invalid settings update: defaultSimpleMode must be a boolean.",
+        }).optional(),
+        defaultTagEditingEnabled: z.boolean({
+            error: "Invalid settings update: defaultTagEditingEnabled must be a boolean.",
+        }).optional(),
+        defaultQuotationStatus: quotationStatusSchema.optional(),
+        simpleModeVisibleColumns: budgetTableColumnsSchema.optional(),
+    },
+    { error: "Invalid settings update: invalid budget table settings." },
+).refine(
+    (settings) => Object.keys(settings).length > 0,
+    { error: "Invalid settings update: budget table settings are empty." },
+);
+
+/** valida atualizações não vazias das preferências do formulário de item */
+const itemFormUpdateSchema = z.strictObject(
+    {
+        itemReference: itemReferenceUpdateSchema.optional(),
+        itemValues: itemValuesUpdateSchema.optional(),
+    },
+    { error: "Invalid settings update: invalid item form settings." },
+).refine(
+    (settings) => Object.keys(settings).length > 0,
+    { error: "Invalid settings update: item form settings are empty." },
+);
+
+/** valida a estrutura completa permitida para atualizações parciais */
+const settingsUpdateSchema = z.strictObject(
+    {
+        general: z.strictObject(
+            {
+                automaticUpdates: z.boolean({
+                    error: "Invalid settings update: invalid general settings.",
+                }),
+            },
+            { error: "Invalid settings update: invalid general settings." },
+        ).optional(),
+        appearance: z.strictObject(
+            {
+                colorScheme: z.enum(["auto", "light", "dark"], {
+                    error: "Invalid settings update: invalid appearance settings.",
+                }),
+            },
+            { error: "Invalid settings update: invalid appearance settings." },
+        ).optional(),
+        interface: z.strictObject(
+            {
+                budgetTable: budgetTableUpdateSchema.optional(),
+                itemForm: itemFormUpdateSchema.optional(),
+            },
+            { error: "Invalid settings update: invalid interface settings." },
+        ).optional(),
+    },
+    { error: "Invalid settings update." },
+).refine(
+    (settings) =>
+        settings.general !== undefined ||
+        settings.appearance !== undefined ||
+        settings.interface?.budgetTable !== undefined ||
+        settings.interface?.itemForm !== undefined,
+    { error: "Invalid settings update: at least one setting is required." },
+);
+
+/** associa caminhos de erro dos schemas às mensagens públicas da validação */
+const strictObjectErrorMessages: Record<string, string> = {
+    "": "Invalid settings update.",
+    general: "Invalid settings update: invalid general settings.",
+    appearance: "Invalid settings update: invalid appearance settings.",
+    interface: "Invalid settings update: invalid interface settings.",
+    "interface.budgetTable": "Invalid settings update: invalid budget table settings.",
+    "interface.itemForm": "Invalid settings update: invalid item form settings.",
+    "interface.itemForm.itemReference":
+        "Invalid settings update: invalid itemReference settings.",
+    "interface.itemForm.itemValues":
+        "Invalid settings update: invalid itemValues settings.",
 };
 
 /** valida e normaliza uma atualização parcial completa das configurações */
 export const validateUpdate = (value: unknown): AppSettingsUpdate => {
-    const allowedBudgetTableKeys = [
-        "defaultSimpleMode",
-        "defaultTagEditingEnabled",
-        "defaultQuotationStatus",
-        "simpleModeVisibleColumns",
-    ];
-    if (
-        !isRecord(value) ||
-        !hasOnlyKeys(value, ["general", "appearance", "interface"])
-    ) {
-        throw new Error("Invalid settings update.");
-    }
-
-    const interfaceUpdate: NonNullable<AppSettingsUpdate["interface"]> = {};
-    let generalUpdate: AppSettingsUpdate["general"];
-    let appearanceUpdate: AppSettingsUpdate["appearance"];
-
-    if ("general" in value) {
-        if (
-            !isRecord(value.general) ||
-            !hasOnlyKeys(value.general, ["automaticUpdates"]) ||
-            typeof value.general.automaticUpdates !== "boolean"
-        ) {
-            throw new Error("Invalid settings update: invalid general settings.");
-        }
-        generalUpdate = { automaticUpdates: value.general.automaticUpdates };
-    }
-
-    if ("appearance" in value) {
-        if (
-            !isRecord(value.appearance) ||
-            !hasOnlyKeys(value.appearance, ["colorScheme"]) ||
-            !isAppColorScheme(value.appearance.colorScheme)
-        ) {
-            throw new Error("Invalid settings update: invalid appearance settings.");
-        }
-        appearanceUpdate = { colorScheme: value.appearance.colorScheme };
-    }
-
-    if ("interface" in value && (
-        !isRecord(value.interface) ||
-        !hasOnlyKeys(value.interface, ["budgetTable", "itemForm"])
-    )) {
-        throw new Error("Invalid settings update: invalid interface settings.");
-    }
-
-    if (isRecord(value.interface) && "budgetTable" in value.interface) {
-        const budgetTable = value.interface.budgetTable;
-        if (
-            !isRecord(budgetTable) ||
-            !hasOnlyKeys(budgetTable, allowedBudgetTableKeys)
-        ) {
-            throw new Error("Invalid settings update: invalid budget table settings.");
-        }
-
-        const update: NonNullable<AppSettingsUpdate["interface"]>["budgetTable"] = {};
-        if ("defaultSimpleMode" in budgetTable) {
-            if (typeof budgetTable.defaultSimpleMode !== "boolean") {
-                throw new Error("Invalid settings update: defaultSimpleMode must be a boolean.");
-            }
-            update.defaultSimpleMode = budgetTable.defaultSimpleMode;
-        }
-        if ("defaultTagEditingEnabled" in budgetTable) {
-            if (typeof budgetTable.defaultTagEditingEnabled !== "boolean") {
-                throw new Error("Invalid settings update: defaultTagEditingEnabled must be a boolean.");
-            }
-            update.defaultTagEditingEnabled = budgetTable.defaultTagEditingEnabled;
-        }
-        if ("defaultQuotationStatus" in budgetTable) {
-            if (!isQuotationStatus(budgetTable.defaultQuotationStatus)) {
-                throw new Error("Invalid settings update: defaultQuotationStatus is invalid.");
-            }
-            update.defaultQuotationStatus = budgetTable.defaultQuotationStatus;
-        }
-        if ("simpleModeVisibleColumns" in budgetTable) {
-            update.simpleModeVisibleColumns = validateColumns(budgetTable.simpleModeVisibleColumns);
-        }
-        if (Object.keys(update).length === 0) {
-            throw new Error("Invalid settings update: budget table settings are empty.");
-        }
-        interfaceUpdate.budgetTable = update;
-    }
-
-    if (isRecord(value.interface) && "itemForm" in value.interface) {
-        const itemForm = value.interface.itemForm;
-        if (
-            !isRecord(itemForm) ||
-            !hasOnlyKeys(itemForm, ["itemReference", "itemValues"])
-        ) {
-            throw new Error("Invalid settings update: invalid item form settings.");
-        }
-
-        const itemFormUpdate: NonNullable<AppSettingsUpdate["interface"]>["itemForm"] = {};
-        if ("itemReference" in itemForm) {
-            itemFormUpdate.itemReference = validateSimpleFormUpdate<ItemReferenceVisibleField>(
-                itemForm.itemReference,
-                itemReferenceSimpleFields,
-                "itemReference",
+    const result = settingsUpdateSchema.safeParse(value);
+    if (!result.success) {
+        const issue = result.error.issues[0];
+        if (issue?.code === "unrecognized_keys") {
+            throw new Error(
+                strictObjectErrorMessages[issue.path.join(".")] ??
+                    "Invalid settings update.",
             );
         }
-        if ("itemValues" in itemForm) {
-            itemFormUpdate.itemValues = validateSimpleFormUpdate<ItemValuesVisibleField>(
-                itemForm.itemValues,
-                itemValuesSimpleFields,
-                "itemValues",
-                true,
-            );
-        }
-        if (Object.keys(itemFormUpdate).length === 0) {
-            throw new Error("Invalid settings update: item form settings are empty.");
-        }
-        interfaceUpdate.itemForm = itemFormUpdate;
+
+        throw new Error(issue?.message ?? "Invalid settings update.");
     }
 
-    if (Object.keys(interfaceUpdate).length === 0 && !generalUpdate && !appearanceUpdate) {
-        throw new Error("Invalid settings update: at least one setting is required.");
-    }
-
-    return {
-        ...(generalUpdate && { general: generalUpdate }),
-        ...(appearanceUpdate && { appearance: appearanceUpdate }),
-        ...(Object.keys(interfaceUpdate).length > 0 && { interface: interfaceUpdate }),
-    };
+    return result.data;
 };

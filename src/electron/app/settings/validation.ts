@@ -1,4 +1,4 @@
-// reexporta validadores de arquivos e de atualizações recebidas pelo processo principal
+/** centraliza a exportação dos validadores de arquivos e atualizações de configurações */
 
 export { validateSettings } from "./validation/settings-file.js";
 

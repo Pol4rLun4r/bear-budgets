@@ -1,231 +1,279 @@
 /** valida arquivos de configurações carregados do disco e aplica migrações históricas */
+import { z } from "zod";
 import {
     DEFAULT_APP_SETTINGS,
     defaultItemValueDefaults,
-    defaultItemValueModeOptions,
     defaultItemValuesSimpleFields,
     defaultItemReferenceSimpleFields,
 } from "../defaults.js";
-import {
-    isAppColorScheme,
-    isQuotationStatus,
-    isRecord,
-    hasOnlyKeys,
-    validateColumns,
-    validateDefaultItemValue,
-    validateSimpleFields,
-    itemReferenceSimpleFields,
-    itemValuesSimpleFields,
-    legacyItemReferenceSimpleFields,
-    legacyItemValuesSimpleFields,
-} from "./helpers.js";
 import { migrateSettings } from "../migrations.js";
+import {
+    budgetTableColumnsSchema,
+    itemReferenceFieldsSchema,
+    itemValuesFieldsSchema,
+    legacyItemReferenceFieldValues,
+    legacyItemValuesFieldValues,
+    nonNegativeIntegerSchema,
+} from "./helpers.js";
 
-/** valida os campos de um formulário e completa valores ausentes com padrões */
-const validateSimpleFormSettings = <
-   T extends string,
-   TDefaults extends {
-       defaultSimpleMode: boolean;
-       simpleModeVisibleFields: T[];
-   },
->(
-   value: unknown,
-   allowedFields: Set<string>,
-   settingName: string,
-   defaults: TDefaults,
-   numericDefaults: Record<string, number> = {},
-   enumDefaults: Record<string, readonly string[]> = {},
-): Omit<TDefaults, "simpleModeVisibleFields"> & {
-   defaultSimpleMode: boolean;
-   simpleModeVisibleFields: T[];
-} => {
-    if (value === undefined) {
-        return { ...defaults, simpleModeVisibleFields: [...defaults.simpleModeVisibleFields] };
-    }
+const fileSchemaError = "Invalid settings file: unsupported or missing version.";
 
-    if (
-        !isRecord(value) ||
-        !hasOnlyKeys(value, [
-            "defaultSimpleMode",
-            "simpleModeVisibleFields",
-            ...Object.keys(numericDefaults),
-            ...Object.keys(enumDefaults),
-        ]) ||
-        typeof value.defaultSimpleMode !== "boolean"
-    ) {
-        throw new Error(`Invalid settings file: invalid ${settingName} settings.`);
-    }
+/** valida as opções aceitas para o modo de entrada do prazo de embarque */
+const boardingInputModeSchema = z.enum(["calendarDays", "businessDays", "date"], {
+    error: "Invalid settings file: itemValues.defaultBoardingMode is invalid.",
+});
 
-    const validatedSettings = {
-        ...defaults,
-        defaultSimpleMode: value.defaultSimpleMode,
-        simpleModeVisibleFields: validateSimpleFields<T>(
-            value.simpleModeVisibleFields,
-            allowedFields,
-            `${settingName}.simpleModeVisibleFields`,
+/** valida os status de cotação que podem ser salvos nas configurações */
+const quotationStatusSchema = z.union(
+    [z.literal(0), z.literal(1), z.literal(2), z.literal(3)],
+    { error: "Invalid settings file: invalid budget table settings." },
+);
+
+/** valida os campos de exibição das configurações de referência de item */
+const itemReferenceSchema = z.strictObject(
+    {
+        defaultSimpleMode: z.boolean(),
+        simpleModeVisibleFields: itemReferenceFieldsSchema,
+    },
+    { error: "Invalid settings file: invalid itemReference settings." },
+);
+
+/** valida os campos de exibição e valores padrão do formulário de item */
+const itemValuesSchema = z.strictObject(
+    {
+        defaultSimpleMode: z.boolean(),
+        simpleModeVisibleFields: itemValuesFieldsSchema,
+        defaultMarkup: nonNegativeIntegerSchema(
+            "Invalid settings file: itemValues.defaultMarkup is invalid.",
+        ).max(1000, {
+            error: "Invalid settings file: itemValues.defaultMarkup is invalid.",
+        }).optional(),
+        defaultBoarding: nonNegativeIntegerSchema(
+            "Invalid settings file: itemValues.defaultBoarding is invalid.",
+        ).optional(),
+        defaultBoardingMode: boardingInputModeSchema.optional(),
+        defaultDelivery: nonNegativeIntegerSchema(
+            "Invalid settings file: itemValues.defaultDelivery is invalid.",
+        ).optional(),
+    },
+    { error: "Invalid settings file: invalid itemValues settings." },
+);
+
+/** valida a estrutura e as versões históricas conhecidas do arquivo */
+const settingsFileSchema = z.strictObject(
+    {
+        version: z.number({
+            error: fileSchemaError,
+        }).int({
+            error: fileSchemaError,
+        }).refine((version) => version >= 1 && version <= 9, {
+            error: fileSchemaError,
+        }),
+        general: z.strictObject(
+            {
+                automaticUpdates: z.boolean({
+                    error: "Invalid settings file: invalid general settings.",
+                }),
+            },
+            { error: "Invalid settings file: invalid general settings." },
+        ).optional(),
+        appearance: z.strictObject(
+            {
+                colorScheme: z.enum(["auto", "light", "dark"], {
+                    error: "Invalid settings file: invalid appearance settings.",
+                }),
+            },
+            { error: "Invalid settings file: invalid appearance settings." },
+        ).optional(),
+        interface: z.strictObject(
+            {
+                budgetTable: z.strictObject(
+                    {
+                        defaultSimpleMode: z.boolean(),
+                        defaultTagEditingEnabled: z.boolean().optional(),
+                        defaultQuotationStatus: quotationStatusSchema.optional(),
+                        simpleModeVisibleColumns: budgetTableColumnsSchema,
+                    },
+                    { error: "Invalid settings file: invalid budget table settings." },
+                ),
+                itemForm: z.strictObject(
+                    {
+                        itemReference: itemReferenceSchema.optional(),
+                        itemValues: itemValuesSchema.optional(),
+                    },
+                    { error: "Invalid settings file: invalid item form settings." },
+                ).optional(),
+            },
+            { error: "Invalid settings file: invalid interface settings." },
         ),
-    };
-    for (const key of Object.keys(numericDefaults)) {
-        const numericValue = validateDefaultItemValue(
-            key,
-            value[key],
-            `Invalid settings file: ${settingName}`,
-        );
-        Object.assign(validatedSettings, { [key]: numericValue });
-    }
-    for (const [key, allowedValues] of Object.entries(enumDefaults)) {
-        if (!(key in value)) continue;
-        const selectedValue = value[key];
-        if (
-            typeof selectedValue !== "string" ||
-            !allowedValues.some((allowedValue) => allowedValue === selectedValue)
-        ) {
-            throw new Error(`Invalid settings file: ${settingName}.${key} is invalid.`);
-        }
-        Object.assign(validatedSettings, { [key]: selectedValue });
+    },
+    { error: fileSchemaError },
+).superRefine((settings, context) => {
+    // exige campos conforme a versão do formato em que cada configuração foi introduzida
+    const { version, general, appearance, interface: interfaceSettings } = settings;
+    const budgetTable = interfaceSettings.budgetTable;
+    const itemValues = interfaceSettings.itemForm?.itemValues;
+    const itemReference = interfaceSettings.itemForm?.itemReference;
+
+    if (version < 5 && general !== undefined) {
+        context.addIssue({
+            code: "custom",
+            path: ["general"],
+            message: "Invalid settings file: invalid general settings.",
+        });
+    } else if (version >= 5 && general === undefined) {
+        context.addIssue({
+            code: "custom",
+            path: ["general"],
+            message: "Invalid settings file: invalid general settings.",
+        });
     }
 
-    return validatedSettings;
-};
+    if ((version < 9 && appearance !== undefined) || (version >= 9 && appearance === undefined)) {
+        context.addIssue({
+            code: "custom",
+            path: ["appearance"],
+            message: "Invalid settings file: invalid appearance settings.",
+        });
+    }
+
+    if (version >= 4 && budgetTable.defaultTagEditingEnabled === undefined) {
+        context.addIssue({
+            code: "custom",
+            path: ["interface", "budgetTable"],
+            message: "Invalid settings file: invalid budget table settings.",
+        });
+    }
+
+    if (version >= 7 && budgetTable.defaultQuotationStatus === undefined) {
+        context.addIssue({
+            code: "custom",
+            path: ["interface", "budgetTable"],
+            message: "Invalid settings file: invalid budget table settings.",
+        });
+    }
+
+    if (version < 7 && budgetTable.defaultQuotationStatus !== undefined) {
+        context.addIssue({
+            code: "custom",
+            path: ["interface", "budgetTable"],
+            message: "Invalid settings file: invalid budget table settings.",
+        });
+    }
+
+    if (version === 1 && itemReference) {
+        for (const field of itemReference.simpleModeVisibleFields) {
+            if (!legacyItemReferenceFieldValues.some((legacyField) => legacyField === field)) {
+                context.addIssue({
+                    code: "custom",
+                    path: ["interface", "itemForm", "itemReference", "simpleModeVisibleFields"],
+                    message: "Invalid settings: itemReference.simpleModeVisibleFields contains an unsupported field.",
+                });
+                break;
+            }
+        }
+    }
+
+    if (version === 1 && itemValues) {
+        for (const field of itemValues.simpleModeVisibleFields) {
+            if (!legacyItemValuesFieldValues.some((legacyField) => legacyField === field)) {
+                context.addIssue({
+                    code: "custom",
+                    path: ["interface", "itemForm", "itemValues", "simpleModeVisibleFields"],
+                    message: "Invalid settings: itemValues.simpleModeVisibleFields contains an unsupported field.",
+                });
+                break;
+            }
+        }
+    }
+
+    if (version < 3 && itemValues) {
+        if (
+            itemValues.defaultMarkup !== undefined ||
+            itemValues.defaultBoarding !== undefined ||
+            itemValues.defaultDelivery !== undefined
+        ) {
+            context.addIssue({
+                code: "custom",
+                path: ["interface", "itemForm", "itemValues"],
+                message: "Invalid settings file: invalid itemValues settings.",
+            });
+        }
+    }
+
+    if (version >= 3 && itemValues) {
+        if (
+            itemValues.defaultMarkup === undefined ||
+            itemValues.defaultBoarding === undefined ||
+            itemValues.defaultDelivery === undefined
+        ) {
+            context.addIssue({
+                code: "custom",
+                path: ["interface", "itemForm", "itemValues"],
+                message: "Invalid settings file: invalid itemValues settings.",
+            });
+        }
+    }
+});
 
 /** valida e normaliza um arquivo de configurações de qualquer versão suportada */
 export const validateSettings = (value: unknown): AppSettings => {
-    if (
-        !isRecord(value) ||
-        typeof value.version !== "number" ||
-        !hasOnlyKeys(value, value.version >= 5 && value.version <= 9
-            ? ["version", "general", "interface", ...(value.version >= 9 ? ["appearance"] : [])]
-            : ["version", "interface"]) ||
-        ![1, 2, 3, 4, 5, 6, 7, 8, 9].includes(value.version)
-    ) {
-        throw new Error("Invalid settings file: unsupported or missing version.");
-    }
-    const isLegacyVersion = value.version === 1;
-    const hasItemValueDefaults = value.version >= 3;
-    const hasTagVisibilityDefault = value.version >= 4;
-    const generalSettings = value.version >= 5 ? value.general : undefined;
-    if (
-        value.version >= 5 &&
-        (!isRecord(generalSettings) ||
-            !hasOnlyKeys(generalSettings, ["automaticUpdates"]) ||
-            typeof generalSettings.automaticUpdates !== "boolean")
-    ) {
-        throw new Error("Invalid settings file: invalid general settings.");
+    const result = settingsFileSchema.safeParse(value);
+    if (!result.success) {
+        throw new Error(result.error.issues[0]?.message ?? fileSchemaError);
     }
 
-    const appearanceSettings = value.version >= 9 ? value.appearance : undefined;
-    if (
-        value.version >= 9 &&
-        (!isRecord(appearanceSettings) ||
-            !hasOnlyKeys(appearanceSettings, ["colorScheme"]) ||
-            !isAppColorScheme(appearanceSettings.colorScheme))
-    ) {
-        throw new Error("Invalid settings file: invalid appearance settings.");
-    }
-
-    const interfaceSettings = value.interface;
-    if (
-        !isRecord(interfaceSettings) ||
-        !hasOnlyKeys(interfaceSettings, ["budgetTable", "itemForm"])
-    ) {
-        throw new Error("Invalid settings file: invalid interface settings.");
-    }
-
+    const { version, general, appearance, interface: interfaceSettings } = result.data;
     const budgetTable = interfaceSettings.budgetTable;
-    if (
-        !isRecord(budgetTable) ||
-        !hasOnlyKeys(budgetTable, [
-            "defaultSimpleMode",
-            "defaultTagEditingEnabled",
-            ...(value.version >= 7 ? ["defaultQuotationStatus"] : []),
-            "simpleModeVisibleColumns",
-        ]) ||
-        typeof budgetTable.defaultSimpleMode !== "boolean" ||
-        ("defaultTagEditingEnabled" in budgetTable &&
-            typeof budgetTable.defaultTagEditingEnabled !== "boolean") ||
-        (hasTagVisibilityDefault && typeof budgetTable.defaultTagEditingEnabled !== "boolean") ||
-        (value.version >= 7 && !isQuotationStatus(budgetTable.defaultQuotationStatus))
-    ) {
-        throw new Error("Invalid settings file: invalid budget table settings.");
-    }
+    const itemReference = interfaceSettings.itemForm?.itemReference;
+    const itemValues = interfaceSettings.itemForm?.itemValues;
 
-    const itemForm = interfaceSettings.itemForm;
-    if (
-        itemForm !== undefined &&
-        (!isRecord(itemForm) || !hasOnlyKeys(itemForm, ["itemReference", "itemValues"]))
-    ) {
-        throw new Error("Invalid settings file: invalid item form settings.");
-    }
-
+    // completa campos introduzidos em versões posteriores e padroniza a versão atual
     const validatedSettings: AppSettings = {
         version: 9,
         general: {
-            automaticUpdates: isRecord(generalSettings) &&
-                typeof generalSettings.automaticUpdates === "boolean"
-                ? generalSettings.automaticUpdates
-                : DEFAULT_APP_SETTINGS.general.automaticUpdates,
+            automaticUpdates: general?.automaticUpdates ??
+                DEFAULT_APP_SETTINGS.general.automaticUpdates,
         },
         appearance: {
-            colorScheme: isRecord(appearanceSettings) &&
-                isAppColorScheme(appearanceSettings.colorScheme)
-                ? appearanceSettings.colorScheme
-                : DEFAULT_APP_SETTINGS.appearance.colorScheme,
+            colorScheme: appearance?.colorScheme ??
+                DEFAULT_APP_SETTINGS.appearance.colorScheme,
         },
         interface: {
             budgetTable: {
                 defaultSimpleMode: budgetTable.defaultSimpleMode,
-                defaultTagEditingEnabled: typeof budgetTable.defaultTagEditingEnabled === "boolean"
-                    ? budgetTable.defaultTagEditingEnabled
-                    : DEFAULT_APP_SETTINGS.interface.budgetTable.defaultTagEditingEnabled,
-                defaultQuotationStatus: isQuotationStatus(budgetTable.defaultQuotationStatus)
-                    ? budgetTable.defaultQuotationStatus
-                    : DEFAULT_APP_SETTINGS.interface.budgetTable.defaultQuotationStatus,
-                simpleModeVisibleColumns: validateColumns(budgetTable.simpleModeVisibleColumns),
+                defaultTagEditingEnabled: budgetTable.defaultTagEditingEnabled ??
+                    DEFAULT_APP_SETTINGS.interface.budgetTable.defaultTagEditingEnabled,
+                defaultQuotationStatus: budgetTable.defaultQuotationStatus ??
+                    DEFAULT_APP_SETTINGS.interface.budgetTable.defaultQuotationStatus,
+                simpleModeVisibleColumns: budgetTable.simpleModeVisibleColumns,
             },
-            itemForm: isLegacyVersion && itemForm === undefined
-                ? {
-                    itemReference: {
-                        ...DEFAULT_APP_SETTINGS.interface.itemForm.itemReference,
-                        simpleModeVisibleFields: [...defaultItemReferenceSimpleFields],
-                    },
-                    itemValues: {
-                        ...DEFAULT_APP_SETTINGS.interface.itemForm.itemValues,
-                        simpleModeVisibleFields: [...defaultItemValuesSimpleFields],
-                    },
-                }
-                : {
-                    itemReference: validateSimpleFormSettings<
-                        ItemReferenceVisibleField,
-                        typeof DEFAULT_APP_SETTINGS.interface.itemForm.itemReference
-                    >(
-                        isRecord(itemForm) ? itemForm.itemReference : undefined,
-                        isLegacyVersion ? legacyItemReferenceSimpleFields : itemReferenceSimpleFields,
-                        "itemReference",
-                        isLegacyVersion
-                            ? { defaultSimpleMode: false, simpleModeVisibleFields: [] }
-                            : DEFAULT_APP_SETTINGS.interface.itemForm.itemReference,
-                    ),
-                    itemValues: validateSimpleFormSettings<
-                        ItemValuesVisibleField,
-                        typeof DEFAULT_APP_SETTINGS.interface.itemForm.itemValues
-                    >(
-                        isRecord(itemForm) ? itemForm.itemValues : undefined,
-                        isLegacyVersion ? legacyItemValuesSimpleFields : itemValuesSimpleFields,
-                        "itemValues",
-                        isLegacyVersion
-                            ? {
-                                defaultSimpleMode: false,
-                                simpleModeVisibleFields: [],
-                                ...defaultItemValueDefaults,
-                                defaultBoardingMode: "calendarDays",
-                            }
-                            : DEFAULT_APP_SETTINGS.interface.itemForm.itemValues,
-                        hasItemValueDefaults ? defaultItemValueDefaults : {},
-                        defaultItemValueModeOptions,
-                    ),
+            itemForm: {
+                itemReference: {
+                    defaultSimpleMode: itemReference?.defaultSimpleMode ??
+                        DEFAULT_APP_SETTINGS.interface.itemForm.itemReference.defaultSimpleMode,
+                    simpleModeVisibleFields: itemReference
+                        ? [...itemReference.simpleModeVisibleFields]
+                        : [...defaultItemReferenceSimpleFields],
+                },
+                itemValues: {
+                    defaultSimpleMode: itemValues?.defaultSimpleMode ??
+                        DEFAULT_APP_SETTINGS.interface.itemForm.itemValues.defaultSimpleMode,
+                    simpleModeVisibleFields: itemValues
+                        ? [...itemValues.simpleModeVisibleFields]
+                        : [...defaultItemValuesSimpleFields],
+                    defaultMarkup: itemValues?.defaultMarkup ??
+                        defaultItemValueDefaults.defaultMarkup,
+                    defaultBoarding: itemValues?.defaultBoarding ??
+                        defaultItemValueDefaults.defaultBoarding,
+                    defaultBoardingMode: itemValues?.defaultBoardingMode ??
+                        DEFAULT_APP_SETTINGS.interface.itemForm.itemValues.defaultBoardingMode,
+                    defaultDelivery: itemValues?.defaultDelivery ??
+                        defaultItemValueDefaults.defaultDelivery,
                 },
             },
+        },
     };
 
-    return migrateSettings(validatedSettings, value.version);
+    return migrateSettings(validatedSettings, version);
 };

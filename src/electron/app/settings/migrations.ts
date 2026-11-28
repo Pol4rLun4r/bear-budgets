@@ -1,10 +1,11 @@
-/** converte as configurações de versões antigas para o formato atual */
+/** migra configurações antigas para a estrutura atual sem perder preferências existentes */
 import { DEFAULT_APP_SETTINGS } from "./defaults.js";
 
 /** aplica as mudanças de compatibilidade necessárias conforme a versão de origem */
 export const migrateSettings = (settings: AppSettings, version: number): AppSettings => {
     if (version >= 8) return settings;
 
+    // a versão 8 passou a incluir desconto entre os campos visíveis de valores do item
     const withDiscount = {
         ...settings,
         interface: {
