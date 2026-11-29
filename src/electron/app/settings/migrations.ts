@@ -3,10 +3,9 @@ import { DEFAULT_APP_SETTINGS } from "./defaults.js";
 
 /** aplica as mudanças de compatibilidade necessárias conforme a versão de origem */
 export const migrateSettings = (settings: AppSettings, version: number): AppSettings => {
-    if (version >= 8) return settings;
+    if (version >= 13) return settings;
 
-    // a versão 8 passou a incluir desconto entre os campos visíveis de valores do item
-    const withDiscount = {
+    const withCustomerShipping = {
         ...settings,
         interface: {
             ...settings.interface,
@@ -17,6 +16,28 @@ export const migrateSettings = (settings: AppSettings, version: number): AppSett
                     simpleModeVisibleFields: [
                         ...new Set([
                             ...settings.interface.itemForm.itemValues.simpleModeVisibleFields,
+                            "customerShipping" as const,
+                        ]),
+                    ],
+                },
+            },
+        },
+    };
+
+    if (version >= 8) return withCustomerShipping;
+
+    // a versão 8 passou a incluir desconto entre os campos visíveis de valores do item
+    const withDiscount = {
+        ...withCustomerShipping,
+        interface: {
+            ...withCustomerShipping.interface,
+            itemForm: {
+                ...withCustomerShipping.interface.itemForm,
+                itemValues: {
+                    ...withCustomerShipping.interface.itemForm.itemValues,
+                    simpleModeVisibleFields: [
+                        ...new Set([
+                            ...withCustomerShipping.interface.itemForm.itemValues.simpleModeVisibleFields,
                             "discount" as const,
                         ]),
                     ],

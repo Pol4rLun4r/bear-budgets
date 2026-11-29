@@ -138,6 +138,8 @@ export const HomePage = ({ releases, onOpenRelease, onOpenArchive }: HomePagePro
                     src={budgetPreview}
                     alt="Prévia de um orçamento do Bear Budgets com desconto aplicado"
                     className="image-preview"
+                    w="auto"
+                    fit="contain"
                 />
             </Modal>
         </>

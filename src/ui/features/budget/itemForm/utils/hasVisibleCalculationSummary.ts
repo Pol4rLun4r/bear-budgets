@@ -16,6 +16,7 @@ const calculationDetailFields: ItemValuesVisibleField[] = [
     "markupValue",
     "extraValue",
     "purchaseShipping",
+    "customerShipping",
     "discount",
 ];
 
@@ -30,6 +31,7 @@ const hasVisibleCalculationSummary = (
 
     return (
         calculationSummaryFields.some((field) => visible.has(field)) ||
+        visible.has("customerShipping") ||
         (visible.has("boarding") && visible.has("delivery"))
     );
 };

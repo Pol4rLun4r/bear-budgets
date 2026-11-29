@@ -112,6 +112,7 @@ const validateAddedItems = ({
                 unit_price: itemValues.unit_price,
                 markup: itemValues.markup,
                 purchase_shipping: itemValues.purchase_shipping,
+                customer_shipping: itemValues.customer_shipping,
                 ipi: itemValues.ipi,
                 st: itemValues.st,
                 extra_value: itemValues.extra_value,

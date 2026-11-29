@@ -64,6 +64,7 @@ export const createCalculations = ({
         markupValue,
         totalAfterMarkup,
         totalExtrasAndShipping,
+        customerShipping,
         discountValue,
         totalBeforeDiscount,
         totalWithAll,
@@ -132,7 +133,7 @@ export const createCalculations = ({
         },
         {
             label: "Total com margem",
-            explanation: "Total com impostos e margem. Ainda não inclui valores extras, frete de compra nem o desconto.",
+            explanation: "Total com impostos e margem. Ainda não inclui valores extras, fretes nem o desconto.",
             value: formatCurrency(totalAfterMarkup),
             copyValue: totalAfterMarkup,
             icon: IconTrendingUp,
@@ -141,23 +142,25 @@ export const createCalculations = ({
             primary: true,
             visible: isVisible("markupValue"),
         },
-        ...((hasExtraValue || hasPurchaseShipping)
+        ...((hasExtraValue || hasPurchaseShipping || customerShipping > 0)
             ? [{
-                label: "Valores extras + frete",
-                explanation: "Soma do valor extra e do frete de compra, adicionados após a margem.",
-                value: `+ ${formatCurrency(totalExtrasAndShipping)}`,
-                copyValue: totalExtrasAndShipping,
+                label: "Valor extra + Fretes",
+                explanation: "Soma do valor extra, do frete de compra e do frete de envio cobrado do cliente, adicionados após a margem.",
+                value: `+ ${formatCurrency(totalExtrasAndShipping + customerShipping)}`,
+                copyValue: totalExtrasAndShipping + customerShipping,
                 icon: IconTruckDelivery,
                 primary: false,
-                visible: isVisible("extraValue") || isVisible("purchaseShipping"),
+                visible: isVisible("extraValue")
+                    || isVisible("purchaseShipping")
+                    || isVisible("customerShipping"),
             }]
             : []),
         ...(hasDiscount
             ? [{
                 label: "Desconto",
                 explanation: itemValues.discount_type === "percentage"
-                    ? "Percentual aplicado sobre o total com impostos, margem, valores extras e frete. O desconto não ultrapassa esse total."
-                    : "Valor em reais subtraído do total com impostos, margem, valores extras e frete, sem permitir um total negativo.",
+                    ? "Percentual aplicado sobre o total com impostos, margem, valores extras e fretes. O desconto não ultrapassa esse total."
+                    : "Valor em reais subtraído do total com impostos, margem, valores extras e fretes, sem permitir um total negativo.",
                 value: `− ${formatCurrency(discountValue)}`,
                 copyValue: discountValue,
                 icon: IconTag,
@@ -169,7 +172,7 @@ export const createCalculations = ({
             : []),
         {
             label: "Total sem desconto",
-            explanation: "Total completo do cálculo, com impostos, margem, valores extras e frete de compra, antes de aplicar o desconto.",
+            explanation: "Total completo do cálculo, com impostos, margem, valores extras e fretes, antes de aplicar o desconto.",
             value: formatCurrency(totalBeforeDiscount),
             copyValue: totalBeforeDiscount,
             icon: IconCoins,
@@ -178,7 +181,7 @@ export const createCalculations = ({
         },
         {
             label: "Total completo",
-            explanation: "Total com impostos, margem, valores extras e frete de compra, menos o desconto aplicado.",
+            explanation: "Total com impostos, margem, valores extras e fretes, menos o desconto aplicado.",
             value: formatCurrency(totalWithAll),
             copyValue: totalWithAll,
             icon: IconCoins,

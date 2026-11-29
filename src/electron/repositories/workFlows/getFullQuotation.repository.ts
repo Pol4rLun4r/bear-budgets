@@ -72,6 +72,7 @@ const getQuotationFullRepository = (db: Database) =>
                 unit_price,
                 markup,
                 purchase_shipping,
+                customer_shipping,
                 ipi,
                 st,
                 extra_value,

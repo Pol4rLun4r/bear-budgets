@@ -743,11 +743,14 @@ a {
 }
 
 .image-preview {
+    width: auto;
+    max-width: 100%;
     max-height: calc(100vh - 150px);
 }
 
 .image-preview img {
     width: auto;
+    height: auto;
     max-width: 100%;
     max-height: calc(100vh - 150px);
     object-fit: contain;

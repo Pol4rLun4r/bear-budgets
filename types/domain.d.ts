@@ -13,8 +13,8 @@ type Quotation = {
     updated_at?: string;
 };
 
-/** status da cotação: 0 = rascunho, 1 = enviado, 2 = revisar, 3 = declinado */
-type QuotationStatus = 0 | 1 | 2 | 3;
+/** status da cotação: 0 = neutro, 1 = verde, 2 = amarelo, 3 = vermelho, 4 = azul, 5 = violeta */
+type QuotationStatus = 0 | 1 | 2 | 3 | 4 | 5;
 
 /** dados de um item preparados para inclusão em uma cotação. */
 type QuotationItemToAdd = {
@@ -87,6 +87,7 @@ type ItemValues = {
     unit_price?: number;
     markup?: string;
     purchase_shipping?: number;
+    customer_shipping?: number;
     ipi?: number;
     st?: number;
     extra_value?: number;

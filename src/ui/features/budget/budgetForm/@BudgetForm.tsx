@@ -9,7 +9,7 @@ import { BudgetFormScope } from "./store/@rootReducer";
 import { useAppDispatch, useAppSelector } from "@/app/reduxHooks";
 import { setMode } from "./store/itemTableSwitch.slice";
 import { setTagEditingEnabled } from "./store/itemTable.slice";
-import { setStatus } from "./store/quotationInfo.slice";
+import { initializeStatus } from "./store/quotationInfo.slice";
 
 // styles
 import classes from './budgetForm.module.css'
@@ -27,7 +27,6 @@ const BudgetForm = ({ scope, close }: { close?: () => void, scope: BudgetFormSco
   );
   const settingsLoadStatus = useAppSelector((state) => state.settings.loadStatus);
   const initializedTagScope = useRef<BudgetFormScope | null>(null);
-  const initializedStatusScope = useRef<BudgetFormScope | null>(null);
   const [initialSimpleMode] = useState(defaultSimpleMode);
 
   useEffect(() => {
@@ -44,14 +43,11 @@ const BudgetForm = ({ scope, close }: { close?: () => void, scope: BudgetFormSco
 
   useEffect(() => {
     if (scope !== "budget_form_create") {
-      initializedStatusScope.current = null;
       return;
     }
     if (settingsLoadStatus === "idle" || settingsLoadStatus === "loading") return;
-    if (initializedStatusScope.current === scope) return;
 
-    dispatch(setStatus({ scope, data: defaultQuotationStatus }));
-    initializedStatusScope.current = scope;
+    dispatch(initializeStatus({ scope, data: defaultQuotationStatus }));
   }, [dispatch, scope, defaultQuotationStatus, settingsLoadStatus]);
 
   return (

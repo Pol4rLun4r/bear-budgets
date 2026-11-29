@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="360" viewBox="0 0 920 360" fill="none">
+  <rect width="920" height="360" rx="24" fill="#1A1B1E"/>
+  <text x="48" y="58" fill="#C1C2C5" font-family="Arial, sans-serif" font-size="18" font-weight="600">STATUS DO ORÇAMENTO</text>
+  <g font-family="Arial, sans-serif" font-size="18" font-weight="600">
+    <rect x="48" y="88" width="260" height="72" rx="14" fill="#25262B" stroke="#373A40"/>
+    <circle cx="80" cy="124" r="9" fill="#909296"/>
+    <text x="102" y="131" fill="#E9ECEF">Neutro</text>
+
+    <rect x="330" y="88" width="260" height="72" rx="14" fill="#25262B" stroke="#373A40"/>
+    <circle cx="362" cy="124" r="9" fill="#51CF66"/>
+    <text x="384" y="131" fill="#E9ECEF">Verde</text>
+
+    <rect x="612" y="88" width="260" height="72" rx="14" fill="#25262B" stroke="#373A40"/>
+    <circle cx="644" cy="124" r="9" fill="#FCC419"/>
+    <text x="666" y="131" fill="#E9ECEF">Amarelo</text>
+
+    <rect x="48" y="184" width="260" height="72" rx="14" fill="#25262B" stroke="#373A40"/>
+    <circle cx="80" cy="220" r="9" fill="#FF6B6B"/>
+    <text x="102" y="227" fill="#E9ECEF">Vermelho</text>
+
+    <rect x="330" y="184" width="260" height="72" rx="14" fill="#25262B" stroke="#373A40"/>
+    <circle cx="362" cy="220" r="9" fill="#339AF0"/>
+    <text x="384" y="227" fill="#E9ECEF">Azul</text>
+
+    <rect x="612" y="184" width="260" height="72" rx="14" fill="#25262B" stroke="#373A40"/>
+    <circle cx="644" cy="220" r="9" fill="#9775FA"/>
+    <text x="666" y="227" fill="#E9ECEF">Violeta</text>
+  </g>
+  <text x="48" y="310" fill="#909296" font-family="Arial, sans-serif" font-size="15">Escolha uma cor para identificar o status de cada orçamento.</text>
+</svg>

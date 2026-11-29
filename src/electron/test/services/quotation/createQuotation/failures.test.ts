@@ -90,7 +90,7 @@ describe("Falhas ao criar cotação", () => {
                 }],
                 quotation: { amount: 1, total_value: 2, status: 0 },
             };
-            Object.assign(payload.quotation, { status: 4 });
+            Object.assign(payload.quotation, { status: 6 });
 
             const result = services.quotation.create(payload);
 

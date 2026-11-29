@@ -50,6 +50,7 @@ const ItemValues = ({
         "ipi",
         "st",
         "purchaseShipping",
+        "customerShipping",
     ];
 
     const deliveryFields: ItemValuesVisibleField[] = [
@@ -58,8 +59,7 @@ const ItemValues = ({
     ];
 
     const hasOptionalInputFields = optionalInputFields.some(isVisible);
-    const hasDeliveryFields =
-        deliveryFields.some(isVisible) || isVisible("purchaseShipping");
+    const hasDeliveryFields = deliveryFields.some(isVisible);
     const hasAdditionalFields =
         isVisible("extraValue") || isVisible("discount");
 
@@ -100,6 +100,7 @@ const ItemValues = ({
                             {isVisible("ipi") && <IPI scope={scope} />}
                             {isVisible("st") && <ST scope={scope} />}
                             {isVisible("purchaseShipping") && <PurchaseShipping scope={scope} />}
+                            {isVisible("customerShipping") && <ShippingFee scope={scope} />}
                         </Group>
                     </>
                 )}
@@ -109,7 +110,6 @@ const ItemValues = ({
                         <Group justify="center" align="flex-end">
                             {isVisible("boarding") && <Boarding scope={scope} />}
                             {isVisible("delivery") && <Delivery scope={scope} />}
-                            {isVisible("purchaseShipping") && <ShippingFee />}
                         </Group>
                     </>
                 )}

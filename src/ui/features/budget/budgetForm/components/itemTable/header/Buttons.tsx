@@ -1,7 +1,8 @@
 // mantine
-import { Button, Group, Menu, Tooltip, Modal, Select, Stack, Text, ThemeIcon } from "@mantine/core"
+import { Button, Group, Menu, Modal, NumberInput, Paper, Select, SimpleGrid, Stack, Switch, Text, ThemeIcon, Tooltip } from "@mantine/core"
 import { useDisclosure } from '@mantine/hooks';
 import { useMemo, useState } from "react";
+import dayjs from "dayjs";
 
 // redux
 import { BudgetFormScope } from "../../../store/@rootReducer";
@@ -11,10 +12,12 @@ import ItemFormModal from "@/features/budget/itemForm/@ItemFormModal";
 import CurrencyInput from "@/shared/inputs/CurrencyInput";
 import SwitchMode from "./SwitchMode";
 import DiscountTypeToggle from "@/features/budget/itemForm/components/ItemValues/inputs/DiscountTypeToggle";
+import BoardingInput from "@/features/budget/itemForm/components/ItemValues/inputs/Boarding/BoardingInput";
 
 // icons
 import {
     IconChevronDown,
+    IconCalendar,
     IconCircleFilled,
     IconCurrencyReal,
     IconPlus,
@@ -27,17 +30,21 @@ import {
 } from "@tabler/icons-react"
 import { useAppDispatch, useAppSelector } from "@/app/reduxHooks";
 import {
-    dilutePurchaseShipping,
+    diluteItemShipping,
     applyItemDiscount,
     getItemFreightDistributionBase,
     matchesItemTagTarget,
     replaceItemMarkup,
     resetItemTags,
     resetTable,
+    updateItemDeliveryEstimate,
     type ItemTagTarget,
+    type ItemShippingField,
 } from "../../../store/itemTable.slice";
 import { applyDefaultItemValues } from "@/features/budget/itemForm/store/itemForm.slice";
 import { getMarkupOptions, isValidMarkupOptionValue } from "@/utils/markupList";
+import { calendarDaysToBusinessDays } from "@/utils/boardingUtils";
+import { getDeliveryTime } from "@/utils/deliveryTime";
 import useCustomMargins from "@/hooks/useCustomMargins";
 
 const isItemTagTarget = (
@@ -58,6 +65,14 @@ const itemTagTargetColors: Record<ItemTagTarget, string> = {
     red: "red",
 };
 
+const isItemShippingField = (value: string | null): value is ItemShippingField =>
+    value === "purchase_shipping" || value === "customer_shipping";
+
+const itemShippingFieldLabels: Record<ItemShippingField, string> = {
+    purchase_shipping: "frete de compra",
+    customer_shipping: "frete de envio cobrado do cliente",
+};
+
 const brl = new Intl.NumberFormat("pt-BR", {
     style: "currency",
     currency: "BRL",
@@ -75,7 +90,9 @@ const Buttons = ({ scope, tagEditingEnabled, onTagEditingChange }: ButtonsProps)
     const [freightOpened, { open: freightOpen, close: freightClose }] = useDisclosure(false);
     const [markupOpened, { open: markupOpen, close: markupClose }] = useDisclosure(false);
     const [discountOpened, { open: discountOpen, close: discountClose }] = useDisclosure(false);
+    const [deliveryEstimateOpened, { open: deliveryEstimateOpen, close: deliveryEstimateClose }] = useDisclosure(false);
     const [freightAmount, setFreightAmount] = useState<number>();
+    const [freightField, setFreightField] = useState<ItemShippingField>("purchase_shipping");
     const [freightTarget, setFreightTarget] = useState<ItemTagTarget>("all");
     const [markupTarget, setMarkupTarget] = useState<ItemTagTarget>("all");
     const [discountTarget, setDiscountTarget] = useState<ItemTagTarget>("all");
@@ -83,6 +100,11 @@ const Buttons = ({ scope, tagEditingEnabled, onTagEditingChange }: ButtonsProps)
     const [markupSearch, setMarkupSearch] = useState("");
     const [discountAmount, setDiscountAmount] = useState<number>();
     const [discountType, setDiscountType] = useState<ItemDiscountType>("fixed");
+    const [deliveryEstimateTarget, setDeliveryEstimateTarget] = useState<ItemTagTarget>("all");
+    const [boardingEnabled, setBoardingEnabled] = useState(false);
+    const [deliveryEnabled, setDeliveryEnabled] = useState(false);
+    const [boarding, setBoarding] = useState(0);
+    const [delivery, setDelivery] = useState<number | string>(0);
     const dispatch = useAppDispatch();
     const customMargins = useCustomMargins(markupOpened);
     const selectedMarkupValue = newMarkup?.split(".")[0];
@@ -93,6 +115,10 @@ const Buttons = ({ scope, tagEditingEnabled, onTagEditingChange }: ButtonsProps)
     const items = useAppSelector((state) => state.budgetForm.itemTable[scope]);
     const defaultItemValues = useAppSelector(
         (state) => state.settings.value?.interface.itemForm.itemValues,
+    );
+    const defaultBoardingMode = useAppSelector(
+        (state) => state.settings.value?.interface.itemForm.itemValues.defaultBoardingMode
+            ?? "calendarDays",
     );
     const selectedItemCount = items.filter((item) =>
         matchesItemTagTarget(item, freightTarget),
@@ -106,6 +132,19 @@ const Buttons = ({ scope, tagEditingEnabled, onTagEditingChange }: ButtonsProps)
     const selectedDiscountItemCount = items.filter((item) =>
         matchesItemTagTarget(item, discountTarget),
     ).length;
+    const selectedDeliveryEstimateItemCount = items.filter((item) =>
+        matchesItemTagTarget(item, deliveryEstimateTarget),
+    ).length;
+    const previewBaseDate = new Date();
+    const { totalCalendarDays, deliveryDate } = getDeliveryTime(
+        previewBaseDate,
+        boarding,
+        typeof delivery === "number" ? delivery : 0,
+    );
+    const totalBusinessDays = calendarDaysToBusinessDays(
+        previewBaseDate,
+        totalCalendarDays,
+    );
 
     const handleDelete = () => {
         dispatch(resetTable(scope))
@@ -132,10 +171,11 @@ const Buttons = ({ scope, tagEditingEnabled, onTagEditingChange }: ButtonsProps)
     const handleDiluteFreight = () => {
         if (freightAmount === undefined || selectedItemCount === 0) return;
 
-        dispatch(dilutePurchaseShipping({
+        dispatch(diluteItemShipping({
             scope,
             amount: freightAmount,
             target: freightTarget,
+            field: freightField,
         }));
         setFreightAmount(undefined);
         freightClose();
@@ -164,6 +204,24 @@ const Buttons = ({ scope, tagEditingEnabled, onTagEditingChange }: ButtonsProps)
         }));
         setDiscountAmount(undefined);
         discountClose();
+    };
+
+    const handleApplyDeliveryEstimate = () => {
+        if (
+            (!boardingEnabled && !deliveryEnabled)
+            || selectedDeliveryEstimateItemCount === 0
+        ) return;
+
+        dispatch(updateItemDeliveryEstimate({
+            scope,
+            target: deliveryEstimateTarget,
+            ...(boardingEnabled ? { boarding } : {}),
+            ...(deliveryEnabled && typeof delivery === "number" ? { delivery } : {}),
+        }));
+        setBoardingEnabled(false);
+        setDeliveryEnabled(false);
+        setDeliveryEstimateTarget("all");
+        deliveryEstimateClose();
     };
 
     return (
@@ -216,6 +274,12 @@ const Buttons = ({ scope, tagEditingEnabled, onTagEditingChange }: ButtonsProps)
                         >
                             Alterar margem em massa
                         </Menu.Item>
+                        <Menu.Item
+                            leftSection={<IconCalendar size={16} />}
+                            onClick={deliveryEstimateOpen}
+                        >
+                            Alterar previsão em massa
+                        </Menu.Item>
                         <Menu.Divider />
                         <Menu.Label>Modo de visualização</Menu.Label>
                         <SwitchMode />
@@ -266,16 +330,29 @@ const Buttons = ({ scope, tagEditingEnabled, onTagEditingChange }: ButtonsProps)
             >
                 <Stack>
                     <Text size="sm" c="dimmed">
-                        Informe o valor total do frete. Ele será dividido proporcionalmente ao valor
-                        final de cada item, considerando impostos, margem, valores extras e o frete
-                        atual. O resultado substituirá o frete de compra dos itens selecionados.
+                        Informe o frete total e escolha se ele será distribuído como frete de compra
+                        ou como frete de envio cobrado do cliente. A divisão será proporcional ao
+                        valor final de cada item, considerando impostos, margem, valores extras e os
+                        fretes atuais. O valor escolhido será substituído nos itens selecionados.
                     </Text>
                     <CurrencyInput
                         value={freightAmount}
                         onValueChange={setFreightAmount}
-                        label="Valor total do frete"
+                        label={`Valor total do ${itemShippingFieldLabels[freightField]}`}
                         placeholder="R$ 0,00"
                         withAsterisk
+                    />
+                    <Select
+                        label="Tipo de frete a diluir"
+                        value={freightField}
+                        onChange={(value) => {
+                            if (isItemShippingField(value)) setFreightField(value);
+                        }}
+                        data={[
+                            { value: "purchase_shipping", label: "Frete de compra" },
+                            { value: "customer_shipping", label: "Frete de envio (cobrado do cliente)" },
+                        ]}
+                        allowDeselect={false}
                     />
                     <Select
                         label="Diluir para"
@@ -343,7 +420,7 @@ const Buttons = ({ scope, tagEditingEnabled, onTagEditingChange }: ButtonsProps)
                         }
                         onClick={handleDiluteFreight}
                     >
-                        Distribuir e substituir fretes
+                        Distribuir e substituir {itemShippingFieldLabels[freightField]}
                     </Button>
                 </Stack>
             </Modal>
@@ -545,6 +622,140 @@ const Buttons = ({ scope, tagEditingEnabled, onTagEditingChange }: ButtonsProps)
                         onClick={handleApplyDiscount}
                     >
                         Aplicar desconto
+                    </Button>
+                </Stack>
+            </Modal>
+
+            <Modal
+                opened={deliveryEstimateOpened}
+                onClose={deliveryEstimateClose}
+                title="Alterar previsão em massa"
+                size="md"
+            >
+                <Stack>
+                    <Text size="sm" c="dimmed">
+                        Ative os campos que deseja alterar. Os demais valores dos itens serão mantidos.
+                    </Text>
+                    <Stack gap="xs">
+                        <Switch
+                            label="Alterar embarque"
+                            checked={boardingEnabled}
+                            onChange={(event) => setBoardingEnabled(event.currentTarget.checked)}
+                        />
+                        {boardingEnabled && (
+                            <BoardingInput
+                                baseDate={new Date()}
+                                defaultMode={defaultBoardingMode}
+                                value={boarding}
+                                onChange={setBoarding}
+                            />
+                        )}
+                        <Switch
+                            label="Alterar entrega"
+                            checked={deliveryEnabled}
+                            onChange={(event) => setDeliveryEnabled(event.currentTarget.checked)}
+                        />
+                        {deliveryEnabled && (
+                            <NumberInput
+                                w="100%"
+                                size="sm"
+                                label="Entrega (D/ úteis)"
+                                placeholder="dias úteis"
+                                radius="lg"
+                                min={0}
+                                value={delivery}
+                                onChange={setDelivery}
+                            />
+                        )}
+                    </Stack>
+                    <Paper withBorder radius="lg" p="sm">
+                        <Stack gap="xs">
+                            <Text size="sm" fw={600}>Previsão calculada</Text>
+                            <SimpleGrid cols={3} spacing="xs">
+                                <Stack gap={2}>
+                                    <Text size="xs" c="dimmed">Dias corridos</Text>
+                                    <Text size="sm" fw={600}>
+                                        {totalCalendarDays} {totalCalendarDays === 1 ? "dia" : "dias"}
+                                    </Text>
+                                </Stack>
+                                <Stack gap={2}>
+                                    <Text size="xs" c="dimmed">Dias úteis</Text>
+                                    <Text size="sm" fw={600}>
+                                        {totalBusinessDays} {totalBusinessDays === 1 ? "dia" : "dias"}
+                                    </Text>
+                                </Stack>
+                                <Stack gap={2}>
+                                    <Text size="xs" c="dimmed">Data prevista</Text>
+                                    <Text size="sm" fw={600}>
+                                        {dayjs(deliveryDate).format("DD/MM/YYYY")}
+                                    </Text>
+                                </Stack>
+                            </SimpleGrid>
+                        </Stack>
+                    </Paper>
+                    <Select
+                        label="Alterar em"
+                        radius="lg"
+                        value={deliveryEstimateTarget}
+                        leftSection={
+                            <ThemeIcon
+                                size="sm"
+                                radius="xl"
+                                variant="light"
+                                color={itemTagTargetColors[deliveryEstimateTarget]}
+                            >
+                                <IconCircleFilled size={8} />
+                            </ThemeIcon>
+                        }
+                        onChange={(value) => {
+                            if (isItemTagTarget(value)) setDeliveryEstimateTarget(value);
+                        }}
+                        data={[
+                            { value: "all", label: "Todos os itens" },
+                            { value: "neutral", label: "Itens neutros (sem tag)" },
+                            { value: "green", label: "Itens marcados em verde" },
+                            { value: "yellow", label: "Itens marcados em amarelo" },
+                            { value: "red", label: "Itens marcados em vermelho" },
+                        ]}
+                        renderOption={({ option }) => {
+                            const target = isItemTagTarget(option.value) ? option.value : "all";
+
+                            return (
+                                <Group gap="xs" wrap="nowrap">
+                                    <ThemeIcon
+                                        size="sm"
+                                        radius="xl"
+                                        variant="light"
+                                        color={itemTagTargetColors[target]}
+                                    >
+                                        <IconCircleFilled size={8} />
+                                    </ThemeIcon>
+                                    <span>{option.label}</span>
+                                </Group>
+                            );
+                        }}
+                        allowDeselect={false}
+                    />
+                    <Text
+                        size="sm"
+                        c={selectedDeliveryEstimateItemCount === 0 ? "red" : "dimmed"}
+                    >
+                        {selectedDeliveryEstimateItemCount === 0
+                            ? "Nenhum item corresponde a esta opção."
+                            : `${selectedDeliveryEstimateItemCount} ${selectedDeliveryEstimateItemCount === 1 ? "item selecionado" : "itens selecionados"}.`}
+                    </Text>
+                    <Button
+                        radius="lg"
+                        variant="light"
+                        leftSection={<IconCalendar size={18} />}
+                        disabled={
+                            (!boardingEnabled && !deliveryEnabled)
+                            || (deliveryEnabled && typeof delivery !== "number")
+                            || selectedDeliveryEstimateItemCount === 0
+                        }
+                        onClick={handleApplyDeliveryEstimate}
+                    >
+                        Aplicar previsão
                     </Button>
                 </Stack>
             </Modal>

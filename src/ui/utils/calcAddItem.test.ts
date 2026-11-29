@@ -44,6 +44,23 @@ describe("calcAddItem", () => {
         expect(result.finalUnitValue).toBeCloseTo(12.875);
     });
 
+    it("adds customer shipping to the quote total and applies discounts after it", () => {
+        const result = calcAddItem({
+            quantity: 1,
+            unit_price: 10,
+            markup: "0",
+            purchase_shipping: 2,
+            customer_shipping: 5,
+            discount_value: 10,
+            discount_type: "percentage",
+        });
+
+        expect(result.totalExtrasAndShipping).toBe(2);
+        expect(result.totalBeforeDiscount).toBe(17);
+        expect(result.discountValue).toBe(1.7);
+        expect(result.totalWithAll).toBe(15.3);
+    });
+
     it("calculates a percentage discount on the total including additions", () => {
         const result = calcAddItem({
             quantity: 2,

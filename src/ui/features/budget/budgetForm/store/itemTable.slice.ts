@@ -16,6 +16,7 @@ type ItemTableInput = Omit<ItemFormState, "temp_id" | "toggleStMode" | "is_highl
 };
 
 export type ItemTagTarget = "all" | "neutral" | "green" | "yellow" | "red";
+export type ItemShippingField = "purchase_shipping" | "customer_shipping";
 
 const itemTagTargetTags: Record<Exclude<ItemTagTarget, "all">, ItemValueTag> = {
     neutral: 0,
@@ -212,15 +213,16 @@ const itemTableSlice = createSlice({
                 item.item_values.tag = 0;
             }
         },
-        dilutePurchaseShipping: (
+        diluteItemShipping: (
             state: ItemTableState,
             action: PayloadAction<{
                 scope: BudgetFormScope;
                 amount: number;
                 target: ItemTagTarget;
+                field: ItemShippingField;
             }>,
         ) => {
-            const { scope, amount, target } = action.payload;
+            const { scope, amount, target, field } = action.payload;
             if (!Number.isFinite(amount) || amount <= 0) return;
 
             const items = draft(state, scope).filter((item) =>
@@ -252,7 +254,7 @@ const itemTableSlice = createSlice({
                 });
 
             allocations.forEach(({ index, cents }) => {
-                items[index].item_values.purchase_shipping = cents / 100;
+                items[index].item_values[field] = cents / 100;
             });
         },
         replaceItemMarkup: (
@@ -303,6 +305,29 @@ const itemTableSlice = createSlice({
                 }
             }
         },
+        updateItemDeliveryEstimate: (
+            state: ItemTableState,
+            action: PayloadAction<{
+                scope: BudgetFormScope;
+                boarding?: number;
+                delivery?: number;
+                target: ItemTagTarget;
+            }>,
+        ) => {
+            const { scope, boarding, delivery, target } = action.payload;
+            if (
+                (boarding === undefined && delivery === undefined)
+                || (boarding !== undefined && (!Number.isFinite(boarding) || boarding < 0))
+                || (delivery !== undefined && (!Number.isFinite(delivery) || delivery < 0))
+            ) return;
+
+            for (const item of draft(state, scope)) {
+                if (!matchesItemTagTarget(item, target)) continue;
+
+                if (boarding !== undefined) item.item_values.boarding = boarding;
+                if (delivery !== undefined) item.item_values.delivery = delivery;
+            }
+        },
     },
 });
 
@@ -317,9 +342,10 @@ export const {
     setItemTag,
     cycleAllItemTags,
     resetItemTags,
-    dilutePurchaseShipping,
+    diluteItemShipping,
     replaceItemMarkup,
     applyItemDiscount,
+    updateItemDeliveryEstimate,
 } = itemTableSlice.actions;
 
 export default itemTableSlice.reducer;

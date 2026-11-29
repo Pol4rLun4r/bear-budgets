@@ -94,6 +94,8 @@ export const MarkdownContent = ({ content }: MarkdownContentProps) => {
                         src={selectedImage.src}
                         alt={selectedImage.alt}
                         className="image-preview"
+                        w="auto"
+                        fit="contain"
                     />
                 )}
             </Modal>

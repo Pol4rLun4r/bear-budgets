@@ -67,4 +67,22 @@ describe("itemValuesRepository tag", () => {
             discount_type: "fixed",
         });
     });
+
+    it("persists and clears customer shipping separately from purchase shipping", () => {
+        const id = repository.create(itemReferenceId, {
+            position: 7,
+            quantity: 1,
+            purchase_shipping: 8,
+            customer_shipping: 12.5,
+        });
+
+        expect(repository.getById(id)).toMatchObject({
+            purchase_shipping: 8,
+            customer_shipping: 12.5,
+        });
+        expect(repository.update(id, { customer_shipping: undefined })).toMatchObject({
+            purchase_shipping: 8,
+            customer_shipping: null,
+        });
+    });
 });

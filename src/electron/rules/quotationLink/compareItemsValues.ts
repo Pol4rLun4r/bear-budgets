@@ -10,6 +10,7 @@ type ItemValueChanges = Partial<Pick<
     | "unit_price"
     | "markup"
     | "purchase_shipping"
+    | "customer_shipping"
     | "ipi"
     | "st"
     | "extra_value"
@@ -116,6 +117,7 @@ const compareItemValues = ({
             unit_price: current.unit_price ?? undefined,
             markup: current.markup ?? undefined,
             purchase_shipping: current.purchase_shipping ?? undefined,
+            customer_shipping: current.customer_shipping ?? undefined,
             ipi: current.ipi ?? undefined,
             st: current.st ?? undefined,
             extra_value: current.extra_value ?? undefined,
@@ -148,6 +150,10 @@ const compareItemValues = ({
 
         if (currentValues.purchase_shipping !== normalizedSubmittedValues.purchase_shipping) {
             changes.purchase_shipping = normalizedSubmittedValues.purchase_shipping;
+        }
+
+        if (currentValues.customer_shipping !== normalizedSubmittedValues.customer_shipping) {
+            changes.customer_shipping = normalizedSubmittedValues.customer_shipping;
         }
 
         if (currentValues.ipi !== normalizedSubmittedValues.ipi) {

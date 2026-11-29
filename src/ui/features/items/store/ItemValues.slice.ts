@@ -11,6 +11,7 @@ const initialState: InitialState = {
     unit_price: undefined,
     markup: undefined,
     purchase_shipping: undefined,
+    customer_shipping: undefined,
     ipi: undefined,
     st: undefined,
     extra_value: undefined,

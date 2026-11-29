@@ -23,6 +23,7 @@ const valueFields: (keyof ItemValuesData)[] = [
     "unit_price",
     "markup",
     "purchase_shipping",
+    "customer_shipping",
     "ipi",
     "st",
     "extra_value",

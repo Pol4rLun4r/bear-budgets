@@ -27,6 +27,26 @@ describe("validateItemValues tag", () => {
         });
     });
 
+    describe("validateItemValues customer shipping", () => {
+        it("accepts and normalizes a customer shipping value", () => {
+            expect(validateItemValues({
+                itemValues: { position: 0, customer_shipping: 14.5 },
+            })).toMatchObject({
+                success: true,
+                data: { itemValues: { customer_shipping: 14.5 } },
+            });
+        });
+
+        it("rejects a non-finite customer shipping value", () => {
+            expect(validateItemValues({
+                itemValues: { position: 0, customer_shipping: Number.NaN },
+            })).toMatchObject({
+                success: false,
+                data: rulesCode.INVALID_NUMBER("customer_shipping"),
+            });
+        });
+    });
+
     describe("validateItemValues discount", () => {
         it("defaults the discount type to fixed and accepts a percentage with two decimals", () => {
             expect(validateItemValues({

@@ -60,6 +60,7 @@ const validateItemValues = ({ itemValues }: ValidateItemValuesInput) => {
     const numericFields = {
         unit_price: itemValues.unit_price,
         purchase_shipping: itemValues.purchase_shipping,
+        customer_shipping: itemValues.customer_shipping,
         ipi: itemValues.ipi,
         st: itemValues.st,
         extra_value: itemValues.extra_value,
@@ -120,6 +121,7 @@ const validateItemValues = ({ itemValues }: ValidateItemValuesInput) => {
         unit_price: itemValues.unit_price ?? undefined,
         markup: itemValues.markup?.trim() || undefined,
         purchase_shipping: itemValues.purchase_shipping ?? undefined,
+        customer_shipping: itemValues.customer_shipping ?? undefined,
         ipi: itemValues.ipi ?? undefined,
         st: itemValues.st ?? undefined,
         extra_value: itemValues.extra_value ?? undefined,

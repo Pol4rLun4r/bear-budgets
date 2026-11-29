@@ -44,7 +44,7 @@ describe("Sucessos ao atualizar cotação (completa)", () => {
     });
 
     it("deve atualizar a cotação para cada status válido", () => {
-        for (const status of [1, 2, 3] as const) {
+        for (const status of [1, 2, 3, 4, 5] as const) {
             const quotation = quotationUpdatePayloadUtils.makeQuotationUpdatePayload(fullQuotation);
             const payload = quotationUpdatePayloadUtils.withQuotationStatus(quotation, status);
             const result = context.services.quotation.update(payload);
@@ -63,7 +63,7 @@ describe("Sucessos ao atualizar cotação (completa)", () => {
     it("deve rejeitar um status inválido", () => {
         const quotation = quotationUpdatePayloadUtils.makeQuotationUpdatePayload(fullQuotation);
         const payload = quotationUpdatePayloadUtils.withQuotationStatus(quotation, 0);
-        Object.assign(payload.quotation, { status: 4 });
+        Object.assign(payload.quotation, { status: 6 });
 
         const result = context.services.quotation.update(payload);
 

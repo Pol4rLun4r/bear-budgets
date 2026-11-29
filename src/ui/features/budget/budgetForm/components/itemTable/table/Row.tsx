@@ -99,6 +99,7 @@ const Row = ({
         ipiPercentage: () => <RowContent label={(!item.item_values.ipi ? 0 : item.item_values.ipi) + "%"} />,
         ipiValue: () => <RowContent label={brl.format(calcItem.ipiValue)} />,
         purchaseShipping: () => <RowContent label={brl.format(!item.item_values.purchase_shipping ? 0 : item.item_values.purchase_shipping)} />,
+        customerShipping: () => <RowContent label={brl.format(!item.item_values.customer_shipping ? 0 : item.item_values.customer_shipping)} />,
         extraValue: () => <RowContent label={brl.format(!item.item_values.extra_value ? 0 : item.item_values.extra_value)} />,
         totalWithIpiAndSt: () => <RowContent label={brl.format(calcItem.totalWithIPIandST)} />,
     };

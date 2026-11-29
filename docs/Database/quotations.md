@@ -30,10 +30,12 @@ A tabela é responsável por:
   * Default: `0`.
   * Valores:
 
-    * `0`: Rascunho (cinza).
-    * `1`: Concluído (verde).
-    * `2`: Revisar (amarelo).
-    * `3`: Declinado (vermelho).
+    * `0`: Neutro (cinza).
+    * `1`: Verde.
+    * `2`: Amarelo.
+    * `3`: Vermelho.
+    * `4`: Azul.
+    * `5`: Violeta.
 
 * `notes`
 
@@ -55,7 +57,7 @@ A tabela é responsável por:
 
 ## Regras de negócio
 
-* Toda cotação inicia como rascunho, a menos que outro status seja escolhido no formulário.
+* Toda cotação inicia como neutro, a menos que outro status seja escolhido no formulário.
 * O status só pode ser alterado pelo formulário de criação ou edição.
 * Toda cotação deve possuir pelo menos um item.
 * O valor total é informado pelo frontend e persistido pelo backend.
@@ -89,7 +91,7 @@ Na criação, o valor é calculado no frontend e enviado no payload. O backend v
 
 ### status
 
-Na criação, o status padrão é rascunho (`0`), mas pode ser escolhido no formulário. Na edição, o status atual é mantido até ser alterado no formulário.
+Na criação, o status padrão é neutro (`0`), mas pode ser escolhido no formulário. Na edição, o status atual é mantido até ser alterado no formulário.
 
 ## Invariantes
 

@@ -11,6 +11,7 @@ const calcAddItem = ({
     ipi = 0,
     markup = "",
     purchase_shipping = 0,
+    customer_shipping = 0,
     quantity = 0,
     st = 0,
     unit_price = 0,
@@ -47,7 +48,7 @@ const calcAddItem = ({
     const totalAfterMarkup = totalWithIPIandST + markupValue;
     const totalWithExtraValue = totalAfterMarkup + extra_value;
     const totalExtrasAndShipping = extra_value + purchase_shipping;
-    const totalBeforeDiscount = totalAfterMarkup + totalExtrasAndShipping;
+    const totalBeforeDiscount = totalAfterMarkup + totalExtrasAndShipping + customer_shipping;
     const requestedDiscountValue = discount_type === "percentage"
         ? roundCurrency(totalBeforeDiscount * (discount_value / 100))
         : roundCurrency(discount_value);
@@ -73,6 +74,7 @@ const calcAddItem = ({
         totalAfterMarkup,
         totalWithExtraValue,
         totalExtrasAndShipping,
+        customerShipping: customer_shipping,
         totalBeforeDiscount,
         discountValue,
         totalWithAll,

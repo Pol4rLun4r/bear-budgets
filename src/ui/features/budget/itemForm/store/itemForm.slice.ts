@@ -40,6 +40,7 @@ export const createEmptyItemData = (): ItemFormState => {
             st: undefined,
             markup: '40',
             purchase_shipping: undefined,
+            customer_shipping: undefined,
             extra_value: undefined,
             discount_value: undefined,
             discount_type: "fixed",

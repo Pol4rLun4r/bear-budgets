@@ -115,6 +115,7 @@ describe("runMigrations", () => {
             notnull: 1,
             dflt_value: "'fixed'",
         });
+        expect(columns.find((column) => column.name === "customer_shipping")?.type).toBe("REAL");
 
         db.close();
     });
@@ -180,7 +181,9 @@ describe("runMigrations", () => {
 
         db.prepare("UPDATE quotations SET status = ? WHERE id = 17").run(2);
         db.prepare("UPDATE quotations SET status = ? WHERE id = 17").run(3);
-        expect(() => db.prepare("UPDATE quotations SET status = 4 WHERE id = 17").run()).toThrow();
+        db.prepare("UPDATE quotations SET status = ? WHERE id = 17").run(4);
+        db.prepare("UPDATE quotations SET status = ? WHERE id = 17").run(5);
+        expect(() => db.prepare("UPDATE quotations SET status = 6 WHERE id = 17").run()).toThrow();
 
         const nextQuotation = db.prepare(`
             INSERT INTO quotations (status, total_value, amount)

@@ -12,6 +12,7 @@ const getById = (db: Database) =>
                 unit_price,
                 markup,
                 purchase_shipping,
+                customer_shipping,
                 ipi,
                 st,
                 extra_value,
@@ -45,6 +46,7 @@ const getByIds = (db: Database) =>
                 unit_price,
                 markup,
                 purchase_shipping,
+                customer_shipping,
                 ipi,
                 st,
                 extra_value,
@@ -81,6 +83,7 @@ const getAllByReferenceId = (db: Database) =>
                 unit_price,
                 markup,
                 purchase_shipping,
+                customer_shipping,
                 ipi,
                 st,
                 extra_value,
@@ -112,6 +115,7 @@ const getLatestByReferenceId = (db: Database) =>
                 unit_price,
                 markup,
                 purchase_shipping,
+                customer_shipping,
                 ipi,
                 st,
                 extra_value,
@@ -146,8 +150,8 @@ const countByReferenceId = (db: Database) =>
 const create = (db: Database) =>
     (item_reference_id: number, data: Omit<ItemValues, "id" | "item_reference_id" | "created_at" | "updated_at" | "tag"> & { tag?: ItemValueTag }): number => {
         const row = db.prepare(`
-            INSERT INTO item_values (item_reference_id, position, quantity, unit_price, markup, purchase_shipping, ipi, st, extra_value, discount_value, discount_type, boarding, delivery, tag)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO item_values (item_reference_id, position, quantity, unit_price, markup, purchase_shipping, customer_shipping, ipi, st, extra_value, discount_value, discount_type, boarding, delivery, tag)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `).run(
             item_reference_id,
             data.position,
@@ -155,6 +159,7 @@ const create = (db: Database) =>
             data.unit_price ?? undefined,
             data.markup ?? undefined,
             data.purchase_shipping ?? undefined,
+            data.customer_shipping ?? undefined,
             data.ipi ?? undefined,
             data.st ?? undefined,
             data.extra_value ?? undefined,
@@ -200,6 +205,11 @@ const update = (db: Database) => (id: ItemValues['id'], data: Partial<ItemValues
     if (data.purchase_shipping !== undefined) {
         fields.push("purchase_shipping = ?");
         values.push(data.purchase_shipping);
+    }
+
+    if (Object.hasOwn(data, "customer_shipping")) {
+        fields.push("customer_shipping = ?");
+        values.push(data.customer_shipping ?? null);
     }
 
     if (data.ipi !== undefined) {

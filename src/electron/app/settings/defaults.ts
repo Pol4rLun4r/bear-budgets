@@ -10,6 +10,7 @@ export const defaultItemValuesSimpleFields: ItemValuesVisibleField[] = [
     "boarding",
     "delivery",
     "purchaseShipping",
+    "customerShipping",
     "totalWithoutTaxes",
     "markupValue",
     "ipiValue",
@@ -33,7 +34,7 @@ export const defaultItemValueModeOptions = {
 
 /** configuração inicial completa usada na primeira execução do aplicativo */
 export const DEFAULT_APP_SETTINGS: AppSettings = {
-    version: 12,
+    version: 13,
     general: {
         automaticUpdates: true,
         autoOpenNews: true,

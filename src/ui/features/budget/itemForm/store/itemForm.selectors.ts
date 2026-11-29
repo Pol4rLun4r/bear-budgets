@@ -88,7 +88,8 @@ export const isHiddenValueWarning = (state: RootState, scope: ItemFormScope) => 
         (itemValues.delivery != null &&
             itemValues.delivery !== defaultDelivery &&
             !visibleFields.has("delivery")) ||
-        (Boolean(itemValues.purchase_shipping) && !visibleFields.has("purchaseShipping"));
+        (Boolean(itemValues.purchase_shipping) && !visibleFields.has("purchaseShipping")) ||
+        (Boolean(itemValues.customer_shipping) && !visibleFields.has("customerShipping"));
 
     return hasHiddenValue && step !== 0 && switchMode;
 };

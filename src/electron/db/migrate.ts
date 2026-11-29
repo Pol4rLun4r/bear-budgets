@@ -228,9 +228,17 @@ const ITEM_VALUES_DISCOUNT_DOWN = `
     ALTER TABLE item_values DROP COLUMN discount_value;
 `;
 
+const ITEM_VALUES_CUSTOMER_SHIPPING_UP = `
+    ALTER TABLE item_values ADD COLUMN customer_shipping REAL;
+`;
+
+const ITEM_VALUES_CUSTOMER_SHIPPING_DOWN = `
+    ALTER TABLE item_values DROP COLUMN customer_shipping;
+`;
+
 const rebuildQuotationStatusConstraint = (
     db: DatabaseType,
-    statusConstraint: "0, 1" | "0, 1, 2, 3",
+    statusConstraint: "0, 1" | "0, 1, 2, 3" | "0, 1, 2, 3, 4, 5",
     statusExpression: string,
 ) => {
     const previousSequence = db.prepare(
@@ -303,6 +311,18 @@ const QUOTATION_STATUS_DOWN = (db: DatabaseType) => {
     rebuildQuotationStatusConstraint(db, "0, 1", "CASE WHEN status = 0 THEN 0 ELSE 1 END");
 };
 
+const QUOTATION_COLOR_STATUSES_UP = (db: DatabaseType) => {
+    rebuildQuotationStatusConstraint(db, "0, 1, 2, 3, 4, 5", "status");
+};
+
+const QUOTATION_COLOR_STATUSES_DOWN = (db: DatabaseType) => {
+    rebuildQuotationStatusConstraint(
+        db,
+        "0, 1, 2, 3",
+        "CASE WHEN status IN (4, 5) THEN 3 ELSE status END",
+    );
+};
+
 const MIGRATIONS = [
     { version: 1, up: INITIAL_UP, down: INITIAL_DOWN },
     { version: 2, up: SEARCH_UP, down: SEARCH_DOWN },
@@ -311,6 +331,8 @@ const MIGRATIONS = [
     { version: 5, up: ITEM_VALUES_TAG_UP, down: ITEM_VALUES_TAG_DOWN },
     { version: 6, up: QUOTATION_STATUS_UP, down: QUOTATION_STATUS_DOWN },
     { version: 7, up: ITEM_VALUES_DISCOUNT_UP, down: ITEM_VALUES_DISCOUNT_DOWN },
+    { version: 8, up: ITEM_VALUES_CUSTOMER_SHIPPING_UP, down: ITEM_VALUES_CUSTOMER_SHIPPING_DOWN },
+    { version: 9, up: QUOTATION_COLOR_STATUSES_UP, down: QUOTATION_COLOR_STATUSES_DOWN },
 ];
 
 export function runMigrations(db: DatabaseType): void {

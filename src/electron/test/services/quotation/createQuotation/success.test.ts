@@ -85,6 +85,12 @@ describe("Sucessos ao criar cotação", () => {
                 expect(itemVersionData?.purchase_shipping).toBe(null);
             }
 
+            if (payload.items[index].item_values.customer_shipping !== null && payload.items[index].item_values.customer_shipping !== undefined) {
+                expect(itemVersionData?.customer_shipping).toBe(payload.items[index].item_values.customer_shipping);
+            } else {
+                expect(itemVersionData?.customer_shipping).toBe(null);
+            }
+
             // 3.12 verifica se o ipi é o mesmo informado
             if (payload.items[index].item_values.ipi !== null && payload.items[index].item_values.ipi !== undefined) {
                 expect(itemVersionData?.ipi).toBe(payload.items[index].item_values.ipi);
@@ -153,6 +159,7 @@ describe("Sucessos ao criar cotação", () => {
                     ],
                     item_values: fakeItemValues(2, {
                         purchase_shipping: 31,
+                        customer_shipping: 42,
                         st: 43,
                         extra_value: 88,
                         boarding: 15,
@@ -200,26 +207,28 @@ describe("Sucessos ao criar cotação", () => {
         expectFunction(quotationLinks, payload);
     });
 
-    it("deve criar a cotação com o status escolhido", () => {
-        const payload: CreateQuotation = {
-            items: [
-                {
-                    item_reference: { ...fakeItens[0] },
-                    reference_links: [],
-                    item_values: fakeItemValues(0, { unit_price: 20 }),
-                },
-            ],
-            quotation: { amount: 1, total_value: 20, status: 2 },
-        };
+    it("deve criar cotações com os novos status escolhidos", () => {
+        for (const status of [4, 5] as const) {
+            const payload: CreateQuotation = {
+                items: [
+                    {
+                        item_reference: { ...fakeItens[0] },
+                        reference_links: [],
+                        item_values: fakeItemValues(0, { unit_price: 20 }),
+                    },
+                ],
+                quotation: { amount: 1, total_value: 20, status },
+            };
 
-        const result = services.quotation.create(payload);
+            const result = services.quotation.create(payload);
 
-        if (!result.success) {
-            throw new Error(result.data);
+            if (!result.success) {
+                throw new Error(result.data);
+            }
+
+            const quotationId = result.data[0].quotation_id;
+            expect(repo.quotation.base.getById(quotationId)?.status).toBe(status);
         }
-
-        const quotationId = result.data[0].quotation_id;
-        expect(repo.quotation.base.getById(quotationId)?.status).toBe(2);
     });
 
     it("ter sucesso ao criar itens sem campos opcionais e com links vazios", async () => {

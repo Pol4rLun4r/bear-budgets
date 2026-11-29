@@ -90,6 +90,12 @@ export const budgetTableColumns = [
         width: "10%",
     },
     {
+        id: "customerShipping",
+        label: "Frete de envio",
+        description: "Mostra o valor do frete de envio cobrado do cliente.",
+        width: "10%",
+    },
+    {
         id: "extraValue",
         label: "Valor extra",
         description: "Mostra o valor adicional informado para o item.",

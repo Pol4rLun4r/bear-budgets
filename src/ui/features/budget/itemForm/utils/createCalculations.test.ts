@@ -15,6 +15,7 @@ describe("createCalculations", () => {
                 markup: "20",
                 extra_value: 3,
                 purchase_shipping: 4,
+                customer_shipping: 5,
                 discount_value: 5.25,
                 discount_type: "fixed",
             },
@@ -29,7 +30,7 @@ describe("createCalculations", () => {
             "Total com impostos",
             "Valor da margem",
             "Total com margem",
-            "Valores extras + frete",
+            "Valor extra + Fretes",
             "Desconto",
             "Total sem desconto",
             "Total completo",
@@ -45,9 +46,13 @@ describe("createCalculations", () => {
 
         expect(discount?.value).toContain("5,25");
         expect(discount?.copyValue).toBe(5.25);
+        expect(calculations.find(({ label }) => label === "Valor extra + Fretes")).toMatchObject({
+            copyValue: 12,
+            explanation: "Soma do valor extra, do frete de compra e do frete de envio cobrado do cliente, adicionados após a margem.",
+        });
 
         expect(calculations.find(({ label }) => label === "Valor unitário final")?.copyValue)
-            .toBeCloseTo(14.735);
+            .toBeCloseTo(17.235);
     });
 
     it("applies the configured visibility to eligible calculations", () => {
@@ -60,5 +65,29 @@ describe("createCalculations", () => {
         expect(calculations.find(({ label }) => label === "Total sem impostos")?.visible).toBe(false);
         expect(calculations.find(({ label }) => label === "Acréscimo de IPI")?.visible).toBe(false);
         expect(calculations.find(({ label }) => label === "Total completo")?.visible).toBe(true);
+    });
+
+    it("groups customer shipping with extra value and purchase shipping", () => {
+        const calculations = createCalculations({
+            itemValues: {
+                quantity: 1,
+                unit_price: 10,
+                markup: "0",
+                extra_value: 2,
+                purchase_shipping: 3,
+                customer_shipping: 5,
+            },
+            switchStMode: false,
+            isVisible: () => true,
+        });
+
+        expect(calculations.filter(({ label }) =>
+            label === "Valor extra + Fretes" || label === "Frete de envio"
+        )).toHaveLength(1);
+        expect(calculations.find(({ label }) => label === "Valor extra + Fretes")).toMatchObject({
+            copyValue: 10,
+            visible: true,
+        });
+        expect(calculations.find(({ label }) => label === "Total completo")?.copyValue).toBe(20);
     });
 });

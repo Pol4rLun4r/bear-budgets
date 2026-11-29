@@ -5,6 +5,7 @@ import { BudgetFormScope } from "./@rootReducer";
 export interface QuotationInfoSate {
     budget_form_create: Quotation;
     budget_form_edit: Quotation;
+    statusInitialized: Record<BudgetFormScope, boolean>;
 }
 
 export const createEmptyQuotationData = (): Quotation => {
@@ -21,7 +22,11 @@ export const createEmptyQuotationData = (): Quotation => {
 
 const initialState: QuotationInfoSate = {
     budget_form_create: createEmptyQuotationData(),
-    budget_form_edit: createEmptyQuotationData()
+    budget_form_edit: createEmptyQuotationData(),
+    statusInitialized: {
+        budget_form_create: false,
+        budget_form_edit: false,
+    },
 }
 
 const draft = (state: QuotationInfoSate, scope: BudgetFormScope): Quotation => {
@@ -47,6 +52,16 @@ const quotationInfoSlice = createSlice({
             const quotation = draft(state, action.payload.scope);
 
             quotation.status = action.payload.data;
+            state.statusInitialized[action.payload.scope] = true;
+        },
+        initializeStatus: (
+            state: QuotationInfoSate,
+            action: PayloadAction<{ scope: BudgetFormScope, data: QuotationStatus }>
+        ) => {
+            if (state.statusInitialized[action.payload.scope]) return;
+
+            draft(state, action.payload.scope).status = action.payload.data;
+            state.statusInitialized[action.payload.scope] = true;
         },
         setAmount: (
             state: QuotationInfoSate,
@@ -69,16 +84,26 @@ const quotationInfoSlice = createSlice({
             action: PayloadAction<{ scope: BudgetFormScope, data: Quotation }>
         ) => {
             state[action.payload.scope] = action.payload.data
+            state.statusInitialized[action.payload.scope] = true;
         },
         resetQuotation: (
             state: QuotationInfoSate,
             action: PayloadAction<BudgetFormScope>
         ) => {
             state[action.payload] = createEmptyQuotationData();
+            state.statusInitialized[action.payload] = false;
         }
     }
 })
 
-export const { setNotes, setStatus, setQuotation, resetQuotation, setAmount, setTotalValue } = quotationInfoSlice.actions;
+export const {
+    setNotes,
+    setStatus,
+    initializeStatus,
+    setQuotation,
+    resetQuotation,
+    setAmount,
+    setTotalValue,
+} = quotationInfoSlice.actions;
 
 export default quotationInfoSlice.reducer;

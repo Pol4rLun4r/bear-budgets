@@ -61,6 +61,7 @@ describe("settings store", () => {
                     "boarding",
                     "delivery",
                     "purchaseShipping",
+                    "customerShipping",
                     "totalWithoutTaxes",
                     "markupValue",
                     "ipiValue",
@@ -106,8 +107,40 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(12);
+        expect(store.get().version).toBe(13);
         expect(store.get().general.autoOpenNews).toBe(true);
+        expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
+    });
+
+    it("adds customer shipping to existing version 12 item-form preferences", async () => {
+        const settings = legacySettings(12);
+        const itemValues = settings.interface.itemForm.itemValues;
+        await writeFile(settingsPath, JSON.stringify({
+            ...settings,
+            general: {
+                ...settings.general,
+                autoOpenNews: true,
+            },
+            appearance: DEFAULT_APP_SETTINGS.appearance,
+            interface: {
+                ...settings.interface,
+                itemForm: {
+                    ...settings.interface.itemForm,
+                    itemValues: {
+                        ...itemValues,
+                        simpleModeVisibleFields: itemValues.simpleModeVisibleFields
+                            .filter((field) => field !== "customerShipping"),
+                    },
+                },
+            },
+        }));
+
+        const store = createSettingsStore(settingsPath);
+        await store.initialize();
+
+        expect(store.get().version).toBe(13);
+        expect(store.get().interface.itemForm.itemValues.simpleModeVisibleFields)
+            .toContain("customerShipping");
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
 
@@ -142,7 +175,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(12);
+        expect(store.get().version).toBe(13);
         expect(store.get().interface.budgetTable.defaultTagEditingEnabled).toBe(true);
         expect(store.get().interface.itemForm).toEqual({
             itemReference: {
@@ -157,6 +190,7 @@ describe("settings store", () => {
                     "boarding",
                     "delivery",
                     "purchaseShipping",
+                    "customerShipping",
                     "totalWithoutTaxes",
                     "markupValue",
                     "ipiValue",
@@ -195,10 +229,10 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(12);
+        expect(store.get().version).toBe(13);
         expect(store.get().interface.itemForm.itemValues).toEqual({
             defaultSimpleMode: true,
-            simpleModeVisibleFields: ["ipi", "discount"],
+            simpleModeVisibleFields: ["ipi", "customerShipping", "discount"],
             defaultMarkup: 40,
             defaultBoarding: 0,
             defaultBoardingMode: "calendarDays",
@@ -223,7 +257,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(12);
+        expect(store.get().version).toBe(13);
         expect(store.get().interface.budgetTable.defaultTagEditingEnabled).toBe(true);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -240,7 +274,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(12);
+        expect(store.get().version).toBe(13);
         expect(store.get().general.automaticUpdates).toBe(true);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -266,7 +300,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(12);
+        expect(store.get().version).toBe(13);
         expect(store.get().interface.itemForm.itemValues.defaultBoardingMode).toBe("calendarDays");
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -284,7 +318,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(12);
+        expect(store.get().version).toBe(13);
         expect(store.get().interface.budgetTable.defaultQuotationStatus).toBe(0);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -311,7 +345,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(12);
+        expect(store.get().version).toBe(13);
         expect(store.get().interface.itemForm.itemValues.simpleModeVisibleFields).toContain("discount");
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -337,7 +371,7 @@ describe("settings store", () => {
 
         expect(store.get().interface.scalePercent).toBe(100);
         expect(store.get().interface.autoScale).toBe(true);
-        expect(store.get().version).toBe(12);
+        expect(store.get().version).toBe(13);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
 
@@ -352,7 +386,7 @@ describe("settings store", () => {
 
         expect(store.get().interface.scalePercent).toBe(100);
         expect(store.get().interface.autoScale).toBe(true);
-        expect(store.get().version).toBe(12);
+        expect(store.get().version).toBe(13);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
 
@@ -520,17 +554,19 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        const settings = await store.update({
-            interface: {
-                budgetTable: { defaultQuotationStatus: 2 },
-            },
-        });
+        for (const defaultQuotationStatus of [2, 4, 5] as const) {
+            const settings = await store.update({
+                interface: {
+                    budgetTable: { defaultQuotationStatus },
+                },
+            });
 
-        expect(settings.interface.budgetTable.defaultQuotationStatus).toBe(2);
+            expect(settings.interface.budgetTable.defaultQuotationStatus).toBe(defaultQuotationStatus);
+        }
 
         const restartedStore = createSettingsStore(settingsPath);
         await restartedStore.initialize();
-        expect(restartedStore.get().interface.budgetTable.defaultQuotationStatus).toBe(2);
+        expect(restartedStore.get().interface.budgetTable.defaultQuotationStatus).toBe(5);
     });
 
     it("rejects unsupported default quotation statuses", async () => {
@@ -542,7 +578,7 @@ describe("settings store", () => {
             store.update({
                 interface: {
                     budgetTable: {
-                        defaultQuotationStatus: 4 as QuotationStatus,
+                        defaultQuotationStatus: 6 as QuotationStatus,
                     },
                 },
             }),

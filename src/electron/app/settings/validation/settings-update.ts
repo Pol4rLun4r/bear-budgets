@@ -14,7 +14,14 @@ const boardingInputModeSchema = z.enum(["calendarDays", "businessDays", "date"],
 
 /** valida os status de cotação aceitos em uma atualização */
 const quotationStatusSchema = z.union(
-    [z.literal(0), z.literal(1), z.literal(2), z.literal(3)],
+    [
+        z.literal(0),
+        z.literal(1),
+        z.literal(2),
+        z.literal(3),
+        z.literal(4),
+        z.literal(5),
+    ],
     { error: "Invalid settings update: defaultQuotationStatus is invalid." },
 );
 

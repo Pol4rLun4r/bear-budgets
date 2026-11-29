@@ -25,7 +25,14 @@ const boardingInputModeSchema = z.enum(["calendarDays", "businessDays", "date"],
 
 /** valida os status de cotação que podem ser salvos nas configurações */
 const quotationStatusSchema = z.union(
-    [z.literal(0), z.literal(1), z.literal(2), z.literal(3)],
+    [
+        z.literal(0),
+        z.literal(1),
+        z.literal(2),
+        z.literal(3),
+        z.literal(4),
+        z.literal(5),
+    ],
     { error: "Invalid settings file: invalid budget table settings." },
 );
 
@@ -66,7 +73,7 @@ const settingsFileSchema = z.strictObject(
             error: fileSchemaError,
         }).int({
             error: fileSchemaError,
-        }).refine((version) => version >= 1 && version <= 12, {
+        }).refine((version) => version >= 1 && version <= 13, {
             error: fileSchemaError,
         }),
         general: z.strictObject(
@@ -268,7 +275,7 @@ export const validateSettings = (value: unknown): AppSettings => {
 
     // completa campos introduzidos em versões posteriores e padroniza a versão atual
     const validatedSettings: AppSettings = {
-        version: 12,
+        version: 13,
         general: {
             automaticUpdates: general?.automaticUpdates ??
                 DEFAULT_APP_SETTINGS.general.automaticUpdates,

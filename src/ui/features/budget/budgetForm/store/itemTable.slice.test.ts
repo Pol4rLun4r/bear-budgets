@@ -5,13 +5,14 @@ import itemTableReducer, {
     applyItemDiscount,
     cycleAllItemTags,
     deleteItem,
-    dilutePurchaseShipping,
+    diluteItemShipping,
     replaceItemMarkup,
     resetItemTags,
     resetTable,
     setItemTag,
     setItemTable,
     setTagEditingEnabled,
+    updateItemDeliveryEstimate,
 } from "./itemTable.slice";
 
 const createPricedItem = (unitPrice: number) => {
@@ -169,7 +170,7 @@ describe("item table tags", () => {
 
         const updatedState = itemTableReducer(
             withThreeItems,
-            dilutePurchaseShipping({ scope, amount: 10, target: "all" }),
+            diluteItemShipping({ scope, amount: 10, target: "all", field: "purchase_shipping" }),
         );
 
         expect(updatedState[scope].map((item) => item.item_values.purchase_shipping)).toEqual([
@@ -204,12 +205,45 @@ describe("item table tags", () => {
 
         const updatedState = itemTableReducer(
             withBothItems,
-            dilutePurchaseShipping({ scope, amount: 31.5, target: "all" }),
+            diluteItemShipping({ scope, amount: 31.5, target: "all", field: "purchase_shipping" }),
         );
 
         expect(updatedState[scope].map((item) => item.item_values.purchase_shipping)).toEqual([
             8.48,
             23.02,
+        ]);
+    });
+
+    it("distributes freight to customer shipping without changing purchase shipping", () => {
+        const scope = "budget_form_create";
+        const firstItem = createPricedItem(100);
+        firstItem.item_values.purchase_shipping = 2;
+        const secondItem = createPricedItem(100);
+        secondItem.item_values.purchase_shipping = 8;
+
+        const withFirstItem = itemTableReducer(
+            undefined,
+            addItem({ scope, data: firstItem }),
+        );
+        const withBothItems = itemTableReducer(
+            withFirstItem,
+            addItem({ scope, data: secondItem }),
+        );
+
+        const updatedState = itemTableReducer(
+            withBothItems,
+            diluteItemShipping({
+                scope,
+                amount: 10,
+                target: "all",
+                field: "customer_shipping",
+            }),
+        );
+
+        expect(updatedState[scope].map((item) => item.item_values.purchase_shipping)).toEqual([2, 8]);
+        expect(updatedState[scope].map((item) => item.item_values.customer_shipping)).toEqual([
+            4.9,
+            5.1,
         ]);
     });
 
@@ -251,7 +285,7 @@ describe("item table tags", () => {
 
         const updatedState = itemTableReducer(
             taggedState,
-            dilutePurchaseShipping({ scope, amount: 5, target: "green" }),
+            diluteItemShipping({ scope, amount: 5, target: "green", field: "purchase_shipping" }),
         );
 
         expect(updatedState[scope].map((item) => item.item_values.purchase_shipping)).toEqual([
@@ -289,7 +323,7 @@ describe("item table tags", () => {
 
         const updatedState = itemTableReducer(
             state,
-            dilutePurchaseShipping({ scope, amount: 8, target }),
+            diluteItemShipping({ scope, amount: 8, target, field: "purchase_shipping" }),
         );
 
         expect(updatedState[scope].map((item) => item.item_values.purchase_shipping)).toEqual(
@@ -306,11 +340,11 @@ describe("item table tags", () => {
 
         const invalidAmountState = itemTableReducer(
             state,
-            dilutePurchaseShipping({ scope, amount: 0, target: "all" }),
+            diluteItemShipping({ scope, amount: 0, target: "all", field: "purchase_shipping" }),
         );
         const noMatchingItemsState = itemTableReducer(
             state,
-            dilutePurchaseShipping({ scope, amount: 10, target: "red" }),
+            diluteItemShipping({ scope, amount: 10, target: "red", field: "purchase_shipping" }),
         );
 
         expect(invalidAmountState[scope][0].item_values.purchase_shipping).toBeUndefined();
@@ -327,7 +361,7 @@ describe("item table tags", () => {
 
         const updatedState = itemTableReducer(
             state,
-            dilutePurchaseShipping({ scope, amount: 20, target: "all" }),
+            diluteItemShipping({ scope, amount: 20, target: "all", field: "purchase_shipping" }),
         );
 
         expect(updatedState[scope][0].item_values.purchase_shipping).toBeUndefined();
@@ -440,6 +474,77 @@ describe("item table tags", () => {
             undefined,
             undefined,
         ]);
+    });
+
+    it("updates only enabled delivery estimate values for matching tags", () => {
+        const scope = "budget_form_create";
+        const firstItem = createEmptyItemData();
+        firstItem.item_values.boarding = 4;
+        firstItem.item_values.delivery = 8;
+        const secondItem = createEmptyItemData();
+        secondItem.item_values.boarding = 5;
+        secondItem.item_values.delivery = 9;
+        let state = itemTableReducer(
+            undefined,
+            addItem({ scope, data: firstItem }),
+        );
+        state = itemTableReducer(state, addItem({ scope, data: secondItem }));
+        state = itemTableReducer(
+            itemTableReducer(
+                state,
+                setItemTag({ scope, itemId: state[scope][0].temp_id, tag: 1 }),
+            ),
+            setItemTag({ scope, itemId: state[scope][1].temp_id, tag: 2 }),
+        );
+
+        const updatedState = itemTableReducer(
+            state,
+            updateItemDeliveryEstimate({
+                scope,
+                boarding: 2,
+                target: "green",
+            }),
+        );
+
+        expect(updatedState[scope].map((item) => item.item_values.boarding)).toEqual([2, 5]);
+        expect(updatedState[scope].map((item) => item.item_values.delivery)).toEqual([8, 9]);
+    });
+
+    it("updates delivery without changing boarding and ignores invalid values", () => {
+        const scope = "budget_form_create";
+        const item = createEmptyItemData();
+        item.item_values.boarding = 4;
+        item.item_values.delivery = 8;
+        const state = itemTableReducer(
+            undefined,
+            addItem({ scope, data: item }),
+        );
+
+        const updatedState = itemTableReducer(
+            state,
+            updateItemDeliveryEstimate({ scope, delivery: 3, target: "all" }),
+        );
+        const invalidState = itemTableReducer(
+            state,
+            updateItemDeliveryEstimate({ scope, boarding: -1, target: "all" }),
+        );
+        const emptyUpdateState = itemTableReducer(
+            state,
+            updateItemDeliveryEstimate({ scope, target: "all" }),
+        );
+
+        expect(updatedState[scope][0].item_values).toMatchObject({
+            boarding: 4,
+            delivery: 3,
+        });
+        expect(invalidState[scope][0].item_values).toMatchObject({
+            boarding: 4,
+            delivery: 8,
+        });
+        expect(emptyUpdateState[scope][0].item_values).toMatchObject({
+            boarding: 4,
+            delivery: 8,
+        });
     });
 
     it.each(["", "-1", "1001", "1.5", "invalid"])(

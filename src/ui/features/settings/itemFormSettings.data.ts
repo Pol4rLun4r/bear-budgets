@@ -6,6 +6,7 @@ export const defaultItemValuesSimpleFields: ItemValuesVisibleField[] = [
     "boarding",
     "delivery",
     "purchaseShipping",
+    "customerShipping",
     "totalWithoutTaxes",
     "markupValue",
     "ipiValue",
@@ -113,6 +114,11 @@ export const itemValuesSimpleFields: {
         id: "purchaseShipping",
         label: "Frete de compra",
         description: "Campo para informar o custo de frete da compra.",
+    },
+    {
+        id: "customerShipping",
+        label: "Frete de envio",
+        description: "Campo para informar o frete cobrado do cliente.",
     },
     {
         id: "totalWithoutTaxes",

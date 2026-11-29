@@ -69,6 +69,12 @@ A tabela é responsável por:
   * Tipo: Número real.
   * Opcional.
 
+* `customer_shipping`
+
+  * Valor do frete de envio cobrado do cliente.
+  * Tipo: Número real.
+  * Opcional.
+
 * `ipi`
 
   * Valor ou percentual do IPI.
@@ -188,7 +194,7 @@ Pode ser utilizado para complementar o custo do item em situações específicas
 
 ### discount_value e discount_type
 
-`discount_value` guarda o número informado pelo usuário e `discount_type` determina se ele representa reais (`fixed`) ou percentual (`percentage`). Alterar o tipo não converte o valor informado. O desconto é calculado sobre o total após impostos, margem, valor extra e frete; seu valor aplicado não ultrapassa esse total.
+`discount_value` guarda o número informado pelo usuário e `discount_type` determina se ele representa reais (`fixed`) ou percentual (`percentage`). Alterar o tipo não converte o valor informado. O desconto é calculado sobre o total após impostos, margem, valor extra, frete de compra e frete cobrado do cliente; seu valor aplicado não ultrapassa esse total.
 
 ## Invariantes
 

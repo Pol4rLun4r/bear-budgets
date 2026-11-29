@@ -17,6 +17,7 @@ type BudgetTableColumn =
     | "ipiPercentage"
     | "ipiValue"
     | "purchaseShipping"
+    | "customerShipping"
     | "extraValue"
     | "totalWithIpiAndSt";
 
@@ -38,6 +39,7 @@ type ItemValuesVisibleField =
     | "boarding"
     | "delivery"
     | "purchaseShipping"
+    | "customerShipping"
     | "totalWithoutTaxes"
     | "markupValue"
     | "ipiValue"
@@ -54,7 +56,7 @@ type AppColorScheme = "auto" | "light" | "dark";
 
 /** configurações completas do aplicativo, com todos os valores definidos. */
 type AppSettings = {
-    version: 12;
+    version: 13;
     general: {
         automaticUpdates: boolean;
         autoOpenNews: boolean;

@@ -18,6 +18,7 @@ export const budgetTableColumnValues = [
     "ipiPercentage",
     "ipiValue",
     "purchaseShipping",
+    "customerShipping",
     "extraValue",
     "totalWithIpiAndSt",
 ] as const;
@@ -41,6 +42,7 @@ export const itemValuesFieldValues = [
     "boarding",
     "delivery",
     "purchaseShipping",
+    "customerShipping",
     "totalWithoutTaxes",
     "markupValue",
     "ipiValue",
