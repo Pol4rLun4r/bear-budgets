@@ -9,11 +9,11 @@ const releaseContent = import.meta.glob("../content/*.md", {
 export const releases: Release[] = [
     {
         version: "4.21.0",
-        date: "2026-11-28",
-        dateLabel: "28 de novembro de 2026",
+        date: "2026-11-29",
+        dateLabel: "29 de novembro de 2026",
         title: "Mais opções e ajustes para seus orçamentos",
         summary:
-            "Rascunho de prévia: confira descontos e margem restante nos itens e no orçamento, além de informar fretes, escolher como diluí-los, usar novos status e ajustar a escala.",
+            "Rascunho de prévia: duplique orçamentos completos e confira descontos e margens, informe fretes, escolha como diluí-los, use novos status e ajuste a escala.",
         content: releaseContent["../content/4.21.0.md"],
         isDraft: true,
     },

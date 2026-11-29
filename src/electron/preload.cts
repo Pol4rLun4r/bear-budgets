@@ -14,6 +14,7 @@ const api: API = {
         getAllSummary: (query) => ipcInvoke('quotation:getAllSummary', query),
         getFull: (quotationId: Quotation['id']) => ipcInvoke('quotation:getFull', quotationId),
         getByItemValuesId: (itemValuesId: ItemValues["id"]) => ipcInvoke('quotation:getByItemValuesId', itemValuesId),
+        duplicate: (quotationId: Quotation["id"]) => ipcInvoke('quotation:duplicate', quotationId),
         update: (quotation) => ipcInvoke('quotation:update', quotation),
     },
     item: {

@@ -11,6 +11,7 @@ import quotationLinksRepository from "./quotationLinks.repository.js";
 
 // workflows
 import addItemToQuotationRepository from "./workFlows/addToQuotation.repository.js";
+import duplicateQuotationRepository from "./workFlows/duplicateQuotation.repository.js";
 import getQuotationFullRepository from "./workFlows/getFullQuotation.repository.js";
 import updateItemReferenceRepository from "./workFlows/updateItemReference.repository.js";
 
@@ -26,6 +27,7 @@ export const createRepositories = (db: Database) => ({
     },
     workFlows: {
         addItemToQuotation: addItemToQuotationRepository(db),
+        duplicateQuotation: duplicateQuotationRepository(db),
         getQuotationFull: getQuotationFullRepository(db),
         updateItemReference: updateItemReferenceRepository(db),
     }

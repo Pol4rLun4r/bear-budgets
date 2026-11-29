@@ -15,6 +15,7 @@ import getItemValuesByIdService from "./item/getItemValuesById.service.js";
 import getItemDetailsByReferenceIdService from "./item/getItemDetailsByReferenceId.service.js";
 import updateItemReferenceService from "./item/updateItemReference.service.js";
 import updateQuotation from "./quotation/updateQuotation.service.js";
+import duplicateQuotationService from "./quotation/duplicateQuotation.service.js";
 
 export const createServices = (db: Database) => ({
     quotation: {
@@ -22,6 +23,7 @@ export const createServices = (db: Database) => ({
         getAllSummary: getAllQuotationsSummaryService(db),
         getFull: getQuotationFullService(db),
         getByItemValuesId: getQuotationByItemValuesIdService(db),
+        duplicate: duplicateQuotationService(db),
         update: updateQuotation(db)
     },
     item: {

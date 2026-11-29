@@ -14,6 +14,7 @@ import { useAppDispatch } from "@/app/reduxHooks";
 import { setOriginalBudget } from "../../budgetForm/store/originalBudgetSlice";
 import { setItemTable } from "../../budgetForm/store/itemTable.slice";
 import { setQuotation } from "../../budgetForm/store/quotationInfo.slice";
+import { useDuplicateQuotationMutation } from "../../budgetForm/store/quotation.api";
 
 // types para o menu de contexto
 interface ContextMenuTargetHandlers {
@@ -33,9 +34,11 @@ interface MenuBudgetType {
 
 const MenuBudget = ({ open, children }: MenuBudgetType) => {
     const dispatch = useAppDispatch();
+    const [duplicateQuotation, { isLoading: isDuplicating }] = useDuplicateQuotationMutation();
 
     // estado para armazenar o id da cotação ativa (selecionada) ao menu de contexto
     const [loadingQuotationIds, setLoadingQuotationIds] = useState<Set<Quotation['id']>>(new Set());
+    const [selectedQuotationId, setSelectedQuotationId] = useState<Quotation['id']>();
 
     // função para obter o id do orçamento a partir do alvo do evento (target)
     const getQuotationIdFromTarget = (target: EventTarget | null) => {
@@ -46,8 +49,37 @@ const MenuBudget = ({ open, children }: MenuBudgetType) => {
 
     // função para lidar com o evento de clique com o botão direito do mouse
     const handleContextMenu: React.MouseEventHandler<HTMLElement> = (event) => {
-        if (getQuotationIdFromTarget(event.target) === undefined) event.preventDefault();
-        // como atualmente o menu não tem nenhuma função ativa, não faz nada
+        const quotationId = getQuotationIdFromTarget(event.target);
+        if (quotationId === undefined) {
+            event.preventDefault();
+            return;
+        }
+
+        setSelectedQuotationId(quotationId);
+    }
+
+    const loadQuotationData = (quotation: QuotationFull) => {
+        const items = quotation.items.map((item) => ({
+            ...item,
+            temp_id: "",
+            toggleStMode: false,
+            is_highlight: false,
+        }));
+
+        dispatch(setItemTable({
+            scope: 'budget_form_edit',
+            data: items
+        }));
+
+        dispatch(setQuotation({
+            scope: 'budget_form_edit',
+            data: quotation.quotation
+        }));
+
+        dispatch(setOriginalBudget({
+            quotation: quotation.quotation,
+            items,
+        }));
     }
 
     // função para buscar os dados do orçamento e atualizar o estado do redux
@@ -61,30 +93,7 @@ const MenuBudget = ({ open, children }: MenuBudgetType) => {
 
             if (!result.success || !result.data) return;
 
-            const items = result.data.items.map((item) => ({
-                ...item,
-                temp_id: "",
-                toggleStMode: false,
-                is_highlight: false,
-            }));
-
-            // atualiza o estado do redux com os items
-            dispatch(setItemTable({
-                scope: 'budget_form_edit',
-                data: items
-            }));
-
-            // atualiza o estado do redux com a cotação
-            dispatch(setQuotation({
-                scope: 'budget_form_edit',
-                data: result.data.quotation
-            }));
-
-            // atualiza o estado do redux com o orçamento original
-            dispatch(setOriginalBudget({
-                quotation: result.data.quotation,
-                items,
-            }));
+            loadQuotationData(result.data);
 
         } catch (error) {
             const errorMessage = error instanceof Error ? error.message : 'Ocorreu um erro desconhecido.';
@@ -100,6 +109,59 @@ const MenuBudget = ({ open, children }: MenuBudgetType) => {
                 const next = new Set(current);
                 next.delete(quotationId);
                 return next;
+            });
+        }
+    }
+
+    const handleDuplicate = async () => {
+        if (selectedQuotationId === undefined) return;
+
+        const notificationId = `duplicate-quotation-${selectedQuotationId}`;
+        notifications.show({
+            id: notificationId,
+            title: 'Duplicando orçamento',
+            message: 'Aguarde enquanto a cópia é criada.',
+            loading: true,
+            autoClose: false,
+            allowClose: false,
+            position: 'bottom-right'
+        });
+
+        try {
+            const quotation = await duplicateQuotation(selectedQuotationId).unwrap();
+            if (!quotation) throw new Error("O orçamento duplicado não foi retornado.");
+
+            open();
+            dispatch(setOriginalBudget(null));
+            loadQuotationData(quotation);
+
+            notifications.update({
+                id: notificationId,
+                loading: false,
+                color: 'green',
+                title: 'Orçamento duplicado',
+                message: `Foi criada uma cópia como orçamento ${String(quotation.quotation.id).padStart(6, "0")}.`,
+                autoClose: 4000,
+                allowClose: true,
+                position: 'bottom-right'
+            });
+        } catch (error) {
+            const errorMessage = typeof error === "object" && error !== null && "error" in error
+                && typeof error.error === "string"
+                ? error.error
+                : error instanceof Error
+                    ? error.message
+                    : 'Ocorreu um erro desconhecido.';
+
+            notifications.update({
+                id: notificationId,
+                loading: false,
+                color: 'pink',
+                title: 'Não foi possível duplicar o orçamento',
+                message: errorMessage,
+                autoClose: 6000,
+                allowClose: true,
+                position: 'bottom-right'
             });
         }
     }
@@ -123,7 +185,12 @@ const MenuBudget = ({ open, children }: MenuBudgetType) => {
         <>
             <Menu.Item
                 leftSection={<IconCopyPlus size={14} />}
-                disabled
+                disabled={
+                    selectedQuotationId === undefined
+                    || isDuplicating
+                    || loadingQuotationIds.has(selectedQuotationId)
+                }
+                onClick={handleDuplicate}
             >
                 Duplicar Orçamento
             </Menu.Item>

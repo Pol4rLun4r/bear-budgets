@@ -77,6 +77,24 @@ export const quotationApi = api.injectEndpoints({
             },
             invalidatesTags: ["QuotationSummary", "QuotationFull", "Items"],
         }),
+        duplicateQuotation: build.mutation<QuotationFull | undefined, Quotation["id"]>({
+            async queryFn(quotationId) {
+                const result = await window.api.quotation.duplicate(quotationId);
+
+                if (!result.success) {
+                    return {
+                        error: {
+                            status: "CUSTOM_ERROR",
+                            error: result.data,
+                            code: result.code,
+                        },
+                    };
+                }
+
+                return { data: result.data };
+            },
+            invalidatesTags: ["QuotationSummary", "QuotationFull", "Items"],
+        }),
         updateQuotation: build.mutation<QuotationFull | undefined, UpdateQuotation>({
             async queryFn(quotation) {
                 const result = await window.api.quotation.update(quotation);
@@ -105,4 +123,5 @@ export const quotationApi = api.injectEndpoints({
 export const {
     useGetQuotationSummariesQuery,
     useLazyGetQuotationByItemValuesIdQuery,
+    useDuplicateQuotationMutation,
 } = quotationApi;
