@@ -15,6 +15,7 @@ const quotationHandlers = (db: Database) => {
     ipcMainHandle('quotation:getFull', services.quotation.getFull);
     ipcMainHandle('quotation:getByItemValuesId', services.quotation.getByItemValuesId);
     ipcMainHandle('quotation:duplicate', services.quotation.duplicate);
+    ipcMainHandle('quotation:delete', services.quotation.delete);
     ipcMainHandle('quotation:update', services.quotation.update);
 }
 

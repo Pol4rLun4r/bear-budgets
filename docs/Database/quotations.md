@@ -67,6 +67,10 @@ A tabela é responsável por:
 
 * Uma cotação possui vários itens.
 
+## Exclusão
+
+Ao excluir uma cotação, seus vínculos com os itens são removidos e os registros de `item_values` que não estiverem associados a outra cotação também são apagados. Os registros de `item_references` e `reference_links` são preservados.
+
 ## Notas sobre os campos
 
 ### amount

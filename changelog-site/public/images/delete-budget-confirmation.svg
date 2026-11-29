@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" fill="none">
+  <defs>
+    <linearGradient id="background" x1="72" y1="24" x2="888" y2="536" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#34303F"/>
+      <stop offset="1" stop-color="#1A1B1E"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="286" y1="135" x2="656" y2="440" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7950F2"/>
+      <stop offset="1" stop-color="#BE4BDB"/>
+    </linearGradient>
+    <filter id="shadow" x="170" y="115" width="620" height="370" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+      <feOffset dy="12"/>
+      <feGaussianBlur stdDeviation="14"/>
+      <feComposite in2="hardAlpha" operator="out"/>
+      <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.3 0"/>
+      <feBlend in2="BackgroundImageFix" result="effect1_dropShadow"/>
+      <feBlend in="SourceGraphic" in2="effect1_dropShadow" result="shape"/>
+    </filter>
+  </defs>
+  <rect width="960" height="560" rx="28" fill="url(#background)"/>
+  <circle cx="805" cy="106" r="180" fill="#7950F2" fill-opacity=".12"/>
+  <circle cx="139" cy="478" r="190" fill="#BE4BDB" fill-opacity=".1"/>
+  <rect x="64" y="74" width="832" height="412" rx="18" fill="#202124" stroke="#48464D" stroke-width="2"/>
+  <path d="M64 130h832" stroke="#48464D" stroke-width="2"/>
+  <circle cx="96" cy="102" r="7" fill="#9775FA"/>
+  <circle cx="120" cy="102" r="7" fill="#FFD43B"/>
+  <circle cx="144" cy="102" r="7" fill="#51CF66"/>
+  <text x="177" y="109" fill="#E9ECEF" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="600">Orçamentos</text>
+  <rect x="96" y="158" width="768" height="58" rx="10" fill="#29282D"/>
+  <text x="120" y="194" fill="#ADB5BD" font-family="Inter, Arial, sans-serif" font-size="17">000128</text>
+  <rect x="214" y="178" width="108" height="18" rx="9" fill="#9775FA" fill-opacity=".28"/>
+  <text x="344" y="194" fill="#ADB5BD" font-family="Inter, Arial, sans-serif" font-size="17">Orçamento de materiais</text>
+  <rect x="558" y="176" width="122" height="22" rx="11" fill="#51CF66" fill-opacity=".2"/>
+  <text x="577" y="192" fill="#8CE99A" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600">Concluído</text>
+  <rect x="96" y="230" width="768" height="58" rx="10" fill="#29282D" fill-opacity=".55"/>
+  <text x="120" y="266" fill="#868E96" font-family="Inter, Arial, sans-serif" font-size="17">000127</text>
+  <rect x="214" y="250" width="76" height="18" rx="9" fill="#ADB5BD" fill-opacity=".16"/>
+  <text x="312" y="266" fill="#868E96" font-family="Inter, Arial, sans-serif" font-size="17">Instalação elétrica</text>
+  <g filter="url(#shadow)">
+    <rect x="384" y="204" width="226" height="101" rx="12" fill="#2C2B30" stroke="#55525B" stroke-width="2"/>
+    <path d="M384 254h226" stroke="#45434A" stroke-width="2"/>
+    <path d="M410 228h18l-3 3-6 6-6-6-3-3Z" fill="#ADB5BD"/>
+    <text x="442" y="235" fill="#E9ECEF" font-family="Inter, Arial, sans-serif" font-size="16">Duplicar Orçamento</text>
+    <path d="M410 273h16m-8-8v16" stroke="#FF6B6B" stroke-linecap="round" stroke-width="2"/>
+    <text x="442" y="280" fill="#FF8787" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="600">Deletar Orçamento</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="224" y="318" width="512" height="142" rx="16" fill="#2C2B30" stroke="#55525B" stroke-width="2"/>
+    <circle cx="264" cy="360" r="15" fill="#FA5252" fill-opacity=".16"/>
+    <path d="M258 354h12m-10 0 1 13h6l1-13m-6-3h4" stroke="#FF8787" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+    <text x="292" y="364" fill="#F1F3F5" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="600">Excluir este orçamento?</text>
+    <text x="256" y="396" fill="#ADB5BD" font-family="Inter, Arial, sans-serif" font-size="14">Os valores exclusivos serão removidos; referências e links permanecem.</text>
+    <rect x="468" y="414" width="104" height="32" rx="8" fill="#3B3A40"/>
+    <text x="492" y="435" fill="#DEE2E6" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600">Cancelar</text>
+    <rect x="584" y="414" width="120" height="32" rx="8" fill="url(#accent)"/>
+    <text x="608" y="435" fill="#FFF" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600">Excluir</text>
+  </g>
+</svg>

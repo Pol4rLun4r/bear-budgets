@@ -35,6 +35,7 @@ services que envolve as cotações.
 - [getAllQuotationSummary](getAllQuotationSummary.md) -> `service` para listar e pesquisar cotações por ID ou anotações, sem os dados dos itens
 - [getQuotationFull](getQuotationFull.md) -> `service` para `pegar` uma cotação completa com base no `id`
 - [duplicateQuotation](duplicateQuotation.md) -> `service` para duplicar uma cotação com novos registros de valores dos itens
+- [deleteQuotation](services/quotation/deleteQuotation.md) -> `service` para excluir uma cotação e seus valores não utilizados
 - [updateQuotation](updateQuotation.md) -> `service` para `editar/atualizar` uma cotação completa (a cotação base e os itens)
 ### item
 services que envolve os itens

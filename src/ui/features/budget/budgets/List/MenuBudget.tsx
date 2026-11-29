@@ -1,7 +1,8 @@
 import { useState } from "react";
 
 // mantine
-import { ActionIcon, Loader, Menu } from "@mantine/core";
+import { useDisclosure } from "@mantine/hooks";
+import { ActionIcon, Button, Group, Loader, Menu, Modal, Text } from "@mantine/core";
 import type { ReactElement } from "react";
 import { notifications } from "@mantine/notifications";
 
@@ -14,7 +15,10 @@ import { useAppDispatch } from "@/app/reduxHooks";
 import { setOriginalBudget } from "../../budgetForm/store/originalBudgetSlice";
 import { setItemTable } from "../../budgetForm/store/itemTable.slice";
 import { setQuotation } from "../../budgetForm/store/quotationInfo.slice";
-import { useDuplicateQuotationMutation } from "../../budgetForm/store/quotation.api";
+import {
+    useDeleteQuotationMutation,
+    useDuplicateQuotationMutation,
+} from "../../budgetForm/store/quotation.api";
 
 // types para o menu de contexto
 interface ContextMenuTargetHandlers {
@@ -35,6 +39,8 @@ interface MenuBudgetType {
 const MenuBudget = ({ open, children }: MenuBudgetType) => {
     const dispatch = useAppDispatch();
     const [duplicateQuotation, { isLoading: isDuplicating }] = useDuplicateQuotationMutation();
+    const [deleteQuotation, { isLoading: isDeleting }] = useDeleteQuotationMutation();
+    const [deleteOpened, { open: openDelete, close: closeDelete }] = useDisclosure(false);
 
     // estado para armazenar o id da cotação ativa (selecionada) ao menu de contexto
     const [loadingQuotationIds, setLoadingQuotationIds] = useState<Set<Quotation['id']>>(new Set());
@@ -166,6 +172,58 @@ const MenuBudget = ({ open, children }: MenuBudgetType) => {
         }
     }
 
+    const handleDelete = async () => {
+        if (selectedQuotationId === undefined) return;
+
+        const quotationId = selectedQuotationId;
+        const notificationId = `delete-quotation-${quotationId}`;
+        notifications.show({
+            id: notificationId,
+            title: "Excluindo orçamento",
+            message: "Aguarde enquanto o orçamento é removido.",
+            loading: true,
+            autoClose: false,
+            allowClose: false,
+            position: "bottom-right",
+        });
+
+        try {
+            const deleted = await deleteQuotation(quotationId).unwrap();
+            if (!deleted) throw new Error("O orçamento não foi excluído.");
+
+            notifications.update({
+                id: notificationId,
+                loading: false,
+                color: "green",
+                title: "Orçamento excluído",
+                message: `O orçamento ${String(quotationId).padStart(6, "0")} foi removido.`,
+                autoClose: 4000,
+                allowClose: true,
+                position: "bottom-right",
+            });
+            closeDelete();
+            setSelectedQuotationId(undefined);
+        } catch (error) {
+            const errorMessage = typeof error === "object" && error !== null && "error" in error
+                && typeof error.error === "string"
+                ? error.error
+                : error instanceof Error
+                    ? error.message
+                    : "Ocorreu um erro desconhecido.";
+
+            notifications.update({
+                id: notificationId,
+                loading: false,
+                color: "pink",
+                title: "Não foi possível excluir o orçamento",
+                message: errorMessage,
+                autoClose: 6000,
+                allowClose: true,
+                position: "bottom-right",
+            });
+        }
+    }
+
     // função para renderizar o botão de ver orçamento
     const seeBudget: seeBudgetType = (quotationId) => (
         <ActionIcon
@@ -188,6 +246,7 @@ const MenuBudget = ({ open, children }: MenuBudgetType) => {
                 disabled={
                     selectedQuotationId === undefined
                     || isDuplicating
+                    || isDeleting
                     || loadingQuotationIds.has(selectedQuotationId)
                 }
                 onClick={handleDuplicate}
@@ -197,7 +256,13 @@ const MenuBudget = ({ open, children }: MenuBudgetType) => {
             <Menu.Item
                 color="red"
                 leftSection={<IconTrash size={14} />}
-                disabled
+                disabled={
+                    selectedQuotationId === undefined
+                    || isDuplicating
+                    || isDeleting
+                    || loadingQuotationIds.has(selectedQuotationId)
+                }
+                onClick={openDelete}
             >
                 Deletar Orçamento
             </Menu.Item>
@@ -205,14 +270,45 @@ const MenuBudget = ({ open, children }: MenuBudgetType) => {
     );
 
     return (
-        <Menu shadow="md" withArrow offset={-1}>
-            <Menu.ContextMenu>
-                {/* passa os handlers e as funções de abertura aos filhos */}
-                {children({ onContextMenu: handleContextMenu }, seeBudget, handleSeeData)}
-            </Menu.ContextMenu>
+        <>
+            <Menu shadow="md" withArrow offset={-1}>
+                <Menu.ContextMenu>
+                    {/* passa os handlers e as funções de abertura aos filhos */}
+                    {children({ onContextMenu: handleContextMenu }, seeBudget, handleSeeData)}
+                </Menu.ContextMenu>
 
-            <Menu.Dropdown>{menuItems}</Menu.Dropdown>
-        </Menu>
+                <Menu.Dropdown>{menuItems}</Menu.Dropdown>
+            </Menu>
+
+            <Modal
+                opened={deleteOpened}
+                onClose={closeDelete}
+                title="Deseja realmente excluir este orçamento?"
+            >
+                <Text>
+                    Orçamento {selectedQuotationId === undefined
+                        ? ""
+                        : String(selectedQuotationId).padStart(6, "0")}
+                </Text>
+                <Text c="dimmed" size="sm" mt="xs">
+                    Os valores dos itens exclusivos deste orçamento serão apagados. As referências
+                    dos itens e seus links serão mantidos.
+                </Text>
+                <Group justify="flex-end" mt="lg">
+                    <Button variant="default" disabled={isDeleting} onClick={closeDelete}>
+                        Cancelar
+                    </Button>
+                    <Button
+                        color="red"
+                        loading={isDeleting}
+                        disabled={selectedQuotationId === undefined}
+                        onClick={handleDelete}
+                    >
+                        Excluir orçamento
+                    </Button>
+                </Group>
+            </Modal>
+        </>
     )
 }
 

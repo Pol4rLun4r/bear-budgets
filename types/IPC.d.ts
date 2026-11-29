@@ -67,6 +67,7 @@ type EventPayloadMapping = {
     "quotation:getFull": Result<QuotationFull | undefined>;
     "quotation:getByItemValuesId": Result<QuotationFull>;
     "quotation:duplicate": Result<QuotationFull | undefined>;
+    "quotation:delete": Result<boolean>;
     "quotation:update": Result<QuotationFull | undefined>;
 
     // item
@@ -122,6 +123,7 @@ interface QuotationAPI {
     getFull(quotationId: Quotation['id']): Promise<Result<QuotationFull | undefined>>;
     getByItemValuesId(itemValuesId: ItemValues["id"]): Promise<Result<QuotationFull>>;
     duplicate(quotationId: Quotation["id"]): Promise<Result<QuotationFull | undefined>>;
+    delete(quotationId: Quotation["id"]): Promise<Result<boolean>>;
     update(quotation: UpdateQuotation): Promise<Result<QuotationFull | undefined>>;
 }
 

@@ -130,6 +130,7 @@ A tabela é responsável por:
 * Os dados armazenados representam a configuração variável de um item.
 * Um conjunto de valores pode ser reutilizado como base para novos orçamentos.
 * Um conjunto de valores não pode ser removido enquanto estiver sendo utilizado.
+* Ao excluir uma cotação, os valores associados a ela são removidos se não forem utilizados por outra cotação.
 
 ## Relações
 
