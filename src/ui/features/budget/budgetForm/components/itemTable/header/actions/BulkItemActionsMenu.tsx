@@ -1,0 +1,62 @@
+import { Button, Menu } from "@mantine/core"
+import {
+    IconCalendar,
+    IconBuildingStore,
+    IconChevronDown,
+    IconPercentage,
+    IconTag,
+    IconTruck,
+} from "@tabler/icons-react"
+
+interface BulkItemActionsMenuProps {
+    onAssignBrand: () => void;
+    onDiluteFreight: () => void;
+    onApplyDiscount: () => void;
+    onChangeMarkup: () => void;
+    onChangeDeliveryEstimate: () => void;
+}
+
+const BulkItemActionsMenu = ({
+    onAssignBrand,
+    onDiluteFreight,
+    onApplyDiscount,
+    onChangeMarkup,
+    onChangeDeliveryEstimate,
+}: BulkItemActionsMenuProps) => (
+    <Menu position="bottom-end" shadow="md" withinPortal>
+        <Menu.Target>
+            <Button
+                variant="light"
+                color="teal"
+                radius="lg"
+                leftSection={<IconTag size={18} />}
+                rightSection={<IconChevronDown size={16} />}
+            >
+                Ações em massa
+            </Button>
+        </Menu.Target>
+        <Menu.Dropdown>
+            <Menu.Label>Itens do orçamento</Menu.Label>
+            <Menu.Item leftSection={<IconBuildingStore size={16} />} onClick={onAssignBrand}>
+                Atribuir marca em massa
+            </Menu.Item>
+            <Menu.Item leftSection={<IconTruck size={16} />} onClick={onDiluteFreight}>
+                Diluir frete nos itens
+            </Menu.Item>
+            <Menu.Item leftSection={<IconTag size={16} />} onClick={onApplyDiscount}>
+                Aplicar desconto em massa
+            </Menu.Item>
+            <Menu.Item leftSection={<IconPercentage size={16} />} onClick={onChangeMarkup}>
+                Alterar margem em massa
+            </Menu.Item>
+            <Menu.Item
+                leftSection={<IconCalendar size={16} />}
+                onClick={onChangeDeliveryEstimate}
+            >
+                Alterar previsão em massa
+            </Menu.Item>
+        </Menu.Dropdown>
+    </Menu>
+)
+
+export default BulkItemActionsMenu

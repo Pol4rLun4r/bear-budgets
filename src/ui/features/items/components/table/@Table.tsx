@@ -4,12 +4,12 @@ import { useState } from "react";
 import { Button, Center, Group, Modal, Paper, Stack, Table as MantineTable, Text, VisuallyHidden } from "@mantine/core";
 import {
     IconBarcode,
+    IconBuildingStore,
     IconCalendarPlus,
     IconClockEdit,
     IconFileText,
     IconHash,
     IconSearch,
-    IconTag,
 } from "@tabler/icons-react";
 import { useDisclosure } from "@mantine/hooks";
 
@@ -122,7 +122,7 @@ const Table = ({
                                         <MantineTable.Th w={300}><Group gap="xs" wrap="nowrap"><IconFileText size={iconSize} />Descrição</Group></MantineTable.Th>
                                         <MantineTable.Th w={150}><Group gap="xs" wrap="nowrap"><IconBarcode size={iconSize} />Código interno</Group></MantineTable.Th>
                                         <MantineTable.Th w={200}><Group gap="xs" wrap="nowrap"><IconHash size={iconSize} />Código do fabricante</Group></MantineTable.Th>
-                                        <MantineTable.Th w={170}><Group gap="xs" wrap="nowrap"><IconTag size={iconSize} />Marca</Group></MantineTable.Th>
+                                        <MantineTable.Th w={170}><Group gap="xs" wrap="nowrap"><IconBuildingStore size={iconSize} />Marca</Group></MantineTable.Th>
                                         <MantineTable.Th w={200}><Group gap="xs" wrap="nowrap"><IconCalendarPlus size={iconSize} />Criado em</Group></MantineTable.Th>
                                         <MantineTable.Th w={200}><Group gap="xs" wrap="nowrap"><IconClockEdit size={iconSize} />Atualizado em</Group></MantineTable.Th>
                                     </MantineTable.Tr>

@@ -11,6 +11,7 @@ import itemTableReducer, {
     resetItemTags,
     resetTable,
     setItemTag,
+    assignItemBrand,
     setItemTable,
     setTagEditingEnabled,
     updateItemDeliveryEstimate,
@@ -71,6 +72,50 @@ describe("item table tags", () => {
         );
 
         expect(updatedState[scope][0].item_values.tag).toBe(3);
+    });
+
+    it("assigns a brand to items matching the selected tag target without changing other items", () => {
+        const scope = "budget_form_create";
+        const neutralData = createEmptyItemData();
+        neutralData.item_reference.id = 1;
+        const greenData = createEmptyItemData();
+        greenData.item_reference.id = 2;
+        const redData = createEmptyItemData();
+        redData.item_reference.id = 3;
+        const withItems = itemTableReducer(
+            itemTableReducer(
+                itemTableReducer(undefined, addItem({ scope, data: neutralData })),
+                addItem({ scope, data: greenData }),
+            ),
+            addItem({ scope, data: redData }),
+        );
+        const [, greenItem, redItem] = withItems[scope];
+        const taggedState = itemTableReducer(
+            itemTableReducer(
+                withItems,
+                setItemTag({ scope, itemId: greenItem.temp_id, tag: 1 }),
+            ),
+            setItemTag({ scope, itemId: redItem.temp_id, tag: 3 }),
+        );
+
+        const updatedState = itemTableReducer(
+            taggedState,
+            assignItemBrand({
+                scope,
+                target: "green",
+                brandId: 7,
+                brandName: "Marca de teste",
+            }),
+        );
+
+        expect(updatedState[scope][0].item_reference).toMatchObject({ id: 1 });
+        expect(updatedState[scope][1].item_reference).toMatchObject({
+            brand_id: 7,
+            brand_name: "Marca de teste",
+        });
+        expect(updatedState[scope][1].item_reference.id).toBeUndefined();
+        expect(updatedState[scope][2].item_reference).toMatchObject({ id: 3 });
+        expect(updatedState[scope].map((item) => item.item_values.tag)).toEqual([0, 1, 3]);
     });
 
     it("clears the tag and editing state when the table is reset", () => {

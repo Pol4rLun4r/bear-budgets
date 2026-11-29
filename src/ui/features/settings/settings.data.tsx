@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
 import {
     IconAdjustments,
+    IconBuildingStore,
     IconColorSwatch,
     IconDeviceDesktop,
     IconFolder,
     IconPercentage,
-    IconTag,
 } from '@tabler/icons-react';
 
 export interface SettingsCategory {
@@ -42,7 +42,7 @@ export const settingsCategories: SettingsCategory[] = [
         value: 'brands',
         label: 'Marcas',
         description: 'Cadastre e gerencie marcas associadas aos itens.',
-        icon: <IconTag size={18} stroke={1.5} />,
+        icon: <IconBuildingStore size={18} stroke={1.5} />,
         disabled: false,
     },
     {

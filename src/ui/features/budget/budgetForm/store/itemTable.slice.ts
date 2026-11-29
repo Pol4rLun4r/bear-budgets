@@ -232,6 +232,29 @@ const itemTableSlice = createSlice({
             const item = draft(state, scope).find((current) => current.temp_id === itemId);
             if (item) item.item_values.tag = tag;
         },
+        assignItemBrand: (
+            state: ItemTableState,
+            action: PayloadAction<{
+                scope: BudgetFormScope;
+                target: ItemTagTarget;
+                brandId: number | null;
+                brandName: string | null;
+            }>,
+        ) => {
+            const { scope, target, brandId, brandName } = action.payload;
+
+            for (const item of draft(state, scope)) {
+                if (!matchesItemTagTarget(item, target)) continue;
+
+                if (item.item_reference.brand_id !== brandId) {
+                    // evita alterar a referência do catálogo; o salvamento cria uma cópia para este item.
+                    item.item_reference.id = undefined;
+                }
+
+                item.item_reference.brand_id = brandId;
+                item.item_reference.brand_name = brandName;
+            }
+        },
         cycleAllItemTags: (
             state: ItemTableState,
             action: PayloadAction<BudgetFormScope>,
@@ -384,6 +407,7 @@ export const {
     setItemTable,
     setTagEditingEnabled,
     setItemTag,
+    assignItemBrand,
     cycleAllItemTags,
     resetItemTags,
     diluteItemShipping,

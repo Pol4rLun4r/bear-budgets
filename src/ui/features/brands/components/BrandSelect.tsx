@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Select } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconTag } from "@tabler/icons-react";
+import { IconBuildingStore } from "@tabler/icons-react";
 import { useGetBrandsQuery } from "../store/brands.api";
 
 interface BrandSelectProps {
@@ -39,7 +39,7 @@ const BrandSelect = ({
             label={label}
             radius={"lg"}
             placeholder={isLoading ? "Carregando marcas..." : placeholder}
-            leftSection={<IconTag size={17} />}
+            leftSection={<IconBuildingStore size={17} />}
             data={brands.map((brand) => ({ value: String(brand.id), label: brand.name }))}
             value={value == null ? null : String(value)}
             onChange={(selected) => onChange(selected === null ? null : Number(selected))}

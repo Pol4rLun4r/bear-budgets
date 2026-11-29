@@ -9,12 +9,14 @@ import { applyDefaultItemValues } from "@/features/budget/itemForm/store/itemFor
 import type { BudgetFormScope } from "../../../store/@rootReducer"
 import { resetItemTags } from "../../../store/itemTable.slice"
 
+import BulkItemActionsMenu from "./actions/BulkItemActionsMenu"
 import BudgetActionsMenu from "./actions/BudgetActionsMenu"
 import DeleteItemsDialog from "./actions/DeleteItemsDialog"
 import DeliveryEstimateDialog from "./actions/DeliveryEstimateDialog"
 import DiscountDialog from "./actions/DiscountDialog"
 import FreightDialog from "./actions/FreightDialog"
 import ImportItemsDialog from "./actions/ImportItemsDialog"
+import ItemBrandDialog from "./actions/ItemBrandDialog"
 import MarkupDialog from "./actions/MarkupDialog"
 
 interface ButtonsProps {
@@ -27,6 +29,7 @@ const Buttons = ({ scope, tagEditingEnabled, onTagEditingChange }: ButtonsProps)
     const [itemOpened, { open: itemOpen, close: itemClose }] = useDisclosure(false)
     const [importOpened, { open: importOpen, close: importClose }] = useDisclosure(false)
     const [deleteOpened, { open: deleteOpen, close: deleteClose }] = useDisclosure(false)
+    const [itemBrandOpened, { open: itemBrandOpen, close: itemBrandClose }] = useDisclosure(false)
     const [freightOpened, { open: freightOpen, close: freightClose }] = useDisclosure(false)
     const [markupOpened, { open: markupOpen, close: markupClose }] = useDisclosure(false)
     const [discountOpened, { open: discountOpen, close: discountClose }] = useDisclosure(false)
@@ -60,12 +63,15 @@ const Buttons = ({ scope, tagEditingEnabled, onTagEditingChange }: ButtonsProps)
                     tagEditingEnabled={tagEditingEnabled}
                     onTagEditingChange={onTagEditingChange}
                     onClearTags={() => dispatch(resetItemTags(scope))}
+                    onImportItems={importOpen}
+                    onDeleteItems={deleteOpen}
+                />
+                <BulkItemActionsMenu
+                    onAssignBrand={itemBrandOpen}
                     onDiluteFreight={freightOpen}
                     onApplyDiscount={discountOpen}
                     onChangeMarkup={markupOpen}
                     onChangeDeliveryEstimate={deliveryEstimateOpen}
-                    onImportItems={importOpen}
-                    onDeleteItems={deleteOpen}
                 />
                 <Tooltip label="Adicionar Item">
                     <Button
@@ -83,6 +89,11 @@ const Buttons = ({ scope, tagEditingEnabled, onTagEditingChange }: ButtonsProps)
                 scope={scope}
                 opened={deleteOpened}
                 onClose={deleteClose}
+            />
+            <ItemBrandDialog
+                scope={scope}
+                opened={itemBrandOpened}
+                onClose={itemBrandClose}
             />
             <FreightDialog scope={scope} opened={freightOpened} onClose={freightClose} />
             <MarkupDialog scope={scope} opened={markupOpened} onClose={markupClose} />
