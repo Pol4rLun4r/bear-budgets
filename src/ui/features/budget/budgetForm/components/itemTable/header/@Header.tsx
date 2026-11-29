@@ -21,13 +21,16 @@ const Header = ({ scope, tagEditingEnabled, onTagEditingChange }: HeaderProps) =
             w={'100%'}
             align="flex-end"
             p="md"
+            wrap="nowrap"
         >
             <Values scope={scope} />
-            <Buttons
-                scope={scope}
-                tagEditingEnabled={tagEditingEnabled}
-                onTagEditingChange={onTagEditingChange}
-            />
+            <div style={{ flexShrink: 0 }}>
+                <Buttons
+                    scope={scope}
+                    tagEditingEnabled={tagEditingEnabled}
+                    onTagEditingChange={onTagEditingChange}
+                />
+            </div>
         </Group>
     )
 }

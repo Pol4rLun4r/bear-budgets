@@ -36,6 +36,40 @@ export const getItemFreightDistributionBase = (item: ItemFormState) => {
     return Number.isFinite(finalTotal) ? Math.max(0, finalTotal) : 0;
 };
 
+export const getItemDiscountDistributionBase = (item: ItemFormState) => {
+    const totalBeforeDiscount = calcAddItem(item.item_values).totalBeforeDiscount;
+    return Number.isFinite(totalBeforeDiscount) ? Math.max(0, totalBeforeDiscount) : 0;
+};
+
+const allocateCentsByWeight = (amount: number, weights: number[]) => {
+    const totalCents = Math.round(amount * 100);
+    if (!Number.isSafeInteger(totalCents) || totalCents <= 0) return undefined;
+
+    const normalizedWeights = weights.map((weight) =>
+        Number.isFinite(weight) ? Math.max(0, weight) : 0,
+    );
+    const totalWeight = normalizedWeights.reduce((sum, weight) => sum + weight, 0);
+    if (!Number.isFinite(totalWeight) || totalWeight <= 0) return undefined;
+
+    const allocations = normalizedWeights.map((weight, index) => {
+        const exactCents = totalCents * weight / totalWeight;
+        const cents = Math.floor(exactCents);
+
+        return { index, cents, remainder: exactCents - cents };
+    });
+    const remainingCents = totalCents
+        - allocations.reduce((sum, allocation) => sum + allocation.cents, 0);
+
+    [...allocations]
+        .sort((left, right) => right.remainder - left.remainder)
+        .slice(0, remainingCents)
+        .forEach(({ index }) => {
+            allocations[index].cents += 1;
+        });
+
+    return allocations.map(({ cents }) => cents);
+};
+
 export const createEmptyItemsData = (): ItemFormState[] => {
     return []
 };
@@ -230,30 +264,13 @@ const itemTableSlice = createSlice({
             );
             if (items.length === 0) return;
 
-            const totalCents = Math.round(amount * 100);
-            if (!Number.isSafeInteger(totalCents) || totalCents <= 0) return;
+            const allocations = allocateCentsByWeight(
+                amount,
+                items.map(getItemFreightDistributionBase),
+            );
+            if (!allocations) return;
 
-            const itemWeights = items.map(getItemFreightDistributionBase);
-            const totalWeight = itemWeights.reduce((sum, weight) => sum + weight, 0);
-            if (!Number.isFinite(totalWeight) || totalWeight <= 0) return;
-
-            const allocations = itemWeights.map((weight, index) => {
-                const exactCents = totalCents * weight / totalWeight;
-                const cents = Math.floor(exactCents);
-
-                return { index, cents, remainder: exactCents - cents };
-            });
-            const remainingCents = totalCents
-                - allocations.reduce((sum, allocation) => sum + allocation.cents, 0);
-
-            [...allocations]
-                .sort((left, right) => right.remainder - left.remainder)
-                .slice(0, remainingCents)
-                .forEach(({ index }) => {
-                    allocations[index].cents += 1;
-                });
-
-            allocations.forEach(({ index, cents }) => {
+            allocations.forEach((cents, index) => {
                 items[index].item_values[field] = cents / 100;
             });
         },
@@ -298,12 +315,30 @@ const itemTableSlice = createSlice({
                 || (type !== "fixed" && type !== "percentage")
             ) return;
 
-            for (const item of draft(state, scope)) {
-                if (matchesItemTagTarget(item, target)) {
+            const items = draft(state, scope).filter((item) =>
+                matchesItemTagTarget(item, target),
+            );
+            if (items.length === 0) return;
+
+            if (type === "percentage") {
+                for (const item of items) {
                     item.item_values.discount_value = value;
                     item.item_values.discount_type = type;
                 }
+                return;
             }
+
+            const weights = items.map(getItemDiscountDistributionBase);
+            const totalBase = weights.reduce((sum, weight) => sum + weight, 0);
+            if (Math.round(value * 100) > Math.round(totalBase * 100)) return;
+
+            const allocations = allocateCentsByWeight(value, weights);
+            if (!allocations) return;
+
+            allocations.forEach((cents, index) => {
+                items[index].item_values.discount_value = cents / 100;
+                items[index].item_values.discount_type = type;
+            });
         },
         updateItemDeliveryEstimate: (
             state: ItemTableState,

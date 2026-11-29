@@ -34,6 +34,13 @@
         var(--mantine-color-body);
 }
 
+.marginAfterDiscountValue {
+    border-color: light-dark(var(--mantine-color-yellow-2), var(--mantine-color-yellow-9));
+    background:
+        radial-gradient(circle at 100% 0%, light-dark(rgb(250 176 5 / 12%), rgb(250 176 5 / 20%)), transparent 42%),
+        var(--mantine-color-body);
+}
+
 .deliveryEstimate {
     border-color: light-dark(var(--mantine-color-blue-2), var(--mantine-color-blue-9));
     background:

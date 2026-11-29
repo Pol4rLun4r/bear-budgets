@@ -1,11 +1,46 @@
 .container {
-    width: min(45%, 640px);
-    min-width: min(100%, 350px);
-    flex: 0 1 640px;
+    width: min(55%, 640px);
+    min-width: 0;
+    flex: 1 1 350px;
+}
+
+.carousel {
+    width: 100%;
+    min-width: 0;
+
+    &:hover .carouselControl,
+    &:focus-within .carouselControl {
+        opacity: 1;
+        background-color: var(--mantine-color-body);
+        border-color: var(--mantine-color-default-border);
+        box-shadow: var(--mantine-shadow-sm);
+    }
+}
+
+.carouselControl {
+    color: var(--mantine-color-text);
+    opacity: 0;
+    background-color: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    transition:
+        opacity 150ms ease,
+        background-color 150ms ease,
+        border-color 150ms ease,
+        box-shadow 150ms ease;
+}
+
+@media (hover: none) {
+    .carouselControl {
+        opacity: 0.65;
+        background-color: var(--mantine-color-body);
+        border-color: var(--mantine-color-default-border);
+    }
 }
 
 .copyableCard {
     width: 100%;
+    min-width: 0;
     appearance: none;
     color: inherit;
     font: inherit;
@@ -35,5 +70,19 @@
     border-color: light-dark(var(--mantine-color-green-2), var(--mantine-color-green-9));
     background:
         radial-gradient(circle at 100% 0%, light-dark(rgb(64 192 87 / 12%), rgb(64 192 87 / 20%)), transparent 42%),
+        var(--mantine-color-body);
+}
+
+.marginAfterDiscountTotal {
+    border-color: light-dark(var(--mantine-color-yellow-2), var(--mantine-color-yellow-9));
+    background:
+        radial-gradient(circle at 100% 0%, light-dark(rgb(250 176 5 / 12%), rgb(250 176 5 / 20%)), transparent 42%),
+        var(--mantine-color-body);
+}
+
+.discountTotal {
+    border-color: light-dark(var(--mantine-color-red-2), var(--mantine-color-red-9));
+    background:
+        radial-gradient(circle at 100% 0%, light-dark(rgb(250 82 82 / 12%), rgb(250 82 82 / 20%)), transparent 42%),
         var(--mantine-color-body);
 }

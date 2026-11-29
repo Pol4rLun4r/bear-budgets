@@ -422,10 +422,18 @@ describe("item table tags", () => {
             state,
             addItem({ scope, data: createPricedItem(200) }),
         );
+        state = itemTableReducer(
+            state,
+            addItem({ scope, data: createPricedItem(300) }),
+        );
         state[scope].forEach((item, index) => {
             state = itemTableReducer(
                 state,
-                setItemTag({ scope, itemId: item.temp_id, tag: index === 0 ? 1 : 2 }),
+                setItemTag({
+                    scope,
+                    itemId: item.temp_id,
+                    tag: index === 1 ? 2 : 1,
+                }),
             );
         });
 
@@ -442,14 +450,16 @@ describe("item table tags", () => {
         expect(updatedState[scope].map((item) => item.item_values.discount_value)).toEqual([
             10.33,
             undefined,
+            10.33,
         ]);
         expect(updatedState[scope].map((item) => item.item_values.discount_type)).toEqual([
             "percentage",
             "fixed",
+            "percentage",
         ]);
     });
 
-    it("applies a fixed discount to all items and ignores invalid amounts", () => {
+    it("distributes a fixed discount proportionally across all items", () => {
         const scope = "budget_form_create";
         let state = itemTableReducer(
             undefined,
@@ -469,8 +479,55 @@ describe("item table tags", () => {
             applyItemDiscount({ scope, value: 10.123, type: "fixed", target: "all" }),
         );
 
-        expect(updatedState[scope].map((item) => item.item_values.discount_value)).toEqual([12.5, 12.5]);
+        expect(updatedState[scope].map((item) => item.item_values.discount_value)).toEqual([
+            4.17,
+            8.33,
+        ]);
+        expect(updatedState[scope].map((item) => item.item_values.discount_type)).toEqual([
+            "fixed",
+            "fixed",
+        ]);
         expect(unchangedState[scope].map((item) => item.item_values.discount_value)).toEqual([
+            undefined,
+            undefined,
+        ]);
+    });
+
+    it("distributes fixed discounts without losing cents and rejects totals above the selected items", () => {
+        const scope = "budget_form_create";
+        let state = itemTableReducer(
+            undefined,
+            addItem({ scope, data: createPricedItem(100) }),
+        );
+        state = itemTableReducer(
+            state,
+            addItem({ scope, data: createPricedItem(200) }),
+        );
+        state = itemTableReducer(
+            state,
+            addItem({ scope, data: createPricedItem(300) }),
+        );
+
+        const updatedState = itemTableReducer(
+            state,
+            applyItemDiscount({ scope, value: 10, type: "fixed", target: "all" }),
+        );
+        const unchangedState = itemTableReducer(
+            state,
+            applyItemDiscount({ scope, value: 1000, type: "fixed", target: "all" }),
+        );
+
+        expect(updatedState[scope].map((item) => item.item_values.discount_value)).toEqual([
+            1.67,
+            3.33,
+            5,
+        ]);
+        expect(updatedState[scope].reduce(
+            (sum, item) => sum + (item.item_values.discount_value ?? 0),
+            0,
+        )).toBe(10);
+        expect(unchangedState[scope].map((item) => item.item_values.discount_value)).toEqual([
+            undefined,
             undefined,
             undefined,
         ]);

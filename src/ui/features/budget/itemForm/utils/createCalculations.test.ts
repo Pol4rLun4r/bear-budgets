@@ -32,6 +32,7 @@ describe("createCalculations", () => {
             "Total com margem",
             "Valor extra + Fretes",
             "Desconto",
+            "Margem c/ desconto",
             "Total sem desconto",
             "Total completo",
             "Valor unitário final",
@@ -46,6 +47,10 @@ describe("createCalculations", () => {
 
         expect(discount?.value).toContain("5,25");
         expect(discount?.copyValue).toBe(5.25);
+        expect(calculations.find(({ label }) => label === "Margem c/ desconto")).toMatchObject({
+            copyValue: -0.63,
+            percentageValue: "-3%",
+        });
         expect(calculations.find(({ label }) => label === "Valor extra + Fretes")).toMatchObject({
             copyValue: 12,
             explanation: "Soma do valor extra, do frete de compra e do frete de envio cobrado do cliente, adicionados após a margem.",
@@ -65,6 +70,52 @@ describe("createCalculations", () => {
         expect(calculations.find(({ label }) => label === "Total sem impostos")?.visible).toBe(false);
         expect(calculations.find(({ label }) => label === "Acréscimo de IPI")?.visible).toBe(false);
         expect(calculations.find(({ label }) => label === "Total completo")?.visible).toBe(true);
+        expect(calculations.some(({ label }) => label === "Margem c/ desconto")).toBe(false);
+    });
+
+    it("shows the margin left after the discount in reais and as a whole percentage", () => {
+        const calculations = createCalculations({
+            itemValues: {
+                quantity: 1,
+                unit_price: 100,
+                markup: "100",
+                discount_value: 1,
+                discount_type: "fixed",
+            },
+            switchStMode: false,
+            isVisible: () => true,
+        });
+
+        expect(calculations.find(({ label }) => label === "Margem c/ desconto")).toMatchObject({
+            value: expect.stringContaining("99,00"),
+            copyValue: 99,
+            percentageValue: "99%",
+            accent: "marginAfterDiscount",
+        });
+        expect(calculations.find(({ label }) => label === "Valor da margem")?.accent).toBe("margin");
+    });
+
+    it("shows a negative remaining margin when the discount exceeds the markup", () => {
+        const calculations = createCalculations({
+            itemValues: {
+                quantity: 1,
+                unit_price: 100,
+                markup: "100",
+                discount_value: 110,
+                discount_type: "fixed",
+            },
+            switchStMode: false,
+            isVisible: () => true,
+        });
+
+        const marginAfterDiscount = calculations.find(({ label }) => label === "Margem c/ desconto");
+
+        expect(marginAfterDiscount).toMatchObject({
+            copyValue: -10,
+            percentageValue: "-10%",
+        });
+        expect(marginAfterDiscount?.value).toContain("10,00");
+        expect(marginAfterDiscount?.value.startsWith("-")).toBe(true);
     });
 
     it("groups customer shipping with extra value and purchase shipping", () => {

@@ -23,13 +23,14 @@ type CalculationIcon =
     | typeof IconTrendingUp
     | typeof IconTruckDelivery;
 
-type CalculationAccent = "discount" | "final" | "margin";
+type CalculationAccent = "discount" | "final" | "margin" | "marginAfterDiscount";
 
 export interface Calculation {
     label: string;
     explanation: string;
     value: string;
     copyValue: number;
+    percentageValue?: string;
     icon: CalculationIcon;
     primary: boolean;
     visible: boolean;
@@ -40,6 +41,11 @@ export interface Calculation {
 const currencyFormatter = new Intl.NumberFormat("pt-BR", {
     style: "currency",
     currency: "BRL",
+});
+
+const percentageFormatter = new Intl.NumberFormat("pt-BR", {
+    style: "percent",
+    maximumFractionDigits: 0,
 });
 
 const formatCurrency = (value: number) =>
@@ -76,6 +82,10 @@ export const createCalculations = ({
     const hasExtraValue = (itemValues.extra_value ?? 0) > 0;
     const hasPurchaseShipping = (itemValues.purchase_shipping ?? 0) > 0;
     const hasDiscount = (itemValues.discount_value ?? 0) > 0;
+    const marginAfterDiscount =
+        Math.round((markupValue - discountValue + Number.EPSILON) * 100) / 100;
+    const marginAfterDiscountPercentage =
+        totalWithIPIandST > 0 ? marginAfterDiscount / totalWithIPIandST : 0;
 
     return [
         {
@@ -156,19 +166,32 @@ export const createCalculations = ({
             }]
             : []),
         ...(hasDiscount
-            ? [{
-                label: "Desconto",
-                explanation: itemValues.discount_type === "percentage"
-                    ? "Percentual aplicado sobre o total com impostos, margem, valores extras e fretes. O desconto não ultrapassa esse total."
-                    : "Valor em reais subtraído do total com impostos, margem, valores extras e fretes, sem permitir um total negativo.",
-                value: `− ${formatCurrency(discountValue)}`,
-                copyValue: discountValue,
-                icon: IconTag,
-                highlight: true,
-                accent: "discount" as const,
-                primary: false,
-                visible: true,
-            }]
+            ? [
+                {
+                    label: "Desconto",
+                    explanation: itemValues.discount_type === "percentage"
+                        ? "Percentual aplicado sobre o total com impostos, margem, valores extras e fretes. O desconto não ultrapassa esse total."
+                        : "Valor em reais subtraído do total com impostos, margem, valores extras e fretes, sem permitir um total negativo.",
+                    value: `− ${formatCurrency(discountValue)}`,
+                    copyValue: discountValue,
+                    icon: IconTag,
+                    highlight: true,
+                    accent: "discount" as const,
+                    primary: false,
+                    visible: true,
+                },
+                {
+                    label: "Margem c/ desconto",
+                    explanation: "À esquerda, o valor em reais da margem que sobra após subtrair o desconto da margem original. À direita, esse saldo como percentual da base sobre a qual a margem foi calculada.",
+                    value: formatCurrency(marginAfterDiscount),
+                    copyValue: marginAfterDiscount,
+                    percentageValue: percentageFormatter.format(marginAfterDiscountPercentage),
+                    icon: IconTrendingUp,
+                    accent: "marginAfterDiscount" as const,
+                    primary: false,
+                    visible: true,
+                },
+            ]
             : []),
         {
             label: "Total sem desconto",

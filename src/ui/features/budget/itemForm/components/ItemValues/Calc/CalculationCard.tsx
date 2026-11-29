@@ -33,6 +33,7 @@ const CalculationCard = ({ calculation, compact = false }: CalculationCardProps)
         explanation,
         value,
         copyValue,
+        percentageValue,
         highlight,
         accent,
         icon: CalculationIcon,
@@ -43,6 +44,8 @@ const CalculationCard = ({ calculation, compact = false }: CalculationCardProps)
     const highlightClass =
         accent === "discount"
             ? classes.discountValue
+            : accent === "marginAfterDiscount"
+                ? classes.marginAfterDiscountValue
             : accent === "margin"
                 ? classes.marginValue
                 : highlight
@@ -52,6 +55,8 @@ const CalculationCard = ({ calculation, compact = false }: CalculationCardProps)
     const iconColor =
         accent === "discount"
             ? "red"
+            : accent === "marginAfterDiscount"
+                ? "yellow"
             : accent === "margin"
                 ? "green"
                 : accent === "final"
@@ -135,16 +140,40 @@ const CalculationCard = ({ calculation, compact = false }: CalculationCardProps)
                                     </ActionIcon>
                                 </Tooltip>
                             </Group>
-                            <Text
-                                size={compact ? "sm" : "lg"}
-                                fw={700}
-                                style={{
-                                    overflowWrap: "anywhere",
-                                    fontSize: `calc(var(--mantine-font-size-${compact ? "sm" : "lg"}) * 1.1)`,
-                                }}
-                            >
-                                {value}
-                            </Text>
+                            {percentageValue ? (
+                                <Group justify="space-between" align="flex-end" wrap="nowrap" gap="xs">
+                                    <Text
+                                        size={compact ? "sm" : "lg"}
+                                        fw={700}
+                                        style={{
+                                            overflowWrap: "anywhere",
+                                            fontSize: `calc(var(--mantine-font-size-${compact ? "sm" : "lg"}) * 1.1)`,
+                                        }}
+                                    >
+                                        {value}
+                                    </Text>
+                                    <Text
+                                        size={compact ? "sm" : "lg"}
+                                        fw={700}
+                                        style={{
+                                            fontSize: `calc(var(--mantine-font-size-${compact ? "sm" : "lg"}) * 1.1)`,
+                                        }}
+                                    >
+                                        {percentageValue}
+                                    </Text>
+                                </Group>
+                            ) : (
+                                <Text
+                                    size={compact ? "sm" : "lg"}
+                                    fw={700}
+                                    style={{
+                                        overflowWrap: "anywhere",
+                                        fontSize: `calc(var(--mantine-font-size-${compact ? "sm" : "lg"}) * 1.1)`,
+                                    }}
+                                >
+                                    {value}
+                                </Text>
+                            )}
                         </Stack>
                     </Paper>
                 </Tooltip>

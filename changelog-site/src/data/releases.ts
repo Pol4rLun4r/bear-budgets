@@ -13,7 +13,7 @@ export const releases: Release[] = [
         dateLabel: "28 de novembro de 2026",
         title: "Mais opções e ajustes para seus orçamentos",
         summary:
-            "Rascunho de prévia: informe o frete cobrado do cliente, escolha qual frete diluir, adicione novos status e ajuste a escala do aplicativo.",
+            "Rascunho de prévia: confira descontos e margem restante nos itens e no orçamento, além de informar fretes, escolher como diluí-los, usar novos status e ajustar a escala.",
         content: releaseContent["../content/4.21.0.md"],
         isDraft: true,
     },
