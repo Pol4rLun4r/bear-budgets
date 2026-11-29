@@ -1,5 +1,5 @@
 // mantine
-import { Divider, SimpleGrid, Stack } from "@mantine/core"
+import { Divider, Grid, Stack } from "@mantine/core"
 
 // redux
 import { useAppSelector } from "@/app/reduxHooks"
@@ -13,6 +13,7 @@ import type { ItemFormScope } from "../../store/itemForm.slice";
 import Description from "./inputs/description/@Description";
 import InternalCode from "./inputs/InternalCode";
 import ManufacturerCode from "./inputs/ManufacturerCode";
+import Brand from "./inputs/Brand";
 import NCM from "./inputs/Ncm";
 import Notes from "./inputs/Notes";
 import Links from "./inputs/links/@Links";
@@ -25,27 +26,50 @@ const ItemReference = ({ scope }: { scope: ItemFormScope }) => {
   const isVisible = (field: ItemReferenceVisibleField) =>
     !switchMode || visibleFields.has(field);
 
-  const gridFields: ItemReferenceVisibleField[] = ["internalCode", "manufacturerCode", "ncm"];
-
-  const visibleGridFields = gridFields.filter(isVisible);
-  const hasGridFields = visibleGridFields.length > 0;
-
-  const hasAdditionalFields = isVisible("notes") || isVisible("links");
+  const referenceFieldCount =
+    Number(isVisible("internalCode")) +
+    Number(isVisible("manufacturerCode")) +
+    1;
+  const referenceFieldSpan = 12 / referenceFieldCount;
+  const hasAdditionalFields =
+    isVisible("ncm") || isVisible("notes") || isVisible("links");
+  const hasNcmOrNotes = isVisible("ncm") || isVisible("notes");
 
   return (
       <Stack gap="md">
         <Description scope={scope} />
-        {hasGridFields && (
-          <SimpleGrid cols={visibleGridFields.length} spacing="sm">
-            {isVisible("internalCode") && <InternalCode scope={scope} />}
-            {isVisible("manufacturerCode") && <ManufacturerCode scope={scope} />}
-            {isVisible("ncm") && <NCM scope={scope} />}
-          </SimpleGrid>
-        )}
+        <Grid gap="sm">
+          {isVisible("internalCode") && (
+            <Grid.Col span={{ base: 12, sm: referenceFieldSpan }}>
+              <InternalCode scope={scope} />
+            </Grid.Col>
+          )}
+          {isVisible("manufacturerCode") && (
+            <Grid.Col span={{ base: 12, sm: referenceFieldSpan }}>
+              <ManufacturerCode scope={scope} />
+            </Grid.Col>
+          )}
+          <Grid.Col span={{ base: 12, sm: referenceFieldSpan }}>
+            <Brand scope={scope} />
+          </Grid.Col>
+        </Grid>
         {hasAdditionalFields && (
           <Stack gap="md">
             <Divider />
-            {isVisible("notes") && <Notes scope={scope} />}
+            {hasNcmOrNotes && (
+              <Grid align="flex-start" gap="sm">
+                {isVisible("notes") && (
+                  <Grid.Col span={{ base: 12, sm: isVisible("ncm") ? 9 : 12 }}>
+                    <Notes scope={scope} />
+                  </Grid.Col>
+                )}
+                {isVisible("ncm") && (
+                  <Grid.Col span={{ base: 12, sm: isVisible("notes") ? 3 : 12 }}>
+                    <NCM scope={scope} />
+                  </Grid.Col>
+                )}
+              </Grid>
+            )}
             {isVisible("links") && <Links scope={scope} />}
           </Stack>
         )}

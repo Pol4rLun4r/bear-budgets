@@ -3,6 +3,7 @@
 /** colunas da tabela de orçamento */
 type BudgetTableColumn =
     | "description"
+    | "brand"
     | "internalCode"
     | "unitPrice"
     | "quantity"

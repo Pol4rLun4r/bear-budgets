@@ -28,6 +28,12 @@ const api: API = {
         updateReference: (payload) => ipcInvoke('item:updateReference', payload),
         deleteReference: (itemReferenceId) => ipcInvoke('item:deleteReference', itemReferenceId),
      },
+    brands: {
+        getAll: () => ipcInvoke('brand:getAll'),
+        create: (name) => ipcInvoke('brand:create', name),
+        rename: (payload) => ipcInvoke('brand:rename', payload),
+        delete: (payload) => ipcInvoke('brand:delete', payload),
+    },
     window: {
         minimize: () => ipcInvoke('window:minimize'),
         maximizeToggle: () => ipcInvoke('window:maximizeToggle'),

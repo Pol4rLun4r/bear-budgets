@@ -12,6 +12,12 @@ export const budgetTableColumns = [
         width: "10%",
     },
     {
+        id: "brand",
+        label: "Marca",
+        description: "Mostra a marca associada à referência do item.",
+        width: "8%",
+    },
+    {
         id: "unitPrice",
         label: "Valor unitário",
         description: "Mostra o valor final de uma unidade do item.",
@@ -117,6 +123,7 @@ export const budgetTableColumns = [
 export const defaultSimpleModeVisibleColumns: BudgetTableColumn[] = [
     "description",
     "internalCode",
+    "brand",
     "unitPrice",
     "quantity",
     "totalWithAdditions",

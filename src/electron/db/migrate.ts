@@ -1,5 +1,6 @@
 import type { Database as DatabaseType } from "better-sqlite3";
 import { migrate as runMigrationsFromLib } from "@blackglory/better-sqlite3-migrations";
+import normalizeBrandName from "../utils/normalizeBrandName.js";
 
 const INITIAL_UP = `
     CREATE TABLE IF NOT EXISTS quotations (
@@ -236,6 +237,64 @@ const ITEM_VALUES_CUSTOMER_SHIPPING_DOWN = `
     ALTER TABLE item_values DROP COLUMN customer_shipping;
 `;
 
+const ITEM_BRANDS_UP = `
+    CREATE TABLE brands (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL COLLATE NOCASE UNIQUE,
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+    );
+
+    ALTER TABLE item_references
+    ADD COLUMN brand_id INTEGER REFERENCES brands(id) ON DELETE SET NULL;
+
+    CREATE INDEX idx_item_references_brand_id
+    ON item_references(brand_id);
+`;
+
+const ITEM_BRANDS_DOWN = `
+    DROP INDEX IF EXISTS idx_item_references_brand_id;
+    ALTER TABLE item_references DROP COLUMN brand_id;
+    DROP TABLE IF EXISTS brands;
+`;
+
+const ITEM_BRAND_NAME_KEY_UP = (db: DatabaseType) => {
+    db.exec(`
+        ALTER TABLE brands
+        ADD COLUMN name_key TEXT NOT NULL DEFAULT '';
+    `);
+
+    const brands = db.prepare("SELECT id, name FROM brands").all() as Array<{
+        id: number;
+        name: string;
+    }>;
+    const updateNameKey = db.prepare("UPDATE brands SET name_key = ? WHERE id = ?");
+    const namesByKey = new Map<string, string>();
+
+    for (const brand of brands) {
+        const nameKey = normalizeBrandName(brand.name);
+        const existingName = namesByKey.get(nameKey);
+        if (existingName !== undefined) {
+            throw new Error(
+                `As marcas "${existingName}" e "${brand.name}" diferem apenas por maiúsculas, minúsculas ou normalização Unicode. Renomeie uma delas antes de atualizar.`,
+            );
+        }
+
+        namesByKey.set(nameKey, brand.name);
+        updateNameKey.run(nameKey, brand.id);
+    }
+
+    db.exec(`
+        CREATE UNIQUE INDEX idx_brands_name_key
+        ON brands(name_key);
+    `);
+};
+
+const ITEM_BRAND_NAME_KEY_DOWN = `
+    DROP INDEX IF EXISTS idx_brands_name_key;
+    ALTER TABLE brands DROP COLUMN name_key;
+`;
+
 const rebuildQuotationStatusConstraint = (
     db: DatabaseType,
     statusConstraint: "0, 1" | "0, 1, 2, 3" | "0, 1, 2, 3, 4, 5",
@@ -333,6 +392,8 @@ const MIGRATIONS = [
     { version: 7, up: ITEM_VALUES_DISCOUNT_UP, down: ITEM_VALUES_DISCOUNT_DOWN },
     { version: 8, up: ITEM_VALUES_CUSTOMER_SHIPPING_UP, down: ITEM_VALUES_CUSTOMER_SHIPPING_DOWN },
     { version: 9, up: QUOTATION_COLOR_STATUSES_UP, down: QUOTATION_COLOR_STATUSES_DOWN },
+    { version: 10, up: ITEM_BRANDS_UP, down: ITEM_BRANDS_DOWN },
+    { version: 11, up: ITEM_BRAND_NAME_KEY_UP, down: ITEM_BRAND_NAME_KEY_DOWN },
 ];
 
 export function runMigrations(db: DatabaseType): void {

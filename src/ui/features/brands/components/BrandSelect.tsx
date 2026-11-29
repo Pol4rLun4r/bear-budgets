@@ -1,0 +1,54 @@
+import { useEffect } from "react";
+import { Select } from "@mantine/core";
+import { notifications } from "@mantine/notifications";
+import { IconTag } from "@tabler/icons-react";
+import { useGetBrandsQuery } from "../store/brands.api";
+
+interface BrandSelectProps {
+    value: number | null | undefined;
+    onChange: (brandId: number | null) => void;
+    disabled?: boolean;
+    label?: string;
+    placeholder?: string;
+}
+
+const BrandSelect = ({
+    value,
+    onChange,
+    disabled,
+    label = "Marca",
+    placeholder = "(opcional)",
+}: BrandSelectProps) => {
+    const { data: brands = [], error, isLoading } = useGetBrandsQuery();
+
+    useEffect(() => {
+        if (!error) return;
+        const errorMessage = "error" in error && typeof error.error === "string"
+            ? error.error
+            : "Tente novamente ao reabrir o formulário.";
+
+        notifications.show({
+            color: "red",
+            title: "Não foi possível carregar as marcas",
+            message: errorMessage,
+        });
+    }, [error]);
+
+    return (
+        <Select
+            label={label}
+            radius={"lg"}
+            placeholder={isLoading ? "Carregando marcas..." : placeholder}
+            leftSection={<IconTag size={17} />}
+            data={brands.map((brand) => ({ value: String(brand.id), label: brand.name }))}
+            value={value == null ? null : String(value)}
+            onChange={(selected) => onChange(selected === null ? null : Number(selected))}
+            clearable
+            searchable
+            disabled={disabled || isLoading || Boolean(error)}
+            nothingFoundMessage="Nenhuma marca encontrada"
+        />
+    );
+};
+
+export default BrandSelect;

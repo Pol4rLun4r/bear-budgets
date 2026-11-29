@@ -11,6 +11,7 @@ export const rulesCode = {
     ITEM_REFERENCE_NOT_FOUND: (id: number) => `Referência do item com ID ${id} não encontrada.`,
     DESCRIPTION_NOT_INFORMED: "A descrição da referência do item deve ser informada.",
     INVALID_TEXT_FIELD: (field: string) => `O campo ${field} deve ser um texto válido.`,
+    INVALID_BRAND_ID: "A marca selecionada é inválida.",
     REFERENCE_LINKS_INVALID: "A lista de links da referência é inválida.",
     REFERENCE_LINK_ID_INVALID: "Um ID de link da referência é inválido.",
     REFERENCE_LINK_NOT_FOUND: (id: number) =>
@@ -47,6 +48,14 @@ const updateItemReference = ({
         ncm: payload.item_reference.ncm,
         notes: payload.item_reference.notes,
     };
+
+    if (
+        payload.item_reference.brand_id !== undefined
+        && payload.item_reference.brand_id !== null
+        && (!Number.isSafeInteger(payload.item_reference.brand_id) || payload.item_reference.brand_id <= 0)
+    ) {
+        return failure(rulesCode.INVALID_BRAND_ID);
+    }
 
     for (const [field, value] of Object.entries(optionalFields)) {
         if (value !== undefined && value !== null && typeof value !== "string") {
@@ -99,6 +108,9 @@ const updateItemReference = ({
             description: description.trim(),
             internal_code: normalizeOptionalText(payload.item_reference.internal_code),
             manufacturer_code: normalizeOptionalText(payload.item_reference.manufacturer_code),
+            ...(payload.item_reference.brand_id === undefined
+                ? {}
+                : { brand_id: payload.item_reference.brand_id }),
             ncm: normalizeOptionalText(payload.item_reference.ncm),
             notes: normalizeOptionalText(payload.item_reference.notes),
         },

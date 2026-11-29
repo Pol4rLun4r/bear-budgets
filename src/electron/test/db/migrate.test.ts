@@ -120,6 +120,106 @@ describe("runMigrations", () => {
         db.close();
     });
 
+    it("adiciona marcas sem perder referências existentes e mantém a exclusão desvinculada", () => {
+        const db = new Database(":memory:");
+        db.pragma("foreign_keys = ON");
+
+        db.exec(`
+            CREATE TABLE item_references (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                description TEXT NOT NULL,
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+            );
+            INSERT INTO item_references (description) VALUES ('Item antigo');
+        `);
+
+        runMigrations(db);
+
+        expect(db.prepare("SELECT id, description, brand_id FROM item_references").get()).toEqual({
+            id: 1,
+            description: "Item antigo",
+            brand_id: null,
+        });
+        const brand = db.prepare("INSERT INTO brands (name) VALUES (?)").run("Marca teste");
+        db.prepare("UPDATE item_references SET brand_id = ? WHERE id = 1").run(brand.lastInsertRowid);
+        db.prepare("DELETE FROM brands WHERE id = ?").run(brand.lastInsertRowid);
+        expect(db.prepare("SELECT brand_id FROM item_references WHERE id = 1").get()).toEqual({
+            brand_id: null,
+        });
+
+        db.exec(`
+            DROP INDEX IF EXISTS idx_item_references_brand_id;
+            ALTER TABLE item_references DROP COLUMN brand_id;
+            DROP TABLE IF EXISTS brands;
+        `);
+        const referenceColumns = db.prepare("PRAGMA table_info(item_references)").all() as Array<{ name: string }>;
+        expect(referenceColumns.some((column) => column.name === "brand_id")).toBe(false);
+        expect(db.prepare("SELECT description FROM item_references WHERE id = 1").get()).toEqual({
+            description: "Item antigo",
+        });
+
+        db.close();
+    });
+
+    it("migra marcas existentes para uma chave única sem diferenciar caixa e acentos", () => {
+        const db = new Database(":memory:");
+        db.exec(`
+            CREATE TABLE brands (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL COLLATE NOCASE UNIQUE,
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+            );
+            INSERT INTO brands (name) VALUES ('Árvore');
+            PRAGMA user_version = 10;
+        `);
+
+        runMigrations(db);
+
+        expect(db.prepare("SELECT name_key FROM brands WHERE id = 1").get()).toEqual({
+            name_key: "árvore",
+        });
+        expect(() => db.prepare(`
+            INSERT INTO brands (name, name_key) VALUES (?, ?)
+        `).run("ÁRVORE", "árvore")).toThrow();
+
+        db.close();
+    });
+
+    it("preserva o banco e explica quando existem marcas que passam a colidir na normalização", () => {
+        const db = new Database(":memory:");
+        db.exec(`
+            CREATE TABLE brands (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL COLLATE NOCASE UNIQUE,
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+            );
+            INSERT INTO brands (name) VALUES ('Árvore'), ('áRVore');
+            PRAGMA user_version = 10;
+        `);
+
+        let migrationError: unknown;
+        try {
+            runMigrations(db);
+        } catch (error) {
+            migrationError = error;
+        }
+
+        expect(migrationError).toBeInstanceOf(Error);
+        expect(migrationError).toMatchObject({
+            cause: expect.objectContaining({
+                message: expect.stringMatching(/Renomeie uma delas antes de atualizar/),
+            }),
+        });
+        expect(db.pragma("user_version")).toEqual([{ user_version: 10 }]);
+        const columns = db.prepare("PRAGMA table_info(brands)").all() as Array<{ name: string }>;
+        expect(columns.some((column) => column.name === "name_key")).toBe(false);
+
+        db.close();
+    });
+
     it("amplia os status das cotações sem perder vínculos ou a sequência de IDs", () => {
         const db = new Database(":memory:");
         db.pragma("foreign_keys = ON");

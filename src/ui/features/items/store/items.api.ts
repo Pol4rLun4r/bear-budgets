@@ -2,7 +2,7 @@ import { api } from "@/app/api";
 
 export const itemsApi = api.injectEndpoints({
     endpoints: (build) => ({
-        findItemReferences: build.query<ItemReference[] | undefined, SearchItemDescriptionIsOptional>({
+        findItemReferences: build.query<ItemReference[] | undefined, SearchItemDescriptionIsOptional | FindItemReferencesPayload>({
             async queryFn(query) {
                 const result = await window.api.item.findItemReferences(query);
 
@@ -57,7 +57,7 @@ export const itemsApi = api.injectEndpoints({
 
                 return { data: result.data };
             },
-            invalidatesTags: ["Items"],
+            invalidatesTags: ["Items", "Brands"],
         }),
         deleteItemReference: build.mutation<boolean, GetByReferenceId>({
             async queryFn(itemReferenceId) {
@@ -76,7 +76,7 @@ export const itemsApi = api.injectEndpoints({
 
                 return { data: result.data };
             },
-            invalidatesTags: ["Items"],
+            invalidatesTags: ["Items", "Brands"],
         }),
         getAllItemValuesByReferenceId: build.query<ItemValues[] | undefined, GetByReferenceId>({
             async queryFn(itemReferenceId) {

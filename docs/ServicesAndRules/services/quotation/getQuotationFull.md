@@ -17,6 +17,7 @@ O serviço utiliza:
 - [[Database/quotations]]
 - [[Database/quotation_links]]
 - [[Database/item_references]]
+- [[Database/brands]]
 - [[Database/item_values]]
 - [[Database/reference_links]]
 
@@ -37,6 +38,7 @@ success(QuotationFull)
 ```
 
 O retorno contém a cotação completa, incluindo todos os itens e seus respectivos dados.
+Cada referência inclui o nome da marca associada, quando houver.
 Cada item inclui seus `item_values`, entre eles o prazo de entrega opcional (`delivery`), em dias.
 
 Em caso de erro:

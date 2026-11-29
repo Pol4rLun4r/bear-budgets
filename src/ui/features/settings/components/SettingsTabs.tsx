@@ -8,6 +8,7 @@ import SettingsGeneralPanel from './SettingsGeneralPanel';
 import SettingsInterfacePanel from './SettingsInterfacePanel';
 import SettingsAppearancePanel from './SettingsAppearancePanel';
 import SettingsMarginsPanel from './SettingsMarginsPanel';
+import BrandManagementPanel from '@/features/brands/components/BrandManagementPanel';
 import { settingsCategories } from '../settings.data';
 import { updateSettings } from '../store/settings.slice';
 import classes from '../Settings.module.css';
@@ -153,6 +154,8 @@ const SettingsTabs = ({ onDirtyChange, onRequestClose }: SettingsTabsProps) => {
                 )
                 : category.value === 'margins'
                 ? <SettingsMarginsPanel key={category.value} />
+                : category.value === 'brands'
+                ? <BrandManagementPanel key={category.value} />
                 : <SettingsPanel key={category.value} category={category} />
             )}
         </Tabs>

@@ -127,6 +127,42 @@ describe("Pegar cotação completa", () => {
         }
     });
 
+    it("inclui a marca da referência ao retornar a cotação completa", () => {
+        const brand = repo.brand.create("Marca do orçamento");
+        const itemReferenceId = repo.item.reference.create({
+            ...fakeItens[0],
+            description: "Item com marca na cotação",
+            brand_id: brand.id,
+        });
+        const created = services.quotation.create({
+            quotation: { amount: 1, total_value: 4 },
+            items: [{
+                item_reference: {
+                    ...fakeItens[0],
+                    id: itemReferenceId,
+                    description: "Item com marca na cotação",
+                    brand_id: brand.id,
+                },
+                item_values: fakeItemValues(1),
+                reference_links: [],
+            }],
+        });
+
+        if (!created.success) {
+            throw new Error(created.data);
+        }
+
+        const fullQuotation = services.quotation.getFull(created.data[0].quotation_id);
+        if (!fullQuotation.success) {
+            throw new Error(fullQuotation.data);
+        }
+
+        expect(fullQuotation.data.items[0].item_reference).toMatchObject({
+            brand_id: brand.id,
+            brand_name: brand.name,
+        });
+    });
+
     it("falhar se o id da cotação não for informado", () => {
         const quotation = services.quotation.getFull(undefined as unknown as number);
 

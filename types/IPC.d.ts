@@ -46,6 +46,11 @@ type SearchItemReferenceQuery = SearchItemDescription | SearchItemReferenceField
 
 type SearchItemDescriptionIsOptional = SearchItemDescription | undefined;
 
+type FindItemReferencesPayload = {
+    query?: SearchItemDescription;
+    brandId?: ItemBrand["id"] | null;
+};
+
 type AddToQuotationPayload = {
     quotation: {
         id: Quotation['id'];
@@ -88,6 +93,12 @@ type EventPayloadMapping = {
     "item:getDetailsByReferenceId": Result<ItemDetails | undefined>;
     "item:updateReference": Result<ItemWithReferenceLinks | undefined>;
     "item:deleteReference": ItemReferenceDeleteResult;
+
+    // brands
+    "brand:getAll": Result<ItemBrand[]>;
+    "brand:create": Result<ItemBrand>;
+    "brand:rename": Result<ItemBrand>;
+    "brand:delete": Result<{ deleted: boolean; item_count: number }>;
 
     // janela (frame personalizado)
     "window:minimize": void;
@@ -139,13 +150,20 @@ interface QuotationAPI {
 
 interface ItemAPI {
     searchDescription(query: SearchItemReferenceQuery): Promise<Result<ItemReference[] | undefined>>;
-    findItemReferences(description: SearchItemDescriptionIsOptional): Promise<Result<ItemReference[] | undefined>>;
+    findItemReferences(query: SearchItemDescriptionIsOptional | FindItemReferencesPayload): Promise<Result<ItemReference[] | undefined>>;
     getReferenceLinks(itemReferenceId: GetReferenceLinks): Promise<Result<ReferenceLink[] | undefined>>;
     getAllValuesByReferenceId(itemReferenceId: GetByReferenceId): Promise<Result<ItemValues[] | undefined>>;
     getValuesById(itemValuesId: ItemValues["id"]): Promise<Result<ItemValues>>;
     getDetailsByReferenceId(itemReferenceId: GetByReferenceId): Promise<Result<ItemDetails | undefined>>;
     updateReference(payload: UpdateItemReferencePayload): Promise<Result<ItemWithReferenceLinks | undefined>>;
     deleteReference(itemReferenceId: GetByReferenceId): Promise<ItemReferenceDeleteResult>;
+}
+
+interface BrandAPI {
+    getAll(): Promise<Result<ItemBrand[]>>;
+    create(name: string): Promise<Result<ItemBrand>>;
+    rename(payload: { id: ItemBrand["id"]; name: string }): Promise<Result<ItemBrand>>;
+    delete(payload: { id: ItemBrand["id"]; expectedItemCount: number }): Promise<Result<{ deleted: boolean; item_count: number }>>;
 }
 
 interface WindowAPI {
@@ -180,6 +198,7 @@ interface MarginsAPI {
 interface API {
     quotation: QuotationAPI;
     item: ItemAPI;
+    brands: BrandAPI;
     window: WindowAPI;
     updates: AppUpdateAPI;
     news: NewsAPI;

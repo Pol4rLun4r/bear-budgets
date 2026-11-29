@@ -5,6 +5,7 @@ import {
     IconDeviceDesktop,
     IconFolder,
     IconPercentage,
+    IconTag,
 } from '@tabler/icons-react';
 
 export interface SettingsCategory {
@@ -35,6 +36,13 @@ export const settingsCategories: SettingsCategory[] = [
         label: 'Margens',
         description: 'Crie atalhos nomeados para percentuais de markup.',
         icon: <IconPercentage size={18} stroke={1.5} />,
+        disabled: false,
+    },
+    {
+        value: 'brands',
+        label: 'Marcas',
+        description: 'Cadastre e gerencie marcas associadas aos itens.',
+        icon: <IconTag size={18} stroke={1.5} />,
         disabled: false,
     },
     {

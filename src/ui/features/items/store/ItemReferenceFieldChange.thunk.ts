@@ -6,7 +6,7 @@ import {
 
 type ItemReferenceFieldChange = {
     key: keyof EditableReferenceField;
-    value: string;
+    value: EditableReferenceField[keyof EditableReferenceField];
 };
 
 export const changeItemReferenceField = (payload: ItemReferenceFieldChange) =>

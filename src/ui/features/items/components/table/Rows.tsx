@@ -32,6 +32,7 @@ const Rows = ({ references, openItemDetails }: RowsProps) => {
         <Table.Td {...tableTdProps} ><RowContent label={reference.description} /></Table.Td>
         <Table.Td {...tableTdProps} ><RowContent label={reference.internal_code} /></Table.Td>
         <Table.Td {...tableTdProps} ><RowContent label={reference.manufacturer_code} /></Table.Td>
+        <Table.Td {...tableTdProps} ><RowContent label={reference.brand_name} /></Table.Td>
         <Table.Td {...tableTdProps} ><DateTimeDisplay value={reference.created_at} /></Table.Td>
         <Table.Td {...tableTdProps} ><DateTimeDisplay value={reference.updated_at} /></Table.Td>
       </Table.Tr>

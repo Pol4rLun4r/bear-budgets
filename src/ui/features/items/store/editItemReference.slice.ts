@@ -4,7 +4,7 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 export type EditableReferenceField = Pick<
     ItemReference,
     "description" | "internal_code" | "manufacturer_code" | "ncm" | "notes"
->;
+> & Pick<ItemReference, "brand_id">;
 
 type EditItemReferenceState = (ItemWithReferenceLinks & {
     originalItem: ItemWithReferenceLinks;
@@ -28,10 +28,19 @@ const editItemReferenceSlice = createSlice({
         },
         updateItemReferenceField: (
             state,
-            action: PayloadAction<{ key: keyof EditableReferenceField; value: string }>,
+            action: PayloadAction<{
+                key: keyof EditableReferenceField;
+                value: EditableReferenceField[keyof EditableReferenceField];
+            }>,
         ) => {
             if (state) {
-                state[action.payload.key] = action.payload.value;
+                if (action.payload.key === "brand_id") {
+                    if (typeof action.payload.value === "number" || action.payload.value === null) {
+                        state.brand_id = action.payload.value;
+                    }
+                } else if (typeof action.payload.value === "string") {
+                    state[action.payload.key] = action.payload.value;
+                }
             }
         },
         addReferenceLink: (state) => {

@@ -55,6 +55,7 @@ const updateItemReferenceRepository = (db: Database) =>
                 description: payload.item_reference.description.trim(),
                 internal_code: payload.item_reference.internal_code?.trim() || null,
                 manufacturer_code: payload.item_reference.manufacturer_code?.trim() || null,
+                brand_id: payload.item_reference.brand_id,
                 ncm: payload.item_reference.ncm?.trim() || null,
                 notes: payload.item_reference.notes?.trim() || null,
             });

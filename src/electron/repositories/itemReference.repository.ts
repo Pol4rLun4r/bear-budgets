@@ -4,12 +4,13 @@ import type { Database } from "better-sqlite3";
 export const create = (db: Database) =>
     (item_reference: ItemReference): number => {
         const row = db.prepare(`
-            INSERT INTO item_references (description, internal_code, manufacturer_code, ncm, notes)
-            VALUES (?, ?, ?, ?, ?)
+            INSERT INTO item_references (description, internal_code, manufacturer_code, brand_id, ncm, notes)
+            VALUES (?, ?, ?, ?, ?, ?)
         `).run(
             item_reference.description,
             item_reference.internal_code ?? undefined,
             item_reference.manufacturer_code ?? undefined,
+            item_reference.brand_id ?? null,
             item_reference.ncm ?? undefined,
             item_reference.notes ?? undefined
         );
@@ -22,16 +23,19 @@ export const getById = (db: Database) =>
     (item_reference_id: number): ItemWithReferenceLinks | undefined => {
         const ref = db.prepare(`
             SELECT
-                id,
-                description,
-                internal_code,
-                manufacturer_code,
-                ncm,
-                notes,
-                datetime(created_at, 'localtime') AS created_at,
-                datetime(updated_at, 'localtime') AS updated_at
-            FROM item_references
-            WHERE id = ?
+                ir.id,
+                ir.description,
+                ir.internal_code,
+                ir.manufacturer_code,
+                ir.brand_id,
+                b.name AS brand_name,
+                ir.ncm,
+                ir.notes,
+                datetime(ir.created_at, 'localtime') AS created_at,
+                datetime(ir.updated_at, 'localtime') AS updated_at
+            FROM item_references ir
+            LEFT JOIN brands b ON b.id = ir.brand_id
+            WHERE ir.id = ?
             LIMIT 1
         `).get(item_reference_id) as ItemReference | undefined;
 
@@ -56,16 +60,19 @@ export const getByIdWithoutLinks = (db: Database) =>
     (item_reference_id: number): ItemReference | undefined => {
         const ref = db.prepare(`
             SELECT
-                id,
-                description,
-                internal_code,
-                manufacturer_code,
-                ncm,
-                notes,
-                datetime(created_at, 'localtime') AS created_at,
-                datetime(updated_at, 'localtime') AS updated_at
-            FROM item_references
-            WHERE id = ?
+                ir.id,
+                ir.description,
+                ir.internal_code,
+                ir.manufacturer_code,
+                ir.brand_id,
+                b.name AS brand_name,
+                ir.ncm,
+                ir.notes,
+                datetime(ir.created_at, 'localtime') AS created_at,
+                datetime(ir.updated_at, 'localtime') AS updated_at
+            FROM item_references ir
+            LEFT JOIN brands b ON b.id = ir.brand_id
+            WHERE ir.id = ?
             LIMIT 1
         `).get(item_reference_id) as ItemReference | undefined;
 
@@ -80,16 +87,19 @@ export const getByIds = (db: Database) =>
         const placeholders = item_reference_ids.map(() => "?").join(", ");
         return db.prepare(`
             SELECT
-                id,
-                description,
-                internal_code,
-                manufacturer_code,
-                ncm,
-                notes,
-                datetime(created_at, 'localtime') AS created_at,
-                datetime(updated_at, 'localtime') AS updated_at
-            FROM item_references
-            WHERE id IN (${placeholders})
+                ir.id,
+                ir.description,
+                ir.internal_code,
+                ir.manufacturer_code,
+                ir.brand_id,
+                b.name AS brand_name,
+                ir.ncm,
+                ir.notes,
+                datetime(ir.created_at, 'localtime') AS created_at,
+                datetime(ir.updated_at, 'localtime') AS updated_at
+            FROM item_references ir
+            LEFT JOIN brands b ON b.id = ir.brand_id
+            WHERE ir.id IN (${placeholders})
         `).all(...item_reference_ids) as ItemReference[];
     };
 
@@ -136,12 +146,15 @@ export const searchByDescription = (db: Database) =>
                 ir.description,
                 ir.internal_code,
                 ir.manufacturer_code,
+                ir.brand_id,
+                b.name AS brand_name,
                 ir.ncm,
                 ir.notes,
                 datetime(ir.created_at, 'localtime') AS created_at,
                 datetime(ir.updated_at, 'localtime') AS updated_at
             FROM item_references_search s
             JOIN item_references ir ON ir.id = s.rowid
+            LEFT JOIN brands b ON b.id = ir.brand_id
             WHERE s.description MATCH ?
             ORDER BY rank
             LIMIT 8
@@ -152,7 +165,7 @@ export const searchByDescription = (db: Database) =>
 
 /** pesquisa item_references pela descrição ou pelos códigos */
 export const searchByDescriptionOrCodes = (db: Database) =>
-    (rawQuery: SearchItemReferenceQuery): ItemReference[] => {
+    (rawQuery: SearchItemReferenceQuery, brandId?: number): ItemReference[] => {
         const search = typeof rawQuery === "string"
             ? { description: rawQuery, internal_code: "", manufacturer_code: "" }
             : {
@@ -242,17 +255,21 @@ export const searchByDescriptionOrCodes = (db: Database) =>
                 ir.description,
                 ir.internal_code,
                 ir.manufacturer_code,
+                ir.brand_id,
+                b.name AS brand_name,
                 ir.ncm,
                 ir.notes,
                 datetime(ir.created_at, 'localtime') AS created_at,
                 datetime(ir.updated_at, 'localtime') AS updated_at
             FROM ranked_references rr
             JOIN item_references ir ON ir.id = rr.id
+            LEFT JOIN brands b ON b.id = ir.brand_id
+            WHERE (? IS NULL OR ir.brand_id = ?)
             ORDER BY rr.priority, rr.relevance
             LIMIT 8
         `;
 
-        return db.prepare(sql).all(...parameters) as ItemReference[];
+        return db.prepare(sql).all(...parameters, brandId ?? null, brandId ?? null) as ItemReference[];
     };
 
 /** apaga todos os item_references */
@@ -266,21 +283,25 @@ const deleteAll = (db: Database) => () => {
 
 /** pega todos os item_references */
 export const getAll = (db: Database) =>
-    (): ItemReference[] => {
+    (brandId?: number): ItemReference[] => {
         const references = db.prepare(`
             SELECT
-                id,
-                description,
-                internal_code,
-                manufacturer_code,
-                ncm,
-                notes,
-                datetime(created_at, 'localtime') AS created_at,
-                datetime(updated_at, 'localtime') AS updated_at
-            FROM item_references
-            ORDER BY created_at DESC, id DESC
+                ir.id,
+                ir.description,
+                ir.internal_code,
+                ir.manufacturer_code,
+                ir.brand_id,
+                b.name AS brand_name,
+                ir.ncm,
+                ir.notes,
+                datetime(ir.created_at, 'localtime') AS created_at,
+                datetime(ir.updated_at, 'localtime') AS updated_at
+            FROM item_references ir
+            LEFT JOIN brands b ON b.id = ir.brand_id
+            WHERE (? IS NULL OR ir.brand_id = ?)
+            ORDER BY ir.created_at DESC, ir.id DESC
             LIMIT 50
-        `).all();
+        `).all(brandId ?? null, brandId ?? null);
 
         return references as ItemReference[];
     };
@@ -289,6 +310,7 @@ type ItemReferenceUpdateFields = {
     description?: string;
     internal_code?: string | null;
     manufacturer_code?: string | null;
+    brand_id?: number | null;
     ncm?: string | null;
     notes?: string | null;
 };
@@ -311,6 +333,11 @@ const update = (db: Database) =>
         if (item_reference.manufacturer_code !== undefined) {
             fields.push("manufacturer_code = ?");
             values.push(item_reference.manufacturer_code ?? null);
+        }
+
+        if (item_reference.brand_id !== undefined) {
+            fields.push("brand_id = ?");
+            values.push(item_reference.brand_id ?? null);
         }
 
         if (item_reference.ncm !== undefined) {

@@ -14,6 +14,7 @@ export const rulesCode = {
     INVALID_ITEM_REFERENCE_ID: "O ID da referência do item é inválido.",
     DESCRIPTION_NOT_INFORMED: "A nova referência do item deve ter uma descrição.",
     INVALID_TEXT_FIELD: (field: string) => `O campo ${field} da referência do item deve ser um texto válido.`,
+    INVALID_BRAND_ID: "A marca selecionada é inválida.",
 };
 
 // função auxiliar para normalizar campos de texto opcionais, removendo espaços em branco e retornando undefined se o valor for vazio
@@ -47,6 +48,14 @@ const validateItemReference = ({ itemReference }: ValidateItemReferenceInput) =>
         notes: itemReference.notes,
     };
 
+    if (
+        itemReference.brand_id !== undefined
+        && itemReference.brand_id !== null
+        && (!Number.isSafeInteger(itemReference.brand_id) || itemReference.brand_id <= 0)
+    ) {
+        return failure(rulesCode.INVALID_BRAND_ID);
+    }
+
     // valida se os campos opcionais são strings, caso sejam informados
     for (const [field, value] of Object.entries(optionalFields)) {
         if (value !== undefined && value !== null && typeof value !== "string") {
@@ -59,6 +68,7 @@ const validateItemReference = ({ itemReference }: ValidateItemReferenceInput) =>
         description: description.trim(),
         internal_code: normalizeOptionalText(itemReference.internal_code),
         manufacturer_code: normalizeOptionalText(itemReference.manufacturer_code),
+        brand_id: itemReference.brand_id ?? null,
         ncm: normalizeOptionalText(itemReference.ncm),
         notes: normalizeOptionalText(itemReference.notes),
     };

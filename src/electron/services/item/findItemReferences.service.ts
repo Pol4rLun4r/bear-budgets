@@ -14,22 +14,17 @@ const findItemReferences = (db: Database) => {
     const repo = createRepositories(db);
     const rules = createRules();
 
-    return db.transaction((rawQuery: SearchItemDescriptionIsOptional) => {
-        const result = rules.item.findItemReferences(rawQuery);
+    return db.transaction((payload: unknown): Result<ItemReference[] | undefined> => {
+        const validation = rules.item.findItemReferences(payload);
+        if (!validation.success) return validation;
 
-        // any errors
-        if (!result.success) {
-            return result;
-        }
-
-        // se não houver buscar, pegar todos os itens
-        if (result.code === 'GET_ALL') {
-            const allItems = repo.item.reference.getAll();
+        const { query, brandId } = validation.data;
+        if (validation.code === "GET_ALL" || !query) {
+            const allItems = repo.item.reference.getAll(brandId);
             return success(allItems);
         }
 
-        // se houver busca, pesquisar descrição ou códigos
-        const itemsSearched = repo.item.reference.searchByDescriptionOrCodes(result.data!);
+        const itemsSearched = repo.item.reference.searchByDescriptionOrCodes(query, brandId);
 
         return success(itemsSearched);
     });

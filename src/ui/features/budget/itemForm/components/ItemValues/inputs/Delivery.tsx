@@ -11,8 +11,6 @@ const Delivery = ({ scope }: { scope: ItemFormScope }) => {
 
     return (
         <NumberInput
-            w={"24%"}
-
             size="sm"
 
             label="Entrega (D/ úteis)"

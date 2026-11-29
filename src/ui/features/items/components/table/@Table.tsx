@@ -9,6 +9,7 @@ import {
     IconFileText,
     IconHash,
     IconSearch,
+    IconTag,
 } from "@tabler/icons-react";
 import { useDisclosure } from "@mantine/hooks";
 
@@ -28,7 +29,15 @@ import { setOriginalBudget } from "@/features/budget/budgetForm/store/originalBu
 // styles
 import budgetFormClasses from "@/features/budget/budgetForm/budgetForm.module.css";
 
-const Table = ({ items, searchQuery }: { items: ItemReference[]; searchQuery: string }) => {
+const Table = ({
+    items,
+    searchQuery,
+    brandFiltered,
+}: {
+    items: ItemReference[];
+    searchQuery: string;
+    brandFiltered: boolean;
+}) => {
     const iconSize = 20;
     const [itemDetailsOpened, { open: openItemDetails, close: closeItemDetails }] = useDisclosure(false);
     const [confirmOpened, { open: openConfirm, close: closeConfirm }] = useDisclosure(false);
@@ -101,7 +110,7 @@ const Table = ({ items, searchQuery }: { items: ItemReference[]; searchQuery: st
                 <MenuItem>
                     {(handlers) => (
                         <MantineTable.ScrollContainer
-                            minWidth={1100}
+                            minWidth={1268}
                             w={'100%'}
                             h={'100%'}
                             onContextMenu={handlers.onContextMenu}
@@ -113,6 +122,7 @@ const Table = ({ items, searchQuery }: { items: ItemReference[]; searchQuery: st
                                         <MantineTable.Th w={300}><Group gap="xs" wrap="nowrap"><IconFileText size={iconSize} />Descrição</Group></MantineTable.Th>
                                         <MantineTable.Th w={150}><Group gap="xs" wrap="nowrap"><IconBarcode size={iconSize} />Código interno</Group></MantineTable.Th>
                                         <MantineTable.Th w={200}><Group gap="xs" wrap="nowrap"><IconHash size={iconSize} />Código do fabricante</Group></MantineTable.Th>
+                                        <MantineTable.Th w={170}><Group gap="xs" wrap="nowrap"><IconTag size={iconSize} />Marca</Group></MantineTable.Th>
                                         <MantineTable.Th w={200}><Group gap="xs" wrap="nowrap"><IconCalendarPlus size={iconSize} />Criado em</Group></MantineTable.Th>
                                         <MantineTable.Th w={200}><Group gap="xs" wrap="nowrap"><IconClockEdit size={iconSize} />Atualizado em</Group></MantineTable.Th>
                                     </MantineTable.Tr>
@@ -122,7 +132,7 @@ const Table = ({ items, searchQuery }: { items: ItemReference[]; searchQuery: st
                                         <Rows references={items} openItemDetails={handleOpenItemDetails} />
                                     ) : (
                                         <MantineTable.Tr>
-                                            <MantineTable.Td colSpan={6}>
+                                            <MantineTable.Td colSpan={7}>
                                                 <Center py="xl">
                                                     <Stack align="center" gap="xs">
                                                         <IconSearch
@@ -131,8 +141,12 @@ const Table = ({ items, searchQuery }: { items: ItemReference[]; searchQuery: st
                                                             color="var(--mantine-color-dimmed)"
                                                         />
                                                         <Text c="dimmed" ta="center">
-                                                            {searchQuery
-                                                                ? `Nenhum item encontrado para “${searchQuery}”.`
+                                                            {searchQuery || brandFiltered
+                                                                ? searchQuery && brandFiltered
+                                                                    ? `Nenhum item encontrado para “${searchQuery}” com a marca selecionada.`
+                                                                    : searchQuery
+                                                                        ? `Nenhum item encontrado para “${searchQuery}”.`
+                                                                        : "Nenhum item encontrado para a marca selecionada."
                                                                 : "Nenhum item cadastrado ainda."}
                                                         </Text>
                                                     </Stack>

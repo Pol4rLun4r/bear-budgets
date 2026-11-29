@@ -11,7 +11,7 @@ import { useAppSelector } from "@/app/reduxHooks";
 // api
 import { useFindItemReferencesQuery } from "../store/items.api";
 
-const Items = () => {
+const Items = ({ brandId }: { brandId: number | null }) => {
     const search = useAppSelector((state) => state.items.search);
     const [debouncedSearch] = useDebouncedValue(search ?? "", 250);
 
@@ -21,7 +21,7 @@ const Items = () => {
         isError,
         isLoading,
         refetch,
-    } = useFindItemReferencesQuery(debouncedSearch.trim());
+    } = useFindItemReferencesQuery({ query: debouncedSearch.trim(), brandId });
 
     if (isLoading) return <div>Carregando...</div>;
 
@@ -38,7 +38,7 @@ const Items = () => {
         );
     }
 
-    return <Table items={data ?? []} searchQuery={debouncedSearch.trim()} />;
+    return <Table items={data ?? []} searchQuery={debouncedSearch.trim()} brandFiltered={brandId !== null} />;
 };
 
 export default Items;

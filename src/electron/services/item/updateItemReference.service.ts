@@ -23,6 +23,10 @@ const updateItemReferenceService = (db: Database) => {
         });
 
         if (!validation.success) return failure(validation.data, validation.code);
+        const brandId = validation.data.item_reference.brand_id;
+        if (brandId != null && !repo.brand.getById(brandId)) {
+            return failure("A marca selecionada não foi encontrada.", "BRAND_NOT_FOUND");
+        }
 
         const updatedReference = repo.workFlows.updateItemReference(validation.data);
         if (!updatedReference) {

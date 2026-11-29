@@ -3,17 +3,23 @@ import { ActionIcon, Group, TextInput, Tooltip } from "@mantine/core";
 
 // icons
 import { IconEraser, IconSearch } from "@tabler/icons-react";
+import BrandSelect from "@/features/brands/components/BrandSelect";
 
 // redux
 import { useAppDispatch, useAppSelector } from "@/app/reduxHooks";
 import { resetSearch, setSearch } from "@/features/items/store/search.slice";
 
-const SearchForm = () => {
+interface SearchFormProps {
+    brandId: number | null;
+    onBrandChange: (brandId: number | null) => void;
+}
+
+const SearchForm = ({ brandId, onBrandChange }: SearchFormProps) => {
     const search = useAppSelector((state) => state.items.search);
     const dispatch = useAppDispatch();
 
     return (
-        <Group style={{ width: "100%" }}>
+        <Group style={{ width: "100%" }} align="flex-end">
             <TextInput
                 size="md"
                 radius="lg"
@@ -25,7 +31,15 @@ const SearchForm = () => {
                 value={search || ''}
                 onChange={(e) => dispatch(setSearch(e.currentTarget.value))}
             />
-            <Tooltip label='Limpar dados do cliente' position="bottom">
+            <div style={{ flex: "0 1 16rem" }}>
+                <BrandSelect
+                    value={brandId}
+                    onChange={onBrandChange}
+                    label="Filtrar por marca"
+                    placeholder="Todas as marcas"
+                />
+            </div>
+            <Tooltip label="Limpar busca" position="bottom">
                 <ActionIcon
                     size="xl"
                     radius="lg"

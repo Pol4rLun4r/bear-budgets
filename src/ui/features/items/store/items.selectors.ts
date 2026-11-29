@@ -35,6 +35,7 @@ export const selectItemReferenceUpdatePayload = createSelector(
                 description: itemReference.description,
                 internal_code: itemReference.internal_code,
                 manufacturer_code: itemReference.manufacturer_code,
+                brand_id: itemReference.brand_id,
                 ncm: itemReference.ncm,
                 notes: itemReference.notes,
             },
@@ -57,6 +58,7 @@ export const isHasChangeItemReferenceWithLinks = createSelector(
             "description",
             "internal_code",
             "manufacturer_code",
+            "brand_id",
             "ncm",
             "notes",
         ] as const;

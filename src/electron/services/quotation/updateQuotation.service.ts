@@ -5,7 +5,7 @@ import type { Database } from "better-sqlite3";
 import { createRules } from "../../rules/index.js";
 
 // utils
-import { success } from "../../utils/handleSuccess.js";
+import { failure, success } from "../../utils/handleSuccess.js";
 import helpers from "../../utils/helpers.js";
 
 // repositories
@@ -59,6 +59,13 @@ const updateQuotation = (db: Database) => {
 
         if (!validateQuotationLink.success) {
             return validateQuotationLink;
+        }
+
+        for (const item of payload.items) {
+            const brandId = item.item_reference.brand_id;
+            if (brandId != null && !repo.brand.getById(brandId)) {
+                return failure("A marca selecionada não foi encontrada.", "BRAND_NOT_FOUND");
+            }
         }
 
         // retorna os quotation_link que foram adicionados, removidos ou que permaneceram na cotação

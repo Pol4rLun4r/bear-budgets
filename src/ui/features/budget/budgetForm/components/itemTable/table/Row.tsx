@@ -80,6 +80,7 @@ const Row = ({
 
     const columnContent: Record<BudgetTableColumn, () => ReactNode> = {
         description: () => <RowContent label={item.item_reference.description} />,
+        brand: () => <RowContent label={item.item_reference.brand_name} />,
         internalCode: () => <RowContent label={item.item_reference.internal_code} />,
         unitPrice: () => <RowContent onlyNumbers label={brl.format(unitValue)} />,
         quantity: () => <RowContent label={item.item_values.quantity} />,

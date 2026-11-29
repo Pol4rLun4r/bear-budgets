@@ -31,7 +31,7 @@ describe("Pegar referências de itens", () => {
         const res = services.item.findItemReferences(payload);
 
         // 3. verifica se a requisição teve exito
-         if (!res.success) throw new Error("Falha ao buscar itens: " + res.data);
+         if (!res.success || !res.data) throw new Error("Falha ao buscar itens.");
 
         expect(res.data).toHaveLength(2);
         expect(res.data[0].description).toEqual(fakeItens[0].description);
@@ -41,7 +41,7 @@ describe("Pegar referências de itens", () => {
     test("sucesso ao pesquisar pelo código interno", () => {
         const res = services.item.findItemReferences("INT-EL-001");
 
-        if (!res.success) throw new Error("Falha ao buscar itens: " + res.data);
+        if (!res.success || !res.data) throw new Error("Falha ao buscar itens.");
 
         expect(res.data).toHaveLength(1);
         expect(res.data[0].internal_code).toEqual(fakeItens[0].internal_code);
@@ -50,7 +50,7 @@ describe("Pegar referências de itens", () => {
     test("sucesso ao pesquisar pelo código do fabricante", () => {
         const res = services.item.findItemReferences("FAB-CAB-250-PT");
 
-        if (!res.success) throw new Error("Falha ao buscar itens: " + res.data);
+        if (!res.success || !res.data) throw new Error("Falha ao buscar itens.");
 
         expect(res.data).toHaveLength(1);
         expect(res.data[0].manufacturer_code).toEqual(fakeItens[1].manufacturer_code);
@@ -64,7 +64,7 @@ describe("Pegar referências de itens", () => {
         const res = services.item.findItemReferences(payload);
 
         // 3. verifica se a requisição teve exito
-        expect(res.success).toBe(true);
+        if (!res.success || !res.data) throw new Error("Falha ao buscar itens.");
         expect(res.data).toHaveLength(fakeItens.length);
     })
 })

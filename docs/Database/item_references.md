@@ -40,6 +40,12 @@ A tabela é responsável por:
   * Tipo: Texto.
   * Opcional.
 
+* `brand_id`
+
+  * Identificador opcional da marca cadastrada em [brands](brands.md).
+  * Tipo: Inteiro.
+  * Quando uma marca é removida, as referências associadas permanecem sem marca.
+
 * `ncm`
 
   * Código fiscal (NCM) do produto.

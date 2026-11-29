@@ -4,6 +4,7 @@ import type { Database } from "better-sqlite3";
 import itemReferenceRepository from "./itemReference.repository.js";
 import itemValuesRepository from "./itemValues.repository.js";
 import referenceLinksRepository from "./referenceLinks.repository.js";
+import brandRepository from "./brand.repository.js";
 
 // quotation
 import quotationRepository from "./quotation.repository.js";
@@ -29,6 +30,7 @@ export const createRepositories = (db: Database) => {
             values: itemValuesRepository(db),
             referenceLinks: referenceLinksRepository(db),
         },
+        brand: brandRepository(db),
         workFlows: {
             addItemToQuotation: addItemToQuotationRepository(db),
             duplicateQuotation: duplicateQuotationRepository(db),

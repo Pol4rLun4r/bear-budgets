@@ -93,7 +93,6 @@ const Input = ({ isLoader, hasSearchTerm, searchKey, options, combobox, handleCl
                         <TextInput
                             radius="lg"
                             label="Descrição do item"
-                            description="Busque por itens já cadastrados ou adicione um novo"
                             placeholder="Digite a descrição do item"
                             leftSection={<IconFileText size={17} />}
 

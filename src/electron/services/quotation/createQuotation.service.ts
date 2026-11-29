@@ -5,7 +5,7 @@ import type { Database } from "better-sqlite3";
 import { createRules } from "../../rules/index.js";
 
 // utils
-import { success } from "../../utils/handleSuccess.js";
+import { failure, success } from "../../utils/handleSuccess.js";
 
 // repositories
 import { createRepositories } from "../../repositories/index.js";
@@ -43,6 +43,14 @@ const createQuotation = (db: Database) => (payload: CreateQuotation) => {
     if (!validateItems.success) {
         repo.quotation.base.deleteById({ id: quotation?.id as number }); // caso dê erro na criação dos items, deleta a cotação que foi criada
         return validateItems;
+    }
+
+    for (const item of validateItems.data.items) {
+        const brandId = item.item_reference.brand_id;
+        if (brandId != null && !repo.brand.getById(brandId)) {
+            repo.quotation.base.deleteById({ id: quotation?.id as number });
+            return failure("A marca selecionada não foi encontrada.", "BRAND_NOT_FOUND");
+        }
     }
 
     const added = repo.workFlows.addItemToQuotation(

@@ -75,7 +75,7 @@ export const quotationApi = api.injectEndpoints({
 
                 return { data: result.data };
             },
-            invalidatesTags: ["QuotationSummary", "QuotationFull", "Items"],
+            invalidatesTags: ["QuotationSummary", "QuotationFull", "Items", "Brands"],
         }),
         duplicateQuotation: build.mutation<QuotationFull | undefined, Quotation["id"]>({
             async queryFn(quotationId) {
@@ -132,6 +132,7 @@ export const quotationApi = api.injectEndpoints({
             invalidatesTags: (_result, _error, { quotation }) => [
                 "QuotationSummary",
                 "Items",
+                "Brands",
                 { type: "QuotationFull", id: quotation.id },
             ],
         }),

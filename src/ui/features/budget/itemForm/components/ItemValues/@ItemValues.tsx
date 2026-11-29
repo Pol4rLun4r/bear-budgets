@@ -107,7 +107,7 @@ const ItemValues = ({
                 {hasDeliveryFields && (
                     <>
                         <Divider my={0} />
-                        <Group justify="center" align="flex-end">
+                        <Group grow justify="center" align="flex-end">
                             {isVisible("boarding") && <Boarding scope={scope} />}
                             {isVisible("delivery") && <Delivery scope={scope} />}
                         </Group>

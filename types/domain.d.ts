@@ -61,8 +61,18 @@ type ItemReference = {
     description: string;
     internal_code?: string;
     manufacturer_code?: string;
+    brand_id?: number | null;
+    brand_name?: string | null;
     ncm?: string;
     notes?: string;
+    created_at?: string;
+    updated_at?: string;
+};
+
+type ItemBrand = {
+    id: number;
+    name: string;
+    item_count: number;
     created_at?: string;
     updated_at?: string;
 };

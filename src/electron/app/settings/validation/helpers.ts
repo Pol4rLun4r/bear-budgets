@@ -4,6 +4,7 @@ import { z } from "zod";
 /** lista as colunas aceitas para exibição na tabela de orçamento */
 export const budgetTableColumnValues = [
     "description",
+    "brand",
     "internalCode",
     "unitPrice",
     "quantity",

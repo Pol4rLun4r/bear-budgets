@@ -47,3 +47,11 @@ services que envolve os itens
 - [getAllItemValuesByReferenceId](ServicesAndRules/services/item/getAllItemValuesByReferenceId) -> `service` para `pegar` todos os `item_values` de um `item_references`
 - [getItemValuesById](ServicesAndRules/services/item/getItemValuesById.md) -> `service` para pegar um registro `item_values` pelo identificador
 - [getItemDetailsByReferenceId](ServicesAndRules/services/item/getItemDetailsByReferenceId.md) -> `service` para pegar os dados da referência, os links, a quantidade de registros de valores e o registro mais recente
+
+### brand
+services para gerenciar as marcas associadas às referências dos itens.
+
+- `getAll` lista as marcas e a quantidade de referências associadas;
+- `create` adiciona uma marca após validar e normalizar seu nome;
+- `rename` altera o nome sem perder as associações;
+- `delete` exige a contagem confirmada de referências e as desvincula somente se a contagem não tiver mudado.

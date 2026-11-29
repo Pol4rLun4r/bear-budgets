@@ -38,16 +38,19 @@ const getQuotationFullRepository = (db: Database) =>
         // comando para buscar as referências de itens
         const stmtItemReference = db.prepare(`
             SELECT
-                id,
-                description,
-                internal_code,
-                manufacturer_code,
-                ncm,
-                notes,
-                datetime(created_at, 'localtime') AS created_at,
-                datetime(updated_at, 'localtime') AS updated_at
-            FROM item_references
-            WHERE id = ?
+                ir.id,
+                ir.description,
+                ir.internal_code,
+                ir.manufacturer_code,
+                ir.brand_id,
+                b.name AS brand_name,
+                ir.ncm,
+                ir.notes,
+                datetime(ir.created_at, 'localtime') AS created_at,
+                datetime(ir.updated_at, 'localtime') AS updated_at
+            FROM item_references ir
+            LEFT JOIN brands b ON b.id = ir.brand_id
+            WHERE ir.id = ?
         `);
 
         // comando para buscar os links de referência de um item

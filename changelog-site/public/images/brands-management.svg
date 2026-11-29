@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600" viewBox="0 0 1000 600" fill="none">
+  <defs>
+    <linearGradient id="background" x1="20" y1="0" x2="980" y2="600" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#292633"/>
+      <stop offset="1" stop-color="#17181C"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="92" y1="92" x2="908" y2="510" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9775FA" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#7950F2" stop-opacity=".03"/>
+    </linearGradient>
+  </defs>
+  <rect width="1000" height="600" rx="28" fill="url(#background)"/>
+  <rect x="22" y="22" width="956" height="556" rx="22" fill="url(#accent)"/>
+  <rect x="48" y="48" width="904" height="504" rx="16" fill="#202126" stroke="#484650"/>
+  <rect x="48" y="48" width="904" height="48" rx="16" fill="#2D2B34"/>
+  <circle cx="72" cy="72" r="6" fill="#FA5252"/>
+  <circle cx="94" cy="72" r="6" fill="#FAB005"/>
+  <circle cx="116" cy="72" r="6" fill="#40C057"/>
+  <text x="500" y="77" fill="#E9E7EF" font-family="Inter, Arial, sans-serif" font-size="15" text-anchor="middle">Bear Budgets · Marcas e itens</text>
+
+  <rect x="72" y="120" width="392" height="404" rx="14" fill="#27262D" stroke="#47444F"/>
+  <text x="96" y="157" fill="#F3F0F8" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="700">Configurações · Marcas</text>
+  <text x="96" y="184" fill="#B5B2BF" font-family="Inter, Arial, sans-serif" font-size="13">Cadastre marcas para associar aos itens.</text>
+  <rect x="96" y="205" width="230" height="42" rx="8" fill="#202126" stroke="#57535F"/>
+  <text x="111" y="231" fill="#A8A5B1" font-family="Inter, Arial, sans-serif" font-size="14">Nome da marca</text>
+  <rect x="336" y="205" width="104" height="42" rx="8" fill="#7950F2"/>
+  <text x="388" y="231" fill="#FFFFFF" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="middle">Adicionar</text>
+  <path d="M96 267H440" stroke="#494650"/>
+  <text x="96" y="294" fill="#B5B2BF" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600">MARCAS CADASTRADAS</text>
+  <rect x="96" y="308" width="344" height="54" rx="8" fill="#302E37"/>
+  <text x="114" y="331" fill="#F2EFF8" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="600">Acme</text>
+  <text x="114" y="350" fill="#AAA7B3" font-family="Inter, Arial, sans-serif" font-size="12">3 itens associados</text>
+  <text x="391" y="340" fill="#C5C1CF" font-family="Inter, Arial, sans-serif" font-size="18" text-anchor="middle">✎</text>
+  <text x="420" y="340" fill="#FA5252" font-family="Inter, Arial, sans-serif" font-size="18" text-anchor="middle">×</text>
+  <rect x="96" y="372" width="344" height="54" rx="8" fill="#302E37"/>
+  <text x="114" y="405" fill="#F2EFF8" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="600">Fio &amp; Cia.</text>
+  <text x="391" y="405" fill="#C5C1CF" font-family="Inter, Arial, sans-serif" font-size="18" text-anchor="middle">✎</text>
+  <text x="420" y="405" fill="#FA5252" font-family="Inter, Arial, sans-serif" font-size="18" text-anchor="middle">×</text>
+  <rect x="96" y="436" width="344" height="54" rx="8" fill="#302E37"/>
+  <text x="114" y="469" fill="#F2EFF8" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="600">Mundo Elétrico</text>
+  <text x="391" y="469" fill="#C5C1CF" font-family="Inter, Arial, sans-serif" font-size="18" text-anchor="middle">✎</text>
+  <text x="420" y="469" fill="#FA5252" font-family="Inter, Arial, sans-serif" font-size="18" text-anchor="middle">×</text>
+
+  <rect x="490" y="120" width="438" height="404" rx="14" fill="#27262D" stroke="#47444F"/>
+  <text x="516" y="157" fill="#F3F0F8" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="700">Itens cadastrados</text>
+  <rect x="516" y="178" width="245" height="42" rx="8" fill="#202126" stroke="#57535F"/>
+  <text x="532" y="204" fill="#A8A5B1" font-family="Inter, Arial, sans-serif" font-size="13">Buscar por itens...</text>
+  <rect x="773" y="178" width="129" height="42" rx="8" fill="#202126" stroke="#7950F2"/>
+  <text x="788" y="204" fill="#E9E5F3" font-family="Inter, Arial, sans-serif" font-size="13">Marca: Acme</text>
+  <rect x="516" y="238" width="386" height="36" rx="6" fill="#33313B"/>
+  <text x="532" y="261" fill="#BBB8C4" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600">DESCRIÇÃO</text>
+  <text x="745" y="261" fill="#BBB8C4" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600">MARCA</text>
+  <path d="M516 284H902M516 340H902M516 396H902M516 452H902" stroke="#484650"/>
+  <text x="532" y="316" fill="#F1EEF7" font-family="Inter, Arial, sans-serif" font-size="14">Cabo flexível 2,5 mm</text>
+  <text x="745" y="316" fill="#C6B4FF" font-family="Inter, Arial, sans-serif" font-size="14">Acme</text>
+  <text x="532" y="372" fill="#F1EEF7" font-family="Inter, Arial, sans-serif" font-size="14">Disjuntor bipolar 20 A</text>
+  <text x="745" y="372" fill="#C6B4FF" font-family="Inter, Arial, sans-serif" font-size="14">Acme</text>
+  <text x="532" y="428" fill="#F1EEF7" font-family="Inter, Arial, sans-serif" font-size="14">Tomada de sobrepor</text>
+  <text x="745" y="428" fill="#C6B4FF" font-family="Inter, Arial, sans-serif" font-size="14">Acme</text>
+  <text x="516" y="489" fill="#AAA7B3" font-family="Inter, Arial, sans-serif" font-size="13">A lista mostra apenas os itens da marca escolhida.</text>
+</svg>

@@ -51,6 +51,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
             defaultQuotationStatus: 0,
             simpleModeVisibleColumns: [
                 "description",
+                "brand",
                 "internalCode",
                 "unitPrice",
                 "quantity",
