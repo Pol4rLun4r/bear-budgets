@@ -45,9 +45,9 @@
   <g filter="url(#shadow)">
     <rect x="204" y="144" width="552" height="272" rx="24" fill="#202124" stroke="#48464D" stroke-width="2"/>
     <path d="M228 202h504" stroke="#39383F" stroke-width="2"/>
-    <circle cx="244" cy="174" r="6" fill="#9775FA"/>
-    <circle cx="264" cy="174" r="6" fill="#FFD43B"/>
-    <circle cx="284" cy="174" r="6" fill="#51CF66"/>
+    <circle cx="244" cy="174" r="6" fill="#E67B7B"/>
+    <circle cx="264" cy="174" r="6" fill="#E8BE64"/>
+    <circle cx="284" cy="174" r="6" fill="#69B88D"/>
     <rect x="316" y="166" width="126" height="16" rx="8" fill="#ADB5BD" fill-opacity=".15"/>
     <rect x="465" y="166" width="72" height="16" rx="8" fill="#ADB5BD" fill-opacity=".1"/>
     <rect x="560" y="166" width="150" height="16" rx="8" fill="#ADB5BD" fill-opacity=".1"/>

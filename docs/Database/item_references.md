@@ -57,7 +57,7 @@ A tabela é responsável por:
 * Todo item deve possuir uma descrição.
 * Um cadastro de item pode ser reutilizado em diversas cotações.
 * As informações cadastradas representam apenas dados permanentes do item, não dados específicos de uma cotação.
-* Um cadastro não pode ser removido enquanto estiver sendo utilizado por alguma cotação.
+* Um cadastro não pode ser removido enquanto estiver sendo utilizado por alguma cotação. Quando isso ocorrer, o aplicativo informa os números dos orçamentos que ainda usam a referência.
 
 ## Relações
 

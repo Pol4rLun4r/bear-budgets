@@ -93,6 +93,29 @@ export const getByIds = (db: Database) =>
         `).all(...item_reference_ids) as ItemReference[];
     };
 
+/** lista os orçamentos que utilizam a referência */
+export const getQuotationUsages = (db: Database) =>
+    (item_reference_id: number): ItemReferenceQuotationUsage[] => {
+        return db.prepare(`
+            SELECT DISTINCT q.id AS quotation_id
+            FROM quotation_links ql
+            JOIN quotations q ON q.id = ql.quotation_id
+            WHERE ql.item_reference_id = ?
+            ORDER BY q.id
+        `).all(item_reference_id) as ItemReferenceQuotationUsage[];
+    };
+
+/** deleta a referência pelo id */
+export const deleteById = (db: Database) =>
+    (item_reference_id: number): boolean => {
+        const result = db.prepare(`
+            DELETE FROM item_references
+            WHERE id = ?
+        `).run(item_reference_id);
+
+        return result.changes > 0;
+    };
+
 const createDescriptionSearchQuery = (rawQuery: string) => {
     // Preserve tokenizers used by the index for codes like 3LD2164-0TB53-0US2.
     const terms = rawQuery.match(/[\p{L}\p{N}._,/-]+/gu) ?? [];
@@ -320,6 +343,8 @@ const itemReferenceRepository = (db: Database) => {
         getById: getById(db),
         getByIdWithoutLinks: getByIdWithoutLinks(db),
         getByIds: getByIds(db),
+        getQuotationUsages: getQuotationUsages(db),
+        deleteById: deleteById(db),
         deleteAll: deleteAll(db),
         getAll: getAll(db),
         searchByDescription: searchByDescription(db),

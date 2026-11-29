@@ -26,6 +26,7 @@ const api: API = {
         getValuesById: (itemValuesId) => ipcInvoke('item:getValuesById', itemValuesId),
         getDetailsByReferenceId: (itemReferenceId) => ipcInvoke('item:getDetailsByReferenceId', itemReferenceId),
         updateReference: (payload) => ipcInvoke('item:updateReference', payload),
+        deleteReference: (itemReferenceId) => ipcInvoke('item:deleteReference', itemReferenceId),
      },
     window: {
         minimize: () => ipcInvoke('window:minimize'),

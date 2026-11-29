@@ -9,6 +9,7 @@ import getItemValuesByIdRules from "./item/getItemValuesById.js";
 import validateItemReference from "./item/validateItemReference.js";
 import validateItemValues from "./item/validateItemValues.js";
 import updateItemReference from "./item/updateItemReference.js";
+import deleteItemReference from "./item/deleteItemReference.js";
 
 // quotation rules
 import createQuotation from "./quotation/create.js";
@@ -46,6 +47,7 @@ export const createRules = () => ({
         validateReference: validateItemReference,
         validateValues: validateItemValues,
         updateItemReference,
+        deleteItemReference,
     }
 });
 

@@ -16,23 +16,27 @@ import deleteQuotationRepository from "./workFlows/deleteQuotation.repository.js
 import getQuotationFullRepository from "./workFlows/getFullQuotation.repository.js";
 import updateItemReferenceRepository from "./workFlows/updateItemReference.repository.js";
 
-export const createRepositories = (db: Database) => ({
-    quotation: {
-        base: quotationRepository(db),
-        links: quotationLinksRepository(db),
-    },
-    item: {
-        reference: itemReferenceRepository(db),
-        values: itemValuesRepository(db),
-        referenceLinks: referenceLinksRepository(db),
-    },
-    workFlows: {
-        addItemToQuotation: addItemToQuotationRepository(db),
-        duplicateQuotation: duplicateQuotationRepository(db),
-        deleteQuotation: deleteQuotationRepository(db),
-        getQuotationFull: getQuotationFullRepository(db),
-        updateItemReference: updateItemReferenceRepository(db),
-    }
-});
+export const createRepositories = (db: Database) => {
+    const itemReference = itemReferenceRepository(db);
+
+    return {
+        quotation: {
+            base: quotationRepository(db),
+            links: quotationLinksRepository(db),
+        },
+        item: {
+            reference: itemReference,
+            values: itemValuesRepository(db),
+            referenceLinks: referenceLinksRepository(db),
+        },
+        workFlows: {
+            addItemToQuotation: addItemToQuotationRepository(db),
+            duplicateQuotation: duplicateQuotationRepository(db),
+            deleteQuotation: deleteQuotationRepository(db),
+            getQuotationFull: getQuotationFullRepository(db),
+            updateItemReference: updateItemReferenceRepository(db),
+        }
+    };
+};
 
 export type Repositories = ReturnType<typeof createRepositories>;

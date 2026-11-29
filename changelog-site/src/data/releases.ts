@@ -13,7 +13,7 @@ export const releases: Release[] = [
         dateLabel: "29 de novembro de 2026",
         title: "Mais opções e ajustes para seus orçamentos",
         summary:
-            "Rascunho de prévia: exclua orçamentos, duplique cópias completas, confira descontos e margens, informe fretes e personalize a escala.",
+            "Rascunho de prévia: exclua referências sem uso e orçamentos, duplique cópias completas, confira descontos e margens, informe fretes e personalize a escala.",
         content: releaseContent["../content/4.21.0.md"],
         isDraft: true,
     },

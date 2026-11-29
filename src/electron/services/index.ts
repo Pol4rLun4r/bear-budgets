@@ -17,6 +17,7 @@ import updateItemReferenceService from "./item/updateItemReference.service.js";
 import updateQuotation from "./quotation/updateQuotation.service.js";
 import duplicateQuotationService from "./quotation/duplicateQuotation.service.js";
 import deleteQuotationService from "./quotation/deleteQuotation.service.js";
+import deleteItemReferenceService from "./item/deleteItemReference.service.js";
 
 export const createServices = (db: Database) => ({
     quotation: {
@@ -36,6 +37,7 @@ export const createServices = (db: Database) => ({
         getItemValuesById: getItemValuesByIdService(db),
         getItemDetailsByReferenceId: getItemDetailsByReferenceIdService(db),
         updateItemReference: updateItemReferenceService(db),
+        deleteItemReference: deleteItemReferenceService(db),
     }
 })
 

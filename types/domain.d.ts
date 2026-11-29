@@ -35,6 +35,10 @@ type QuotationLink = {
     updated_at?: string;
 };
 
+type ItemReferenceQuotationUsage = {
+    quotation_id: number;
+};
+
 /** uma linha da cotação completa */
 type QuotationDetailLine = {
     quotation_link_id: number;

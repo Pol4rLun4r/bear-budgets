@@ -5,6 +5,7 @@ export type IpcError = {
     status: "CUSTOM_ERROR";
     error: string;
     code?: string;
+    quotations?: ItemReferenceQuotationUsage[];
 };
 
 export const api = createApi({

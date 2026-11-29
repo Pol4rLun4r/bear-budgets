@@ -59,6 +59,15 @@ type AddToQuotationPayload = {
     }[];
 };
 
+type ItemReferenceDeleteResult = Result<boolean> | {
+    success: false;
+    data: {
+        message: string;
+        quotations: ItemReferenceQuotationUsage[];
+    };
+    code: "ITEM_REFERENCE_IN_USE";
+};
+
 // --------------- IPC channels and API ---------------
 type EventPayloadMapping = {
     // quotation
@@ -78,6 +87,7 @@ type EventPayloadMapping = {
     "item:getValuesById": Result<ItemValues>;
     "item:getDetailsByReferenceId": Result<ItemDetails | undefined>;
     "item:updateReference": Result<ItemWithReferenceLinks | undefined>;
+    "item:deleteReference": ItemReferenceDeleteResult;
 
     // janela (frame personalizado)
     "window:minimize": void;
@@ -135,6 +145,7 @@ interface ItemAPI {
     getValuesById(itemValuesId: ItemValues["id"]): Promise<Result<ItemValues>>;
     getDetailsByReferenceId(itemReferenceId: GetByReferenceId): Promise<Result<ItemDetails | undefined>>;
     updateReference(payload: UpdateItemReferencePayload): Promise<Result<ItemWithReferenceLinks | undefined>>;
+    deleteReference(itemReferenceId: GetByReferenceId): Promise<ItemReferenceDeleteResult>;
 }
 
 interface WindowAPI {

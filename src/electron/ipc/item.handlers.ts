@@ -17,6 +17,7 @@ const itemHandlers = (db: Database) => {
     ipcMainHandle('item:getReferenceLinks', services.item.getReferenceLinks);
     ipcMainHandle('item:getDetailsByReferenceId', services.item.getItemDetailsByReferenceId);
     ipcMainHandle('item:updateReference', services.item.updateItemReference);
+    ipcMainHandle('item:deleteReference', services.item.deleteItemReference);
 };
 
 export default itemHandlers;

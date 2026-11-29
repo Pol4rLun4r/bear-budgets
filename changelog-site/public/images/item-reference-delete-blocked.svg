@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="400" viewBox="0 0 720 400" fill="none">
+  <rect width="720" height="400" rx="24" fill="#1A1B1E"/>
+  <rect x="82" y="46" width="556" height="308" rx="16" fill="#202124" stroke="#48464D" stroke-width="2"/>
+  <rect x="82" y="46" width="556" height="48" rx="16" fill="#29282D"/>
+  <path d="M82 78H638V94H82V78Z" fill="#29282D"/>
+  <circle cx="108" cy="70" r="6" fill="#E67B7B"/>
+  <circle cx="130" cy="70" r="6" fill="#E8BE64"/>
+  <circle cx="152" cy="70" r="6" fill="#69B88D"/>
+  <rect x="112" y="122" width="496" height="194" rx="14" fill="#2C2B30" stroke="#55525B" stroke-width="2"/>
+  <circle cx="148" cy="163" r="18" fill="#5C3B25"/>
+  <path d="M148 153V164" stroke="#FFC078" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="148" cy="171" r="1.8" fill="#FFC078"/>
+  <text x="180" y="169" fill="#F1F3F5" font-family="Arial, sans-serif" font-size="21" font-weight="700">Referência em uso</text>
+  <text x="140" y="207" fill="#ADB5BD" font-family="Arial, sans-serif" font-size="14">Não foi possível excluir esta referência porque ela</text>
+  <text x="140" y="227" fill="#ADB5BD" font-family="Arial, sans-serif" font-size="14">ainda está sendo usada nos seguintes orçamentos:</text>
+  <circle cx="148" cy="258" r="4" fill="#B197FC"/>
+  <text x="164" y="263" fill="#DEE2E6" font-family="Arial, sans-serif" font-size="15">Orçamento 000042</text>
+  <circle cx="148" cy="286" r="4" fill="#B197FC"/>
+  <text x="164" y="291" fill="#DEE2E6" font-family="Arial, sans-serif" font-size="15">Orçamento 000057</text>
+</svg>

@@ -24,9 +24,9 @@
   <circle cx="139" cy="478" r="190" fill="#BE4BDB" fill-opacity=".1"/>
   <rect x="64" y="74" width="832" height="412" rx="18" fill="#202124" stroke="#48464D" stroke-width="2"/>
   <path d="M64 130h832" stroke="#48464D" stroke-width="2"/>
-  <circle cx="96" cy="102" r="7" fill="#9775FA"/>
-  <circle cx="120" cy="102" r="7" fill="#FFD43B"/>
-  <circle cx="144" cy="102" r="7" fill="#51CF66"/>
+  <circle cx="96" cy="102" r="7" fill="#E67B7B"/>
+  <circle cx="120" cy="102" r="7" fill="#E8BE64"/>
+  <circle cx="144" cy="102" r="7" fill="#69B88D"/>
   <text x="177" y="109" fill="#E9ECEF" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="600">Orçamentos</text>
   <rect x="96" y="158" width="768" height="58" rx="10" fill="#29282D"/>
   <text x="120" y="194" fill="#ADB5BD" font-family="Inter, Arial, sans-serif" font-size="17">000128</text>

@@ -59,6 +59,25 @@ export const itemsApi = api.injectEndpoints({
             },
             invalidatesTags: ["Items"],
         }),
+        deleteItemReference: build.mutation<boolean, GetByReferenceId>({
+            async queryFn(itemReferenceId) {
+                const result = await window.api.item.deleteReference(itemReferenceId);
+
+                if (!result.success) {
+                    return {
+                        error: {
+                            status: "CUSTOM_ERROR",
+                            error: typeof result.data === "string" ? result.data : result.data.message,
+                            code: result.code,
+                            quotations: typeof result.data === "string" ? undefined : result.data.quotations,
+                        },
+                    };
+                }
+
+                return { data: result.data };
+            },
+            invalidatesTags: ["Items"],
+        }),
         getAllItemValuesByReferenceId: build.query<ItemValues[] | undefined, GetByReferenceId>({
             async queryFn(itemReferenceId) {
                 const result = await window.api.item.getAllValuesByReferenceId(itemReferenceId);
@@ -103,6 +122,7 @@ export const {
     useGetItemDetailsByReferenceIdQuery,
     useLazyGetItemDetailsByReferenceIdQuery,
     useUpdateItemReferenceMutation,
+    useDeleteItemReferenceMutation,
     useGetAllItemValuesByReferenceIdQuery,
     useLazyGetItemValuesByIdQuery,
 } = itemsApi;
