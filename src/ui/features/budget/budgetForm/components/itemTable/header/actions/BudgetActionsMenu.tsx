@@ -2,6 +2,7 @@ import { Button, Menu } from "@mantine/core"
 import {
     IconCalendar,
     IconChevronDown,
+    IconFileText,
     IconPercentage,
     IconRotateClockwise,
     IconSettings,
@@ -20,6 +21,7 @@ interface BudgetActionsMenuProps {
     onApplyDiscount: () => void;
     onChangeMarkup: () => void;
     onChangeDeliveryEstimate: () => void;
+    onImportItems: () => void;
     onDeleteItems: () => void;
 }
 
@@ -31,6 +33,7 @@ const BudgetActionsMenu = ({
     onApplyDiscount,
     onChangeMarkup,
     onChangeDeliveryEstimate,
+    onImportItems,
     onDeleteItems,
 }: BudgetActionsMenuProps) => (
     <Menu position="bottom-end" shadow="md" withinPortal>
@@ -79,6 +82,12 @@ const BudgetActionsMenu = ({
             <SwitchMode />
             <Menu.Divider />
             <Menu.Label>Itens do orçamento</Menu.Label>
+            <Menu.Item
+                leftSection={<IconFileText size={16} />}
+                onClick={onImportItems}
+            >
+                Adicionar itens via texto
+            </Menu.Item>
             <Menu.Item color="red" leftSection={<IconTrash size={16} />} onClick={onDeleteItems}>
                 Excluir todos os itens
             </Menu.Item>

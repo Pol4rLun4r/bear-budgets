@@ -95,6 +95,23 @@ function newTemId(): string {
     return `item-${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
 }
 
+const appendItem = (items: ItemFormState[], itemData: ItemFormState) => {
+    items.push({
+        ...itemData,
+        temp_id: newTemId(),
+        is_highlight: false,
+        quotation_link_id: undefined,
+        item_values: {
+            ...itemData.item_values,
+            id: undefined,
+            item_reference_id: undefined,
+            created_at: undefined,
+            tag: 0,
+            position: items.length,
+        },
+    });
+};
+
 const itemTableSlice = createSlice({
     name: "budget-item-table",
     initialState,
@@ -103,25 +120,16 @@ const itemTableSlice = createSlice({
             state: ItemTableState,
             action: PayloadAction<{ scope: BudgetFormScope, data: ItemFormState }>
         ) => {
-            const itemData = action.payload.data;
-            const { scope } = action.payload;
-            const items = draft(state, scope);
-            const tempId = newTemId();
-
-            items.push({
-                ...itemData,
-                temp_id: tempId,
-                is_highlight: false,
-                quotation_link_id: undefined,
-                item_values: {
-                    ...itemData.item_values,
-                    id: undefined,
-                    item_reference_id: undefined,
-                    created_at: undefined,
-                    tag: 0,
-                    position: items.length, // define a posição do item como o último índice da lista
-                },
-            });
+            appendItem(draft(state, action.payload.scope), action.payload.data);
+        },
+        addItems: (
+            state: ItemTableState,
+            action: PayloadAction<{ scope: BudgetFormScope; items: ItemFormState[] }>,
+        ) => {
+            const items = draft(state, action.payload.scope);
+            for (const item of action.payload.items) {
+                appendItem(items, item);
+            }
         },
         reorderItems: (
             state: ItemTableState,
@@ -368,6 +376,7 @@ const itemTableSlice = createSlice({
 
 export const {
     addItem,
+    addItems,
     reorderItems,
     resetTable,
     deleteItem,

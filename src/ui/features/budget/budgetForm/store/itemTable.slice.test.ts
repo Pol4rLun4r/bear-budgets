@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createEmptyItemData } from "../../itemForm/store/itemForm.slice";
 import itemTableReducer, {
     addItem,
+    addItems,
     applyItemDiscount,
     cycleAllItemTags,
     deleteItem,
@@ -22,6 +23,40 @@ const createPricedItem = (unitPrice: number) => {
 };
 
 describe("item table tags", () => {
+    it("appends multiple imported items with sequential positions", () => {
+        const scope = "budget_form_create";
+        const firstItem = createPricedItem(10);
+        firstItem.toggleStMode = true;
+        firstItem.item_values.ipi = 5;
+        firstItem.item_values.st = 12.5;
+        firstItem.item_values.purchase_shipping = 15;
+        firstItem.item_values.customer_shipping = 20;
+        firstItem.item_values.extra_value = 7.5;
+        firstItem.item_values.discount_value = 10;
+        firstItem.item_values.discount_type = "percentage";
+        const secondItem = createPricedItem(20);
+        const state = itemTableReducer(
+            undefined,
+            addItems({ scope, items: [firstItem, secondItem] }),
+        );
+
+        expect(state[scope]).toHaveLength(2);
+        expect(state[scope].map((item) => item.item_values.position)).toEqual([0, 1]);
+        expect(state[scope].map((item) => item.item_values.unit_price)).toEqual([10, 20]);
+        expect(state[scope][0]).toMatchObject({
+            toggleStMode: true,
+            item_values: {
+                ipi: 5,
+                st: 12.5,
+                purchase_shipping: 15,
+                customer_shipping: 20,
+                extra_value: 7.5,
+                discount_value: 10,
+                discount_type: "percentage",
+            },
+        });
+    });
+
     it("stores tag selections in item values", () => {
         const scope = "budget_form_create";
         const state = itemTableReducer(

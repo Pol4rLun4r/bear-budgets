@@ -14,6 +14,7 @@ import DeleteItemsDialog from "./actions/DeleteItemsDialog"
 import DeliveryEstimateDialog from "./actions/DeliveryEstimateDialog"
 import DiscountDialog from "./actions/DiscountDialog"
 import FreightDialog from "./actions/FreightDialog"
+import ImportItemsDialog from "./actions/ImportItemsDialog"
 import MarkupDialog from "./actions/MarkupDialog"
 
 interface ButtonsProps {
@@ -24,6 +25,7 @@ interface ButtonsProps {
 
 const Buttons = ({ scope, tagEditingEnabled, onTagEditingChange }: ButtonsProps) => {
     const [itemOpened, { open: itemOpen, close: itemClose }] = useDisclosure(false)
+    const [importOpened, { open: importOpen, close: importClose }] = useDisclosure(false)
     const [deleteOpened, { open: deleteOpen, close: deleteClose }] = useDisclosure(false)
     const [freightOpened, { open: freightOpen, close: freightClose }] = useDisclosure(false)
     const [markupOpened, { open: markupOpen, close: markupClose }] = useDisclosure(false)
@@ -62,6 +64,7 @@ const Buttons = ({ scope, tagEditingEnabled, onTagEditingChange }: ButtonsProps)
                     onApplyDiscount={discountOpen}
                     onChangeMarkup={markupOpen}
                     onChangeDeliveryEstimate={deliveryEstimateOpen}
+                    onImportItems={importOpen}
                     onDeleteItems={deleteOpen}
                 />
                 <Tooltip label="Adicionar Item">
@@ -88,6 +91,11 @@ const Buttons = ({ scope, tagEditingEnabled, onTagEditingChange }: ButtonsProps)
                 scope={scope}
                 opened={deliveryEstimateOpened}
                 onClose={deliveryEstimateClose}
+            />
+            <ImportItemsDialog
+                scope={scope}
+                opened={importOpened}
+                onClose={importClose}
             />
 
             <ItemFormModal
