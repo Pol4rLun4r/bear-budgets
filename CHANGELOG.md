@@ -1,3 +1,22 @@
+# [4.21.0](https://github.com/Pol4rLun4r/bear-budgets/compare/v4.20.0...v4.21.0) (2026-11-29)
+
+
+### Features
+
+* **brands:** add brand management for item references ([b8a899b](https://github.com/Pol4rLun4r/bear-budgets/commit/b8a899b775cb1382e26b5882839afe230c4762bb))
+* **budget:** add bulk brand assignment for items ([693e6e0](https://github.com/Pol4rLun4r/bear-budgets/commit/693e6e03c2f6eba484987ea205168d0695743cc4))
+* **budget:** add customer shipping and quotation improvements ([1f0782d](https://github.com/Pol4rLun4r/bear-budgets/commit/1f0782db82ce3b86c17d0db61961372b92d5afeb))
+* **budget:** add customizable quotation status aliases ([511ad10](https://github.com/Pol4rLun4r/bear-budgets/commit/511ad101221f466308cde4becb5cde5a2cf26d19))
+* **budget:** add text-based item import ([7a0b374](https://github.com/Pol4rLun4r/bear-budgets/commit/7a0b374111775a4adf5761cba3876efb72ae5343))
+* **budget:** display remaining margins after discounts ([16d2e95](https://github.com/Pol4rLun4r/bear-budgets/commit/16d2e95b9ba474ad36288b9388187f39fa629f8e))
+* **changelog:** add release archive and draft previews ([2c8d64c](https://github.com/Pol4rLun4r/bear-budgets/commit/2c8d64cc4e04d9f74c88312c9b66073ebfa3b4ea))
+* **changelog:** add standalone release notes website ([34047e8](https://github.com/Pol4rLun4r/bear-budgets/commit/34047e8bdc1b178b0ef96e9d93d62c18b0b8363c))
+* **changelog:** load version-specific release notes in app ([2e54908](https://github.com/Pol4rLun4r/bear-budgets/commit/2e5490889634e89117dab5806e3174ccbd1b63af))
+* **items:** add safe item reference deletion ([4d6d9dc](https://github.com/Pol4rLun4r/bear-budgets/commit/4d6d9dc02e53aba377f483ad5bda3a41cc7722e1))
+* **quotation:** add quotation deletion with safe item value cleanup ([9313561](https://github.com/Pol4rLun4r/bear-budgets/commit/9313561a9154aa8258b2e63fe3f29189230795a4))
+* **quotation:** add quotation duplication ([1cc751f](https://github.com/Pol4rLun4r/bear-budgets/commit/1cc751f2f4789fe4c084793b5c85286e014458be))
+* **settings:** add configurable application scaling ([aee8368](https://github.com/Pol4rLun4r/bear-budgets/commit/aee836853a89f26215ed9780068525b2d19c0a55))
+
 # [4.20.0](https://github.com/Pol4rLun4r/bear-budgets/compare/v4.19.0...v4.20.0) (2026-11-27)
 
 
