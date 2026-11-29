@@ -13,5 +13,13 @@ export const quotationStatusOptions: Record<QuotationStatus, QuotationStatusOpti
     5: { value: 5, label: "Violeta", color: "violet" },
 };
 
-export const getQuotationStatusOption = (status?: QuotationStatus) =>
-    quotationStatusOptions[status ?? 0];
+export const getQuotationStatusOption = (
+    status?: QuotationStatus,
+    aliases: QuotationStatusAliases = {},
+) => {
+    const option = quotationStatusOptions[status ?? 0];
+    return {
+        ...option,
+        label: aliases[option.value] ?? option.label,
+    };
+};

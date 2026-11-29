@@ -35,6 +35,7 @@ import {
     itemValuesSimpleFields,
     itemValuesRequiredFields,
 } from '../itemFormSettings.data';
+import { useAppSelector } from '@/app/reduxHooks';
 import { quotationStatusOptions } from '@/features/budget/quotationStatus';
 import SettingsOption from './SettingsOption';
 import SettingsSaveStatus from './SettingsSaveStatus';
@@ -58,6 +59,7 @@ const SettingsInterfacePanel = ({
     onSave,
     onRequestClose,
 }: SettingsInterfacePanelProps) => {
+    const aliases = useAppSelector((state) => state.quotationStatusAliases.value);
     const categorySettings = settings?.budgetTable;
     const itemFormSettings = settings?.itemForm;
     const autoScale = settings?.autoScale;
@@ -71,7 +73,10 @@ const SettingsInterfacePanel = ({
     ) return null;
 
     const visibleColumns = new Set(categorySettings.simpleModeVisibleColumns);
-    const statusOptions = Object.values(quotationStatusOptions);
+    const statusOptions = Object.values(quotationStatusOptions).map((option) => ({
+        ...option,
+        label: aliases[option.value] ?? option.label,
+    }));
     const selectedQuotationStatus = statusOptions.find(
         ({ value }) => value === categorySettings.defaultQuotationStatus,
     );

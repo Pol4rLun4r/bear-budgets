@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { quotationStatusOptions } from "./quotationStatus";
+import {
+    getQuotationStatusOption,
+    quotationStatusOptions,
+} from "./quotationStatus";
 
 describe("quotation status colors", () => {
     it("maps blue and violet statuses to their matching colors", () => {
@@ -11,5 +14,10 @@ describe("quotation status colors", () => {
             label: "Violeta",
             color: "violet",
         });
+    });
+
+    it("uses a custom alias when present and the color name otherwise", () => {
+        expect(getQuotationStatusOption(1, { 1: "Aguardando" }).label).toBe("Aguardando");
+        expect(getQuotationStatusOption(1, {}).label).toBe("Verde");
     });
 });

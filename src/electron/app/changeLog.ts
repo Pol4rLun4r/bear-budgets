@@ -1,12 +1,13 @@
 import { app } from "electron";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { getAppDataDirectoryPath } from "../utils/pathResolver.js";
 
 interface PersistedChangeLogState {
     lastReadVersion: string;
 }
 
-const getStatePath = () => path.join(app.getPath("userData"), "change-log-state.json");
+const getStatePath = () => path.join(getAppDataDirectoryPath(), "change-log-state.json");
 
 export const getChangeLogState = async (): Promise<ChangeLogState> => {
     const version = app.getVersion();

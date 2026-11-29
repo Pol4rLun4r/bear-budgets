@@ -8,15 +8,18 @@ import updaterHandlers from "./updater.handlers.js";
 import changeLogHandlers from "./changeLog.handlers.js";
 import settingsHandlers from "./settings.handlers.js";
 import marginsHandlers from "./margins.handlers.js";
+import quotationStatusAliasesHandlers from "./quotationStatusAliases.handlers.js";
 import brandHandlers from "./brand.handlers.js";
 import type { createSettingsStore } from "../app/settings.js";
 import type { createMarginsStore } from "../app/margins.js";
+import type { createQuotationStatusAliasesStore } from "../app/quotationStatusAliases.js";
 import type { setApplicationScaleSettings } from "../windows/mainWindow.js";
 
 const ipcHandlers = (
     db: Database,
     settingsStore: ReturnType<typeof createSettingsStore>,
     marginsStore: ReturnType<typeof createMarginsStore>,
+    quotationStatusAliasesStore: ReturnType<typeof createQuotationStatusAliasesStore>,
     applyApplicationScale: typeof setApplicationScaleSettings,
 ) => {
     windowHandlers();
@@ -24,6 +27,7 @@ const ipcHandlers = (
     changeLogHandlers();
     settingsHandlers(settingsStore, applyApplicationScale);
     marginsHandlers(marginsStore);
+    quotationStatusAliasesHandlers(quotationStatusAliasesStore);
     quotationHandlers(db);
     itemHandlers(db);
     brandHandlers(db);

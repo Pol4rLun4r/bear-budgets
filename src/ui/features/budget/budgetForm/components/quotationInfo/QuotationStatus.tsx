@@ -3,18 +3,22 @@ import { Box, Group, Select } from "@mantine/core";
 import { useAppDispatch, useAppSelector } from "@/app/reduxHooks";
 import type { BudgetFormScope } from "../../store/@rootReducer";
 import { setStatus } from "../../store/quotationInfo.slice";
-import { quotationStatusOptions } from "../../../quotationStatus";
+import {
+    getQuotationStatusOption,
+    quotationStatusOptions,
+} from "../../../quotationStatus";
 
 const statusOptions = Object.values(quotationStatusOptions);
-const statusSelectData = statusOptions.map(({ value, label }) => ({
-    value: String(value),
-    label,
-}));
 
 const QuotationStatus = ({ scope }: { scope: BudgetFormScope }) => {
     const status = useAppSelector((state) => state.budgetForm.quotationInfo[scope].status ?? 0);
+    const aliases = useAppSelector((state) => state.quotationStatusAliases.value);
     const dispatch = useAppDispatch();
-    const selectedStatus = statusOptions.find((option) => option.value === status);
+    const selectedStatus = getQuotationStatusOption(status, aliases);
+    const labeledStatusOptions = statusOptions.map((option) => ({
+        ...option,
+        label: aliases[option.value] ?? option.label,
+    }));
 
     return (
         <Select
@@ -31,10 +35,13 @@ const QuotationStatus = ({ scope }: { scope: BudgetFormScope }) => {
                     }}
                 />
             ) : undefined}
-            data={statusSelectData}
+            data={labeledStatusOptions.map(({ value, label }) => ({
+                value: String(value),
+                label,
+            }))}
             value={String(status)}
             onChange={(value) => {
-                const selectedStatus = statusOptions.find(
+                const selectedStatus = labeledStatusOptions.find(
                     (option) => String(option.value) === value,
                 );
 
@@ -43,7 +50,7 @@ const QuotationStatus = ({ scope }: { scope: BudgetFormScope }) => {
                 }
             }}
             renderOption={({ option }) => {
-                const statusOption = statusOptions.find(
+                const statusOption = labeledStatusOptions.find(
                     (item) => String(item.value) === option.value,
                 );
 

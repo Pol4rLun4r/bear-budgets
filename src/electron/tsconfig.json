@@ -16,7 +16,8 @@
             "../../types/app",
             "../../types/domain",
             "../../types/margins",
-            "../../types/settings"
+            "../../types/settings",
+            "../../types/quotationStatusAliases"
         ]
     }
 }

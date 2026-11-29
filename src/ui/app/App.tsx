@@ -16,6 +16,7 @@ import { useAppUpdate } from '@/hooks/useAppUpdate';
 // redux
 import { useAppDispatch, useAppSelector } from './reduxHooks';
 import { loadSettings } from '@/features/settings/store/settings.slice';
+import { loadQuotationStatusAliases } from '@/features/budget/store/quotationStatusAliases.slice';
 
 const App = () => {
     const previewUpdate = import.meta.env.DEV &&
@@ -30,6 +31,9 @@ const Application = () => {
     const dispatch = useAppDispatch();
     const loadStatus = useAppSelector((state) => state.settings.loadStatus);
     const loadError = useAppSelector((state) => state.settings.loadError);
+    const aliasesLoadStatus = useAppSelector(
+        (state) => state.quotationStatusAliases.loadStatus,
+    );
     const update = useAppUpdate();
     const [dismissedUpdateError, setDismissedUpdateError] = useState<AppUpdateState | null>(null);
 
@@ -45,6 +49,12 @@ const Application = () => {
             void dispatch(loadSettings());
         }
     }, [dispatch, loadStatus]);
+
+    useEffect(() => {
+        if (aliasesLoadStatus === 'idle') {
+            void dispatch(loadQuotationStatusAliases());
+        }
+    }, [aliasesLoadStatus, dispatch]);
 
     return (
         <MantineProvider>

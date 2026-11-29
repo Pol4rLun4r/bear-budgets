@@ -7,6 +7,7 @@ import { Badge, Table, Tooltip } from "@mantine/core";
 // components
 import DateTimeDisplay from "@/shared/DateTimeDisplay";
 import { getQuotationStatusOption } from "../../quotationStatus";
+import { useAppSelector } from "@/app/reduxHooks";
 
 // styles
 import classes from "./Items.module.css";
@@ -18,6 +19,7 @@ interface RowsType {
 }
 
 const Rows = ({ budgets, seeBudget, openBudget }: RowsType) => {
+  const aliases = useAppSelector((state) => state.quotationStatusAliases.value);
 
   // converte valores numéricos para formatação da moeda brasileira ($ Real)
   const brl = new Intl.NumberFormat("pt-BR", {
@@ -27,7 +29,7 @@ const Rows = ({ budgets, seeBudget, openBudget }: RowsType) => {
 
   return (
     budgets.map((budget) => {
-      const status = getQuotationStatusOption(budget.status);
+      const status = getQuotationStatusOption(budget.status, aliases);
 
       return (
         <Table.Tr

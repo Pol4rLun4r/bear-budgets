@@ -61,7 +61,11 @@ const api: API = {
         get: () => ipcInvoke('margins:get'),
         add: (margin) => ipcInvoke('margins:add', margin),
         remove: (id) => ipcInvoke('margins:remove', id),
-    }
+    },
+    quotationStatusAliases: {
+        get: () => ipcInvoke('quotationStatusAliases:get'),
+        set: (alias) => ipcInvoke('quotationStatusAliases:set', alias),
+    },
 }
 
 // expondo as APIs do Electron para o renderer process de forma segura

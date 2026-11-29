@@ -4,6 +4,10 @@ import { app } from "electron";
 // utils
 import { isDev, isTest, isTestDatabase } from "./env.js";
 
+/** função para obter a pasta de dados do aplicativo */
+export const getAppDataDirectoryPath = () =>
+    path.join(app.getPath("documents"), "bear-budgets-folder");
+
 /** função para obter o caminho do arquivo de preload */
 export const getPreloadPath = () => {
     const name = path.join("dist-electron", "preload.cjs");
@@ -33,15 +37,15 @@ export const getDBPath = () => {
 
     if (isTest()) return ":memory:"
 
-    if(isTestDatabase()) return path.join(app.getPath('documents'), "bear-budgets-test-database.db");
+    if(isTestDatabase()) return path.join(getAppDataDirectoryPath(), "bear-budgets-test-database.db");
 
-    return path.join(app.getPath('documents'), "bear-budgets.db");
+    return path.join(getAppDataDirectoryPath(), "bear-budgets.db");
 }
 
 /** função para obter o caminho do arquivo de configurações */
 export const getSettingsPath = (dbPath = getDBPath()) => {
     const directory = dbPath === ":memory:"
-        ? app.getPath("userData")
+        ? getAppDataDirectoryPath()
         : path.dirname(dbPath);
 
     return path.join(directory, "bear-budgets-settings.json");
@@ -50,3 +54,7 @@ export const getSettingsPath = (dbPath = getDBPath()) => {
 /** função para obter o caminho do arquivo de margens personalizadas */
 export const getMarginsPath = (dbPath = getDBPath()) =>
     path.join(path.dirname(getSettingsPath(dbPath)), "bear-budgets-margins.json");
+
+/** função para obter o caminho dos apelidos dos status de orçamento */
+export const getQuotationStatusAliasesPath = (dbPath = getDBPath()) =>
+    path.join(path.dirname(getSettingsPath(dbPath)), "bear-budgets-status-aliases.json");

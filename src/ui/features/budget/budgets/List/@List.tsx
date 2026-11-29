@@ -31,11 +31,15 @@ interface ListType {
 }
 
 const iconSize = 20
-const statusOptions = Object.values(quotationStatusOptions);
 
 const List = ({ budgets, open, searchQuery }: ListType ) => {
     const dispatch = useAppDispatch();
     const statusFilter = useAppSelector((state) => state.budgets.statusFilter);
+    const aliases = useAppSelector((state) => state.quotationStatusAliases.value);
+    const statusOptions = Object.values(quotationStatusOptions).map((status) => ({
+        ...status,
+        label: aliases[status.value] ?? status.label,
+    }));
     const filteredBudgets = statusFilter === null
         ? budgets
         : budgets.filter((budget) => String(budget.status ?? 0) === statusFilter);

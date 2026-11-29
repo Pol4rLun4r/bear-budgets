@@ -122,6 +122,10 @@ type EventPayloadMapping = {
     "margins:get": CustomMargin[];
     "margins:add": CustomMargin[];
     "margins:remove": CustomMargin[];
+
+    // quotation status aliases
+    "quotationStatusAliases:get": QuotationStatusAliases;
+    "quotationStatusAliases:set": QuotationStatusAliases;
 }
 
 // --------------- IPC API ---------------
@@ -195,6 +199,11 @@ interface MarginsAPI {
     remove(id: string): Promise<CustomMargin[]>;
 }
 
+interface QuotationStatusAliasesAPI {
+    get(): Promise<QuotationStatusAliases>;
+    set(alias: { status: QuotationStatus; alias: string | null }): Promise<QuotationStatusAliases>;
+}
+
 interface API {
     quotation: QuotationAPI;
     item: ItemAPI;
@@ -204,6 +213,7 @@ interface API {
     news: NewsAPI;
     settings: SettingsAPI;
     margins: MarginsAPI;
+    quotationStatusAliases: QuotationStatusAliasesAPI;
 };
 
 interface Window {

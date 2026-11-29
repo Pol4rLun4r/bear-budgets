@@ -6,6 +6,7 @@ import {
     IconDeviceDesktop,
     IconFolder,
     IconPercentage,
+    IconTag,
 } from '@tabler/icons-react';
 
 export interface SettingsCategory {
@@ -43,6 +44,13 @@ export const settingsCategories: SettingsCategory[] = [
         label: 'Marcas',
         description: 'Cadastre e gerencie marcas associadas aos itens.',
         icon: <IconBuildingStore size={18} stroke={1.5} />,
+        disabled: false,
+    },
+    {
+        value: 'status-aliases',
+        label: 'Status',
+        description: 'Personalize os nomes dos status coloridos dos orçamentos.',
+        icon: <IconTag size={18} stroke={1.5} />,
         disabled: false,
     },
     {

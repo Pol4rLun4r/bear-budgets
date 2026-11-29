@@ -1,14 +1,22 @@
 // electron
 import { app } from "electron";
+import { mkdir } from "node:fs/promises";
 
 // utils
-import { getDBPath, getMarginsPath, getSettingsPath } from "./utils/pathResolver.js";
+import {
+    getDBPath,
+    getAppDataDirectoryPath,
+    getMarginsPath,
+    getQuotationStatusAliasesPath,
+    getSettingsPath,
+} from "./utils/pathResolver.js";
 import { createFakeData } from "./utils/createFakeData.js";
 
 // database
 import { createDatabase } from "./db/connection.js";
 import { createSettingsStore } from "./app/settings.js";
 import { createMarginsStore } from "./app/margins.js";
+import { createQuotationStatusAliasesStore } from "./app/quotationStatusAliases.js";
 
 // electron components
 import ipcHandlers from "./ipc/index.js";
@@ -40,13 +48,19 @@ const main = () => {
 
     // quando o app estiver pronto, cria a janela principal, inicializa o banco de dados e registra os handlers do IPC
     app.whenReady().then(async () => {
+        await mkdir(getAppDataDirectoryPath(), { recursive: true });
+
         const dbPath = getDBPath();
         const settingsStore = createSettingsStore(getSettingsPath(dbPath));
         const marginsStore = createMarginsStore(getMarginsPath(dbPath));
+        const quotationStatusAliasesStore = createQuotationStatusAliasesStore(
+            getQuotationStatusAliasesPath(dbPath),
+        );
 
         db = createDatabase(dbPath); // cria a conexão com o banco de dados
         await settingsStore.initialize();
         await marginsStore.initialize();
+        await quotationStatusAliasesStore.initialize();
         setApplicationScaleSettings(
             settingsStore.get().interface.scalePercent,
             settingsStore.get().interface.autoScale,
@@ -56,7 +70,13 @@ const main = () => {
         createFakeData(db); // cria dados fake em modo de desenvolvimento
 
         // funções principais do app
-        ipcHandlers(db, settingsStore, marginsStore, setApplicationScaleSettings); // registro dos handlers antes de abrir a janela
+        ipcHandlers(
+            db,
+            settingsStore,
+            marginsStore,
+            quotationStatusAliasesStore,
+            setApplicationScaleSettings,
+        ); // registro dos handlers antes de abrir a janela
         windowEvents(focusOrCreateMainWindow); // registro dos eventos da janela
         createMainWindow(); // cria a janela principal do aplicativo
         setupAutoUpdater(settingsStore.get().general.automaticUpdates); // verifica atualizações, inclusive durante o desenvolvimento
