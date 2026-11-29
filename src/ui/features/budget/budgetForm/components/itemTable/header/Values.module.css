@@ -4,38 +4,51 @@
     flex: 1 1 350px;
 }
 
-.carousel {
+.carouselRow {
+    display: flex;
+    align-items: center;
     width: 100%;
     min-width: 0;
-
-    &:hover .carouselControl,
-    &:focus-within .carouselControl {
-        opacity: 1;
-        background-color: var(--mantine-color-body);
-        border-color: var(--mantine-color-default-border);
-        box-shadow: var(--mantine-shadow-sm);
-    }
 }
 
-.carouselControl {
-    color: var(--mantine-color-text);
-    opacity: 0;
-    background-color: transparent;
-    border-color: transparent;
-    box-shadow: none;
-    transition:
-        opacity 150ms ease,
-        background-color 150ms ease,
-        border-color 150ms ease,
-        box-shadow 150ms ease;
+.carousel {
+    flex: 0 0 auto;
+    max-width: 100%;
+    min-width: 0;
+    margin-inline: 8px;
 }
 
-@media (hover: none) {
-    .carouselControl {
-        opacity: 0.65;
-        background-color: var(--mantine-color-body);
-        border-color: var(--mantine-color-default-border);
-    }
+.carouselWithTeaser {
+    position: relative;
+}
+
+.carouselWithTeaser::before {
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 0 auto;
+    width: 52px;
+    background: var(--item-table-background);
+    opacity: 0.65;
+    filter: blur(10px);
+    mask-image: linear-gradient(to left, #000 0%, transparent 100%);
+    content: "";
+    pointer-events: none;
+}
+
+.carouselWithTeaser::after {
+    position: absolute;
+    z-index: 2;
+    inset: 0 0 0 auto;
+    width: 48px;
+    background: linear-gradient(
+        to right,
+        transparent 0%,
+        color-mix(in srgb, var(--item-table-background) 20%, transparent) 24%,
+        color-mix(in srgb, var(--item-table-background) 55%, transparent) 58%,
+        color-mix(in srgb, var(--item-table-background) 90%, transparent) 100%
+    );
+    content: "";
+    pointer-events: none;
 }
 
 .copyableCard {

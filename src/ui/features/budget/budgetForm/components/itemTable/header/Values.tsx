@@ -1,8 +1,10 @@
-import { useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 // mantine
 import { ActionIcon, CopyButton, Group, Paper, Stack, Text, ThemeIcon, Tooltip } from "@mantine/core";
 import { Carousel } from "@mantine/carousel";
+import { useElementSize } from "@mantine/hooks";
+import type { EmblaCarouselType } from "embla-carousel";
 
 // icons
 import {
@@ -33,8 +35,19 @@ const brl = new Intl.NumberFormat("pt-BR", {
     currency: "BRL",
 });
 
+const CARD_WIDTH = 200;
+const SLIDE_GAP = 10;
+const CONTROL_WIDTH = 30;
+const CONTROLS_GAP = 8;
+const TEASER_WIDTH = 28;
+
 const Values = ({ scope }: { scope: BudgetFormScope }) => {
     const dispatch = useAppDispatch();
+    const { ref, width } = useElementSize<HTMLDivElement>();
+    const emblaApi = useRef<EmblaCarouselType | null>(null);
+    const setEmblaApi = useCallback((api: EmblaCarouselType) => {
+        emblaApi.current = api;
+    }, []);
 
     const itemTable = useAppSelector((state) => state.budgetForm.itemTable[scope]);
 
@@ -93,140 +106,186 @@ const Values = ({ scope }: { scope: BudgetFormScope }) => {
         },
     ];
 
+    const fullCarouselWidth = summaries.length * CARD_WIDTH + (summaries.length - 1) * SLIDE_GAP;
+    const controlsSpace = CONTROL_WIDTH * 2 + CONTROLS_GAP * 2;
+    const hasOverflow = width < fullCarouselWidth + controlsSpace;
+    const availableSlideWidth = Math.max(
+        0,
+        width - (hasOverflow ? controlsSpace : 0),
+    );
+    const slideSize = Math.max(1, Math.min(CARD_WIDTH, availableSlideWidth));
+    const visibleSlides = Math.min(
+        summaries.length,
+        availableSlideWidth < CARD_WIDTH
+            ? 1
+            : Math.max(1, Math.floor((availableSlideWidth + SLIDE_GAP) / (CARD_WIDTH + SLIDE_GAP))),
+    );
+    const fullVisibleWidth = visibleSlides * slideSize + (visibleSlides - 1) * SLIDE_GAP;
+    const teaserWidth = visibleSlides < summaries.length
+        ? Math.min(TEASER_WIDTH, availableSlideWidth - fullVisibleWidth)
+        : 0;
+    const hasTeaser = teaserWidth > 0;
+    const carouselWidth = fullVisibleWidth + teaserWidth;
+
     return (
         <div
+            ref={ref}
             className={classes.container}
             role="region"
             aria-label="Resumo do orçamento"
         >
-            <Carousel
-                classNames={{ root: classes.carousel, control: classes.carouselControl }}
-                height={76}
-                slideSize="200px"
-                slideGap="xs"
-                controlSize={30}
-                controlsOffset="xs"
-                emblaOptions={{ align: "start", loop: true }}
-                previousControlIcon={<IconChevronLeft size={14} />}
-                nextControlIcon={<IconChevronRight size={14} />}
-                previousControlProps={{ "aria-label": "Ver cards anteriores" }}
-                nextControlProps={{ "aria-label": "Ver próximos cards" }}
-            >
-                {summaries.map(({ label, explanation, value, icon: SummaryIcon, prefix, highlight, accent }) => {
-                    const clipboardValue = formatNumberForClipboard(value);
+            <div className={classes.carouselRow}>
+                {hasOverflow && (
+                    <ActionIcon
+                        variant="default"
+                        size={CONTROL_WIDTH}
+                        aria-label="Ver cards anteriores"
+                        onClick={() => emblaApi.current?.scrollPrev()}
+                    >
+                        <IconChevronLeft size={14} />
+                    </ActionIcon>
+                )}
+                <Carousel
+                    classNames={{
+                        root: [
+                            classes.carousel,
+                            hasTeaser ? classes.carouselWithTeaser : undefined,
+                        ].filter(Boolean).join(" "),
+                    }}
+                    style={{ width: carouselWidth }}
+                    height={64}
+                    slideSize={`${slideSize}px`}
+                    slideGap={SLIDE_GAP}
+                    withControls={false}
+                    emblaOptions={{ align: "start", loop: true }}
+                    getEmblaApi={setEmblaApi}
+                >
+                    {summaries.map(({ label, explanation, value, icon: SummaryIcon, prefix, highlight, accent }) => {
+                        const clipboardValue = formatNumberForClipboard(value);
 
-                    return (
-                        <Carousel.Slide key={label}>
-                            <CopyButton value={clipboardValue ?? ""} timeout={1500}>
-                                {({ copied, copy }) => (
-                                    <Tooltip
-                                        label={clipboardValue ? (copied ? "Valor copiado" : "Copiar valor") : ""}
-                                        position="top"
-                                        withArrow
-                                        withinPortal
-                                    >
-                                        <Paper
-                                            withBorder
-                                            radius="lg"
-                                            p="xs"
-                                            className={[
-                                                clipboardValue ? classes.copyableCard : undefined,
-                                                accent === "discount"
-                                                    ? classes.discountTotal
-                                                    : accent === "marginAfterDiscount"
-                                                        ? classes.marginAfterDiscountTotal
-                                                    : accent === "margin"
-                                                        ? classes.marginTotal
-                                                        : highlight ? classes.totalComplete : undefined,
-                                            ].filter(Boolean).join(" ")}
-                                            onClick={clipboardValue ? copy : undefined}
-                                            onKeyDown={(event) => {
-                                                if (!clipboardValue || event.target !== event.currentTarget) return;
-                                                if (event.key === "Enter" || event.key === " ") {
-                                                    event.preventDefault();
-                                                    copy();
-                                                }
-                                            }}
-                                            role={clipboardValue ? "button" : undefined}
-                                            tabIndex={clipboardValue ? 0 : undefined}
-                                            aria-label={
-                                                clipboardValue
-                                                    ? copied
-                                                        ? `${label}: valor copiado`
-                                                        : `Copiar valor de ${label}`
-                                                    : undefined
-                                            }
+                        return (
+                            <Carousel.Slide key={label}>
+                                <CopyButton value={clipboardValue ?? ""} timeout={1500}>
+                                    {({ copied, copy }) => (
+                                        <Tooltip
+                                            label={clipboardValue ? (copied ? "Valor copiado" : "Copiar valor") : ""}
+                                            position="top"
+                                            withArrow
+                                            withinPortal
                                         >
-                                            <Stack gap={2}>
-                                                <Group gap={2} wrap="nowrap" align="center">
-                                                    <ThemeIcon
-                                                        size={18}
-                                                        radius="xl"
-                                                        variant="light"
-                                                        color={
-                                                            accent === "discount"
-                                                                ? "red"
-                                                                : accent === "marginAfterDiscount"
-                                                                    ? "yellow"
-                                                                : accent === "margin"
-                                                                    ? "green"
-                                                                    : highlight ? "violet" : "gray"
-                                                        }
-                                                    >
-                                                        <SummaryIcon size={12} stroke={1.8} />
-                                                    </ThemeIcon>
+                                            <Paper
+                                                withBorder
+                                                radius="lg"
+                                                p="xs"
+                                                className={[
+                                                    clipboardValue ? classes.copyableCard : undefined,
+                                                    accent === "discount"
+                                                        ? classes.discountTotal
+                                                        : accent === "marginAfterDiscount"
+                                                            ? classes.marginAfterDiscountTotal
+                                                        : accent === "margin"
+                                                            ? classes.marginTotal
+                                                            : highlight ? classes.totalComplete : undefined,
+                                                ].filter(Boolean).join(" ")}
+                                                onClick={clipboardValue ? copy : undefined}
+                                                onKeyDown={(event) => {
+                                                    if (!clipboardValue || event.target !== event.currentTarget) return;
+                                                    if (event.key === "Enter" || event.key === " ") {
+                                                        event.preventDefault();
+                                                        copy();
+                                                    }
+                                                }}
+                                                role={clipboardValue ? "button" : undefined}
+                                                tabIndex={clipboardValue ? 0 : undefined}
+                                                aria-label={
+                                                    clipboardValue
+                                                        ? copied
+                                                            ? `${label}: valor copiado`
+                                                            : `Copiar valor de ${label}`
+                                                        : undefined
+                                                }
+                                            >
+                                                <Stack gap={2}>
+                                                    <Group gap={2} wrap="nowrap" align="center">
+                                                        <ThemeIcon
+                                                            size={18}
+                                                            radius="xl"
+                                                            variant="light"
+                                                            color={
+                                                                accent === "discount"
+                                                                    ? "red"
+                                                                    : accent === "marginAfterDiscount"
+                                                                        ? "yellow"
+                                                                    : accent === "margin"
+                                                                        ? "green"
+                                                                        : highlight ? "violet" : "gray"
+                                                            }
+                                                        >
+                                                            <SummaryIcon size={12} stroke={1.8} />
+                                                        </ThemeIcon>
+                                                        <Text
+                                                            size="xs"
+                                                            fw={600}
+                                                            c="dimmed"
+                                                            style={{
+                                                                flex: 1,
+                                                                minWidth: 0,
+                                                                fontSize: "var(--mantine-font-size-xs)",
+                                                            }}
+                                                        >
+                                                            {label}
+                                                        </Text>
+                                                        <Tooltip
+                                                            label={explanation}
+                                                            position="right"
+                                                            withArrow
+                                                            withinPortal
+                                                            multiline
+                                                            maw={280}
+                                                            events={{ hover: true, focus: true, touch: false }}
+                                                        >
+                                                            <ActionIcon
+                                                                variant="subtle"
+                                                                color="gray"
+                                                                size="xs"
+                                                                style={{ flexShrink: 0 }}
+                                                                aria-label={`Como é calculado: ${label}`}
+                                                                onClick={(event) => event.stopPropagation()}
+                                                            >
+                                                                <IconExclamationCircle size={13} />
+                                                            </ActionIcon>
+                                                        </Tooltip>
+                                                    </Group>
                                                     <Text
-                                                        size="xs"
-                                                        fw={600}
-                                                        c="dimmed"
+                                                        size="sm"
+                                                        fw={700}
                                                         style={{
-                                                            flex: 1,
-                                                            minWidth: 0,
-                                                            fontSize: "var(--mantine-font-size-xs)",
+                                                            overflowWrap: "anywhere",
+                                                            fontSize: "calc(var(--mantine-font-size-sm) * 1.05)",
                                                         }}
                                                     >
-                                                        {label}
+                                                        {prefix ? `${prefix} ${brl.format(value)}` : brl.format(value)}
                                                     </Text>
-                                                    <Tooltip
-                                                        label={explanation}
-                                                        position="right"
-                                                        withArrow
-                                                        withinPortal
-                                                        multiline
-                                                        maw={280}
-                                                        events={{ hover: true, focus: true, touch: false }}
-                                                    >
-                                                        <ActionIcon
-                                                            variant="subtle"
-                                                            color="gray"
-                                                            size="xs"
-                                                            style={{ flexShrink: 0 }}
-                                                            aria-label={`Como é calculado: ${label}`}
-                                                            onClick={(event) => event.stopPropagation()}
-                                                        >
-                                                            <IconExclamationCircle size={13} />
-                                                        </ActionIcon>
-                                                    </Tooltip>
-                                                </Group>
-                                                <Text
-                                                    size="sm"
-                                                    fw={700}
-                                                    style={{
-                                                        overflowWrap: "anywhere",
-                                                        fontSize: "calc(var(--mantine-font-size-sm) * 1.05)",
-                                                    }}
-                                                >
-                                                    {prefix ? `${prefix} ${brl.format(value)}` : brl.format(value)}
-                                                </Text>
-                                            </Stack>
-                                        </Paper>
-                                    </Tooltip>
-                                )}
-                            </CopyButton>
-                        </Carousel.Slide>
-                    );
-                })}
-            </Carousel>
+                                                </Stack>
+                                            </Paper>
+                                        </Tooltip>
+                                    )}
+                                </CopyButton>
+                            </Carousel.Slide>
+                        );
+                    })}
+                </Carousel>
+                {hasOverflow && (
+                    <ActionIcon
+                        variant="default"
+                        size={CONTROL_WIDTH}
+                        aria-label="Ver próximos cards"
+                        onClick={() => emblaApi.current?.scrollNext()}
+                    >
+                        <IconChevronRight size={14} />
+                    </ActionIcon>
+                )}
+            </div>
         </div>
     );
 };
