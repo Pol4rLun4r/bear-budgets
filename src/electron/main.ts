@@ -7,6 +7,7 @@ import {
     getDBPath,
     getAppDataDirectoryPath,
     getMarginsPath,
+    getPromptScriptsPath,
     getQuotationStatusAliasesPath,
     getSettingsPath,
 } from "./utils/pathResolver.js";
@@ -17,6 +18,7 @@ import { createDatabase } from "./db/connection.js";
 import { createSettingsStore } from "./app/settings.js";
 import { createMarginsStore } from "./app/margins.js";
 import { createQuotationStatusAliasesStore } from "./app/quotationStatusAliases.js";
+import { createPromptScriptsStore } from "./app/promptScripts.js";
 
 // electron components
 import ipcHandlers from "./ipc/index.js";
@@ -56,11 +58,13 @@ const main = () => {
         const quotationStatusAliasesStore = createQuotationStatusAliasesStore(
             getQuotationStatusAliasesPath(dbPath),
         );
+        const promptScriptsStore = createPromptScriptsStore(getPromptScriptsPath(dbPath));
 
         db = createDatabase(dbPath); // cria a conexão com o banco de dados
         await settingsStore.initialize();
         await marginsStore.initialize();
         await quotationStatusAliasesStore.initialize();
+        await promptScriptsStore.initialize();
         setApplicationScaleSettings(
             settingsStore.get().interface.scalePercent,
             settingsStore.get().interface.autoScale,
@@ -75,6 +79,7 @@ const main = () => {
             settingsStore,
             marginsStore,
             quotationStatusAliasesStore,
+            promptScriptsStore,
             setApplicationScaleSettings,
         ); // registro dos handlers antes de abrir a janela
         windowEvents(focusOrCreateMainWindow); // registro dos eventos da janela

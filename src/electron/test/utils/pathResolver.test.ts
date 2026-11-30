@@ -11,6 +11,7 @@ import {
     getAppDataDirectoryPath,
     getDBPath,
     getMarginsPath,
+    getPromptScriptsPath,
     getQuotationStatusAliasesPath,
     getSettingsPath,
 } from "../../utils/pathResolver.js";
@@ -32,6 +33,9 @@ describe("application data paths", () => {
         expect(getMarginsPath(dbPath)).toBe(`${directory}/bear-budgets-margins.json`);
         expect(getQuotationStatusAliasesPath(dbPath)).toBe(
             `${directory}/bear-budgets-status-aliases.json`,
+        );
+        expect(getPromptScriptsPath(dbPath)).toBe(
+            `${directory}/bear-budgets-prompt-scripts.json`,
         );
     });
 

@@ -66,6 +66,12 @@ const api: API = {
         get: () => ipcInvoke('quotationStatusAliases:get'),
         set: (alias) => ipcInvoke('quotationStatusAliases:set', alias),
     },
+    promptScripts: {
+        get: () => ipcInvoke('promptScripts:get'),
+        add: (script) => ipcInvoke('promptScripts:add', script),
+        update: (script) => ipcInvoke('promptScripts:update', script),
+        remove: (id) => ipcInvoke('promptScripts:remove', id),
+    },
 }
 
 // expondo as APIs do Electron para o renderer process de forma segura

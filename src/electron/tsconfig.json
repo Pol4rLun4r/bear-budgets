@@ -17,7 +17,8 @@
             "../../types/domain",
             "../../types/margins",
             "../../types/settings",
-            "../../types/quotationStatusAliases"
+            "../../types/quotationStatusAliases",
+            "../../types/promptScripts"
         ]
     }
 }

@@ -11,7 +11,7 @@ Banco:
 
 Preferências do aplicativo:
 - Os arquivos de dados do aplicativo ficam em `bear-budgets-folder`, dentro da pasta de documentos do usuário. O aplicativo cria essa pasta na inicialização.
-- O banco de dados, as configurações (`bear-budgets-settings.json`), as margens personalizadas, os apelidos de status e o estado de leitura das novidades ficam dentro dessa pasta.
+- O banco de dados, as configurações (`bear-budgets-settings.json`), as margens personalizadas, os apelidos de status, os prompts personalizados e o estado de leitura das novidades ficam dentro dessa pasta.
 - Arquivos existentes fora dessa pasta não são movidos nem copiados automaticamente; a organização dos dados antigos é manual.
 - O arquivo armazena as preferências de interface, incluindo o modo simples padrão e os campos opcionais visíveis nos formulários de referência e de valores dos itens.
 - A leitura e a gravação são feitas pelo `electron-store`, que persiste o JSON atomicamente; o Zod valida arquivos existentes e atualizações recebidas pelo IPC.
@@ -19,3 +19,4 @@ Preferências do aplicativo:
 - As versões anteriores do formato são migradas pelo aplicativo, preservando as preferências existentes e sem depender da versão semântica do aplicativo.
 - As preferências de campos obrigatórios permanecem fixas: descrição no formulário de referência; preço unitário, quantidade e markup no formulário de valores.
 - Os apelidos dos status de orçamento ficam em `bear-budgets-status-aliases.json`, na mesma pasta, separados das configurações gerais e do banco SQLite. Um apelido vazio usa o nome padrão da cor.
+- Os prompts personalizados da importação TXT ficam em `bear-budgets-prompt-scripts.json`, na mesma pasta, separados das configurações gerais e do banco SQLite. O processo principal valida e persiste os prompts em JSON, e a interface acessa as operações por IPC tipado.

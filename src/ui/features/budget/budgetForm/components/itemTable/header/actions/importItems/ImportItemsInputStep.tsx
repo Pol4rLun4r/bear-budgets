@@ -107,7 +107,19 @@ const ImportItemsInputStep = ({
                                 <SimpleGrid cols={{ base: 2, sm: 3 }} spacing="xs">
                                     {columns.map((column, index) => (
                                         <Group key={column} gap="xs" wrap="nowrap">
-                                            <Badge size="sm" circle color="violet" variant="filled">
+                                            <Badge
+                                                size="sm"
+                                                circle
+                                                color="violet"
+                                                variant="filled"
+                                                style={{
+                                                    width: 22,
+                                                    minWidth: 22,
+                                                    height: 22,
+                                                    padding: 0,
+                                                    flexShrink: 0,
+                                                }}
+                                            >
                                                 {index + 1}
                                             </Badge>
                                             <Text size="sm">{column}</Text>

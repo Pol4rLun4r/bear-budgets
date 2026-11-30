@@ -4,6 +4,7 @@ import {
     CopyButton,
     Group,
     Modal,
+    ScrollArea,
     Stack,
     Text,
     Textarea,
@@ -17,39 +18,9 @@ import {
     IconCopy,
     IconRobot,
 } from "@tabler/icons-react"
-import { useState } from "react"
-
-const genericAiPrompt = `Você receberá dados brutos de itens para orçamento. Organize as informações de cada item no formato de importação abaixo para que possam ser coladas em um aplicativo.
-
-Use exatamente esta ordem de 12 campos, separados por ponto e vírgula:
-1. Descrição
-2. Código interno
-3. Código fabricante
-4. Preço unitário
-5. Quantidade
-6. Margem
-7. IPI (%)
-8. ST (R$ ou %)
-9. Frete de compra (R$)
-10. Frete de envio (R$)
-11. Valor extra (R$)
-12. Desconto (R$ ou %)
-
-Regras:
-- Gere uma linha por item, sem cabeçalho, numeração ou linhas em branco.
-- Preserve os dados recebidos. Não invente, calcule nem deduza valores ou códigos. Quando não encontrar uma informação, deixe o campo vazio, mantendo os separadores.
-- Quando houver código do fabricante e o código interno estiver ausente, preencha o código interno com o código do fabricante, removendo traços, pontos, espaços e outros caracteres separadores. Exemplo: "3WL1208-2CB66-1AA2" gera o código interno "3WL12082CB661AA2". Se já houver código interno, preserve-o sem alterações.
-- Não crie itens a partir de informações que não representem claramente um produto.
-- Descrição vazia é permitida quando houver código interno ou código do fabricante; o aplicativo preencherá a descrição com um desses códigos.
-- Quantidade deve ser um número inteiro. Se não estiver informada, deixe vazia (o aplicativo usará 1).
-- Margem deve ser um número inteiro seguido de %. Se não estiver informada, deixe vazia (o aplicativo usará a margem padrão configurada).
-- IPI é percentual: informe apenas o número ou acrescente %. ST e desconto podem ser percentuais (sempre termine com %) ou valores em reais (sem %).
-- Preço, fretes e valor extra são valores monetários não negativos. Use no máximo duas casas decimais e sem separador de milhar, por exemplo 1234.56.
-- Se um campo contiver ponto e vírgula, coloque-o entre aspas duplas. Dentro de campos entre aspas, represente uma aspa dupla com duas aspas duplas.
-- Responda somente com as linhas prontas para importar. Não inclua explicações, títulos, cercas de código ou qualquer texto adicional.
-
-Dados brutos:
-[COLE AQUI OS DADOS BRUTOS]`
+import { useEffect, useState } from "react"
+import { notifications } from "@mantine/notifications"
+import { genericAiPrompt } from "./promptScripts.data"
 
 const draftAiPrompt = `Você receberá um rascunho de uma lista de itens que um cliente enviou para orçamento. O conteúdo pode estar desorganizado, em texto livre, tabela, mensagem ou lista. Extraia somente os itens identificáveis e converta-os para o formato de importação abaixo.
 
@@ -88,26 +59,110 @@ Regras de saída:
 Rascunho do cliente:
 [COLE AQUI O TEXTO, A LISTA OU A MENSAGEM DO CLIENTE]`
 
-const promptOptions = [
+const defaultPromptOptions = [
     {
         id: "generic",
         title: "Prompt genérico para IA",
         description: "Organize dados brutos na ordem aceita pelo importador.",
         prompt: genericAiPrompt,
+        color: "#7950F2",
     },
     {
         id: "draft",
         title: "Prompt de rascunho",
         description: "Extraia descrição, código e quantidade de uma lista ou mensagem do cliente.",
         prompt: draftAiPrompt,
+        color: "#7950F2",
     },
 ] as const
 
 const ImportItemsOptionsModal = () => {
     const [opened, setOpened] = useState(false)
-    const [selectedPromptId, setSelectedPromptId] =
-        useState<(typeof promptOptions)[number]["id"] | null>(null)
-    const selectedPrompt = promptOptions.find((option) => option.id === selectedPromptId)
+    const [customPrompts, setCustomPrompts] = useState<CustomPromptScript[]>([])
+    const [selectedPromptId, setSelectedPromptId] = useState<string | null>(null)
+    const [loadError, setLoadError] = useState<string | null>(null)
+    const customPromptOptions = customPrompts.map((option) => ({
+            ...option,
+            id: `custom:${option.id}`,
+            description: "Prompt personalizado.",
+        }))
+    const allPromptOptions = [...defaultPromptOptions, ...customPromptOptions]
+    const selectedPrompt = allPromptOptions.find((option) => option.id === selectedPromptId)
+
+    const renderPromptOption = (option: {
+        id: string
+        title: string
+        description: string
+        prompt: string
+        color: string
+    }) => (
+        <UnstyledButton
+            key={option.id}
+            w="100%"
+            onClick={() => setSelectedPromptId(option.id)}
+            style={{ textAlign: "left" }}
+        >
+            <Box
+                p="sm"
+                style={{
+                    border: "1px solid var(--mantine-color-default-border)",
+                    borderRadius: "var(--mantine-radius-lg)",
+                    transition: "background-color 150ms ease",
+                }}
+            >
+                <Group justify="space-between" wrap="nowrap">
+                    <Group wrap="nowrap" style={{ minWidth: 0 }}>
+                        <Box
+                            p="xs"
+                            style={{
+                                display: "flex",
+                                flexShrink: 0,
+                                borderRadius: "var(--mantine-radius-md)",
+                                color: "white",
+                                background: option.color,
+                            }}
+                        >
+                            <IconRobot size={20} />
+                        </Box>
+                        <Stack gap={2} style={{ minWidth: 0 }}>
+                            <Text fw={600} size="sm" lineClamp={1}>
+                                {option.title}
+                            </Text>
+                            <Text size="xs" c="dimmed" lineClamp={1}>
+                                {option.description}
+                            </Text>
+                        </Stack>
+                    </Group>
+                    <IconChevronRight size={18} />
+                </Group>
+            </Box>
+        </UnstyledButton>
+    )
+
+    useEffect(() => {
+        if (!opened) return
+
+        let isMounted = true
+        window.api.promptScripts.get().then((scripts) => {
+            if (isMounted) {
+                setCustomPrompts(scripts)
+                setLoadError(null)
+            }
+        }).catch((error: unknown) => {
+            if (!isMounted) return
+            const message = error instanceof Error ? error.message : "Tente novamente."
+            setLoadError(message)
+            notifications.show({
+                color: "red",
+                title: "Não foi possível carregar os prompts",
+                message,
+            })
+        })
+
+        return () => {
+            isMounted = false
+        }
+    }, [opened])
 
     const handleClose = () => {
         setOpened(false)
@@ -184,45 +239,24 @@ const ImportItemsOptionsModal = () => {
                         <Text size="sm" c="dimmed">
                             Escolha uma ferramenta para ajudar a preparar seus dados antes de importar.
                         </Text>
-                        {promptOptions.map((option) => (
-                            <UnstyledButton
-                                key={option.id}
-                                onClick={() => setSelectedPromptId(option.id)}
-                                style={{ textAlign: "left" }}
-                            >
-                                <Box
-                                    p="md"
-                                    style={{
-                                        border: "1px solid var(--mantine-color-default-border)",
-                                        borderRadius: "var(--mantine-radius-lg)",
-                                        transition: "background-color 150ms ease",
-                                    }}
-                                >
-                                    <Group justify="space-between" wrap="nowrap">
-                                        <Group wrap="nowrap">
-                                            <Box
-                                                p="xs"
-                                                style={{
-                                                    display: "flex",
-                                                    borderRadius: "var(--mantine-radius-md)",
-                                                    color: "var(--mantine-color-violet-filled)",
-                                                    background: "var(--mantine-color-violet-light)",
-                                                }}
-                                            >
-                                                <IconRobot size={20} />
-                                            </Box>
-                                            <Stack gap={2}>
-                                                <Text fw={600} size="sm">{option.title}</Text>
-                                                <Text size="xs" c="dimmed">
-                                                    {option.description}
-                                                </Text>
-                                            </Stack>
-                                        </Group>
-                                        <IconChevronRight size={18} />
-                                    </Group>
-                                </Box>
-                            </UnstyledButton>
-                        ))}
+                        {loadError && (
+                            <Text size="sm" c="red">
+                                Os prompts personalizados não puderam ser carregados.
+                            </Text>
+                        )}
+                        <ScrollArea h={300} type="auto" offsetScrollbars scrollbars="y">
+                            <Stack gap="sm" pr="xs">
+                                <Text fw={600} size="sm">Padrão</Text>
+                                {defaultPromptOptions.map(renderPromptOption)}
+
+                                <Text fw={600} size="sm" mt="xs">Personalizados</Text>
+                                {customPromptOptions.length === 0 ? (
+                                    <Text size="sm" c="dimmed">
+                                        Nenhum prompt personalizado criado.
+                                    </Text>
+                                ) : customPromptOptions.map(renderPromptOption)}
+                            </Stack>
+                        </ScrollArea>
                     </Stack>
                 )}
             </Modal>

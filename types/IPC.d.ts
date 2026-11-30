@@ -126,6 +126,12 @@ type EventPayloadMapping = {
     // quotation status aliases
     "quotationStatusAliases:get": QuotationStatusAliases;
     "quotationStatusAliases:set": QuotationStatusAliases;
+
+    // custom prompt scripts
+    "promptScripts:get": CustomPromptScript[];
+    "promptScripts:add": CustomPromptScript[];
+    "promptScripts:update": CustomPromptScript[];
+    "promptScripts:remove": CustomPromptScript[];
 }
 
 // --------------- IPC API ---------------
@@ -204,6 +210,13 @@ interface QuotationStatusAliasesAPI {
     set(alias: { status: QuotationStatus; alias: string | null }): Promise<QuotationStatusAliases>;
 }
 
+interface PromptScriptsAPI {
+    get(): Promise<CustomPromptScript[]>;
+    add(script: NewCustomPromptScript): Promise<CustomPromptScript[]>;
+    update(script: CustomPromptScript): Promise<CustomPromptScript[]>;
+    remove(id: string): Promise<CustomPromptScript[]>;
+}
+
 interface API {
     quotation: QuotationAPI;
     item: ItemAPI;
@@ -214,6 +227,7 @@ interface API {
     settings: SettingsAPI;
     margins: MarginsAPI;
     quotationStatusAliases: QuotationStatusAliasesAPI;
+    promptScripts: PromptScriptsAPI;
 };
 
 interface Window {

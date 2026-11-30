@@ -10,6 +10,7 @@ import SettingsAppearancePanel from './SettingsAppearancePanel';
 import SettingsMarginsPanel from './SettingsMarginsPanel';
 import BrandManagementPanel from '@/features/brands/components/BrandManagementPanel';
 import SettingsQuotationStatusAliasesPanel from './SettingsQuotationStatusAliasesPanel';
+import SettingsPromptScriptsPanel from './SettingsPromptScriptsPanel';
 import { settingsCategories } from '../settings.data';
 import { updateSettings } from '../store/settings.slice';
 import classes from '../Settings.module.css';
@@ -159,6 +160,8 @@ const SettingsTabs = ({ onDirtyChange, onRequestClose }: SettingsTabsProps) => {
                 ? <BrandManagementPanel key={category.value} />
                 : category.value === 'status-aliases'
                 ? <SettingsQuotationStatusAliasesPanel key={category.value} />
+                : category.value === 'prompts'
+                ? <SettingsPromptScriptsPanel key={category.value} />
                 : <SettingsPanel key={category.value} category={category} />
             )}
         </Tabs>

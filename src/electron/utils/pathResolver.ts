@@ -58,3 +58,7 @@ export const getMarginsPath = (dbPath = getDBPath()) =>
 /** função para obter o caminho dos apelidos dos status de orçamento */
 export const getQuotationStatusAliasesPath = (dbPath = getDBPath()) =>
     path.join(path.dirname(getSettingsPath(dbPath)), "bear-budgets-status-aliases.json");
+
+/** função para obter o caminho dos prompts personalizados */
+export const getPromptScriptsPath = (dbPath = getDBPath()) =>
+    path.join(path.dirname(getSettingsPath(dbPath)), "bear-budgets-prompt-scripts.json");

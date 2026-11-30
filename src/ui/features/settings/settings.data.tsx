@@ -6,6 +6,7 @@ import {
     IconDeviceDesktop,
     IconFolder,
     IconPercentage,
+    IconRobot,
     IconTag,
 } from '@tabler/icons-react';
 
@@ -51,6 +52,13 @@ export const settingsCategories: SettingsCategory[] = [
         label: 'Status',
         description: 'Personalize os nomes dos status coloridos dos orçamentos.',
         icon: <IconTag size={18} stroke={1.5} />,
+        disabled: false,
+    },
+    {
+        value: 'prompts',
+        label: 'Prompts',
+        description: 'Crie prompts personalizados para a importação de itens por texto.',
+        icon: <IconRobot size={18} stroke={1.5} />,
         disabled: false,
     },
     {

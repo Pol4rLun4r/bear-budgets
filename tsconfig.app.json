@@ -18,7 +18,8 @@
       "./types/app",
       "./types/domain",
       "./types/margins",
-      "./types/settings"
+      "./types/settings",
+      "./types/promptScripts"
     ],
     "skipLibCheck": true,
     /* Bundler mode */

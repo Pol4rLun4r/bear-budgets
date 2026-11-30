@@ -9,10 +9,12 @@ import changeLogHandlers from "./changeLog.handlers.js";
 import settingsHandlers from "./settings.handlers.js";
 import marginsHandlers from "./margins.handlers.js";
 import quotationStatusAliasesHandlers from "./quotationStatusAliases.handlers.js";
+import promptScriptsHandlers from "./promptScripts.handlers.js";
 import brandHandlers from "./brand.handlers.js";
 import type { createSettingsStore } from "../app/settings.js";
 import type { createMarginsStore } from "../app/margins.js";
 import type { createQuotationStatusAliasesStore } from "../app/quotationStatusAliases.js";
+import type { createPromptScriptsStore } from "../app/promptScripts.js";
 import type { setApplicationScaleSettings } from "../windows/mainWindow.js";
 
 const ipcHandlers = (
@@ -20,6 +22,7 @@ const ipcHandlers = (
     settingsStore: ReturnType<typeof createSettingsStore>,
     marginsStore: ReturnType<typeof createMarginsStore>,
     quotationStatusAliasesStore: ReturnType<typeof createQuotationStatusAliasesStore>,
+    promptScriptsStore: ReturnType<typeof createPromptScriptsStore>,
     applyApplicationScale: typeof setApplicationScaleSettings,
 ) => {
     windowHandlers();
@@ -28,6 +31,7 @@ const ipcHandlers = (
     settingsHandlers(settingsStore, applyApplicationScale);
     marginsHandlers(marginsStore);
     quotationStatusAliasesHandlers(quotationStatusAliasesStore);
+    promptScriptsHandlers(promptScriptsStore);
     quotationHandlers(db);
     itemHandlers(db);
     brandHandlers(db);

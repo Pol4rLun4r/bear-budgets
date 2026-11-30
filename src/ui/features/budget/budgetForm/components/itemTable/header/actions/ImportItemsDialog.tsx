@@ -88,6 +88,7 @@ const ImportItemsDialog = ({ scope, opened, onClose }: ImportItemsDialogProps) =
             <Stack gap="md">
                 <Tabs
                     value={importState.activeStep}
+                    keepMounted={false}
                     variant="pills"
                     color="violet"
                     radius="lg"
