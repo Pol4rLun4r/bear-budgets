@@ -9,13 +9,12 @@ const releaseContent = import.meta.glob("../content/*.md", {
 export const releases: Release[] = [
     {
         version: "4.22.0",
-        date: "2026-11-29",
-        dateLabel: "29 de novembro de 2026",
-        title: "Crie seus próprios prompts para importar itens",
+        date: "2026-11-30",
+        dateLabel: "30 de novembro de 2026",
+        title: "Personalize prompts para importar itens",
         summary:
-            "Personalize o texto, o título e a cor dos prompts usados para preparar listas de itens antes da importação por texto.",
+            "Crie prompts com instruções, título e cor próprios para preparar listas de itens antes de importá-las por texto.",
         content: releaseContent["../content/4.22.0.md"],
-        isDraft: true,
     },
     {
         version: "4.21.0",
