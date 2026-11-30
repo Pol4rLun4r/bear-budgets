@@ -1,3 +1,10 @@
+# [4.22.0](https://github.com/Pol4rLun4r/bear-budgets/compare/v4.21.0...v4.22.0) (2026-11-30)
+
+
+### Features
+
+* **prompts:** add customizable import prompts ([4a9635b](https://github.com/Pol4rLun4r/bear-budgets/commit/4a9635bcc18cfea48d194a7dd91239104a672a72))
+
 # [4.21.0](https://github.com/Pol4rLun4r/bear-budgets/compare/v4.20.0...v4.21.0) (2026-11-29)
 
 
