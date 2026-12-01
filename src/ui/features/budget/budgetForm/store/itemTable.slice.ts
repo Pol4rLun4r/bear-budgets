@@ -371,6 +371,22 @@ const itemTableSlice = createSlice({
                 items[index].item_values.discount_type = type;
             });
         },
+        clearItemDiscount: (
+            state: ItemTableState,
+            action: PayloadAction<{
+                scope: BudgetFormScope;
+                target: ItemTagTarget;
+            }>,
+        ) => {
+            const { scope, target } = action.payload;
+
+            for (const item of draft(state, scope)) {
+                if (!matchesItemTagTarget(item, target)) continue;
+
+                item.item_values.discount_value = undefined;
+                item.item_values.discount_type = "fixed";
+            }
+        },
         updateItemDeliveryEstimate: (
             state: ItemTableState,
             action: PayloadAction<{
@@ -413,6 +429,7 @@ export const {
     diluteItemShipping,
     replaceItemMarkup,
     applyItemDiscount,
+    clearItemDiscount,
     updateItemDeliveryEstimate,
 } = itemTableSlice.actions;
 

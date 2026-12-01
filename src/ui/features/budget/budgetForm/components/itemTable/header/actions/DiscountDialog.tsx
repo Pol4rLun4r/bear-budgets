@@ -1,5 +1,5 @@
-import { Button, Group, Modal, Stack, Text } from "@mantine/core"
-import { IconCurrencyReal, IconPercentage } from "@tabler/icons-react"
+import { Button, Divider, Group, Modal, Stack, Text } from "@mantine/core"
+import { IconCurrencyReal, IconEraser, IconPercentage } from "@tabler/icons-react"
 import { useState } from "react"
 
 import { useAppDispatch, useAppSelector } from "@/app/reduxHooks"
@@ -9,6 +9,7 @@ import CurrencyInput from "@/shared/inputs/CurrencyInput"
 import type { BudgetFormScope } from "../../../../store/@rootReducer"
 import {
     applyItemDiscount,
+    clearItemDiscount,
     getItemDiscountDistributionBase,
     matchesItemTagTarget,
     type ItemTagTarget,
@@ -52,8 +53,16 @@ const DiscountDialog = ({ scope, opened, onClose }: DiscountDialogProps) => {
         onClose()
     }
 
+    const handleClearDiscount = () => {
+        if (selectedDiscountItemCount === 0) return
+
+        dispatch(clearItemDiscount({ scope, target: discountTarget }))
+        setDiscountAmount(undefined)
+        onClose()
+    }
+
     return (
-        <Modal opened={opened} onClose={onClose} title="Aplicar desconto em massa" size="sm">
+        <Modal opened={opened} onClose={onClose} title="Descontos em massa" size="sm">
             <Stack>
                 <Text size="sm" c="dimmed">
                     Em reais, informe o desconto total: ele será distribuído proporcionalmente
@@ -118,6 +127,20 @@ const DiscountDialog = ({ scope, opened, onClose }: DiscountDialogProps) => {
                     onClick={handleApplyDiscount}
                 >
                     Aplicar desconto
+                </Button>
+                <Divider />
+                <Text size="sm" c="dimmed">
+                    Remove o desconto dos itens definidos na opção acima.
+                </Text>
+                <Button
+                    radius="lg"
+                    variant="light"
+                    color="red"
+                    leftSection={<IconEraser size={18} />}
+                    disabled={selectedDiscountItemCount === 0}
+                    onClick={handleClearDiscount}
+                >
+                    Zerar descontos
                 </Button>
             </Stack>
         </Modal>

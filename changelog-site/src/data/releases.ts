@@ -11,9 +11,9 @@ export const releases: Release[] = [
         version: "4.23.0",
         date: "2026-11-30",
         dateLabel: "30 de novembro de 2026",
-        title: "Mostre apenas os cards com valores no orçamento",
+        title: "Mais controle sobre descontos e cards do orçamento",
         summary:
-            "No resumo do orçamento, os cards de margem, impostos e descontos aparecem somente quando esses valores existem; a margem com desconto depende de margem e desconto.",
+            "Zere descontos em massa nos itens escolhidos e veja no resumo apenas os cards de margem, impostos e descontos que se aplicam ao orçamento.",
         content: releaseContent["../content/4.23.0.md"],
         isDraft: true,
     },

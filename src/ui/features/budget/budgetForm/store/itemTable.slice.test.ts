@@ -4,6 +4,7 @@ import itemTableReducer, {
     addItem,
     addItems,
     applyItemDiscount,
+    clearItemDiscount,
     cycleAllItemTags,
     deleteItem,
     diluteItemShipping,
@@ -610,6 +611,42 @@ describe("item table tags", () => {
             undefined,
             undefined,
             undefined,
+        ]);
+    });
+
+    it("clears discounts only from items matching the selected tag", () => {
+        const scope = "budget_form_create";
+        const greenItem = createPricedItem(100);
+        greenItem.item_values.tag = 1;
+        greenItem.item_values.discount_value = 10;
+        greenItem.item_values.discount_type = "percentage";
+        const yellowItem = createPricedItem(200);
+        yellowItem.item_values.tag = 2;
+        yellowItem.item_values.discount_value = 15;
+        yellowItem.item_values.discount_type = "fixed";
+        let state = itemTableReducer(undefined, addItem({ scope, data: greenItem }));
+        state = itemTableReducer(state, addItem({ scope, data: yellowItem }));
+        state = itemTableReducer(
+            state,
+            setItemTag({ scope, itemId: state[scope][0].temp_id, tag: 1 }),
+        );
+        state = itemTableReducer(
+            state,
+            setItemTag({ scope, itemId: state[scope][1].temp_id, tag: 2 }),
+        );
+
+        const updatedState = itemTableReducer(
+            state,
+            clearItemDiscount({ scope, target: "green" }),
+        );
+
+        expect(updatedState[scope].map((item) => item.item_values.discount_value)).toEqual([
+            undefined,
+            15,
+        ]);
+        expect(updatedState[scope].map((item) => item.item_values.discount_type)).toEqual([
+            "fixed",
+            "fixed",
         ]);
     });
 
