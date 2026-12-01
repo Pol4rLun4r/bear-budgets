@@ -28,6 +28,7 @@ const updateQuotation = (db: Database) => {
             notes: payload.quotation.notes,
             amount: payload.quotation.amount,
             total_value: payload.quotation.total_value,
+            quotation_freight: payload.quotation.quotation_freight,
             itemsCount: payload.items.length,
             quotationExists: currentQuotation !== undefined ? true : false,
         });
@@ -38,13 +39,21 @@ const updateQuotation = (db: Database) => {
         };
 
         const payloadQuotation = validateQuotation.data;
-        const quotationChanges: Partial<Pick<Quotation, "status" | "notes" | "amount" | "total_value">> = {};
+        const quotationChanges: Partial<
+            Pick<Quotation, "status" | "notes" | "amount" | "total_value" | "quotation_freight">
+        > = {};
 
         // verificar se houve alterações na cotação base
         if (currentQuotation!.status !== payloadQuotation.status) quotationChanges.status = payloadQuotation.status;
         if (currentQuotation!.notes !== payloadQuotation.notes) quotationChanges.notes = payloadQuotation.notes;
         if (currentQuotation!.amount !== payloadQuotation.amount) quotationChanges.amount = payloadQuotation.amount;
         if (currentQuotation!.total_value !== payloadQuotation.total_value) quotationChanges.total_value = payloadQuotation.total_value;
+        if (
+            payloadQuotation.quotation_freight !== undefined
+            && (currentQuotation!.quotation_freight ?? 0) !== payloadQuotation.quotation_freight
+        ) {
+            quotationChanges.quotation_freight = payloadQuotation.quotation_freight;
+        }
 
         // ================================= validação do quotation_link =================================
 

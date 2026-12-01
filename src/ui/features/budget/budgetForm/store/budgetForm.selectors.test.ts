@@ -23,15 +23,23 @@ const createItem = (values: Partial<ItemValues>): ItemFormState => {
     return item;
 };
 
-const selectSummaryFor = (items: ItemFormState[]) => {
+const selectSummaryFor = (items: ItemFormState[], quotationFreight = 0) => {
     const itemTable = itemTableReducer(
         undefined,
         addItems({ scope, items }),
     );
+    const budgetFormState = budgetFormReducer(undefined, { type: "test" });
     const state = {
         budgetForm: {
-            ...budgetFormReducer(undefined, { type: "test" }),
+            ...budgetFormState,
             itemTable,
+            quotationInfo: {
+                ...budgetFormState.quotationInfo,
+                [scope]: {
+                    ...budgetFormState.quotationInfo[scope],
+                    quotation_freight: quotationFreight,
+                },
+            },
         },
     };
 
@@ -105,5 +113,14 @@ describe("budget summary selector", () => {
         })]);
 
         expect(summary.totalCost).toBe(135);
+    });
+
+    it("adds quotation freight to the full budget total without changing item cost", () => {
+        const summary = selectSummaryFor([createItem({})], 35.5);
+
+        expect(summary).toMatchObject({
+            totalBudget: 135.5,
+            totalCost: 100,
+        });
     });
 });

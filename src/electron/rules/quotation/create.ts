@@ -7,12 +7,14 @@ export interface CreateQuotationRuleInput {
     status?: QuotationStatus;
     amount: number;
     total_value: number;
+    quotation_freight?: number;
     itemsCount: number;
 }
 
 export const rulesCode = {
     AMOUNT_NOT_INFORMED: "Quantidade de itens não informado",
     TOTAL_VALUE_NOT_INFORMED: "Total do orçamento não informado",
+    INVALID_QUOTATION_FREIGHT: "O frete do orçamento deve ser um valor válido e não negativo",
     AMOUNT_MISMATCH: "A quantidade de itens informada não corresponde ao número de itens enviados",
     INVALID_STATUS: "O status informado para a cotação é inválido",
 }
@@ -20,7 +22,14 @@ export const rulesCode = {
 const DEFAULT_STATUS = 0;
 
 /** valida a cotação para "encapsular" os dados */
-const create = ({ notes, status, amount, total_value, itemsCount }: CreateQuotationRuleInput) => {
+const create = ({
+    notes,
+    status,
+    amount,
+    total_value,
+    quotation_freight,
+    itemsCount,
+}: CreateQuotationRuleInput) => {
     // validar quantidade
     if (amount === undefined || amount === null) {
         return failure(rulesCode.AMOUNT_NOT_INFORMED);
@@ -29,6 +38,13 @@ const create = ({ notes, status, amount, total_value, itemsCount }: CreateQuotat
     // validar valor total
     if (total_value === undefined || total_value === null) {
         return failure(rulesCode.TOTAL_VALUE_NOT_INFORMED);
+    }
+
+    if (
+        quotation_freight !== undefined
+        && (!Number.isFinite(quotation_freight) || quotation_freight < 0)
+    ) {
+        return failure(rulesCode.INVALID_QUOTATION_FREIGHT);
     }
 
     // validar se amount corresponde à quantidade de itens enviados
@@ -47,7 +63,8 @@ const create = ({ notes, status, amount, total_value, itemsCount }: CreateQuotat
         notes: notesData.length !== 0 ? notesData : undefined,
         status: status ?? DEFAULT_STATUS,
         amount,
-        total_value
+        total_value,
+        quotation_freight: quotation_freight ?? 0,
     }
 
     return success(data);

@@ -9,6 +9,7 @@ type Quotation = {
     notes?: string;
     total_value: number;
     amount: number;
+    quotation_freight?: number;
     created_at?: string;
     updated_at?: string;
 };

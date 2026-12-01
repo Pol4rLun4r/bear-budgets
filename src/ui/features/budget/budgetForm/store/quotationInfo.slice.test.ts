@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import quotationInfoReducer, {
     initializeStatus,
     resetQuotation,
+    setQuotationFreight,
     setStatus,
 } from "./quotationInfo.slice";
 
@@ -40,5 +41,17 @@ describe("quotation status initialization", () => {
         );
 
         expect(nextState.budget_form_create.status).toBe(2);
+    });
+
+    it("stores quotation freight and resets it with the rest of the quotation", () => {
+        const scope = "budget_form_edit";
+        const withFreight = quotationInfoReducer(
+            undefined,
+            setQuotationFreight({ scope, data: 25.5 }),
+        );
+        const resetState = quotationInfoReducer(withFreight, resetQuotation(scope));
+
+        expect(withFreight.budget_form_edit.quotation_freight).toBe(25.5);
+        expect(resetState.budget_form_edit.quotation_freight).toBe(0);
     });
 });

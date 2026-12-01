@@ -47,6 +47,7 @@ export const submitBudget = createAsyncThunk<
                         status: quotation.status ?? 0,
                         amount: quotation.amount,
                         total_value: quotation.total_value,
+                        quotation_freight: quotation.quotation_freight ?? 0,
                     },
                     items,
                 })).unwrap();
@@ -66,6 +67,7 @@ export const submitBudget = createAsyncThunk<
                     amount: quotation.amount,
                     total_value: quotation.total_value,
                     notes: quotation.notes,
+                    quotation_freight: quotation.quotation_freight ?? 0,
                 },
                 items,
             })).unwrap();

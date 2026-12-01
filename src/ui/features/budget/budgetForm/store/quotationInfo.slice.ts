@@ -15,6 +15,7 @@ export const createEmptyQuotationData = (): Quotation => {
         status: 0,
         amount: 0,
         total_value: 0,
+        quotation_freight: 0,
         created_at: undefined,
         updated_at: undefined
     }
@@ -79,6 +80,12 @@ const quotationInfoSlice = createSlice({
 
             quotation.total_value = action.payload.data;
         },
+        setQuotationFreight: (
+            state: QuotationInfoSate,
+            action: PayloadAction<{ scope: BudgetFormScope, data: number }>
+        ) => {
+            draft(state, action.payload.scope).quotation_freight = action.payload.data;
+        },
         setQuotation: (
             state: QuotationInfoSate,
             action: PayloadAction<{ scope: BudgetFormScope, data: Quotation }>
@@ -104,6 +111,7 @@ export const {
     resetQuotation,
     setAmount,
     setTotalValue,
+    setQuotationFreight,
 } = quotationInfoSlice.actions;
 
 export default quotationInfoSlice.reducer;

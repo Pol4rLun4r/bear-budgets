@@ -28,7 +28,7 @@ payload: CreateQuotation
 
 O payload deve conter todas as informações necessárias para criação da cotação.
 
-A cotação (`quotation`) aceita `notes`, `status`, `amount` e `total_value`. O status é opcional e, quando omitido, começa como rascunho (`0`).
+A cotação (`quotation`) aceita `notes`, `status`, `amount`, `total_value` e `quotation_freight`. O status é opcional e, quando omitido, começa como rascunho (`0`). O frete do orçamento é opcional e, quando omitido, começa em `0`.
 
 ## Saída
 
@@ -53,6 +53,7 @@ Além das regras definidas em [Database/quotations](Database/quotations), este s
 - cada item possua um `item_reference`;
 - cada item possua um `item_values`;
 - o valor total (`total_value`) seja informado pelo frontend;
+- o frete do orçamento (`quotation_freight`), quando informado, seja um valor finito e não negativo;
 - a quantidade de itens (`amount`) informada corresponda exatamente ao número de itens enviados no payload.
 
 ## Fluxo
@@ -66,7 +67,9 @@ Além das regras definidas em [Database/quotations](Database/quotations), este s
 
 O formulário pode enviar um status escolhido pelo usuário. O backend valida que o valor esteja entre `0` e `3`; quando omitido, usa `Rascunho` (`0`).
 
-O `total_value` é calculado no frontend e enviado junto ao payload. O backend valida sua presença, mas não recalcula o valor.
+O `total_value` é calculado no frontend, incluindo o frete do orçamento, e enviado junto ao payload. O backend valida sua presença, mas não recalcula o valor.
+
+O `quotation_freight` é persistido separadamente dos fretes dos itens. Se omitido, o serviço grava `0`.
 
 O `amount` também é calculado no frontend (quantidade de itens na lista) e enviado junto ao payload. O backend valida se corresponde ao número de itens informados.
 
@@ -78,4 +81,5 @@ Após executar este serviço com sucesso:
 - o status escolhido foi persistido, ou é Rascunho quando não informado;
 - existe ao menos um item associado;
 - o valor total informado foi persistido;
+- o frete do orçamento informado foi persistido, ou `0` quando omitido;
 - a quantidade de itens corresponde aos itens associados.

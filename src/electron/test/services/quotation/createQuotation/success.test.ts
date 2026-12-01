@@ -205,6 +205,38 @@ describe("Sucessos ao criar cotação", () => {
         const quotationLinks = response.data;
 
         expectFunction(quotationLinks, payload);
+        const quotation = repo.quotation.base.getById(quotationLinks[0].quotation_id);
+        expect(quotation?.quotation_freight).toBe(0);
+    });
+
+    it("persiste o frete do orçamento informado na criação", () => {
+        const payload: CreateQuotation = {
+            items: [
+                {
+                    item_reference: { ...fakeItens[0] },
+                    reference_links: [],
+                    item_values: fakeItemValues(0, { unit_price: 20 }),
+                },
+            ],
+            quotation: {
+                amount: 1,
+                total_value: 55,
+                quotation_freight: 35,
+            },
+        };
+        const result = services.quotation.create(payload);
+
+        if (!result.success || !result.data?.[0]) {
+            throw new Error(result.success ? "Cotação sem itens retornados." : result.data);
+        }
+
+        const quotationId = result.data[0].quotation_id;
+        expect(repo.quotation.base.getById(quotationId)?.quotation_freight).toBe(35);
+        const fullQuotation = services.quotation.getFull(quotationId);
+        expect(fullQuotation.success).toBe(true);
+        if (fullQuotation.success) {
+            expect(fullQuotation.data?.quotation.quotation_freight).toBe(35);
+        }
     });
 
     it("deve criar cotações com os novos status escolhidos", () => {

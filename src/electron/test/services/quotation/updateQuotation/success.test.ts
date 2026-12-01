@@ -73,6 +73,67 @@ describe("Sucessos ao atualizar cotação (completa)", () => {
         });
     });
 
+    it("deve persistir o frete do orçamento alterado", () => {
+        const currentPayload = quotationUpdatePayloadUtils.makeQuotationUpdatePayload(fullQuotation);
+        const payload: UpdateQuotation = {
+            ...currentPayload,
+            quotation: {
+                ...currentPayload.quotation,
+                quotation_freight: 42.5,
+            },
+        };
+
+        const result = context.services.quotation.update(payload);
+
+        expect(result.success).toBe(true);
+        if (!result.success || !result.data) return;
+
+        expect(result.data.quotation.quotation_freight).toBe(42.5);
+        expect(context.repositories.quotation.base.getById(payload.quotation.id)?.quotation_freight).toBe(42.5);
+    });
+
+    it("deve rejeitar frete do orçamento negativo", () => {
+        const currentPayload = quotationUpdatePayloadUtils.makeQuotationUpdatePayload(fullQuotation);
+        const payload: UpdateQuotation = {
+            ...currentPayload,
+            quotation: {
+                ...currentPayload.quotation,
+                quotation_freight: -1,
+            },
+        };
+
+        expect(context.services.quotation.update(payload)).toMatchObject({
+            success: false,
+            data: "O frete do orçamento deve ser um valor válido e não negativo",
+        });
+    });
+
+    it("deve preservar o frete salvo quando ele não for enviado na atualização", () => {
+        const currentPayload = quotationUpdatePayloadUtils.makeQuotationUpdatePayload(fullQuotation);
+        const payloadWithFreight: UpdateQuotation = {
+            ...currentPayload,
+            quotation: {
+                ...currentPayload.quotation,
+                quotation_freight: 42.5,
+            },
+        };
+        const freightResult = context.services.quotation.update(payloadWithFreight);
+        if (!freightResult.success || !freightResult.data) {
+            throw new Error(freightResult.success ? "Cotação atualizada sem dados." : freightResult.data);
+        }
+
+        const payloadWithoutFreight = quotationUpdatePayloadUtils
+            .makeQuotationUpdatePayload(freightResult.data);
+        delete payloadWithoutFreight.quotation.quotation_freight;
+
+        const result = context.services.quotation.update(payloadWithoutFreight);
+
+        expect(result.success).toBe(true);
+        if (!result.success || !result.data) return;
+
+        expect(result.data.quotation.quotation_freight).toBe(42.5);
+    });
+
     it("deve adicionar uma linha (novo item na cotação) com uma nova referência", () => {
         const quotation = quotationUpdatePayloadUtils.makeQuotationUpdatePayload(fullQuotation);
 

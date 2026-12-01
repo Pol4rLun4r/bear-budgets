@@ -22,6 +22,7 @@ As regras da entidade podem ser consultadas em [quotation](Database/quotations).
     status?: QuotationStatus;
     amount: number;
     total_value: number;
+    quotation_freight?: number;
     itemsCount: number;
 }
 ```
@@ -56,6 +57,8 @@ A regra executa as seguintes validações:
 
 4. Quando informado, o status deve ser um dos valores válidos: `0`, `1`, `2` ou `3`.
 
+5. Quando informado, `quotation_freight` deve ser um número finito e não negativo.
+
 A primeira validação que falhar interrompe a execução da regra.
 
 ## Normalizações
@@ -76,6 +79,13 @@ Antes de retornar sucesso, a regra realiza as seguintes normalizações:
 - Assume o valor `0` (`Rascunho`) quando não informado.
 - Preserva o status escolhido quando ele é válido.
 
+---
+
+### quotation_freight
+
+- Assume o valor `0` quando não informado.
+- Preserva o valor informado quando ele é finito e não negativo.
+
 ## Garantias
 
 Quando a regra retorna sucesso:
@@ -87,6 +97,7 @@ Quando a regra retorna sucesso:
 - o `amount` corresponde ao número de itens enviados no payload;
     
 - o campo `status` possui um valor válido, assumindo `0` (Rascunho) quando não informado;
+- o campo `quotation_freight` possui um valor finito e não negativo, assumindo `0` quando não informado;
     
 - o campo `notes`, quando existente, não contém espaços em branco desnecessários;
     
@@ -101,3 +112,4 @@ Quando a regra retorna sucesso:
 | `TOTAL_VALUE_NOT_INFORMED` | O valor total da cotação não foi informado.                            |
 | `AMOUNT_MISMATCH`          | O `amount` informado não corresponde ao número de itens enviados.      |
 | `INVALID_STATUS`           | O status informado não corresponde a uma das opções válidas.           |
+| `INVALID_QUOTATION_FREIGHT` | O frete do orçamento não é finito ou é negativo.                        |

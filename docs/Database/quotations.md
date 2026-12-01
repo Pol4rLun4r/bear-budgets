@@ -2,7 +2,7 @@
 
 Representa uma cotação criada pelo usuário.
 
-A cotação agrupa os itens orçados, seu valor total, observações e o status atual.
+A cotação agrupa os itens orçados, seu valor total, frete do orçamento, observações e o status atual.
 
 ## Responsabilidades
 
@@ -49,6 +49,14 @@ A tabela é responsável por:
   * Tipo: Número real.
   * Opcional.
 
+* `quotation_freight`
+
+  * Valor de frete informado para a cotação, separado dos fretes dos itens.
+  * Tipo: Número real.
+  * Obrigatório.
+  * Default: `0`.
+  * Não pode ser negativo.
+
 * `amount`
 
   * Quantidade de itens da cotação.
@@ -60,7 +68,8 @@ A tabela é responsável por:
 * Toda cotação inicia como neutro, a menos que outro status seja escolhido no formulário.
 * O status só pode ser alterado pelo formulário de criação ou edição.
 * Toda cotação deve possuir pelo menos um item.
-* O valor total é informado pelo frontend e persistido pelo backend.
+* O valor total é informado pelo frontend e persistido pelo backend; inclui o frete do orçamento.
+* O frete do orçamento é persistido separadamente e não altera os valores de frete dos itens.
 * A quantidade de itens deve refletir exatamente o número de itens vinculados à cotação.
 
 ## Relações
@@ -89,7 +98,15 @@ Na criação, o valor é calculado no frontend e enviado no payload. O backend v
 
 Representa o valor total da cotação.
 
-Na criação, o valor é calculado no frontend e enviado no payload. O backend valida sua presença e persiste o valor recebido.
+Na criação, o valor é calculado no frontend incluindo o frete do orçamento e enviado no payload. O backend valida sua presença e persiste o valor recebido.
+
+---
+
+### quotation_freight
+
+Representa um frete adicional aplicado à cotação inteira, além dos valores calculados para os itens.
+
+Na criação, o campo pode ser omitido e assume `0`. Na edição, quando omitido, o valor já salvo é preservado. O banco rejeita valores negativos.
 
 ---
 

@@ -72,7 +72,7 @@ const Values = ({ scope }: { scope: BudgetFormScope }) => {
     const summaries = [
         {
             label: "Total completo",
-            explanation: "Soma do total completo de cada item: impostos, margem, valores extras e frete de compra, menos os descontos aplicados.",
+            explanation: "Soma do total completo de cada item, mais o frete do orçamento. Considera impostos, margem, valores extras, fretes dos itens e descontos aplicados.",
             value: totalBudget,
             icon: IconCoins,
             highlight: true,

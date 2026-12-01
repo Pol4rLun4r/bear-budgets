@@ -1,7 +1,7 @@
 import type { ItemFormState } from "@/features/budget/itemForm/store/itemForm.slice";
 
 export type BudgetComparisonData = {
-    quotation: Pick<Quotation, "notes" | "status">;
+    quotation: Pick<Quotation, "notes" | "status" | "quotation_freight">;
     items: ItemFormState[];
 };
 
@@ -80,6 +80,7 @@ export const hasBudgetChanged = (
     if (
         original.quotation.notes !== current.quotation.notes ||
         original.quotation.status !== current.quotation.status ||
+        original.quotation.quotation_freight !== current.quotation.quotation_freight ||
         original.items.length !== current.items.length
     ) {
         // se algum desses campos foi alterado, retorna true indicando que houve alterações no orçamento

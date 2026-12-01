@@ -17,6 +17,7 @@ const duplicateQuotationRepository = (db: Database) => {
             notes,
             amount: original.quotation.amount,
             total_value: original.quotation.total_value,
+            quotation_freight: original.quotation.quotation_freight ?? 0,
         });
 
         if (!quotation?.id) {

@@ -19,9 +19,14 @@ const selectBudgetSummaryItems = (
     scope: BudgetFormScope,
 ) => state.budgetForm.itemTable[scope];
 
+const selectQuotationFreight = (
+    state: Pick<RootState, "budgetForm">,
+    scope: BudgetFormScope,
+) => state.budgetForm.quotationInfo[scope].quotation_freight ?? 0;
+
 export const selectBudgetSummary = createSelector(
-    [selectBudgetSummaryItems],
-    (items) => {
+    [selectBudgetSummaryItems, selectQuotationFreight],
+    (items, quotationFreight) => {
         const summary = items.reduce(
             (total, item) => {
                 const calculation = calcAddItem(item.item_values);
@@ -40,7 +45,7 @@ export const selectBudgetSummary = createSelector(
                 return total;
             },
             {
-                totalBudget: 0,
+                totalBudget: quotationFreight,
                 totalCost: 0,
                 totalMarkup: 0,
                 totalWithTaxes: 0,

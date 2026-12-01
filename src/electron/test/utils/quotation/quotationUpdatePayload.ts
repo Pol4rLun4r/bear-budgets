@@ -23,6 +23,7 @@ export const makeQuotationUpdatePayload = (
             notes: current.quotation.notes,
             amount: current.items.length,
             total_value: current.quotation.total_value,
+            quotation_freight: current.quotation.quotation_freight ?? 0,
         },
         items: current.items.map(({ quotation_link_id, item_reference, item_values, reference_links }) => ({
             quotation_link_id,

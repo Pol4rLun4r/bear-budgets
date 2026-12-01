@@ -6,7 +6,7 @@ import {
 } from "./budgetComparison";
 
 const createBudget = (): BudgetComparisonData => ({
-    quotation: { notes: "Nota", status: 0 },
+    quotation: { notes: "Nota", status: 0, quotation_freight: 0 },
     items: [{
         temp_id: "temporary-id",
         toggleStMode: false,
@@ -54,6 +54,11 @@ describe("hasBudgetChanged", () => {
         const original = createBudget();
         const current = createBudget();
         current.quotation.notes = "Nota alterada";
+
+        expect(hasBudgetChanged(original, current)).toBe(true);
+
+        current.quotation.notes = original.quotation.notes;
+        current.quotation.quotation_freight = 20;
 
         expect(hasBudgetChanged(original, current)).toBe(true);
     });

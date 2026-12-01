@@ -21,6 +21,7 @@ const createQuotation = (db: Database) => (payload: CreateQuotation) => {
         status: payload.quotation.status,
         amount: payload.quotation.amount,
         total_value: payload.quotation.total_value,
+        quotation_freight: payload.quotation.quotation_freight,
         itemsCount: payload.items.length,
     });
 

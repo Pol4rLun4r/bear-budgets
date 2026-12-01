@@ -18,6 +18,7 @@ const getQuotationFullRepository = (db: Database) =>
                 notes,
                 total_value,
                 amount,
+                quotation_freight,
                 datetime(trim(created_at), 'localtime') AS created_at,
                 datetime(trim(updated_at), 'localtime') AS updated_at
             FROM quotations

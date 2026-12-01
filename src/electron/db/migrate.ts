@@ -295,6 +295,16 @@ const ITEM_BRAND_NAME_KEY_DOWN = `
     ALTER TABLE brands DROP COLUMN name_key;
 `;
 
+const QUOTATION_FREIGHT_UP = `
+    ALTER TABLE quotations
+    ADD COLUMN quotation_freight REAL NOT NULL DEFAULT 0
+        CHECK (quotation_freight >= 0);
+`;
+
+const QUOTATION_FREIGHT_DOWN = `
+    ALTER TABLE quotations DROP COLUMN quotation_freight;
+`;
+
 const rebuildQuotationStatusConstraint = (
     db: DatabaseType,
     statusConstraint: "0, 1" | "0, 1, 2, 3" | "0, 1, 2, 3, 4, 5",
@@ -394,6 +404,7 @@ const MIGRATIONS = [
     { version: 9, up: QUOTATION_COLOR_STATUSES_UP, down: QUOTATION_COLOR_STATUSES_DOWN },
     { version: 10, up: ITEM_BRANDS_UP, down: ITEM_BRANDS_DOWN },
     { version: 11, up: ITEM_BRAND_NAME_KEY_UP, down: ITEM_BRAND_NAME_KEY_DOWN },
+    { version: 12, up: QUOTATION_FREIGHT_UP, down: QUOTATION_FREIGHT_DOWN },
 ];
 
 export function runMigrations(db: DatabaseType): void {

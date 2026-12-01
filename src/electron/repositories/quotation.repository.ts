@@ -7,6 +7,7 @@ const quotationSummaryQuery = `
         notes,
         total_value,
         amount,
+        quotation_freight,
         datetime(created_at, 'localtime') AS created_at,
         datetime(updated_at, 'localtime') AS updated_at
     FROM quotations
@@ -14,14 +15,14 @@ const quotationSummaryQuery = `
 
 /** cria uma nova cotação "a casca do orçamento" */
 const create = (db: Database) =>
-    ({ notes, status, amount, total_value }: Quotation) => {
+    ({ notes, status, amount, total_value, quotation_freight }: Quotation) => {
         const result = db.transaction(() => {
 
             // cria a cotação
             const quotation = db.prepare(`
-                INSERT INTO quotations (status, notes, total_value, amount)
-                VALUES (?, ?, ?, ?)
-            `).run(status ?? 0, notes, total_value, amount);
+                INSERT INTO quotations (status, notes, total_value, amount, quotation_freight)
+                VALUES (?, ?, ?, ?, ?)
+            `).run(status ?? 0, notes, total_value, amount, quotation_freight ?? 0);
 
             const quotationId = quotation.lastInsertRowid as number;
 
@@ -33,6 +34,7 @@ const create = (db: Database) =>
                     notes,
                     total_value,
                     amount,
+                    quotation_freight,
                     datetime(created_at, 'localtime') AS created_at,
                     datetime(updated_at, 'localtime') AS updated_at
                 FROM quotations
@@ -97,6 +99,7 @@ const getById = (db: Database) =>
             notes,
             total_value,
             amount,
+            quotation_freight,
             datetime(created_at, 'localtime') AS created_at,
             datetime(updated_at, 'localtime') AS updated_at
         FROM quotations
@@ -107,7 +110,7 @@ const getById = (db: Database) =>
 
 /** atualiza uma cotação baseada no ID */
 const update = (db: Database) =>
-    ({ id, notes, amount, total_value, status }: Partial<Quotation> & Pick<Quotation, 'id'>) => {
+    ({ id, notes, amount, total_value, status, quotation_freight }: Partial<Quotation> & Pick<Quotation, 'id'>) => {
         const fields: string[] = [];
         const values: unknown[] = [];
 
@@ -129,6 +132,11 @@ const update = (db: Database) =>
         if (status !== undefined) {
             fields.push("status = ?");
             values.push(status);
+        }
+
+        if (quotation_freight !== undefined) {
+            fields.push("quotation_freight = ?");
+            values.push(quotation_freight);
         }
 
         if (!fields.length) {

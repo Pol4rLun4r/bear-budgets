@@ -3,7 +3,10 @@
 // --------------- Quotation IPC ---------------
 
 /** dados da cotação aceitos na criação. O status é opcional e inicia como rascunho. */
-type CreateQuotationData = Pick<Quotation, "notes" | "amount" | "total_value" | "status">;
+type CreateQuotationData = Pick<
+    Quotation,
+    "notes" | "amount" | "total_value" | "status" | "quotation_freight"
+>;
 
 /** dados da cotação aceitos na criação. */
 interface CreateQuotation {
@@ -16,7 +19,9 @@ interface CreateQuotation {
 };
 
 /** dados da cotação aceitos na atualização. */
-type UpdateQuotationData = Required<Omit<Quotation, "notes" | "created_at" | "updated_at">> & Quotation
+type UpdateQuotationData = Required<
+    Omit<Quotation, "notes" | "created_at" | "updated_at" | "quotation_freight">
+> & Pick<Quotation, "notes" | "quotation_freight">;
 
 /** dados da cotação completa esperados na atualização */
 interface UpdateQuotation {

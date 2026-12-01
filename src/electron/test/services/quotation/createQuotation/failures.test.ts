@@ -99,6 +99,28 @@ describe("Falhas ao criar cotação", () => {
                 data: quotationRulesCode.INVALID_STATUS,
             });
         });
+
+        it("falhar se o frete do orçamento for negativo ou não finito", () => {
+            for (const quotation_freight of [-1, Number.NaN, Number.POSITIVE_INFINITY]) {
+                const payload: CreateQuotation = {
+                    items: [{
+                        item_reference: { ...fakeItens[0] },
+                        reference_links: [],
+                        item_values: { quantity: 1, unit_price: 2, position: 1 },
+                    }],
+                    quotation: {
+                        amount: 1,
+                        total_value: 2,
+                        quotation_freight,
+                    },
+                };
+
+                expect(services.quotation.create(payload)).toMatchObject({
+                    success: false,
+                    data: quotationRulesCode.INVALID_QUOTATION_FREIGHT,
+                });
+            }
+        });
     });
 
     describe("Add Items", () => {

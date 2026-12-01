@@ -14,6 +14,7 @@ export const rulesCode = {
     QUOTATION_ID_NOT_INFORMED: "ID da cotação não informado.",
     QUOTATION_NOT_FOUND: (id: Quotation['id']) => `Cotação com ID ${id} não encontrada.`,
     INVALID_STATUS: "O status informado para a cotação é inválido",
+    INVALID_QUOTATION_FREIGHT: "O frete do orçamento deve ser um valor válido e não negativo",
 }
 
 const updateBase = ({
@@ -22,6 +23,7 @@ const updateBase = ({
     notes,
     amount,
     total_value,
+    quotation_freight,
     itemsCount,
     quotationExists,  
 }: UpdateQuotationRuleInput) => {
@@ -46,6 +48,13 @@ const updateBase = ({
         return failure(rulesCode.TOTAL_VALUE_NOT_INFORMED);
     }
 
+    if (
+        quotation_freight !== undefined
+        && (!Number.isFinite(quotation_freight) || quotation_freight < 0)
+    ) {
+        return failure(rulesCode.INVALID_QUOTATION_FREIGHT);
+    }
+
     // validar se amount corresponde à quantidade de itens enviados
     if (amount !== itemsCount) {
         return failure(rulesCode.AMOUNT_MISMATCH);
@@ -67,6 +76,7 @@ const updateBase = ({
         status: statusData,
         amount,
         total_value,
+        ...(quotation_freight === undefined ? {} : { quotation_freight }),
     }
 
     return success(data);

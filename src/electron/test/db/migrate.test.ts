@@ -116,6 +116,20 @@ describe("runMigrations", () => {
             dflt_value: "'fixed'",
         });
         expect(columns.find((column) => column.name === "customer_shipping")?.type).toBe("REAL");
+        const quotationColumns = db.prepare("PRAGMA table_info(quotations)").all() as Array<{
+            name: string;
+            type: string;
+            notnull: number;
+            dflt_value: string | null;
+        }>;
+        expect(quotationColumns.find((column) => column.name === "quotation_freight")).toMatchObject({
+            type: "REAL",
+            notnull: 1,
+            dflt_value: "0",
+        });
+        expect(() => db.prepare(`
+            INSERT INTO quotations (amount, quotation_freight) VALUES (1, -1)
+        `).run()).toThrow();
 
         db.close();
     });
@@ -165,6 +179,15 @@ describe("runMigrations", () => {
     it("migra marcas existentes para uma chave única sem diferenciar caixa e acentos", () => {
         const db = new Database(":memory:");
         db.exec(`
+            CREATE TABLE quotations (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                status INTEGER NOT NULL CHECK (status IN (0, 1, 2, 3, 4, 5)) DEFAULT 0,
+                notes TEXT,
+                total_value REAL,
+                amount INTEGER NOT NULL,
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+            );
             CREATE TABLE brands (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 name TEXT NOT NULL COLLATE NOCASE UNIQUE,
@@ -263,7 +286,7 @@ describe("runMigrations", () => {
         runMigrations(db);
 
         const quotation = db.prepare(`
-            SELECT id, status, notes, total_value, amount
+            SELECT id, status, notes, total_value, amount, quotation_freight
             FROM quotations
             WHERE id = 17
         `).get();
@@ -273,6 +296,7 @@ describe("runMigrations", () => {
             notes: "rascunho existente",
             total_value: 25.5,
             amount: 1,
+            quotation_freight: 0,
         });
         expect(db.prepare("SELECT id, quotation_id FROM quotation_links").all()).toEqual([
             { id: 7, quotation_id: 17 },

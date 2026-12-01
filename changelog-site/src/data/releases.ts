@@ -13,7 +13,7 @@ export const releases: Release[] = [
         dateLabel: "1 de dezembro de 2026",
         title: "Mais clareza nos valores do orçamento",
         summary:
-            "Veja o custo dos itens sem acréscimos e confira a marca escolhida diretamente na tabela do orçamento.",
+            "Veja o custo dos itens sem acréscimos, registre o frete do orçamento e confira a marca escolhida na tabela.",
         content: releaseContent["../content/4.24.0.md"],
         isDraft: true,
     },

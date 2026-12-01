@@ -11,6 +11,7 @@ import {
 interface BulkItemActionsMenuProps {
     onAssignBrand: () => void;
     onDiluteFreight: () => void;
+    onDiluteQuotationFreight: () => void;
     onApplyDiscount: () => void;
     onChangeMarkup: () => void;
     onChangeDeliveryEstimate: () => void;
@@ -19,6 +20,7 @@ interface BulkItemActionsMenuProps {
 const BulkItemActionsMenu = ({
     onAssignBrand,
     onDiluteFreight,
+    onDiluteQuotationFreight,
     onApplyDiscount,
     onChangeMarkup,
     onChangeDeliveryEstimate,
@@ -42,6 +44,9 @@ const BulkItemActionsMenu = ({
             </Menu.Item>
             <Menu.Item leftSection={<IconTruck size={16} />} onClick={onDiluteFreight}>
                 Diluir frete nos itens
+            </Menu.Item>
+            <Menu.Item leftSection={<IconTruck size={16} />} onClick={onDiluteQuotationFreight}>
+                Diluir frete do orçamento nos itens
             </Menu.Item>
             <Menu.Item leftSection={<IconTag size={16} />} onClick={onApplyDiscount}>
                 Aplicar desconto em massa
