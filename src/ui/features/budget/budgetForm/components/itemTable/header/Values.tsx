@@ -21,13 +21,13 @@ import {
 // styles
 import classes from "./Values.module.css";
 
-// utils
-import calcAddItem from "@/utils/calcAddItem";
-
 // redux
 import { BudgetFormScope } from "../../../store/@rootReducer";
 import { useAppDispatch, useAppSelector } from "@/app/reduxHooks";
+import { selectBudgetSummary } from "../../../store/budgetForm.selectors";
 import { setAmount, setTotalValue } from "../../../store/quotationInfo.slice";
+
+// utils
 import formatNumberForClipboard from "@/utils/formatNumberForClipboard";
 
 const brl = new Intl.NumberFormat("pt-BR", {
@@ -49,23 +49,23 @@ const Values = ({ scope }: { scope: BudgetFormScope }) => {
         emblaApi.current = api;
     }, []);
 
-    const itemTable = useAppSelector((state) => state.budgetForm.itemTable[scope]);
-
-    const calcValues = itemTable.map(item => calcAddItem(item.item_values));
-
-    const totalBudget = calcValues.reduce((sum, value) => sum + value.totalWithAll, 0);
-    const totalMarkup = calcValues.reduce((sum, value) => sum + value.markupValue, 0);
-    const totalWithTaxes = calcValues.reduce((sum, value) => sum + value.totalWithIPIandST, 0);
-    const totalDiscounts = calcValues.reduce((sum, value) => sum + value.discountValue, 0);
-    const totalMarginAfterDiscount = calcValues.reduce(
-        (sum, value) => sum + value.markupValue - value.discountValue,
-        0,
-    );
+    const {
+        totalBudget,
+        totalMarkup,
+        totalWithTaxes,
+        totalDiscounts,
+        totalMarginAfterDiscount,
+        itemCount,
+        showMargin,
+        showTaxes,
+        showDiscount,
+        showMarginAfterDiscount,
+    } = useAppSelector((state) => selectBudgetSummary(state, scope));
 
     useEffect(() => {
         dispatch(setTotalValue({ scope, data: totalBudget }));
-        dispatch(setAmount({ scope, data: itemTable.length }));
-    }, [dispatch, itemTable.length, scope, totalBudget]);
+        dispatch(setAmount({ scope, data: itemCount }));
+    }, [dispatch, itemCount, scope, totalBudget]);
 
     const summaries = [
         {
@@ -75,7 +75,7 @@ const Values = ({ scope }: { scope: BudgetFormScope }) => {
             icon: IconCoins,
             highlight: true,
         },
-        {
+        ...(showMargin ? [{
             label: "Valor da margem",
             explanation: "Soma dos valores acrescentados pela margem em cada item, calculada sobre o total com impostos.",
             value: totalMarkup,
@@ -83,32 +83,33 @@ const Values = ({ scope }: { scope: BudgetFormScope }) => {
             prefix: "+",
             highlight: true,
             accent: "margin" as const,
-        },
-        {
+        }] : []),
+        ...(showTaxes ? [{
             label: "Total com impostos",
             explanation: "Soma do total sem impostos com IPI e ST de cada item, antes da margem, dos valores extras, do frete de compra e dos descontos.",
             value: totalWithTaxes,
             icon: IconReceiptTax,
-        },
-        {
+        }] : []),
+        ...(showDiscount ? [{
             label: "Total de descontos",
             explanation: "Soma dos descontos aplicados a todos os itens do orçamento.",
             value: totalDiscounts,
             icon: IconTag,
             accent: "discount" as const,
-        },
-        {
+        }] : []),
+        ...(showMarginAfterDiscount ? [{
             label: "Margem c/ desconto",
             explanation: "Soma da margem de cada item após subtrair o desconto aplicado naquele item.",
             value: totalMarginAfterDiscount,
             icon: IconTrendingUp,
             accent: "marginAfterDiscount" as const,
-        },
+        }] : []),
     ];
 
     const fullCarouselWidth = summaries.length * CARD_WIDTH + (summaries.length - 1) * SLIDE_GAP;
     const controlsSpace = CONTROL_WIDTH * 2 + CONTROLS_GAP * 2;
-    const hasOverflow = width < fullCarouselWidth + controlsSpace;
+    const hasOverflow =
+        summaries.length > 1 && width < fullCarouselWidth + controlsSpace;
     const availableSlideWidth = Math.max(
         0,
         width - (hasOverflow ? controlsSpace : 0),

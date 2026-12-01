@@ -1,0 +1,91 @@
+import { describe, expect, it } from "vitest";
+
+import { createEmptyItemData, type ItemFormState } from "@/features/budget/itemForm/store/itemForm.slice";
+import budgetFormReducer from "./@rootReducer";
+import { selectBudgetSummary } from "./budgetForm.selectors";
+import itemTableReducer, { addItems } from "./itemTable.slice";
+
+const scope = "budget_form_create";
+
+const createItem = (values: Partial<ItemValues>): ItemFormState => {
+    const item = createEmptyItemData();
+    item.item_values = {
+        ...item.item_values,
+        unit_price: 100,
+        quantity: 1,
+        markup: "0",
+        ipi: 0,
+        st: 0,
+        discount_value: 0,
+        ...values,
+    };
+
+    return item;
+};
+
+const selectSummaryFor = (items: ItemFormState[]) => {
+    const itemTable = itemTableReducer(
+        undefined,
+        addItems({ scope, items }),
+    );
+    const state = {
+        budgetForm: {
+            ...budgetFormReducer(undefined, { type: "test" }),
+            itemTable,
+        },
+    };
+
+    return selectBudgetSummary(state, scope);
+};
+
+describe("budget summary selector", () => {
+    it("hides optional cards when the budget has no margin, taxes, or discount", () => {
+        const summary = selectSummaryFor([createItem({})]);
+
+        expect(summary).toMatchObject({
+            totalBudget: 100,
+            itemCount: 1,
+            showMargin: false,
+            showTaxes: false,
+            showDiscount: false,
+            showMarginAfterDiscount: false,
+        });
+    });
+
+    it("keeps the discount card without showing margin or margin-after-discount cards", () => {
+        const summary = selectSummaryFor([createItem({
+            discount_value: 10,
+            discount_type: "fixed",
+        })]);
+
+        expect(summary).toMatchObject({
+            totalBudget: 90,
+            totalDiscounts: 10,
+            showMargin: false,
+            showTaxes: false,
+            showDiscount: true,
+            showMarginAfterDiscount: false,
+        });
+    });
+
+    it("shows each optional card when its corresponding values exist", () => {
+        const summary = selectSummaryFor([createItem({
+            markup: "20",
+            ipi: 10,
+            discount_value: 5,
+            discount_type: "fixed",
+        })]);
+
+        expect(summary).toMatchObject({
+            totalBudget: 127,
+            totalMarkup: 22,
+            totalWithTaxes: 110,
+            totalDiscounts: 5,
+            totalMarginAfterDiscount: 17,
+            showMargin: true,
+            showTaxes: true,
+            showDiscount: true,
+            showMarginAfterDiscount: true,
+        });
+    });
+});

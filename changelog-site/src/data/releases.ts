@@ -8,6 +8,16 @@ const releaseContent = import.meta.glob("../content/*.md", {
 
 export const releases: Release[] = [
     {
+        version: "4.23.0",
+        date: "2026-11-30",
+        dateLabel: "30 de novembro de 2026",
+        title: "Mostre apenas os cards com valores no orçamento",
+        summary:
+            "No resumo do orçamento, os cards de margem, impostos e descontos aparecem somente quando esses valores existem; a margem com desconto depende de margem e desconto.",
+        content: releaseContent["../content/4.23.0.md"],
+        isDraft: true,
+    },
+    {
         version: "4.22.0",
         date: "2026-11-30",
         dateLabel: "30 de novembro de 2026",

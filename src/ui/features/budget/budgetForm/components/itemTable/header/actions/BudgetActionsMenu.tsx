@@ -33,7 +33,7 @@ const BudgetActionsMenu = ({
                 leftSection={<IconSettings size={18} />}
                 rightSection={<IconChevronDown size={16} />}
             >
-                Ajustes do orçamento
+                Ajustes
             </Button>
         </Menu.Target>
         <Menu.Dropdown>
