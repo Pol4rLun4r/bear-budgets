@@ -5,6 +5,7 @@ import itemTableReducer, {
     addItems,
     applyItemDiscount,
     clearItemDiscount,
+    clearItemShipping,
     cycleAllItemTags,
     deleteItem,
     diluteItemShipping,
@@ -446,6 +447,48 @@ describe("item table tags", () => {
         );
 
         expect(updatedState[scope][0].item_values.purchase_shipping).toBeUndefined();
+    });
+
+    it("clears only the selected freight field for items matching the selected tag", () => {
+        const scope = "budget_form_create";
+        const greenItem = createPricedItem(100);
+        greenItem.item_values.purchase_shipping = 5;
+        greenItem.item_values.customer_shipping = 7;
+        const redItem = createPricedItem(200);
+        redItem.item_values.purchase_shipping = 11;
+        redItem.item_values.customer_shipping = 13;
+
+        let state = itemTableReducer(
+            undefined,
+            addItem({ scope, data: greenItem }),
+        );
+        state = itemTableReducer(
+            state,
+            addItem({ scope, data: redItem }),
+        );
+        const [first, second] = state[scope];
+        state = itemTableReducer(
+            state,
+            setItemTag({ scope, itemId: first.temp_id, tag: 1 }),
+        );
+        state = itemTableReducer(
+            state,
+            setItemTag({ scope, itemId: second.temp_id, tag: 3 }),
+        );
+
+        const updatedState = itemTableReducer(
+            state,
+            clearItemShipping({ scope, target: "green", field: "purchase_shipping" }),
+        );
+
+        expect(updatedState[scope].map((item) => item.item_values.purchase_shipping)).toEqual([
+            undefined,
+            11,
+        ]);
+        expect(updatedState[scope].map((item) => item.item_values.customer_shipping)).toEqual([
+            7,
+            13,
+        ]);
     });
 
     it("replaces markup only for items matching the selected tag", () => {

@@ -1,5 +1,5 @@
-import { Button, Modal, Select, Stack, Text } from "@mantine/core"
-import { IconTruck } from "@tabler/icons-react"
+import { Button, Divider, Modal, Select, Stack, Text } from "@mantine/core"
+import { IconEraser, IconTruck } from "@tabler/icons-react"
 import { useState } from "react"
 
 import { useAppDispatch, useAppSelector } from "@/app/reduxHooks"
@@ -7,6 +7,7 @@ import CurrencyInput from "@/shared/inputs/CurrencyInput"
 
 import type { BudgetFormScope } from "../../../../store/@rootReducer"
 import {
+    clearItemShipping,
     diluteItemShipping,
     getItemFreightDistributionBase,
     matchesItemTagTarget,
@@ -41,6 +42,18 @@ const FreightDialog = ({ scope, opened, onClose }: FreightDialogProps) => {
         dispatch(diluteItemShipping({
             scope,
             amount: freightAmount,
+            target: freightTarget,
+            field: freightField,
+        }))
+        setFreightAmount(undefined)
+        onClose()
+    }
+
+    const handleClearFreight = () => {
+        if (selectedItemCount === 0) return
+
+        dispatch(clearItemShipping({
+            scope,
             target: freightTarget,
             field: freightField,
         }))
@@ -104,6 +117,20 @@ const FreightDialog = ({ scope, opened, onClose }: FreightDialogProps) => {
                     onClick={handleDiluteFreight}
                 >
                     Distribuir e substituir {itemShippingFieldLabels[freightField]}
+                </Button>
+                <Divider />
+                <Text size="sm" c="dimmed">
+                    Remove o {itemShippingFieldLabels[freightField]} dos itens definidos na opção acima.
+                </Text>
+                <Button
+                    radius="lg"
+                    variant="light"
+                    color="red"
+                    leftSection={<IconEraser size={18} />}
+                    disabled={selectedItemCount === 0}
+                    onClick={handleClearFreight}
+                >
+                    Zerar {itemShippingFieldLabels[freightField]}
                 </Button>
             </Stack>
         </Modal>

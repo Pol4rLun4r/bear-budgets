@@ -305,6 +305,22 @@ const itemTableSlice = createSlice({
                 items[index].item_values[field] = cents / 100;
             });
         },
+        clearItemShipping: (
+            state: ItemTableState,
+            action: PayloadAction<{
+                scope: BudgetFormScope;
+                target: ItemTagTarget;
+                field: ItemShippingField;
+            }>,
+        ) => {
+            const { scope, target, field } = action.payload;
+
+            for (const item of draft(state, scope)) {
+                if (!matchesItemTagTarget(item, target)) continue;
+
+                item.item_values[field] = undefined;
+            }
+        },
         replaceItemMarkup: (
             state: ItemTableState,
             action: PayloadAction<{
@@ -427,6 +443,7 @@ export const {
     cycleAllItemTags,
     resetItemTags,
     diluteItemShipping,
+    clearItemShipping,
     replaceItemMarkup,
     applyItemDiscount,
     clearItemDiscount,
