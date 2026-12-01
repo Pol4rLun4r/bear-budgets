@@ -1,30 +1,81 @@
+// types
+import type { MouseEvent } from "react";
+
 // mantine
-import { TextInput } from "@mantine/core";
+import { ActionIcon, Group, TextInput, Tooltip } from "@mantine/core";
 
 // icons
-import { IconBarcode } from "@tabler/icons-react";
+import { IconBarcode, IconWand } from "@tabler/icons-react";
 
 // redux
 import { getItemFormState } from "../../../store/itemForm.selectors";
 import { useAppDispatch, useAppSelector } from '@/app/reduxHooks';
-import { ItemFormScope, setReferenceField } from "../../../store/itemForm.slice";
+import { type ItemFormScope, setReferenceField } from "../../../store/itemForm.slice";
+
+// utils
+import { cleanInternalCode } from "../../../utils/cleanInternalCode";
 
 const InternalCode = ({ scope }: { scope: ItemFormScope }) => {
     const { item_reference } = useAppSelector((state) => getItemFormState(state, scope));
     const dispatch = useAppDispatch();
+    const cleanOnInput = useAppSelector(
+        (state) =>
+            state.settings.value?.interface.itemForm.itemReference.cleanInternalCodeOnInput
+            ?? false,
+    );
+    const internalCode = item_reference.internal_code ?? "";
+    const isReadOnly = Boolean(item_reference.id);
+
+    const handleClean = (event: MouseEvent<HTMLButtonElement>) => {
+        if (isReadOnly) {
+            event.preventDefault();
+            return;
+        }
+
+        dispatch(setReferenceField({
+            scope,
+            key: "internal_code",
+            value: cleanInternalCode(internalCode),
+        }));
+    };
 
     return (
-        <TextInput
-            label="Código interno"
-            placeholder="(opcional)"
-            radius='lg'
-            leftSection={<IconBarcode size={17} />}
-            readOnly={!!item_reference.id} // desabilita se já tiver um item selecionado
-
-            // configurações do valor do input
-            value={item_reference.internal_code ?? ""}
-            onChange={(e) => dispatch(setReferenceField({ scope, key: 'internal_code', value: e.currentTarget.value }))}
-        />
+        <Group align="flex-end" gap="xs" wrap="nowrap" style={{ width: "100%" }}>
+            <TextInput
+                label="Código interno"
+                placeholder="(opcional)"
+                radius="lg"
+                leftSection={<IconBarcode size={17} />}
+                readOnly={isReadOnly}
+                value={internalCode}
+                onChange={(event) => dispatch(setReferenceField({
+                    scope,
+                    key: "internal_code",
+                    value: cleanOnInput
+                        ? cleanInternalCode(event.currentTarget.value)
+                        : event.currentTarget.value,
+                }))}
+                style={{ flex: 1, minWidth: 0 }}
+            />
+            <Tooltip
+                label={isReadOnly
+                    ? "O código de um item já selecionado não pode ser alterado."
+                    : "Remove hífens, espaços e pontuação do código interno."}
+                withArrow
+            >
+                <ActionIcon
+                    type="button"
+                    variant="light"
+                    size="input-sm"
+                    aria-label="Remover pontuação do código interno"
+                    aria-disabled={isReadOnly}
+                    data-disabled={isReadOnly || undefined}
+                    onClick={handleClean}
+                >
+                    <IconWand size={17} />
+                </ActionIcon>
+            </Tooltip>
+        </Group>
     )
 }
 

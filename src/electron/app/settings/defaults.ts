@@ -34,7 +34,7 @@ export const defaultItemValueModeOptions = {
 
 /** configuração inicial completa usada na primeira execução do aplicativo */
 export const DEFAULT_APP_SETTINGS: AppSettings = {
-    version: 13,
+    version: 14,
     general: {
         automaticUpdates: true,
         autoOpenNews: true,
@@ -64,6 +64,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
             itemReference: {
                 defaultSimpleMode: false,
                 simpleModeVisibleFields: [...defaultItemReferenceSimpleFields],
+                cleanInternalCodeOnInput: false,
             },
             itemValues: {
                 defaultSimpleMode: false,
@@ -100,6 +101,8 @@ export const cloneSettings = (settings: AppSettings): AppSettings => ({
                 simpleModeVisibleFields: [
                     ...settings.interface.itemForm.itemReference.simpleModeVisibleFields,
                 ],
+                cleanInternalCodeOnInput:
+                    settings.interface.itemForm.itemReference.cleanInternalCodeOnInput,
             },
             itemValues: {
                 defaultSimpleMode: settings.interface.itemForm.itemValues.defaultSimpleMode,

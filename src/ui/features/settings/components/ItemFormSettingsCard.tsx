@@ -37,6 +37,12 @@ interface ItemFormSettingsCardProps<T extends SimpleFormField> {
         defaultBoardingMode?: BoardingInputMode;
         defaultDelivery?: number;
     }) => void;
+    additionalOption?: {
+        label: string;
+        description: string;
+        checked: boolean;
+        onChange: (enabled: boolean) => void;
+    };
 }
 
 const ItemFormSettingsCard = <T extends SimpleFormField>({
@@ -50,6 +56,7 @@ const ItemFormSettingsCard = <T extends SimpleFormField>({
     onVisibleFieldsChange,
     defaultValues,
     onDefaultValuesChange,
+    additionalOption,
 }: ItemFormSettingsCardProps<T>) => {
     const activeFields = new Set(visibleFields);
 
@@ -107,6 +114,14 @@ const ItemFormSettingsCard = <T extends SimpleFormField>({
                     checked={defaultSimpleMode}
                     onChange={onDefaultSimpleModeChange}
                 />
+                {additionalOption && (
+                    <SettingsOption
+                        label={additionalOption.label}
+                        description={additionalOption.description}
+                        checked={additionalOption.checked}
+                        onChange={additionalOption.onChange}
+                    />
+                )}
                 <Paper className={classes.fieldGroup} radius="md" p="sm" withBorder>
                     <Stack gap="xs">
                         <Group justify="space-between" align="center">

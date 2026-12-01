@@ -3,16 +3,33 @@ import { DEFAULT_APP_SETTINGS } from "./defaults.js";
 
 /** aplica as mudanças de compatibilidade necessárias conforme a versão de origem */
 export const migrateSettings = (settings: AppSettings, version: number): AppSettings => {
-    if (version >= 13) return settings;
+    if (version >= 14) return settings;
 
-    const withCustomerShipping = {
+    const withInternalCodeCleanupPreference: AppSettings = {
         ...settings,
+        version: 14,
         interface: {
             ...settings.interface,
             itemForm: {
                 ...settings.interface.itemForm,
+                itemReference: {
+                    ...settings.interface.itemForm.itemReference,
+                    cleanInternalCodeOnInput: false,
+                },
+            },
+        },
+    };
+
+    if (version >= 13) return withInternalCodeCleanupPreference;
+
+    const withCustomerShipping = {
+        ...withInternalCodeCleanupPreference,
+        interface: {
+            ...withInternalCodeCleanupPreference.interface,
+            itemForm: {
+                ...withInternalCodeCleanupPreference.interface.itemForm,
                 itemValues: {
-                    ...settings.interface.itemForm.itemValues,
+                    ...withInternalCodeCleanupPreference.interface.itemForm.itemValues,
                     simpleModeVisibleFields: [
                         ...new Set([
                             ...settings.interface.itemForm.itemValues.simpleModeVisibleFields,

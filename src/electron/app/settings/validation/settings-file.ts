@@ -41,6 +41,7 @@ const itemReferenceSchema = z.strictObject(
     {
         defaultSimpleMode: z.boolean(),
         simpleModeVisibleFields: itemReferenceFieldsSchema,
+        cleanInternalCodeOnInput: z.boolean().optional(),
     },
     { error: "Invalid settings file: invalid itemReference settings." },
 );
@@ -73,7 +74,7 @@ const settingsFileSchema = z.strictObject(
             error: fileSchemaError,
         }).int({
             error: fileSchemaError,
-        }).refine((version) => version >= 1 && version <= 13, {
+        }).refine((version) => version >= 1 && version <= 14, {
             error: fileSchemaError,
         }),
         general: z.strictObject(
@@ -258,6 +259,17 @@ const settingsFileSchema = z.strictObject(
                 message: "Invalid settings file: invalid itemValues settings.",
             });
         }
+
+        if (
+            (version < 14 && itemReference?.cleanInternalCodeOnInput !== undefined) ||
+            (version >= 14 && itemReference?.cleanInternalCodeOnInput === undefined)
+        ) {
+            context.addIssue({
+                code: "custom",
+                path: ["interface", "itemForm", "itemReference", "cleanInternalCodeOnInput"],
+                message: "Invalid settings file: invalid itemReference settings.",
+            });
+        }
     }
 });
 
@@ -275,7 +287,7 @@ export const validateSettings = (value: unknown): AppSettings => {
 
     // completa campos introduzidos em versões posteriores e padroniza a versão atual
     const validatedSettings: AppSettings = {
-        version: 13,
+        version: 14,
         general: {
             automaticUpdates: general?.automaticUpdates ??
                 DEFAULT_APP_SETTINGS.general.automaticUpdates,
@@ -306,6 +318,8 @@ export const validateSettings = (value: unknown): AppSettings => {
                     simpleModeVisibleFields: itemReference
                         ? [...itemReference.simpleModeVisibleFields]
                         : [...defaultItemReferenceSimpleFields],
+                    cleanInternalCodeOnInput: itemReference?.cleanInternalCodeOnInput ??
+                        DEFAULT_APP_SETTINGS.interface.itemForm.itemReference.cleanInternalCodeOnInput,
                 },
                 itemValues: {
                     defaultSimpleMode: itemValues?.defaultSimpleMode ??

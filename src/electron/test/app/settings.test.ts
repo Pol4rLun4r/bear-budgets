@@ -11,11 +11,21 @@ const legacyBudgetTableSettings = () => ({
     simpleModeVisibleColumns: [...DEFAULT_APP_SETTINGS.interface.budgetTable.simpleModeVisibleColumns],
 });
 
+const legacyItemReferenceSettings = () => ({
+    defaultSimpleMode: DEFAULT_APP_SETTINGS.interface.itemForm.itemReference.defaultSimpleMode,
+    simpleModeVisibleFields: [
+        ...DEFAULT_APP_SETTINGS.interface.itemForm.itemReference.simpleModeVisibleFields,
+    ],
+});
+
 const legacyInterfaceSettings = (version: number) => ({
     ...(version >= 10 && { scalePercent: DEFAULT_APP_SETTINGS.interface.scalePercent }),
     ...(version >= 11 && { autoScale: DEFAULT_APP_SETTINGS.interface.autoScale }),
     budgetTable: DEFAULT_APP_SETTINGS.interface.budgetTable,
-    itemForm: DEFAULT_APP_SETTINGS.interface.itemForm,
+    itemForm: {
+        itemReference: legacyItemReferenceSettings(),
+        itemValues: DEFAULT_APP_SETTINGS.interface.itemForm.itemValues,
+    },
 });
 
 const legacySettings = (version: number) => ({
@@ -52,6 +62,7 @@ describe("settings store", () => {
             itemReference: {
                 defaultSimpleMode: false,
                 simpleModeVisibleFields: ["internalCode"],
+                cleanInternalCodeOnInput: false,
             },
             itemValues: {
                 defaultSimpleMode: false,
@@ -107,7 +118,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(13);
+        expect(store.get().version).toBe(14);
         expect(store.get().general.autoOpenNews).toBe(true);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -138,9 +149,37 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(13);
+        expect(store.get().version).toBe(14);
         expect(store.get().interface.itemForm.itemValues.simpleModeVisibleFields)
             .toContain("customerShipping");
+        expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
+    });
+
+    it("adds the disabled internal code cleanup preference when migrating version 13 settings", async () => {
+        await writeFile(settingsPath, JSON.stringify({
+            ...DEFAULT_APP_SETTINGS,
+            version: 13,
+            interface: {
+                ...DEFAULT_APP_SETTINGS.interface,
+                itemForm: {
+                    ...DEFAULT_APP_SETTINGS.interface.itemForm,
+                    itemReference: {
+                        defaultSimpleMode: true,
+                        simpleModeVisibleFields: ["ncm"],
+                    },
+                },
+            },
+        }));
+
+        const store = createSettingsStore(settingsPath);
+        await store.initialize();
+
+        expect(store.get().version).toBe(14);
+        expect(store.get().interface.itemForm.itemReference).toEqual({
+            defaultSimpleMode: true,
+            simpleModeVisibleFields: ["ncm"],
+            cleanInternalCodeOnInput: false,
+        });
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
 
@@ -175,12 +214,13 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(13);
+        expect(store.get().version).toBe(14);
         expect(store.get().interface.budgetTable.defaultTagEditingEnabled).toBe(true);
         expect(store.get().interface.itemForm).toEqual({
             itemReference: {
                 defaultSimpleMode: true,
                 simpleModeVisibleFields: ["internalCode", "ncm"],
+                cleanInternalCodeOnInput: false,
             },
             itemValues: {
                 defaultSimpleMode: true,
@@ -216,7 +256,7 @@ describe("settings store", () => {
                 ...legacyInterfaceSettings(2),
                 budgetTable: legacyBudgetTableSettings(),
                 itemForm: {
-                    itemReference: DEFAULT_APP_SETTINGS.interface.itemForm.itemReference,
+                    itemReference: legacyItemReferenceSettings(),
                     itemValues: {
                         defaultSimpleMode: true,
                         simpleModeVisibleFields: ["ipi"] as ItemValuesVisibleField[],
@@ -229,7 +269,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(13);
+        expect(store.get().version).toBe(14);
         expect(store.get().interface.itemForm.itemValues).toEqual({
             defaultSimpleMode: true,
             simpleModeVisibleFields: ["ipi", "customerShipping", "discount"],
@@ -257,7 +297,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(13);
+        expect(store.get().version).toBe(14);
         expect(store.get().interface.budgetTable.defaultTagEditingEnabled).toBe(true);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -274,7 +314,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(13);
+        expect(store.get().version).toBe(14);
         expect(store.get().general.automaticUpdates).toBe(true);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -291,7 +331,7 @@ describe("settings store", () => {
                 ...legacyInterfaceSettings(5),
                 budgetTable: legacyBudgetTableSettings(),
                 itemForm: {
-                    ...DEFAULT_APP_SETTINGS.interface.itemForm,
+                    itemReference: legacyItemReferenceSettings(),
                     itemValues: version5ItemValues,
                 },
             },
@@ -300,7 +340,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(13);
+        expect(store.get().version).toBe(14);
         expect(store.get().interface.itemForm.itemValues.defaultBoardingMode).toBe("calendarDays");
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -318,7 +358,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(13);
+        expect(store.get().version).toBe(14);
         expect(store.get().interface.budgetTable.defaultQuotationStatus).toBe(0);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -333,7 +373,7 @@ describe("settings store", () => {
             interface: {
                 ...legacyInterfaceSettings(7),
                 itemForm: {
-                    ...DEFAULT_APP_SETTINGS.interface.itemForm,
+                    itemReference: legacyItemReferenceSettings(),
                     itemValues: {
                         ...DEFAULT_APP_SETTINGS.interface.itemForm.itemValues,
                         simpleModeVisibleFields: existingFields,
@@ -345,7 +385,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(13);
+        expect(store.get().version).toBe(14);
         expect(store.get().interface.itemForm.itemValues.simpleModeVisibleFields).toContain("discount");
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -371,7 +411,7 @@ describe("settings store", () => {
 
         expect(store.get().interface.scalePercent).toBe(100);
         expect(store.get().interface.autoScale).toBe(true);
-        expect(store.get().version).toBe(13);
+        expect(store.get().version).toBe(14);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
 
@@ -386,7 +426,7 @@ describe("settings store", () => {
 
         expect(store.get().interface.scalePercent).toBe(100);
         expect(store.get().interface.autoScale).toBe(true);
-        expect(store.get().version).toBe(13);
+        expect(store.get().version).toBe(14);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
 
@@ -650,6 +690,7 @@ describe("settings store", () => {
             itemReference: {
                 defaultSimpleMode: true,
                 simpleModeVisibleFields: ["manufacturerCode", "notes"],
+                cleanInternalCodeOnInput: false,
             },
             itemValues: {
                 defaultSimpleMode: true,
@@ -661,6 +702,45 @@ describe("settings store", () => {
             },
         });
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(settings);
+    });
+
+    it("persists the automatic internal code cleanup preference", async () => {
+        const store = createSettingsStore(settingsPath);
+        await store.initialize();
+
+        const settings = await store.update({
+            interface: {
+                itemForm: {
+                    itemReference: { cleanInternalCodeOnInput: true },
+                },
+            },
+        });
+
+        expect(settings.interface.itemForm.itemReference.cleanInternalCodeOnInput).toBe(true);
+
+        const restartedStore = createSettingsStore(settingsPath);
+        await restartedStore.initialize();
+        expect(restartedStore.get().interface.itemForm.itemReference.cleanInternalCodeOnInput)
+            .toBe(true);
+    });
+
+    it("rejects a non-boolean internal code cleanup preference", async () => {
+        const store = createSettingsStore(settingsPath);
+        await store.initialize();
+        const initialSettings = store.get();
+
+        await expect(
+            store.update({
+                interface: {
+                    itemForm: {
+                        itemReference: {
+                            cleanInternalCodeOnInput: "true" as unknown as boolean,
+                        },
+                    },
+                },
+            }),
+        ).rejects.toThrow("cleanInternalCodeOnInput must be a boolean");
+        expect(store.get()).toEqual(initialSettings);
     });
 
     it("persists custom default values for new items", async () => {

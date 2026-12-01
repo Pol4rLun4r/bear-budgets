@@ -57,7 +57,7 @@ type AppColorScheme = "auto" | "light" | "dark";
 
 /** configurações completas do aplicativo, com todos os valores definidos. */
 type AppSettings = {
-    version: 13;
+    version: 14;
     general: {
         automaticUpdates: boolean;
         autoOpenNews: boolean;
@@ -78,6 +78,7 @@ type AppSettings = {
             itemReference: {
                 defaultSimpleMode: boolean;
                 simpleModeVisibleFields: ItemReferenceVisibleField[];
+                cleanInternalCodeOnInput: boolean;
             };
             itemValues: {
                 defaultSimpleMode: boolean;
@@ -113,6 +114,7 @@ type AppSettingsUpdate = {
             itemReference?: {
                 defaultSimpleMode?: boolean;
                 simpleModeVisibleFields?: ItemReferenceVisibleField[];
+                cleanInternalCodeOnInput?: boolean;
             };
             itemValues?: {
                 defaultSimpleMode?: boolean;

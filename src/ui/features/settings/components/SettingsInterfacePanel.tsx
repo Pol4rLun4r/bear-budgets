@@ -95,6 +95,7 @@ const SettingsInterfacePanel = ({
         categorySettings.defaultQuotationStatus === 0 &&
         hasDefaultColumns &&
         !referenceSettings.defaultSimpleMode &&
+        !referenceSettings.cleanInternalCodeOnInput &&
         hasDefaultFields(referenceSettings.simpleModeVisibleFields, defaultItemReferenceSimpleFields) &&
         !valuesSettings.defaultSimpleMode &&
         hasDefaultFields(valuesSettings.simpleModeVisibleFields, defaultItemValuesSimpleFields) &&
@@ -117,6 +118,7 @@ const SettingsInterfacePanel = ({
                 itemReference: {
                     defaultSimpleMode: false,
                     simpleModeVisibleFields: defaultItemReferenceSimpleFields,
+                    cleanInternalCodeOnInput: false,
                 },
                 itemValues: {
                     defaultSimpleMode: false,
@@ -426,6 +428,20 @@ const SettingsInterfacePanel = ({
                                             },
                                         },
                                     })}
+                                    additionalOption={{
+                                        label: "Limpar código interno automaticamente",
+                                        description: "Remove hífens, espaços e pontuação enquanto você digita. Desativado por padrão.",
+                                        checked: referenceSettings.cleanInternalCodeOnInput,
+                                        onChange: (enabled) => onChange({
+                                            interface: {
+                                                itemForm: {
+                                                    itemReference: {
+                                                        cleanInternalCodeOnInput: enabled,
+                                                    },
+                                                },
+                                            },
+                                        }),
+                                    }}
                                     onVisibleFieldsChange={(field, enabled) => {
                                         const nextFields = enabled
                                             ? [...referenceSettings.simpleModeVisibleFields, field]

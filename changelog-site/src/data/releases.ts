@@ -11,9 +11,9 @@ export const releases: Release[] = [
         version: "4.24.0",
         date: "2026-12-01",
         dateLabel: "1 de dezembro de 2026",
-        title: "Mais clareza nos valores do orçamento",
+        title: "Mais clareza e controle no orçamento",
         summary:
-            "Veja o custo dos itens sem acréscimos, registre o frete do orçamento e confira a marca escolhida na tabela.",
+            "Acompanhe custos e fretes, organize o código interno e confira a marca escolhida na tabela de itens.",
         content: releaseContent["../content/4.24.0.md"],
         isDraft: true,
     },

@@ -32,6 +32,9 @@ const itemReferenceUpdateSchema = z.strictObject(
             error: "Invalid settings update: itemReference.defaultSimpleMode must be a boolean.",
         }).optional(),
         simpleModeVisibleFields: itemReferenceFieldsSchema.optional(),
+        cleanInternalCodeOnInput: z.boolean({
+            error: "Invalid settings update: itemReference.cleanInternalCodeOnInput must be a boolean.",
+        }).optional(),
     },
     { error: "Invalid settings update: invalid itemReference settings." },
 ).refine(
