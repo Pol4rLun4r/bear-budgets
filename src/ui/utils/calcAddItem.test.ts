@@ -15,6 +15,7 @@ describe("calcAddItem", () => {
         });
 
         expect(result.totalWithoutTaxes).toBe(20);
+        expect(result.unitPriceWithoutAdditions).toBe(10);
         expect(result.ipiValue).toBeCloseTo(2);
         expect(result.totalWithIPI).toBeCloseTo(22);
         expect(result.stValue).toBeCloseTo(1.1);
