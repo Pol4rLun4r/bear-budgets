@@ -1,3 +1,20 @@
+# [4.23.0](https://github.com/Pol4rLun4r/bear-budgets/compare/v4.22.0...v4.23.0) (2026-12-01)
+
+
+### Bug Fixes
+
+* **budget:** detect brand changes when editing items ([e6ec82a](https://github.com/Pol4rLun4r/bear-budgets/commit/e6ec82aa047c0225469fca733dcd52af7bd83614))
+* **budget:** show unit price without additions ([b992c6a](https://github.com/Pol4rLun4r/bear-budgets/commit/b992c6abc72ad803ed82128f6c2732cb1cde1314))
+
+
+### Features
+
+* **budget:** clear discounts in bulk ([748ec66](https://github.com/Pol4rLun4r/bear-budgets/commit/748ec667dc4204fa2199e4268a1ee6fe37f3ea81))
+* **budget:** clear freight from selected items ([2fe9ad7](https://github.com/Pol4rLun4r/bear-budgets/commit/2fe9ad790c889a4bf5b0d1c9700f03f3b9235ac9))
+* **budget:** copy import prompts from the list ([8916c81](https://github.com/Pol4rLun4r/bear-budgets/commit/8916c8184d40d71fe5692ca242e1166e9a628db1))
+* **budget:** tailor summary cards to budget values ([a1c000f](https://github.com/Pol4rLun4r/bear-budgets/commit/a1c000f300289154985010561fd19a347b89314d))
+* **search:** improve budget filters and loading feedback ([54b14f0](https://github.com/Pol4rLun4r/bear-budgets/commit/54b14f0edbbe0a955b636a0bb494f9e471d35526))
+
 # [4.22.0](https://github.com/Pol4rLun4r/bear-budgets/compare/v4.21.0...v4.22.0) (2026-11-30)
 
 
