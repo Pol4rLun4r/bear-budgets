@@ -13,6 +13,7 @@ const referenceFields: (keyof ItemReference)[] = [
     "manufacturer_code",
     "ncm",
     "notes",
+    "brand_id",
 ];
 
 // campos que devem ser comparados para determinar se houve alterações no orçamento

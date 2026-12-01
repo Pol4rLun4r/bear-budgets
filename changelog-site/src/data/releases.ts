@@ -13,7 +13,7 @@ export const releases: Release[] = [
         dateLabel: "30 de novembro de 2026",
         title: "Mais controle sobre descontos e cards do orçamento",
         summary:
-            "Zere descontos em massa nos itens escolhidos e veja no resumo apenas os cards de margem, impostos e descontos que se aplicam ao orçamento.",
+            "Zere descontos em massa, veja os cards que se aplicam ao orçamento e salve alterações de marca sem modificar os valores do item.",
         content: releaseContent["../content/4.23.0.md"],
         isDraft: true,
     },
