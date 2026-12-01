@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" fill="none">
+  <defs>
+    <linearGradient id="background" x1="104" y1="24" x2="856" y2="536" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#34303F"/>
+      <stop offset="1" stop-color="#1A1B1E"/>
+    </linearGradient>
+    <linearGradient id="violet" x1="260" y1="201" x2="427" y2="381" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9775FA"/>
+      <stop offset="1" stop-color="#7950F2"/>
+    </linearGradient>
+    <linearGradient id="red" x1="526" y1="201" x2="693" y2="381" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFA8A8"/>
+      <stop offset="1" stop-color="#FA5252"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="matrix(-152 151 -151 -152 786 111)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9775FA" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#9775FA" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="170" y="115" width="620" height="370" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+      <feOffset dy="12"/>
+      <feGaussianBlur stdDeviation="14"/>
+      <feComposite in2="hardAlpha" operator="out"/>
+      <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.3 0"/>
+      <feBlend in2="BackgroundImageFix" result="effect1_dropShadow"/>
+      <feBlend in="SourceGraphic" in2="effect1_dropShadow" result="shape"/>
+    </filter>
+  </defs>
+  <rect width="960" height="560" rx="28" fill="url(#background)"/>
+  <circle cx="786" cy="111" r="151" fill="url(#glow)"/>
+  <circle cx="150" cy="170" r="4" fill="#9775FA" fill-opacity=".72"/>
+  <circle cx="817" cy="422" r="5" fill="#8CE99A" fill-opacity=".62"/>
+  <circle cx="774" cy="180" r="3" fill="#E9ECEF" fill-opacity=".5"/>
+  <circle cx="191" cy="412" r="3" fill="#E9ECEF" fill-opacity=".42"/>
+  <g filter="url(#shadow)">
+    <rect x="204" y="144" width="552" height="272" rx="24" fill="#202124" stroke="#48464D" stroke-width="2"/>
+    <path d="M228 202h504" stroke="#39383F" stroke-width="2"/>
+    <circle cx="244" cy="174" r="6" fill="#E67B7B"/>
+    <circle cx="264" cy="174" r="6" fill="#E8BE64"/>
+    <circle cx="284" cy="174" r="6" fill="#69B88D"/>
+    <text x="316" y="180" fill="#E9ECEF" font-family="Arial, sans-serif" font-size="15" font-weight="600">RESUMO DO ORÇAMENTO</text>
+
+    <rect x="238" y="228" width="210" height="156" rx="18" fill="#2B2932" stroke="#7950F2" stroke-opacity=".52" stroke-width="2"/>
+    <circle cx="278" cy="266" r="17" fill="#7950F2" fill-opacity=".2"/>
+    <path d="M278 255v22m-8-16h12a5 5 0 0 1 0 10h-8a5 5 0 0 0 0 10h12" stroke="#D0BFFF" stroke-linecap="round" stroke-width="2.5"/>
+    <text x="264" y="311" fill="#ADB5BD" font-family="Arial, sans-serif" font-size="12" font-weight="600">TOTAL COMPLETO</text>
+    <text x="264" y="344" fill="#F3F0FF" font-family="Arial, sans-serif" font-size="22" font-weight="700">R$ 1.250,00</text>
+    <rect x="264" y="358" width="128" height="5" rx="2.5" fill="url(#violet)" fill-opacity=".65"/>
+
+    <rect x="472" y="228" width="250" height="156" rx="18" fill="#30282A" stroke="#FA5252" stroke-opacity=".44" stroke-width="2"/>
+    <circle cx="512" cy="266" r="17" fill="#FA5252" fill-opacity=".18"/>
+    <path d="m505 259 14 14m0-14-14 14" stroke="#FFA8A8" stroke-linecap="round" stroke-width="2.5"/>
+    <text x="498" y="311" fill="#ADB5BD" font-family="Arial, sans-serif" font-size="12" font-weight="600">TOTAL DE DESCONTOS</text>
+    <text x="498" y="344" fill="#FFF0F0" font-family="Arial, sans-serif" font-size="22" font-weight="700">R$ 80,00</text>
+    <rect x="498" y="358" width="128" height="5" rx="2.5" fill="url(#red)" fill-opacity=".75"/>
+  </g>
+  <rect x="716" y="246" width="40" height="40" rx="12" fill="#37B24D" fill-opacity=".17" stroke="#8CE99A" stroke-opacity=".4"/>
+  <path d="m729 266 5 5 10-12" stroke="#B2F2BB" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"/>
+</svg>

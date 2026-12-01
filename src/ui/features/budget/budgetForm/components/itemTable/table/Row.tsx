@@ -93,7 +93,7 @@ const Row = ({
         ),
         markupPercentage: () => <RowContent label={convertMarkupValue(item.item_values.markup) + "%"} />,
         totalWithoutAdditions: () => <RowContent label={brl.format(calcItem.totalWithoutTaxes)} />,
-        unitPriceWithoutAdditions: () => <RowContent onlyNumbers label={brl.format(unitValue)} />,
+        unitPriceWithoutAdditions: () => <RowContent onlyNumbers label={brl.format(calcItem.unitPriceWithoutAdditions)} />,
         unitMarkup: () => <RowContent label={brl.format(calcItem.markupUnitValue)} />,
         totalMarkup: () => <RowContent label={brl.format(calcItem.markupValue)} />,
         st: () => <RowContent label={brl.format(!item.item_values.st ? 0 : item.item_values.st)} />,

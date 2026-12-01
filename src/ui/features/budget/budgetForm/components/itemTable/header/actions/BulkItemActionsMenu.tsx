@@ -32,7 +32,7 @@ const BulkItemActionsMenu = ({
                 leftSection={<IconTag size={18} />}
                 rightSection={<IconChevronDown size={16} />}
             >
-                Ações em massa
+                Ações
             </Button>
         </Menu.Target>
         <Menu.Dropdown>

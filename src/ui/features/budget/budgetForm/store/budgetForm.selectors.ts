@@ -5,6 +5,7 @@ import type { BudgetFormScope } from "./@rootReducer";
 
 // utils
 import { hasBudgetChanged } from "@/utils/budgetComparison";
+import calcAddItem from "@/utils/calcAddItem";
 import { getDeliveryTime } from "@/utils/deliveryTime";
 import dayjs from "dayjs";
 
@@ -12,6 +13,50 @@ export const selectBudgetItems = (
     state: RootState,
     scope: BudgetFormScope,
 ) => state.budgetForm.itemTable[scope];
+
+const selectBudgetSummaryItems = (
+    state: Pick<RootState, "budgetForm">,
+    scope: BudgetFormScope,
+) => state.budgetForm.itemTable[scope];
+
+export const selectBudgetSummary = createSelector(
+    [selectBudgetSummaryItems],
+    (items) => {
+        const summary = items.reduce(
+            (total, item) => {
+                const calculation = calcAddItem(item.item_values);
+
+                total.totalBudget += calculation.totalWithAll;
+                total.totalMarkup += calculation.markupValue;
+                total.totalWithTaxes += calculation.totalWithIPIandST;
+                total.totalDiscounts += calculation.discountValue;
+                total.totalMarginAfterDiscount += calculation.markupValue - calculation.discountValue;
+                total.itemCount += 1;
+                total.showMargin ||= calculation.markupValue > 0;
+                total.showTaxes ||= calculation.ipiValue > 0 || calculation.stValue > 0;
+                total.showDiscount ||= calculation.discountValue > 0;
+
+                return total;
+            },
+            {
+                totalBudget: 0,
+                totalMarkup: 0,
+                totalWithTaxes: 0,
+                totalDiscounts: 0,
+                totalMarginAfterDiscount: 0,
+                itemCount: 0,
+                showMargin: false,
+                showTaxes: false,
+                showDiscount: false,
+                showMarginAfterDiscount: false,
+            },
+        );
+
+        summary.showMarginAfterDiscount = summary.showMargin && summary.showDiscount;
+
+        return summary;
+    },
+);
 
 export const selectBudgetQuotation = (
     state: RootState,

@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 // mantine
-import { Button, Center, Group, Modal, Paper, Stack, Table as MantineTable, Text, VisuallyHidden } from "@mantine/core";
+import { Button, Center, Group, Modal, Paper, Skeleton, Stack, Table as MantineTable, Text, VisuallyHidden } from "@mantine/core";
 import {
     IconBarcode,
     IconBuildingStore,
@@ -33,10 +33,12 @@ const Table = ({
     items,
     searchQuery,
     brandFiltered,
+    loading,
 }: {
     items: ItemReference[];
     searchQuery: string;
     brandFiltered: boolean;
+    loading: boolean;
 }) => {
     const iconSize = 20;
     const [itemDetailsOpened, { open: openItemDetails, close: closeItemDetails }] = useDisclosure(false);
@@ -115,7 +117,14 @@ const Table = ({
                             h={'100%'}
                             onContextMenu={handlers.onContextMenu}
                         >
-                            <MantineTable layout="fixed" highlightOnHover stickyHeader w={'100%'} h={'100%'}>
+                            <MantineTable
+                                layout="fixed"
+                                highlightOnHover={!loading}
+                                stickyHeader
+                                w={'100%'}
+                                h={'100%'}
+                                aria-busy={loading}
+                            >
                                 <MantineTable.Thead h="3.5rem">
                                     <MantineTable.Tr>
                                         <MantineTable.Th w={48}><VisuallyHidden /></MantineTable.Th>
@@ -128,7 +137,21 @@ const Table = ({
                                     </MantineTable.Tr>
                                 </MantineTable.Thead>
                                 <MantineTable.Tbody>
-                                    {items.length > 0 ? (
+                                    {loading ? (
+                                        Array.from({ length: 8 }, (_, index) => (
+                                            <MantineTable.Tr key={`skeleton-${index}`} aria-hidden="true" h="4rem">
+                                                <MantineTable.Td align="center">
+                                                    <Skeleton circle height={24} />
+                                                </MantineTable.Td>
+                                                <MantineTable.Td><Skeleton height={14} width="85%" /></MantineTable.Td>
+                                                <MantineTable.Td><Skeleton height={14} width="70%" /></MantineTable.Td>
+                                                <MantineTable.Td><Skeleton height={14} width="75%" /></MantineTable.Td>
+                                                <MantineTable.Td><Skeleton height={14} width="70%" /></MantineTable.Td>
+                                                <MantineTable.Td><Skeleton height={14} width="80%" /></MantineTable.Td>
+                                                <MantineTable.Td><Skeleton height={14} width="80%" /></MantineTable.Td>
+                                            </MantineTable.Tr>
+                                        ))
+                                    ) : items.length > 0 ? (
                                         <Rows references={items} openItemDetails={handleOpenItemDetails} />
                                     ) : (
                                         <MantineTable.Tr>

@@ -19,11 +19,9 @@ const Items = ({ brandId }: { brandId: number | null }) => {
         data,
         error,
         isError,
-        isLoading,
+        isFetching,
         refetch,
     } = useFindItemReferencesQuery({ query: debouncedSearch.trim(), brandId });
-
-    if (isLoading) return <div>Carregando...</div>;
 
     if (isError) {
         const errorMessage = error && "error" in error && typeof error.error === "string"
@@ -38,7 +36,14 @@ const Items = ({ brandId }: { brandId: number | null }) => {
         );
     }
 
-    return <Table items={data ?? []} searchQuery={debouncedSearch.trim()} brandFiltered={brandId !== null} />;
+    return (
+        <Table
+            items={data ?? []}
+            searchQuery={debouncedSearch.trim()}
+            brandFiltered={brandId !== null}
+            loading={isFetching || search.trim() !== debouncedSearch.trim()}
+        />
+    );
 };
 
 export default Items;

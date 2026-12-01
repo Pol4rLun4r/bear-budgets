@@ -65,6 +65,7 @@ const calcAddItem = ({
 
     return {
         totalWithoutTaxes,
+        unitPriceWithoutAdditions: unit_price,
         ipiValue,
         totalWithIPI,
         stValue,

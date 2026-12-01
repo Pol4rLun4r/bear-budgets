@@ -2,7 +2,7 @@ import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
 interface BudgetsState {
     search: string;
-    statusFilter: string | null;
+    statusFilter: QuotationStatus | null;
 }
 
 const initialState: BudgetsState = {
@@ -17,12 +17,16 @@ const budgetsSlice = createSlice({
         setSearch: (state, action: PayloadAction<string>) => {
             state.search = action.payload;
         },
-        setStatusFilter: (state, action: PayloadAction<string | null>) => {
+        setStatusFilter: (state, action: PayloadAction<QuotationStatus | null>) => {
             state.statusFilter = action.payload;
+        },
+        clearFilters: (state) => {
+            state.search = "";
+            state.statusFilter = null;
         },
     },
 });
 
-export const { setSearch, setStatusFilter } = budgetsSlice.actions;
+export const { clearFilters, setSearch, setStatusFilter } = budgetsSlice.actions;
 
 export default budgetsSlice.reducer;

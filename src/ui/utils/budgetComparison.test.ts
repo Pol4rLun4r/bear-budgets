@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { hasBudgetChanged, type BudgetComparisonData } from "./budgetComparison";
+import {
+    hasBudgetChanged,
+    hasItemChanged,
+    type BudgetComparisonData,
+} from "./budgetComparison";
 
 const createBudget = (): BudgetComparisonData => ({
     quotation: { notes: "Nota", status: 0 },
@@ -60,6 +64,9 @@ describe("hasBudgetChanged", () => {
                 budget.items[0].item_reference.description = "Outro produto";
             },
             (budget: BudgetComparisonData) => {
+                budget.items[0].item_reference.brand_id = 7;
+            },
+            (budget: BudgetComparisonData) => {
                 budget.items[0].item_values.quantity = 3;
             },
             (budget: BudgetComparisonData) => {
@@ -103,5 +110,15 @@ describe("hasBudgetChanged", () => {
         };
 
         expect(hasBudgetChanged(originalOrder, reordered)).toBe(true);
+    });
+});
+
+describe("hasItemChanged", () => {
+    it("detects when only the item's brand changes", () => {
+        const original = createBudget().items[0];
+        const current = createBudget().items[0];
+        current.item_reference.brand_id = 7;
+
+        expect(hasItemChanged(original, current)).toBe(true);
     });
 });

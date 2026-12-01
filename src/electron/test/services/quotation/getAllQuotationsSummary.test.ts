@@ -127,6 +127,37 @@ describe("Pegar cotações resumidas", () => {
         expect(idResults.data.map(({ id }) => id)).toEqual([3]);
     });
 
+    it("deve buscar todos os orçamentos pelo status e combinar com a pesquisa", () => {
+        const insertQuotation = db.prepare(`
+            INSERT INTO quotations (id, status, notes, total_value, amount)
+            VALUES (?, ?, ?, 0, 1)
+        `);
+
+        for (let id = 1; id <= 60; id += 1) {
+            insertQuotation.run(
+                id,
+                id === 1 ? 5 : 0,
+                id === 1 ? "Orçamento antigo para revisar" : `Orçamento ${id}`,
+            );
+        }
+
+        const recentQuotations = services.quotation.getAllSummary();
+        const statusResults = services.quotation.getAllSummary({ status: 5 });
+        const combinedResults = services.quotation.getAllSummary({
+            query: "revisar",
+            status: 5,
+        });
+
+        if (!recentQuotations.success || !statusResults.success || !combinedResults.success) {
+            throw new Error("Não foi possível consultar os resumos das cotações");
+        }
+
+        expect(recentQuotations.data).toHaveLength(50);
+        expect(recentQuotations.data.map(({ id }) => id)).not.toContain(1);
+        expect(statusResults.data.map(({ id }) => id)).toEqual([1]);
+        expect(combinedResults.data.map(({ id }) => id)).toEqual([1]);
+    });
+
     it("deve rejeitar parâmetros de pesquisa que não sejam texto", () => {
         const result = services.quotation.getAllSummary(42);
 
@@ -134,6 +165,16 @@ describe("Pegar cotações resumidas", () => {
             success: false,
             data: "A pesquisa deve ser um texto válido",
             code: "INVALID_SEARCH_QUERY",
+        });
+    });
+
+    it("deve rejeitar status que não pertençam aos status disponíveis", () => {
+        const result = services.quotation.getAllSummary({ status: 6 });
+
+        expect(result).toEqual({
+            success: false,
+            data: "O status deve ser válido",
+            code: "INVALID_QUOTATION_STATUS",
         });
     });
 });

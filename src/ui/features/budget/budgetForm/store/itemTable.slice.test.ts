@@ -4,6 +4,8 @@ import itemTableReducer, {
     addItem,
     addItems,
     applyItemDiscount,
+    clearItemDiscount,
+    clearItemShipping,
     cycleAllItemTags,
     deleteItem,
     diluteItemShipping,
@@ -447,6 +449,48 @@ describe("item table tags", () => {
         expect(updatedState[scope][0].item_values.purchase_shipping).toBeUndefined();
     });
 
+    it("clears only the selected freight field for items matching the selected tag", () => {
+        const scope = "budget_form_create";
+        const greenItem = createPricedItem(100);
+        greenItem.item_values.purchase_shipping = 5;
+        greenItem.item_values.customer_shipping = 7;
+        const redItem = createPricedItem(200);
+        redItem.item_values.purchase_shipping = 11;
+        redItem.item_values.customer_shipping = 13;
+
+        let state = itemTableReducer(
+            undefined,
+            addItem({ scope, data: greenItem }),
+        );
+        state = itemTableReducer(
+            state,
+            addItem({ scope, data: redItem }),
+        );
+        const [first, second] = state[scope];
+        state = itemTableReducer(
+            state,
+            setItemTag({ scope, itemId: first.temp_id, tag: 1 }),
+        );
+        state = itemTableReducer(
+            state,
+            setItemTag({ scope, itemId: second.temp_id, tag: 3 }),
+        );
+
+        const updatedState = itemTableReducer(
+            state,
+            clearItemShipping({ scope, target: "green", field: "purchase_shipping" }),
+        );
+
+        expect(updatedState[scope].map((item) => item.item_values.purchase_shipping)).toEqual([
+            undefined,
+            11,
+        ]);
+        expect(updatedState[scope].map((item) => item.item_values.customer_shipping)).toEqual([
+            7,
+            13,
+        ]);
+    });
+
     it("replaces markup only for items matching the selected tag", () => {
         const scope = "budget_form_create";
         let state = itemTableReducer(
@@ -610,6 +654,42 @@ describe("item table tags", () => {
             undefined,
             undefined,
             undefined,
+        ]);
+    });
+
+    it("clears discounts only from items matching the selected tag", () => {
+        const scope = "budget_form_create";
+        const greenItem = createPricedItem(100);
+        greenItem.item_values.tag = 1;
+        greenItem.item_values.discount_value = 10;
+        greenItem.item_values.discount_type = "percentage";
+        const yellowItem = createPricedItem(200);
+        yellowItem.item_values.tag = 2;
+        yellowItem.item_values.discount_value = 15;
+        yellowItem.item_values.discount_type = "fixed";
+        let state = itemTableReducer(undefined, addItem({ scope, data: greenItem }));
+        state = itemTableReducer(state, addItem({ scope, data: yellowItem }));
+        state = itemTableReducer(
+            state,
+            setItemTag({ scope, itemId: state[scope][0].temp_id, tag: 1 }),
+        );
+        state = itemTableReducer(
+            state,
+            setItemTag({ scope, itemId: state[scope][1].temp_id, tag: 2 }),
+        );
+
+        const updatedState = itemTableReducer(
+            state,
+            clearItemDiscount({ scope, target: "green" }),
+        );
+
+        expect(updatedState[scope].map((item) => item.item_values.discount_value)).toEqual([
+            undefined,
+            15,
+        ]);
+        expect(updatedState[scope].map((item) => item.item_values.discount_type)).toEqual([
+            "fixed",
+            "fixed",
         ]);
     });
 

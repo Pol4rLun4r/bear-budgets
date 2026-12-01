@@ -2,9 +2,9 @@ import { api } from "@/app/api";
 
 export const quotationApi = api.injectEndpoints({
     endpoints: (build) => ({
-        getQuotationSummaries: build.query<Quotation[] | undefined, string | undefined>({
-            async queryFn(query) {
-                const result = await window.api.quotation.getAllSummary(query);
+        getQuotationSummaries: build.query<Quotation[] | undefined, QuotationSummaryFilter>({
+            async queryFn(filter) {
+                const result = await window.api.quotation.getAllSummary(filter);
 
                 if (!result.success) {
                     return {
