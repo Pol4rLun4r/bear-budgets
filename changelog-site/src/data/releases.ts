@@ -13,7 +13,7 @@ export const releases: Release[] = [
         dateLabel: "30 de novembro de 2026",
         title: "Mais clareza sobre itens e valores do orçamento",
         summary:
-            "Zere descontos e fretes nos itens selecionados, veja os cards que se aplicam ao orçamento, salve alterações de marca e confira o valor unitário sem somas correto.",
+            "Copie prompts direto da lista, zere descontos e fretes selecionados, veja os cards aplicáveis e confira valores unitários sem somas.",
         content: releaseContent["../content/4.23.0.md"],
         isDraft: true,
     },

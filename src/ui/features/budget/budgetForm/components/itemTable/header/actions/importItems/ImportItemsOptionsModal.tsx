@@ -1,4 +1,5 @@
 import {
+    ActionIcon,
     Box,
     Button,
     CopyButton,
@@ -8,13 +9,13 @@ import {
     Stack,
     Text,
     Textarea,
+    Tooltip,
     UnstyledButton,
 } from "@mantine/core"
 import {
     IconArrowLeft,
     IconCheck,
     IconChevronDown,
-    IconChevronRight,
     IconCopy,
     IconRobot,
 } from "@tabler/icons-react"
@@ -96,22 +97,21 @@ const ImportItemsOptionsModal = () => {
         prompt: string
         color: string
     }) => (
-        <UnstyledButton
+        <Box
             key={option.id}
-            w="100%"
-            onClick={() => setSelectedPromptId(option.id)}
-            style={{ textAlign: "left" }}
+            p="sm"
+            style={{
+                border: "1px solid var(--mantine-color-default-border)",
+                borderRadius: "var(--mantine-radius-lg)",
+            }}
         >
-            <Box
-                p="sm"
-                style={{
-                    border: "1px solid var(--mantine-color-default-border)",
-                    borderRadius: "var(--mantine-radius-lg)",
-                    transition: "background-color 150ms ease",
-                }}
-            >
-                <Group justify="space-between" wrap="nowrap">
-                    <Group wrap="nowrap" style={{ minWidth: 0 }}>
+            <Group justify="space-between" wrap="nowrap">
+                <UnstyledButton
+                    type="button"
+                    onClick={() => setSelectedPromptId(option.id)}
+                    style={{ flex: 1, minWidth: 0, textAlign: "left" }}
+                >
+                    <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
                         <Box
                             p="xs"
                             style={{
@@ -124,19 +124,38 @@ const ImportItemsOptionsModal = () => {
                         >
                             <IconRobot size={20} />
                         </Box>
-                        <Stack gap={2} style={{ minWidth: 0 }}>
+                        <Stack gap={2} style={{ flex: 1, minWidth: 0 }}>
                             <Text fw={600} size="sm" lineClamp={1}>
                                 {option.title}
                             </Text>
-                            <Text size="xs" c="dimmed" lineClamp={1}>
-                                {option.description}
-                            </Text>
+                            <Tooltip label={option.description} withArrow multiline maw={420}>
+                                <Text size="xs" c="dimmed" lineClamp={1}>
+                                    {option.description}
+                                </Text>
+                            </Tooltip>
                         </Stack>
                     </Group>
-                    <IconChevronRight size={18} />
-                </Group>
-            </Box>
-        </UnstyledButton>
+                </UnstyledButton>
+                <CopyButton value={option.prompt} timeout={1500}>
+                    {({ copied, copy }) => (
+                        <Tooltip
+                            label={copied ? "Prompt copiado" : "Copiar prompt"}
+                            withArrow
+                        >
+                            <ActionIcon
+                                type="button"
+                                variant="light"
+                                color={copied ? "teal" : "violet"}
+                                aria-label={`Copiar ${option.title}`}
+                                onClick={copy}
+                            >
+                                {copied ? <IconCheck size={16} /> : <IconCopy size={16} />}
+                            </ActionIcon>
+                        </Tooltip>
+                    )}
+                </CopyButton>
+            </Group>
+        </Box>
     )
 
     useEffect(() => {
