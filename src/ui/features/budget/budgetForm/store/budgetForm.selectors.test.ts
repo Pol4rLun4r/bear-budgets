@@ -44,6 +44,7 @@ describe("budget summary selector", () => {
 
         expect(summary).toMatchObject({
             totalBudget: 100,
+            totalCost: 100,
             itemCount: 1,
             showMargin: false,
             showTaxes: false,
@@ -78,6 +79,7 @@ describe("budget summary selector", () => {
 
         expect(summary).toMatchObject({
             totalBudget: 127,
+            totalCost: 100,
             totalMarkup: 22,
             totalWithTaxes: 110,
             totalDiscounts: 5,
@@ -87,5 +89,21 @@ describe("budget summary selector", () => {
             showDiscount: true,
             showMarginAfterDiscount: true,
         });
+    });
+
+    it("sums quantity times unit price without taxes or additions", () => {
+        const summary = selectSummaryFor([createItem({
+            unit_price: 45,
+            quantity: 3,
+            markup: "20",
+            ipi: 10,
+            st: 15,
+            extra_value: 50,
+            purchase_shipping: 10,
+            customer_shipping: 30,
+            discount_value: 5,
+        })]);
+
+        expect(summary.totalCost).toBe(135);
     });
 });

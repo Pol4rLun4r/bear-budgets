@@ -14,6 +14,7 @@ import {
     IconExclamationCircle,
     IconPercentage,
     IconReceiptTax,
+    IconShoppingBag,
     IconTag,
     IconTrendingUp,
 } from "@tabler/icons-react";
@@ -51,6 +52,7 @@ const Values = ({ scope }: { scope: BudgetFormScope }) => {
 
     const {
         totalBudget,
+        totalCost,
         totalMarkup,
         totalWithTaxes,
         totalDiscounts,
@@ -74,6 +76,13 @@ const Values = ({ scope }: { scope: BudgetFormScope }) => {
             value: totalBudget,
             icon: IconCoins,
             highlight: true,
+        },
+        {
+            label: "Total de custo",
+            explanation: "Soma da quantidade multiplicada pelo preço unitário de cada item, sem impostos, margem, valores extras, fretes ou descontos.",
+            value: totalCost,
+            icon: IconShoppingBag,
+            accent: "cost" as const,
         },
         ...(showMargin ? [{
             label: "Valor da margem",
@@ -186,6 +195,8 @@ const Values = ({ scope }: { scope: BudgetFormScope }) => {
                                                             ? classes.marginAfterDiscountTotal
                                                         : accent === "margin"
                                                             ? classes.marginTotal
+                                                        : accent === "cost"
+                                                            ? classes.costTotal
                                                             : highlight ? classes.totalComplete : undefined,
                                                 ].filter(Boolean).join(" ")}
                                                 onClick={clipboardValue ? copy : undefined}
@@ -219,6 +230,8 @@ const Values = ({ scope }: { scope: BudgetFormScope }) => {
                                                                         ? "yellow"
                                                                     : accent === "margin"
                                                                         ? "green"
+                                                                        : accent === "cost"
+                                                                            ? "blue"
                                                                         : highlight ? "violet" : "gray"
                                                             }
                                                         >

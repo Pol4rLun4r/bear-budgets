@@ -11,9 +11,9 @@ export const releases: Release[] = [
         version: "4.24.0",
         date: "2026-12-01",
         dateLabel: "1 de dezembro de 2026",
-        title: "Correção na exibição de marcas",
+        title: "Mais clareza nos valores do orçamento",
         summary:
-            "A marca escolhida no formulário do item agora também aparece na coluna Marca da tabela do orçamento.",
+            "Veja o custo dos itens sem acréscimos e confira a marca escolhida diretamente na tabela do orçamento.",
         content: releaseContent["../content/4.24.0.md"],
         isDraft: true,
     },

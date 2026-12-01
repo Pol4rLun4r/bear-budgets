@@ -27,6 +27,7 @@ export const selectBudgetSummary = createSelector(
                 const calculation = calcAddItem(item.item_values);
 
                 total.totalBudget += calculation.totalWithAll;
+                total.totalCost += calculation.totalWithoutTaxes;
                 total.totalMarkup += calculation.markupValue;
                 total.totalWithTaxes += calculation.totalWithIPIandST;
                 total.totalDiscounts += calculation.discountValue;
@@ -40,6 +41,7 @@ export const selectBudgetSummary = createSelector(
             },
             {
                 totalBudget: 0,
+                totalCost: 0,
                 totalMarkup: 0,
                 totalWithTaxes: 0,
                 totalDiscounts: 0,

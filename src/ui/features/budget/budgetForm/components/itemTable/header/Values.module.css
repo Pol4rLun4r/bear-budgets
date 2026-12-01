@@ -79,6 +79,13 @@
         var(--mantine-color-body);
 }
 
+.costTotal {
+    border-color: light-dark(var(--mantine-color-blue-2), var(--mantine-color-blue-9));
+    background:
+        radial-gradient(circle at 100% 0%, light-dark(rgb(34 139 230 / 12%), rgb(34 139 230 / 20%)), transparent 42%),
+        var(--mantine-color-body);
+}
+
 .marginTotal {
     border-color: light-dark(var(--mantine-color-green-2), var(--mantine-color-green-9));
     background:
