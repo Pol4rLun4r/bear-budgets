@@ -1,6 +1,6 @@
 # getAllQuotationSummary
 
-Obtém os resumos das cotações cadastradas ou pesquisa por ID e anotações.
+Obtém os resumos das cotações cadastradas ou pesquisa por ID, anotações e status.
 
 Este serviço retorna apenas os dados principais de cada cotação. Os itens pertencentes à cotação não são carregados. Quando recebe um texto de pesquisa, retorna todas as cotações cujo ID exibido ou anotação contêm o texto.
 
@@ -18,13 +18,16 @@ O serviço utiliza:
 
 ## Entrada
 
-O serviço recebe um texto de pesquisa opcional.
+O serviço recebe um texto de pesquisa ou um filtro com texto e status.
 
 ```ts
-query?: string
+type QuotationSummaryFilter = {
+    query?: string;
+    status?: QuotationStatus;
+}
 ```
 
-Sem texto ou com uma string vazia, retorna as 50 cotações mais recentes. Com texto, pesquisa tanto o ID normal e o ID formatado com seis dígitos quanto o conteúdo das anotações, sem limitar a quantidade de resultados.
+Uma string continua aceita para pesquisar somente por ID ou anotações. Sem filtros, retorna as 50 cotações mais recentes. Quando uma pesquisa ou status é informado, retorna todas as correspondências, sem limitar a quantidade. Se os dois filtros forem informados, eles são aplicados em conjunto.
 
 ## Saída
 
@@ -46,8 +49,8 @@ failure(message)
 
 ## Fluxo
 
-1. Validar o tipo do parâmetro recebido.
-2. Sem filtro, buscar as 50 cotações mais recentes; com filtro, buscar todas as correspondências de ID e anotação.
+1. Validar a pesquisa e o status recebido.
+2. Sem filtro, buscar as 50 cotações mais recentes; com filtros, buscar todas as correspondências de ID, anotação e status.
     
 3. Retornar apenas os dados resumidos de cada cotação.
 
@@ -55,7 +58,7 @@ failure(message)
 
 Quando o serviço retorna sucesso:
 
-- sem filtro, as 50 cotações mais recentes são consultadas; com filtro, todos os resultados correspondentes são retornados;
+- sem filtro, as 50 cotações mais recentes são consultadas; com pesquisa ou status, todos os resultados correspondentes são retornados;
     
 - nenhum item pertencente às cotações é carregado;
     

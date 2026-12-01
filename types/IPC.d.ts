@@ -150,13 +150,18 @@ type Result<T> = FailureResponse | SuccessResponse<T>;
 
 interface QuotationAPI {
     create(quotation: CreateQuotation): Promise<Result<QuotationLink[] | undefined>>;
-    getAllSummary(query?: string): Promise<Result<Quotation[] | undefined>>;
+    getAllSummary(filter?: string | QuotationSummaryFilter): Promise<Result<Quotation[] | undefined>>;
     getFull(quotationId: Quotation['id']): Promise<Result<QuotationFull | undefined>>;
     getByItemValuesId(itemValuesId: ItemValues["id"]): Promise<Result<QuotationFull>>;
     duplicate(quotationId: Quotation["id"]): Promise<Result<QuotationFull | undefined>>;
     delete(quotationId: Quotation["id"]): Promise<Result<boolean>>;
     update(quotation: UpdateQuotation): Promise<Result<QuotationFull | undefined>>;
 }
+
+type QuotationSummaryFilter = {
+    query?: string;
+    status?: QuotationStatus;
+};
 
 interface ItemAPI {
     searchDescription(query: SearchItemReferenceQuery): Promise<Result<ItemReference[] | undefined>>;

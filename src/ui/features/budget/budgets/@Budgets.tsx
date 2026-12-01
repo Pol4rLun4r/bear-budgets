@@ -1,7 +1,7 @@
 // mantine
 import { useDebouncedValue, useDisclosure } from "@mantine/hooks";
 import { Button, Group, Modal, Stack, TextInput } from "@mantine/core";
-import { IconSearch } from "@tabler/icons-react";
+import { IconEraser, IconSearch } from "@tabler/icons-react";
 
 // components
 import BudgetForm from "../budgetForm/@BudgetForm.tsx";
@@ -11,7 +11,7 @@ import List from "./List/@List.tsx";
 import { useAppDispatch, useAppSelector } from "@/app/reduxHooks.ts";
 import { useGetQuotationSummariesQuery } from "../budgetForm/store/quotation.api.ts";
 import { selectBudgetEditHasChanges } from "../budgetForm/store/budgetForm.selectors.ts";
-import { setSearch } from "./store/budgets.slice.ts";
+import { clearFilters, setSearch } from "./store/budgets.slice.ts";
 
 // styles
 import budgetFormClasses from "../budgetForm/budgetForm.module.css";
@@ -21,15 +21,19 @@ const Budgets = () => {
   const [requestOpened, { open: requestOpen, close: requestClose }] = useDisclosure(false);
   const dispatch = useAppDispatch();
   const search = useAppSelector((state) => state.budgets.search);
+  const statusFilter = useAppSelector((state) => state.budgets.statusFilter);
   const [debouncedSearch] = useDebouncedValue(search, 250);
 
   const {
     data: budgets,
     error,
     isError,
-    isLoading,
+    isFetching,
     refetch,
-  } = useGetQuotationSummariesQuery(debouncedSearch.trim() || undefined);
+  } = useGetQuotationSummariesQuery({
+    query: debouncedSearch.trim() || undefined,
+    status: statusFilter ?? undefined,
+  });
   
   const hasChanges = useAppSelector(selectBudgetEditHasChanges);
 
@@ -60,8 +64,6 @@ const Budgets = () => {
     formClose();
   };
 
-  if (isLoading) return "Carregando...";
-
   if (isError) {
     const errorMessage = error && "error" in error && typeof error.error === "string"
       ? error.error
@@ -79,17 +81,36 @@ const Budgets = () => {
 
   return (
     <Stack w="100%" h="100%" gap="md" style={{ minWidth: 0 }}>
-      <TextInput
-        size="md"
-        radius="lg"
-        placeholder="Buscar por ID ou anotações"
-        aria-label="Buscar orçamentos por ID ou anotações"
-        leftSection={<IconSearch />}
-        value={search}
-        onChange={(event) => dispatch(setSearch(event.currentTarget.value))}
-      />
+      <Group wrap="nowrap" gap="sm">
+        <TextInput
+          size="md"
+          radius="lg"
+          placeholder="Buscar por ID ou anotações"
+          aria-label="Buscar orçamentos por ID ou anotações"
+          leftSection={<IconSearch />}
+          value={search}
+          onChange={(event) => dispatch(setSearch(event.currentTarget.value))}
+          style={{ flex: 1, minWidth: 0 }}
+        />
+        <Button
+          size="md"
+          radius="lg"
+          color="violet"
+          variant="light"
+          leftSection={<IconEraser size={18} />}
+          disabled={!search && statusFilter === null}
+          onClick={() => dispatch(clearFilters())}
+        >
+          Limpar filtros
+        </Button>
+      </Group>
 
-      <List budgets={budgetList} open={formOpen} searchQuery={debouncedSearch.trim()} />
+      <List
+        budgets={budgetList}
+        open={formOpen}
+        searchQuery={debouncedSearch.trim()}
+        loading={isFetching || search.trim() !== debouncedSearch.trim()}
+      />
 
       {/* modal que mostra o formulário do orçamento */}
       <Modal

@@ -57,25 +57,34 @@ const deleteById = (db: Database) =>
 
 /** pega todas as cotações resumidas */
 const getAllSummary = (db: Database) =>
-    () => {
+    (status?: QuotationStatus) => {
+        const statusFilter = status === undefined ? "" : "WHERE status = ?";
+        const resultLimit = status === undefined ? "LIMIT 50" : "";
+
         return db.prepare(`
             ${quotationSummaryQuery}
+            ${statusFilter}
             ORDER BY created_at DESC, id DESC
-            LIMIT 50
-        `).all() as Quotation[];
+            ${resultLimit}
+        `).all(...(status === undefined ? [] : [status])) as Quotation[];
     };
 
 /** pesquisa o resumo das cotações pelo ID exibido ou pelas anotações */
 const searchSummary = (db: Database) =>
-    (query: string) => {
+    (query: string, status?: QuotationStatus) => {
+        const statusFilter = status === undefined ? "" : "AND status = ?";
+
         return db.prepare(`
             ${quotationSummaryQuery}
             WHERE
-                instr(CAST(id AS TEXT), ?) > 0
-                OR instr(printf('%06d', id), ?) > 0
-                OR instr(LOWER(COALESCE(notes, '')), LOWER(?)) > 0
+                (
+                    instr(CAST(id AS TEXT), ?) > 0
+                    OR instr(printf('%06d', id), ?) > 0
+                    OR instr(LOWER(COALESCE(notes, '')), LOWER(?)) > 0
+                )
+                ${statusFilter}
             ORDER BY created_at DESC, id DESC
-        `).all(query, query, query) as Quotation[];
+        `).all(query, query, query, ...(status === undefined ? [] : [status])) as Quotation[];
     };
 
 /** pega a cotação pelo id */

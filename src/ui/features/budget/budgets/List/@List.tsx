@@ -1,7 +1,7 @@
 import { memo } from "react";
 
 // mantine
-import { Box, Center, Paper, Select, Stack, Table, Text, VisuallyHidden } from "@mantine/core"
+import { Box, Center, Paper, Select, Skeleton, Stack, Table, Text, VisuallyHidden } from "@mantine/core"
 import { Group } from "@mantine/core";
 import {
     IconCalendarPlus,
@@ -28,11 +28,12 @@ interface ListType {
     budgets: Quotation[];
     open: () => void;
     searchQuery: string;
+    loading: boolean;
 }
 
 const iconSize = 20
 
-const List = ({ budgets, open, searchQuery }: ListType ) => {
+const List = ({ budgets, open, searchQuery, loading }: ListType ) => {
     const dispatch = useAppDispatch();
     const statusFilter = useAppSelector((state) => state.budgets.statusFilter);
     const aliases = useAppSelector((state) => state.quotationStatusAliases.value);
@@ -40,15 +41,12 @@ const List = ({ budgets, open, searchQuery }: ListType ) => {
         ...status,
         label: aliases[status.value] ?? status.label,
     }));
-    const filteredBudgets = statusFilter === null
-        ? budgets
-        : budgets.filter((budget) => String(budget.status ?? 0) === statusFilter);
     const selectedStatus = statusFilter === null
         ? undefined
-        : statusOptions.find((status) => String(status.value) === statusFilter);
+        : statusOptions.find((status) => status.value === statusFilter);
     const statusFilterOptions = statusOptions.map(({ value, label }) => ({
         value: String(value),
-        label: String(value) === statusFilter && label.length > 6
+        label: value === statusFilter && label.length > 6
             ? `${label.slice(0, 5)}…`
             : label,
     }));
@@ -63,7 +61,14 @@ const List = ({ budgets, open, searchQuery }: ListType ) => {
                         h={'100%'}
                         onContextMenu={handlers.onContextMenu}
                     >
-                        <Table layout="fixed" highlightOnHover stickyHeader w={'100%'} h={'100%'}>
+                        <Table
+                            layout="fixed"
+                            highlightOnHover={!loading}
+                            stickyHeader
+                            w={'100%'}
+                            h={'100%'}
+                            aria-busy={loading}
+                        >
                             <Table.Thead h={"3.5rem"}>
                                 <Table.Tr>
                                     <Table.Th w={48}><VisuallyHidden /></Table.Th>
@@ -73,8 +78,10 @@ const List = ({ budgets, open, searchQuery }: ListType ) => {
                                             aria-label="Filtrar orçamentos por status"
                                             placeholder="Status"
                                             data={statusFilterOptions}
-                                            value={statusFilter}
-                                            onChange={(value) => dispatch(setStatusFilter(value))}
+                                            value={statusFilter === null ? null : String(statusFilter)}
+                                            onChange={(value) => dispatch(setStatusFilter(
+                                                statusOptions.find((status) => String(status.value) === value)?.value ?? null,
+                                            ))}
                                             clearable
                                             allowDeselect={false}
                                             size="md"
@@ -122,11 +129,26 @@ const List = ({ budgets, open, searchQuery }: ListType ) => {
                                 </Table.Tr>
                             </Table.Thead>
                             <Table.Tbody>
-                                {filteredBudgets.length > 0 ? (
+                                {loading ? (
+                                    Array.from({ length: 8 }, (_, index) => (
+                                        <Table.Tr key={`skeleton-${index}`} aria-hidden="true" h="4rem">
+                                            <Table.Td align="center">
+                                                <Skeleton circle height={24} />
+                                            </Table.Td>
+                                            <Table.Td><Skeleton height={14} width="70%" /></Table.Td>
+                                            <Table.Td><Skeleton height={20} width="72%" /></Table.Td>
+                                            <Table.Td><Skeleton height={14} width="85%" /></Table.Td>
+                                            <Table.Td><Skeleton height={14} width="75%" /></Table.Td>
+                                            <Table.Td><Skeleton height={14} width="40%" /></Table.Td>
+                                            <Table.Td><Skeleton height={14} width="80%" /></Table.Td>
+                                            <Table.Td><Skeleton height={14} width="80%" /></Table.Td>
+                                        </Table.Tr>
+                                    ))
+                                ) : budgets.length > 0 ? (
                                     <Rows
                                         seeBudget={seeBudget}
                                         openBudget={openBudget}
-                                        budgets={filteredBudgets}
+                                        budgets={budgets}
                                     />
                                 ) : (
                                     <Table.Tr>
@@ -139,7 +161,9 @@ const List = ({ budgets, open, searchQuery }: ListType ) => {
                                                         color="var(--mantine-color-dimmed)"
                                                     />
                                                     <Text c="dimmed" ta="center">
-                                                        {selectedStatus
+                                                        {selectedStatus && searchQuery
+                                                            ? `Nenhum orçamento com status “${selectedStatus.label}” foi encontrado para “${searchQuery}”.`
+                                                            : selectedStatus
                                                             ? `Nenhum orçamento com status “${selectedStatus.label}”.`
                                                             : searchQuery
                                                                 ? `Nenhum orçamento encontrado para “${searchQuery}”.`
