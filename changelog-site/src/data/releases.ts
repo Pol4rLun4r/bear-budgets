@@ -9,13 +9,12 @@ const releaseContent = import.meta.glob("../content/*.md", {
 export const releases: Release[] = [
     {
         version: "4.23.0",
-        date: "2026-11-30",
-        dateLabel: "30 de novembro de 2026",
+        date: "2026-12-01",
+        dateLabel: "1 de dezembro de 2026",
         title: "Mais controle e clareza nos orçamentos",
         summary:
             "Filtre orçamentos por status em toda a base e limpe filtros de uma vez; copie prompts, zere descontos e fretes selecionados e confira valores e cards aplicáveis.",
         content: releaseContent["../content/4.23.0.md"],
-        isDraft: true,
     },
     {
         version: "4.22.0",
