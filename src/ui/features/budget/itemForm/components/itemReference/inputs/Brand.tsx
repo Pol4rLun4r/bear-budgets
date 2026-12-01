@@ -1,7 +1,7 @@
 import BrandSelect from "@/features/brands/components/BrandSelect";
 import { useAppDispatch, useAppSelector } from "@/app/reduxHooks";
 import { getItemFormState } from "../../../store/itemForm.selectors";
-import { setReferenceField, type ItemFormScope } from "../../../store/itemForm.slice";
+import { setReferenceBrand, type ItemFormScope } from "../../../store/itemForm.slice";
 
 const Brand = ({ scope }: { scope: ItemFormScope }) => {
     const { item_reference } = useAppSelector((state) => getItemFormState(state, scope));
@@ -11,10 +11,10 @@ const Brand = ({ scope }: { scope: ItemFormScope }) => {
         <BrandSelect
             value={item_reference.brand_id}
             disabled={Boolean(item_reference.id)}
-            onChange={(brandId) => dispatch(setReferenceField({
+            onChange={(brandId, brandName) => dispatch(setReferenceBrand({
                 scope,
-                key: "brand_id",
-                value: brandId,
+                brandId,
+                brandName,
             }))}
         />
     );

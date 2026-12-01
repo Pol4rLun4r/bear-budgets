@@ -6,7 +6,7 @@ import { useGetBrandsQuery } from "../store/brands.api";
 
 interface BrandSelectProps {
     value: number | null | undefined;
-    onChange: (brandId: number | null) => void;
+    onChange: (brandId: number | null, brandName: string | null) => void;
     disabled?: boolean;
     label?: string;
     placeholder?: string;
@@ -42,7 +42,11 @@ const BrandSelect = ({
             leftSection={<IconBuildingStore size={17} />}
             data={brands.map((brand) => ({ value: String(brand.id), label: brand.name }))}
             value={value == null ? null : String(value)}
-            onChange={(selected) => onChange(selected === null ? null : Number(selected))}
+            onChange={(selected) => {
+                const brandId = selected === null ? null : Number(selected);
+                const brandName = brands.find((brand) => brand.id === brandId)?.name ?? null;
+                onChange(brandId, brandName);
+            }}
             clearable
             searchable
             disabled={disabled || isLoading || Boolean(error)}

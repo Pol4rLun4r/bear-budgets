@@ -8,6 +8,16 @@ const releaseContent = import.meta.glob("../content/*.md", {
 
 export const releases: Release[] = [
     {
+        version: "4.24.0",
+        date: "2026-12-01",
+        dateLabel: "1 de dezembro de 2026",
+        title: "Correção na exibição de marcas",
+        summary:
+            "A marca escolhida no formulário do item agora também aparece na coluna Marca da tabela do orçamento.",
+        content: releaseContent["../content/4.24.0.md"],
+        isDraft: true,
+    },
+    {
         version: "4.23.0",
         date: "2026-12-01",
         dateLabel: "1 de dezembro de 2026",

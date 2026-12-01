@@ -1,9 +1,52 @@
 import { describe, expect, it } from "vitest";
 import itemFormReducer, {
     resetItemValues,
+    setReferenceBrand,
     setValues,
     setValuesField,
 } from "./itemForm.slice";
+
+describe("setReferenceBrand", () => {
+    it("updates the selected brand id and displayed name together", () => {
+        const updatedState = itemFormReducer(
+            undefined,
+            setReferenceBrand({
+                scope: "item_form_add",
+                brandId: 7,
+                brandName: "Marca de teste",
+            }),
+        );
+
+        expect(updatedState.item_form_add.item_reference).toMatchObject({
+            brand_id: 7,
+            brand_name: "Marca de teste",
+        });
+    });
+
+    it("clears the selected brand id and displayed name together", () => {
+        const withBrand = itemFormReducer(
+            undefined,
+            setReferenceBrand({
+                scope: "item_form_add",
+                brandId: 7,
+                brandName: "Marca de teste",
+            }),
+        );
+        const updatedState = itemFormReducer(
+            withBrand,
+            setReferenceBrand({
+                scope: "item_form_add",
+                brandId: null,
+                brandName: null,
+            }),
+        );
+
+        expect(updatedState.item_form_add.item_reference).toMatchObject({
+            brand_id: null,
+            brand_name: null,
+        });
+    });
+});
 
 describe("resetItemValues", () => {
     it("clears editable values while preserving the persisted item's identity and position", () => {

@@ -77,6 +77,20 @@ const itemReferenceReducers = {
 
         target[key] = value;
     },
+    setReferenceBrand: (
+        state: ItemFormSliceState,
+        action: PayloadAction<{
+            scope: ItemFormScope;
+            brandId: number | null;
+            brandName: string | null;
+        }>,
+    ) => {
+        const { scope, brandId, brandName } = action.payload;
+        const itemReference = draft(state, scope).item_reference;
+
+        itemReference.brand_id = brandId;
+        itemReference.brand_name = brandName;
+    },
     setItemReference: (
         state: ItemFormSliceState,
         action: PayloadAction<{ scope: ItemFormScope; data: Partial<ItemReference> }>,
@@ -202,6 +216,7 @@ const itemFormSlice = createSlice({
 
 export const {
     setReferenceField,
+    setReferenceBrand,
     setItemReference,
     setReferenceLinks,
     setValuesField,
