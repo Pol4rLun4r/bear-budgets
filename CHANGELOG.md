@@ -1,3 +1,19 @@
+# [4.24.0](https://github.com/Pol4rLun4r/bear-budgets/compare/v4.23.0...v4.24.0) (2026-12-02)
+
+
+### Bug Fixes
+
+* **budget:** display selected brands in item rows ([a7bc6b7](https://github.com/Pol4rLun4r/bear-budgets/commit/a7bc6b7b50d7151266d141e1df1fd0a7df322098))
+
+
+### Features
+
+* **budget:** add persistent quotation freight ([a5150ef](https://github.com/Pol4rLun4r/bear-budgets/commit/a5150ef228b0b6adc63b9d42a3477c528f7c30b2))
+* **budget:** add total cost summary card ([918bb8d](https://github.com/Pol4rLun4r/bear-budgets/commit/918bb8d81fbc8b993c0227b07d0701a79fffc81b))
+* **item-form:** clean internal codes on demand ([44700cc](https://github.com/Pol4rLun4r/bear-budgets/commit/44700cc50b77a3b6a17326bac8d6c0adacd5a172))
+* **settings:** add preview opt-in and risk warning ([3d90292](https://github.com/Pol4rLun4r/bear-budgets/commit/3d90292f193e3ccfa7886bfe47e6bcf06097bcbb))
+* **ui:** add experimental dashboard and refine budget form ([1d82fbc](https://github.com/Pol4rLun4r/bear-budgets/commit/1d82fbc4cc545f4eacf83287e8ede0419862258e))
+
 # [4.23.0](https://github.com/Pol4rLun4r/bear-budgets/compare/v4.22.0...v4.23.0) (2026-12-01)
 
 
