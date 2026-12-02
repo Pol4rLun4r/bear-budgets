@@ -9,13 +9,12 @@ const releaseContent = import.meta.glob("../content/*.md", {
 export const releases: Release[] = [
     {
         version: "4.24.0",
-        date: "2026-12-01",
-        dateLabel: "1 de dezembro de 2026",
-        title: "Melhorias e correções no Bear Budgets",
+        date: "2026-12-02",
+        dateLabel: "2 de dezembro de 2026",
+        title: "Novidades e melhorias no Bear Budgets",
         summary:
-            "Conheça as melhorias nos orçamentos, no frete e nos códigos internos, além das correções na exibição de marcas.",
+            "Experimente o dashboard, acompanhe o total de custo, gerencie o frete e organize os códigos internos com mais opções.",
         content: releaseContent["../content/4.24.0.md"],
-        isDraft: true,
     },
     {
         version: "4.23.0",
