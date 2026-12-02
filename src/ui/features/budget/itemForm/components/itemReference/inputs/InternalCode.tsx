@@ -40,11 +40,17 @@ const InternalCode = ({ scope }: { scope: ItemFormScope }) => {
     };
 
     return (
-        <Group align="flex-end" gap="xs" wrap="nowrap" style={{ width: "100%" }}>
+        <Group align="flex-end" gap={0} wrap="nowrap" style={{ width: "100%" }}>
             <TextInput
                 label="Código interno"
                 placeholder="(opcional)"
                 radius="lg"
+                styles={{
+                    input: {
+                        borderTopRightRadius: 0,
+                        borderBottomRightRadius: 0,
+                    },
+                }}
                 leftSection={<IconBarcode size={17} />}
                 readOnly={isReadOnly}
                 value={internalCode}
@@ -71,6 +77,13 @@ const InternalCode = ({ scope }: { scope: ItemFormScope }) => {
                     aria-disabled={isReadOnly}
                     data-disabled={isReadOnly || undefined}
                     onClick={handleClean}
+                    style={{
+                        borderTopRightRadius: "var(--mantine-radius-lg)",
+                        borderTopLeftRadius: 0,
+                        borderBottomRightRadius: "var(--mantine-radius-lg)",
+                        borderBottomLeftRadius: 0,
+                        flexShrink: 0,
+                    }}
                 >
                     <IconWand size={17} />
                 </ActionIcon>

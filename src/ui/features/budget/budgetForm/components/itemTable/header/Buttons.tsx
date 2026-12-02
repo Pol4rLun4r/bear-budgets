@@ -1,14 +1,11 @@
-import { Button, Group, Stack, Tooltip } from "@mantine/core"
+import { Button, Group, Tooltip } from "@mantine/core"
 import { useDisclosure } from "@mantine/hooks"
 import { IconPlus } from "@tabler/icons-react"
 
 import { useAppDispatch, useAppSelector } from "@/app/reduxHooks"
 import ItemFormModal from "@/features/budget/itemForm/@ItemFormModal"
 import { applyDefaultItemValues } from "@/features/budget/itemForm/store/itemForm.slice"
-import CurrencyInput from "@/shared/inputs/CurrencyInput"
-
 import type { BudgetFormScope } from "../../../store/@rootReducer"
-import { setQuotationFreight } from "../../../store/quotationInfo.slice"
 import { resetItemTags } from "../../../store/itemTable.slice"
 
 import BulkItemActionsMenu from "./actions/BulkItemActionsMenu"
@@ -44,9 +41,6 @@ const Buttons = ({ scope, tagEditingEnabled, onTagEditingChange }: ButtonsProps)
     const defaultItemValues = useAppSelector(
         (state) => state.settings.value?.interface.itemForm.itemValues,
     )
-    const quotationFreight = useAppSelector(
-        (state) => state.budgetForm.quotationInfo[scope].quotation_freight ?? 0,
-    )
     const itemFormScope = scope === "budget_form_create"
         ? "item_form_add"
         : "item_form_add_budget_edit"
@@ -66,45 +60,33 @@ const Buttons = ({ scope, tagEditingEnabled, onTagEditingChange }: ButtonsProps)
 
     return (
         <>
-            <Stack gap="xs" align="flex-end">
-                <CurrencyInput
-                    value={quotationFreight}
-                    onValueChange={(value) => dispatch(setQuotationFreight({
-                        scope,
-                        data: value ?? 0,
-                    }))}
-                    label="Frete do orçamento"
-                    placeholder="R$ 0,00"
-                    width={240}
+            <Group>
+                <BudgetActionsMenu
+                    tagEditingEnabled={tagEditingEnabled}
+                    onTagEditingChange={onTagEditingChange}
+                    onClearTags={() => dispatch(resetItemTags(scope))}
+                    onImportItems={importOpen}
+                    onDeleteItems={deleteOpen}
                 />
-                <Group>
-                    <BudgetActionsMenu
-                        tagEditingEnabled={tagEditingEnabled}
-                        onTagEditingChange={onTagEditingChange}
-                        onClearTags={() => dispatch(resetItemTags(scope))}
-                        onImportItems={importOpen}
-                        onDeleteItems={deleteOpen}
-                    />
-                    <BulkItemActionsMenu
-                        onAssignBrand={itemBrandOpen}
-                        onDiluteFreight={freightOpen}
-                        onDiluteQuotationFreight={quotationFreightOpen}
-                        onApplyDiscount={discountOpen}
-                        onChangeMarkup={markupOpen}
-                        onChangeDeliveryEstimate={deliveryEstimateOpen}
-                    />
-                    <Tooltip label="Adicionar Item">
-                        <Button
-                            leftSection={<IconPlus size={20} />}
-                            radius="lg"
-                            variant="light"
-                            onClick={handleOpenItem}
-                        >
-                            Item
-                        </Button>
-                    </Tooltip>
-                </Group>
-            </Stack>
+                <BulkItemActionsMenu
+                    onAssignBrand={itemBrandOpen}
+                    onDiluteFreight={freightOpen}
+                    onDiluteQuotationFreight={quotationFreightOpen}
+                    onApplyDiscount={discountOpen}
+                    onChangeMarkup={markupOpen}
+                    onChangeDeliveryEstimate={deliveryEstimateOpen}
+                />
+                <Tooltip label="Adicionar Item">
+                    <Button
+                        leftSection={<IconPlus size={20} />}
+                        radius="lg"
+                        variant="light"
+                        onClick={handleOpenItem}
+                    >
+                        Item
+                    </Button>
+                </Tooltip>
+            </Group>
 
             <DeleteItemsDialog
                 scope={scope}

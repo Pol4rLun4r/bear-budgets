@@ -16,6 +16,7 @@ dist-electron
 docs/.obsidian/workspace.json
 
 # Editor directories and files
+.tasker/*
 .vscode/*
 !.vscode/extensions.json
 .idea
@@ -26,3 +27,8 @@ docs/.obsidian/workspace.json
 *.sln
 *.sw?
 AGENTS.md
+
+# Legacy Tasker machine-local runtime paths (current versions use ~/.tasker/).
+.tasker/runtime/
+.tasker/logs/
+.tasker/roles/*/runs/

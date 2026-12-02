@@ -32,7 +32,7 @@ export const selectBudgetSummary = createSelector(
                 const calculation = calcAddItem(item.item_values);
 
                 total.totalBudget += calculation.totalWithAll;
-                total.totalCost += calculation.totalWithoutTaxes;
+                total.totalCost += calculation.totalWithoutTaxes + (item.item_values.purchase_shipping ?? 0);
                 total.totalMarkup += calculation.markupValue;
                 total.totalWithTaxes += calculation.totalWithIPIandST;
                 total.totalDiscounts += calculation.discountValue;

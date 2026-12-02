@@ -1,5 +1,6 @@
 // components
 import ButtonHandleBudget from "./ButtonHandleBudget";
+import QuotationFreight from "./QuotationFreight";
 import QuotationNotes from "./QuotationNotes";
 import QuotationStatus from "./QuotationStatus";
 
@@ -25,6 +26,7 @@ const QuotationInfo = ({ scope, close }: QuotationInfoProps) => {
             }} >
             <QuotationNotes scope={scope} />
             <QuotationStatus scope={scope} />
+            <QuotationFreight scope={scope} />
             <ButtonHandleBudget scope={scope} close={close} />
         </Group>
     )

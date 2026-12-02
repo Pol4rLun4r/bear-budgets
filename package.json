@@ -17,6 +17,11 @@
   "engines": {
     "node": ">=22"
   },
+  "overrides": {
+    "recharts": {
+      "es-toolkit": "1.39.3"
+    }
+  },
   "scripts": {
     "dev": "npm run rebuild:electron && cross-env NODE_ENV=development npm-run-all --parallel dev:react dev:electron",
     "dev:react": "vite",
@@ -44,6 +49,7 @@
     "@blackglory/better-sqlite3-migrations": "^0.2.2",
     "@dnd-kit/react": "^0.3.2",
     "@mantine/carousel": "^9.7.2",
+    "@mantine/charts": "9.7.2",
     "@mantine/core": "^9.7.2",
     "@mantine/dates": "^9.7.2",
     "@mantine/form": "^9.7.2",

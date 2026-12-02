@@ -1,0 +1,237 @@
+.dashboard {
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    min-height: 0;
+    align-self: stretch;
+    overflow: auto;
+    border: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-5));
+    border-radius: 20px;
+    color: var(--mantine-color-text);
+    background:
+        radial-gradient(
+            ellipse at 52% -18%,
+            light-dark(rgba(121, 80, 242, 0.1), rgba(121, 80, 242, 0.16)),
+            transparent 48%
+        ),
+        var(--mantine-color-body);
+    box-shadow: 0 14px 40px light-dark(rgba(30, 41, 59, 0.07), rgba(0, 0, 0, 0.18));
+}
+
+.content {
+    min-height: 100%;
+    padding: clamp(16px, 2.4vw, 30px);
+}
+
+.pageTitle {
+    color: var(--mantine-color-text);
+    letter-spacing: -0.035em;
+}
+
+.pageSubtitle {
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-sm);
+}
+
+.previewBadge {
+    color: var(--mantine-primary-color-6);
+    border: 1px solid var(--mantine-primary-color-3);
+    background: var(--mantine-primary-color-light);
+    letter-spacing: 0.07em;
+}
+
+.liveTag {
+    min-height: 30px;
+    padding: 0 10px;
+    border: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+    border-radius: 999px;
+    color: var(--mantine-color-dimmed);
+    background: light-dark(var(--mantine-color-white), var(--mantine-color-dark-7));
+    letter-spacing: 0.07em;
+}
+
+.liveDot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--mantine-color-teal-5);
+    box-shadow: 0 0 12px light-dark(rgba(18, 184, 134, 0.35), rgba(18, 184, 134, 0.65));
+}
+
+.previewAlert {
+    border: 1px solid light-dark(var(--mantine-primary-color-2), var(--mantine-primary-color-9));
+    color: var(--mantine-color-dimmed);
+    background: light-dark(var(--mantine-primary-color-0), var(--mantine-primary-color-light));
+}
+
+.previewAlert :global(.mantine-Alert-title) {
+    color: var(--mantine-color-text);
+}
+
+.summaryCard,
+.chartPanel {
+    border: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-5));
+    background: light-dark(var(--mantine-color-white), var(--mantine-color-dark-7));
+    box-shadow: 0 8px 20px light-dark(rgba(30, 41, 59, 0.05), rgba(0, 0, 0, 0.12));
+}
+
+.summaryCard {
+    min-height: 116px;
+    transition: border-color 160ms ease, transform 160ms ease;
+}
+
+.summaryCard:hover {
+    transform: translateY(-2px);
+    border-color: var(--mantine-primary-color-4);
+}
+
+.eyebrow {
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-xs);
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+}
+
+.summaryValue {
+    color: var(--mantine-color-text);
+    font-size: clamp(1.35rem, 2vw, 1.8rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+
+.summaryDetail {
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-xs);
+}
+
+.summaryIcon {
+    flex-shrink: 0;
+    border: 1px solid var(--mantine-primary-color-3);
+    background: var(--mantine-primary-color-light);
+}
+
+.chartGrid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.chartPanel {
+    min-width: 0;
+    overflow: hidden;
+}
+
+.trendPanel {
+    grid-column: span 6;
+}
+
+.valuePanel {
+    grid-column: span 7;
+}
+
+.distributionPanel {
+    grid-column: span 5;
+}
+
+.panelIcon {
+    flex-shrink: 0;
+    border: 1px solid var(--mantine-primary-color-3);
+    color: var(--mantine-primary-color-6);
+    background: var(--mantine-primary-color-light);
+}
+
+.panelTitle {
+    color: var(--mantine-color-text);
+    font-size: var(--mantine-font-size-sm);
+}
+
+.panelDescription {
+    color: var(--mantine-color-dimmed);
+}
+
+.chart {
+    min-width: 0;
+}
+
+.chartRoot {
+    color: #9bb0cc;
+}
+
+.chartRoot :global(.recharts-cartesian-axis-tick-value),
+.chartRoot :global(.recharts-legend-item-text) {
+    fill: var(--mantine-color-dimmed);
+    color: var(--mantine-color-dimmed);
+    font-size: 11px;
+}
+
+.chartRoot :global(.recharts-cartesian-grid line) {
+    stroke: light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-5));
+}
+
+.chartRoot :global(.recharts-tooltip-wrapper .recharts-default-tooltip) {
+    border: 1px solid var(--mantine-primary-color-3) !important;
+    border-radius: 8px;
+    background: var(--mantine-color-body) !important;
+}
+
+.donutLayout {
+    min-height: 220px;
+}
+
+.donutRoot {
+    flex: 0 0 190px;
+}
+
+.donutLegend {
+    flex: 1 1 130px;
+    min-width: 120px;
+    max-width: 190px;
+}
+
+.legendItem {
+    min-width: 0;
+    color: var(--mantine-color-text);
+}
+
+.legendDot {
+    width: 9px;
+    height: 9px;
+    flex: 0 0 9px;
+    border-radius: 50%;
+}
+
+.emptyAlert {
+    border: 1px solid var(--mantine-color-gray-3);
+    color: var(--mantine-color-dimmed);
+    background: light-dark(var(--mantine-color-white), var(--mantine-color-dark-7));
+}
+
+.emptyAlert :global(.mantine-Alert-title) {
+    color: var(--mantine-color-text);
+}
+
+@media (max-width: 900px) {
+    .trendPanel,
+    .valuePanel,
+    .distributionPanel {
+        grid-column: span 12;
+    }
+}
+
+@media (max-width: 520px) {
+    .content {
+        padding: 14px;
+    }
+
+    .chartGrid {
+        gap: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .summaryCard {
+        transition: none;
+    }
+}

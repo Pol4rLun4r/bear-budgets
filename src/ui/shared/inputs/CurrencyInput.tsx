@@ -1,4 +1,4 @@
-import { useState, type ClipboardEvent } from "react";
+import { useState, type ClipboardEvent, type ReactNode } from "react";
 
 // mantine
 import { NumberInput, type NumberInputProps } from "@mantine/core";
@@ -33,7 +33,7 @@ type MantineProps = Omit<
 
 interface CurrencyInputProps extends MantineProps {
     value: number | undefined;
-    label?: string;
+    label?: ReactNode;
     onValueChange: (value: number | undefined) => void;
     placeholder?: string;
     width?: string | number;

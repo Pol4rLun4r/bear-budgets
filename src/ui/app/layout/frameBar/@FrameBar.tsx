@@ -1,5 +1,5 @@
 // mantine
-import { ActionIcon, ActionIconProps, Group } from "@mantine/core";
+import { ActionIcon, ActionIconProps, Group, Text } from "@mantine/core";
 
 // style
 import classes from './FrameBar.module.css';
@@ -14,6 +14,7 @@ import { IconMaximize, IconMinus, IconX } from '@tabler/icons-react';
 import LeftTitle from "./LeftTitle";
 import CenterTitle from "./CenterTitle";
 import WindowDimensions from "@/features/devTools/WindowDimensions";
+import { isBrowserPreview } from "@/dev/browserApi";
 
 // interface para definir os props de actionIcon
 interface ActionProps extends HTMLOrSVGElement, ActionIconProps { }
@@ -37,28 +38,36 @@ const FrameBar = () => {
       <CenterTitle />
 
       <Group gap={2}>
-        {import.meta.env.DEV && <WindowDimensions />}
-        <ActionIcon
-          {...actionIconProps}
-          aria-label="Minimizar"
-          onClick={async () => await window.minimize()}
-        >
-          <IconMinus size={iconSize} />
-        </ActionIcon>
-        <ActionIcon
-          {...actionIconProps}
-          aria-label="Maximizar ou restaurar"
-          onClick={async () => await window.maximizeToggle()}
-        >
-          <IconMaximize size={iconSize} />
-        </ActionIcon>
-        <ActionIcon
-          {...actionIconProps}
-          aria-label="Fechar"
-          onClick={async () => await window.close()}
-        >
-          <IconX size={iconSize} />
-        </ActionIcon>
+        {isBrowserPreview ? (
+          <Text size="xs" c="dimmed" mr="sm">
+            Prévia no navegador · dados simulados
+          </Text>
+        ) : (
+          <>
+            {import.meta.env.DEV && <WindowDimensions />}
+            <ActionIcon
+              {...actionIconProps}
+              aria-label="Minimizar"
+              onClick={async () => await window.minimize()}
+            >
+              <IconMinus size={iconSize} />
+            </ActionIcon>
+            <ActionIcon
+              {...actionIconProps}
+              aria-label="Maximizar ou restaurar"
+              onClick={async () => await window.maximizeToggle()}
+            >
+              <IconMaximize size={iconSize} />
+            </ActionIcon>
+            <ActionIcon
+              {...actionIconProps}
+              aria-label="Fechar"
+              onClick={async () => await window.close()}
+            >
+              <IconX size={iconSize} />
+            </ActionIcon>
+          </>
+        )}
       </Group>
     </div>
   )

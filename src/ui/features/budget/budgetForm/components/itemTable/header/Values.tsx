@@ -77,13 +77,13 @@ const Values = ({ scope }: { scope: BudgetFormScope }) => {
             icon: IconCoins,
             highlight: true,
         },
-        {
+        ...(Math.round(totalBudget * 100) !== Math.round(totalCost * 100) ? [{
             label: "Total de custo",
-            explanation: "Soma da quantidade multiplicada pelo preço unitário de cada item, sem impostos, margem, valores extras, fretes ou descontos.",
+            explanation: "Soma da quantidade multiplicada pelo preço unitário de cada item, mais o frete de compra de cada item. Não inclui impostos, margem, valores extras, frete de envio, frete do orçamento ou descontos.",
             value: totalCost,
             icon: IconShoppingBag,
             accent: "cost" as const,
-        },
+        }] : []),
         ...(showMargin ? [{
             label: "Valor da margem",
             explanation: "Soma dos valores acrescentados pela margem em cada item, calculada sobre o total com impostos.",

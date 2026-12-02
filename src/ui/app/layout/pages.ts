@@ -1,24 +1,28 @@
 // react
-import { JSX } from 'react';
+import { lazy, type ComponentType } from 'react';
 
 // icons
-import { IconClipboardList, IconFiles, IconPencilPlus } from '@tabler/icons-react';
+import { IconChartBar, IconClipboardList, IconFiles, IconPencilPlus } from '@tabler/icons-react';
 
 // pages
 import CreateBudgetPage from '@/features/budget/CreateBudgetPage';
 import BudgetsPage from '@/features/budget/BudgetsPage';
 import ItemsPages from '@/features/items/@ItemsPage';
 
+const DashboardPage = lazy(() => import('@/features/dashboard/DashboardPage'));
+
 export const pagesData = [
     { icon: IconPencilPlus, label: 'Criar orçamento', id: 'create-budget' },
     { icon: IconFiles, label: 'Orçamentos', id: 'budgets' },
-    { icon: IconClipboardList, label: 'Itens', id: 'items' }
+    { icon: IconClipboardList, label: 'Itens', id: 'items' },
+    { icon: IconChartBar, label: 'Dashboard', id: 'dashboard', preview: true },
 ] as const;
 
 export type PageId = typeof pagesData[number]['id'];
 
-export const pageContentById: Record<PageId, () => JSX.Element> = {
+export const pageContentById: Record<PageId, ComponentType> = {
     'create-budget': CreateBudgetPage,
     'budgets': BudgetsPage,
-    'items': ItemsPages
-}
+    'items': ItemsPages,
+    'dashboard': DashboardPage,
+};

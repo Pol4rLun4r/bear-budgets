@@ -1,3 +1,8 @@
+import { Suspense } from 'react';
+
+// mantine
+import { Center, Loader } from '@mantine/core';
+
 // styles
 import classes from './PageManager.module.css';
 
@@ -10,11 +15,19 @@ import { pageContentById } from '../pages';
 
 const PageManager = () => {
   const activePageId = useAppSelector(activePage);
-  const PageContent = pageContentById[activePageId];
+  const previewFeaturesEnabled = useAppSelector(
+    (state) => state.settings.value?.general.previewFeaturesEnabled ?? false,
+  );
+  const pageId = activePageId === 'dashboard' && !previewFeaturesEnabled
+    ? 'create-budget'
+    : activePageId;
+  const PageContent = pageContentById[pageId];
 
   return (
     <main className={classes.main}>
-      <PageContent />
+      <Suspense fallback={<Center w="100%" h="100%"><Loader /></Center>}>
+        <PageContent />
+      </Suspense>
     </main>
   )
 }

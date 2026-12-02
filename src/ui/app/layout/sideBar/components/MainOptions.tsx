@@ -1,5 +1,5 @@
 // react
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { RefCallback } from 'react';
 
 // mantine
@@ -21,8 +21,21 @@ const MainOptions = () => {
     const dispatch = useAppDispatch();
 
     const active = useAppSelector(activePage);
+    const previewFeaturesEnabled = useAppSelector(
+        (state) => state.settings.value?.general.previewFeaturesEnabled ?? false,
+    );
     const [rootRef, setRootRef] = useState<HTMLDivElement | null>(null);
     const [controlsRefs, setControlsRefs] = useState<Partial<Record<PageId, HTMLButtonElement | null>>>({});
+
+    const visiblePages = pagesData.filter(
+        (page) => !('preview' in page) || !page.preview || previewFeaturesEnabled,
+    );
+
+    useEffect(() => {
+        if (active === 'dashboard' && !previewFeaturesEnabled) {
+            dispatch(setActivePage('create-budget'));
+        }
+    }, [active, dispatch, previewFeaturesEnabled]);
 
     const controlRefCallbacks = useMemo(() => {
         const callbacks = {} as Record<PageId, RefCallback<HTMLButtonElement>>;
@@ -36,7 +49,7 @@ const MainOptions = () => {
         return callbacks;
     }, []);
 
-    const pages = pagesData.map((page) => (
+    const pages = visiblePages.map((page) => (
         <SidebarPage
             {...page}
             ref={controlRefCallbacks[page.id]}

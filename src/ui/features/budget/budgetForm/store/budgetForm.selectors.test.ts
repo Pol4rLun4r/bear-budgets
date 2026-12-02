@@ -99,7 +99,7 @@ describe("budget summary selector", () => {
         });
     });
 
-    it("sums quantity times unit price without taxes or additions", () => {
+    it("includes purchase freight in total cost without other additions", () => {
         const summary = selectSummaryFor([createItem({
             unit_price: 45,
             quantity: 3,
@@ -112,7 +112,7 @@ describe("budget summary selector", () => {
             discount_value: 5,
         })]);
 
-        expect(summary.totalCost).toBe(135);
+        expect(summary.totalCost).toBe(145);
     });
 
     it("adds quotation freight to the full budget total without changing item cost", () => {
