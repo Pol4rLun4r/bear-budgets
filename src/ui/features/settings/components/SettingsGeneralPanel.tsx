@@ -46,15 +46,15 @@ const PreviewFeaturesOption = ({
             <Paper className={classes.exampleCard} radius="lg" p="md" withBorder>
                 <Stack gap="sm">
                     <Stack gap={4}>
-                        <Title order={5}>Melhorias e correções em prévia</Title>
+                        <Title order={5}>Funções em prévia</Title>
                         <Text size="sm" c="dimmed">
-                            Ative para testar melhorias e correções experimentais do Bear Budgets em
-                            produção. Elas não têm garantia de fazer parte da versão final.
+                            Uma iniciativa para testar novas funcionalidades do app em produção.
+                            Nenhuma função em prévia tem garantia de fazer parte da versão final.
                         </Text>
                     </Stack>
                     <SettingsOption
-                        label="Habilitar melhorias e correções em prévia"
-                        description="Ativa mudanças experimentais disponibilizadas para teste."
+                        label="Habilitar funções em prévia"
+                        description="Ativa funcionalidades experimentais disponibilizadas para teste."
                         checked={enabled}
                         disabled={disabled}
                         onChange={handleChange}
@@ -64,7 +64,7 @@ const PreviewFeaturesOption = ({
             <Modal
                 opened={warningOpened}
                 onClose={() => setWarningOpened(false)}
-                title="Habilitar melhorias e correções em prévia?"
+                title="Habilitar funções em prévia?"
                 centered
                 size="md"
             >

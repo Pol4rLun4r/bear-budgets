@@ -11,9 +11,9 @@ export const releases: Release[] = [
         version: "4.24.0",
         date: "2026-12-01",
         dateLabel: "1 de dezembro de 2026",
-        title: "Teste melhorias e correções em prévia",
+        title: "Melhorias e correções no Bear Budgets",
         summary:
-            "Ative em Configurações os testes em produção de melhorias e correções experimentais e confira o aviso sobre possíveis riscos aos dados.",
+            "Conheça as melhorias nos orçamentos, no frete e nos códigos internos, além das correções na exibição de marcas.",
         content: releaseContent["../content/4.24.0.md"],
         isDraft: true,
     },
