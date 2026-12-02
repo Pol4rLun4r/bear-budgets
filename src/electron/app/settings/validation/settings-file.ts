@@ -74,7 +74,7 @@ const settingsFileSchema = z.strictObject(
             error: fileSchemaError,
         }).int({
             error: fileSchemaError,
-        }).refine((version) => version >= 1 && version <= 14, {
+        }).refine((version) => version >= 1 && version <= 15, {
             error: fileSchemaError,
         }),
         general: z.strictObject(
@@ -83,6 +83,9 @@ const settingsFileSchema = z.strictObject(
                     error: "Invalid settings file: invalid general settings.",
                 }),
                 autoOpenNews: z.boolean({
+                    error: "Invalid settings file: invalid general settings.",
+                }).optional(),
+                previewFeaturesEnabled: z.boolean({
                     error: "Invalid settings file: invalid general settings.",
                 }).optional(),
             },
@@ -149,6 +152,17 @@ const settingsFileSchema = z.strictObject(
         context.addIssue({
             code: "custom",
             path: ["general", "autoOpenNews"],
+            message: "Invalid settings file: invalid general settings.",
+        });
+    }
+
+    if (
+        (version < 15 && general?.previewFeaturesEnabled !== undefined) ||
+        (version >= 15 && general?.previewFeaturesEnabled === undefined)
+    ) {
+        context.addIssue({
+            code: "custom",
+            path: ["general", "previewFeaturesEnabled"],
             message: "Invalid settings file: invalid general settings.",
         });
     }
@@ -287,12 +301,14 @@ export const validateSettings = (value: unknown): AppSettings => {
 
     // completa campos introduzidos em versões posteriores e padroniza a versão atual
     const validatedSettings: AppSettings = {
-        version: 14,
+        version: 15,
         general: {
             automaticUpdates: general?.automaticUpdates ??
                 DEFAULT_APP_SETTINGS.general.automaticUpdates,
             autoOpenNews: general?.autoOpenNews ??
                 DEFAULT_APP_SETTINGS.general.autoOpenNews,
+            previewFeaturesEnabled: general?.previewFeaturesEnabled ??
+                DEFAULT_APP_SETTINGS.general.previewFeaturesEnabled,
         },
         appearance: {
             colorScheme: appearance?.colorScheme ??

@@ -57,10 +57,11 @@ type AppColorScheme = "auto" | "light" | "dark";
 
 /** configurações completas do aplicativo, com todos os valores definidos. */
 type AppSettings = {
-    version: 14;
+    version: 15;
     general: {
         automaticUpdates: boolean;
         autoOpenNews: boolean;
+        previewFeaturesEnabled: boolean;
     };
     appearance: {
         colorScheme: AppColorScheme;
@@ -97,6 +98,7 @@ type AppSettingsUpdate = {
     general?: {
         automaticUpdates?: boolean;
         autoOpenNews?: boolean;
+        previewFeaturesEnabled?: boolean;
     };
     appearance?: {
         colorScheme?: AppColorScheme;

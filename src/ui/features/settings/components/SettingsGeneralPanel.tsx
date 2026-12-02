@@ -1,5 +1,6 @@
-import { ActionIcon, Button, Group, Paper, Stack, Tabs, Text, Title } from '@mantine/core';
-import { IconDeviceFloppy, IconTrash, IconX } from '@tabler/icons-react';
+import { useState } from 'react';
+import { ActionIcon, Alert, Button, Group, Modal, Paper, Stack, Tabs, Text, Title } from '@mantine/core';
+import { IconAlertTriangle, IconDeviceFloppy, IconTrash, IconX } from '@tabler/icons-react';
 import SettingsOption from './SettingsOption';
 import SettingsSaveStatus from './SettingsSaveStatus';
 import classes from '../Settings.module.css';
@@ -12,6 +13,90 @@ interface SettingsGeneralPanelProps {
     onSave: () => void;
     onRequestClose: () => void;
 }
+
+interface PreviewFeaturesOptionProps {
+    enabled: boolean;
+    disabled: boolean;
+    onChange: (enabled: boolean) => void;
+}
+
+const PreviewFeaturesOption = ({
+    enabled,
+    disabled,
+    onChange,
+}: PreviewFeaturesOptionProps) => {
+    const [warningOpened, setWarningOpened] = useState(false);
+
+    const handleChange = (nextValue: boolean) => {
+        if (nextValue) {
+            setWarningOpened(true);
+            return;
+        }
+
+        onChange(false);
+    };
+
+    const confirmEnable = () => {
+        onChange(true);
+        setWarningOpened(false);
+    };
+
+    return (
+        <>
+            <Paper className={classes.exampleCard} radius="lg" p="md" withBorder>
+                <Stack gap="sm">
+                    <Stack gap={4}>
+                        <Title order={5}>Melhorias e correções em prévia</Title>
+                        <Text size="sm" c="dimmed">
+                            Ative para testar melhorias e correções experimentais do Bear Budgets em
+                            produção. Elas não têm garantia de fazer parte da versão final.
+                        </Text>
+                    </Stack>
+                    <SettingsOption
+                        label="Habilitar melhorias e correções em prévia"
+                        description="Ativa mudanças experimentais disponibilizadas para teste."
+                        checked={enabled}
+                        disabled={disabled}
+                        onChange={handleChange}
+                    />
+                </Stack>
+            </Paper>
+            <Modal
+                opened={warningOpened}
+                onClose={() => setWarningOpened(false)}
+                title="Habilitar melhorias e correções em prévia?"
+                centered
+                size="md"
+            >
+                <Stack gap="md">
+                    <Alert
+                        color="orange"
+                        icon={<IconAlertTriangle size={18} />}
+                        title="Versão experimental"
+                    >
+                        Ao usar funções em prévia, alguns bugs podem aparecer e corrupções
+                        imprevisíveis podem acontecer com os dados já salvos.
+                    </Alert>
+                    <Text size="sm" c="dimmed">
+                        Essas funcionalidades são disponibilizadas para serem testadas em produção.
+                        A prévia não significa que algo será incluído na versão final do aplicativo.
+                    </Text>
+                    <Group justify="flex-end">
+                        <Button
+                            variant="default"
+                            onClick={() => setWarningOpened(false)}
+                        >
+                            Cancelar
+                        </Button>
+                        <Button color="orange" onClick={confirmEnable}>
+                            Entendi, habilitar
+                        </Button>
+                    </Group>
+                </Stack>
+            </Modal>
+        </>
+    );
+};
 
 const SettingsGeneralPanel = ({
     settings,
@@ -43,12 +128,14 @@ const SettingsGeneralPanel = ({
                     leftSection={<IconTrash size={16} />}
                     disabled={saving || (
                         settings?.automaticUpdates === true &&
-                        settings?.autoOpenNews === true
+                        settings?.autoOpenNews === true &&
+                        settings?.previewFeaturesEnabled === false
                     )}
                     onClick={() => onChange({
                         general: {
                             automaticUpdates: true,
                             autoOpenNews: true,
+                            previewFeaturesEnabled: false,
                         },
                     })}
                 >
@@ -103,6 +190,13 @@ const SettingsGeneralPanel = ({
                         />
                     </Stack>
                 </Paper>
+                <PreviewFeaturesOption
+                    enabled={settings?.previewFeaturesEnabled ?? false}
+                    disabled={!settings}
+                    onChange={(previewFeaturesEnabled) => onChange({
+                        general: { previewFeaturesEnabled },
+                    })}
+                />
             </Stack>
         </div>
     </Tabs.Panel>

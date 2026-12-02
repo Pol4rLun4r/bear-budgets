@@ -109,6 +109,9 @@ const settingsUpdateSchema = z.strictObject(
                 autoOpenNews: z.boolean({
                     error: "Invalid settings update: invalid general settings.",
                 }).optional(),
+                previewFeaturesEnabled: z.boolean({
+                    error: "Invalid settings update: invalid general settings.",
+                }).optional(),
             },
             { error: "Invalid settings update: invalid general settings." },
         ).refine(

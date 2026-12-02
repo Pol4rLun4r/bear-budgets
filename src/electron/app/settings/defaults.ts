@@ -34,10 +34,11 @@ export const defaultItemValueModeOptions = {
 
 /** configuração inicial completa usada na primeira execução do aplicativo */
 export const DEFAULT_APP_SETTINGS: AppSettings = {
-    version: 14,
+    version: 15,
     general: {
         automaticUpdates: true,
         autoOpenNews: true,
+        previewFeaturesEnabled: false,
     },
     appearance: {
         colorScheme: "auto",
@@ -82,6 +83,7 @@ export const cloneSettings = (settings: AppSettings): AppSettings => ({
     general: {
         automaticUpdates: settings.general.automaticUpdates,
         autoOpenNews: settings.general.autoOpenNews,
+        previewFeaturesEnabled: settings.general.previewFeaturesEnabled,
     },
     appearance: {
         colorScheme: settings.appearance.colorScheme,

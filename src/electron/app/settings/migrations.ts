@@ -3,11 +3,11 @@ import { DEFAULT_APP_SETTINGS } from "./defaults.js";
 
 /** aplica as mudanças de compatibilidade necessárias conforme a versão de origem */
 export const migrateSettings = (settings: AppSettings, version: number): AppSettings => {
-    if (version >= 14) return settings;
+    if (version >= 15) return settings;
 
     const withInternalCodeCleanupPreference: AppSettings = {
         ...settings,
-        version: 14,
+        version: 15,
         interface: {
             ...settings.interface,
             itemForm: {
