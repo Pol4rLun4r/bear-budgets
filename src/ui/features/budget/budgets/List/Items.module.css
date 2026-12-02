@@ -28,3 +28,9 @@
     outline: 2px solid var(--mantine-primary-color-filled);
     outline-offset: -2px;
 }
+
+.paginationFooter {
+    flex-shrink: 0;
+    border-top: 1px solid var(--mantine-color-default-border);
+    background-color: light-dark(var(--mantine-color-white), var(--mantine-color-dark-7));
+}

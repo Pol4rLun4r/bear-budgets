@@ -15,3 +15,7 @@ Explicações das tabelas, campos e regras de negócios da mesma.
  - [reference_links](reference_links) -> links de referencia do item 
  - [quotation_links](quotation_links) -> conexão entre cotação, item e valores do item
  - [brands](brands) -> marcas associadas às referências dos itens
+
+## Índices de listagem
+
+As listagens paginadas usam índices de ordenação por data de criação e identificador. Há índices compostos com marca e status para que os filtros correspondentes mantenham a mesma ordem sem exigir uma ordenação completa da tabela.

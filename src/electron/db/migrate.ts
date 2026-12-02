@@ -305,6 +305,24 @@ const QUOTATION_FREIGHT_DOWN = `
     ALTER TABLE quotations DROP COLUMN quotation_freight;
 `;
 
+const PAGINATION_INDEXES_UP = `
+    CREATE INDEX idx_item_references_created_at_id
+        ON item_references(created_at DESC, id DESC);
+    CREATE INDEX idx_item_references_brand_created_at_id
+        ON item_references(brand_id, created_at DESC, id DESC);
+    CREATE INDEX idx_quotations_created_at_id
+        ON quotations(created_at DESC, id DESC);
+    CREATE INDEX idx_quotations_status_created_at_id
+        ON quotations(status, created_at DESC, id DESC);
+`;
+
+const PAGINATION_INDEXES_DOWN = `
+    DROP INDEX IF EXISTS idx_item_references_created_at_id;
+    DROP INDEX IF EXISTS idx_item_references_brand_created_at_id;
+    DROP INDEX IF EXISTS idx_quotations_created_at_id;
+    DROP INDEX IF EXISTS idx_quotations_status_created_at_id;
+`;
+
 const rebuildQuotationStatusConstraint = (
     db: DatabaseType,
     statusConstraint: "0, 1" | "0, 1, 2, 3" | "0, 1, 2, 3, 4, 5",
@@ -405,6 +423,7 @@ const MIGRATIONS = [
     { version: 10, up: ITEM_BRANDS_UP, down: ITEM_BRANDS_DOWN },
     { version: 11, up: ITEM_BRAND_NAME_KEY_UP, down: ITEM_BRAND_NAME_KEY_DOWN },
     { version: 12, up: QUOTATION_FREIGHT_UP, down: QUOTATION_FREIGHT_DOWN },
+    { version: 13, up: PAGINATION_INDEXES_UP, down: PAGINATION_INDEXES_DOWN },
 ];
 
 export function runMigrations(db: DatabaseType): void {

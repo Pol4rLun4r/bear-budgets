@@ -9,19 +9,32 @@ import { useDebouncedValue } from "@mantine/hooks";
 import { useAppSelector } from "@/app/reduxHooks";
 
 // api
-import { useFindItemReferencesQuery } from "../store/items.api";
+import { useGetItemReferencesPageQuery } from "../store/items.api";
 
-const Items = ({ brandId }: { brandId: number | null }) => {
+const Items = ({
+    brandId,
+    page,
+    onPageChange,
+}: {
+    brandId: number | null;
+    page: number;
+    onPageChange: (page: number) => void;
+}) => {
     const search = useAppSelector((state) => state.items.search);
     const [debouncedSearch] = useDebouncedValue(search ?? "", 250);
+    const normalizedSearch = debouncedSearch.trim();
 
     const {
-        data,
+        currentData,
         error,
         isError,
         isFetching,
         refetch,
-    } = useFindItemReferencesQuery({ query: debouncedSearch.trim(), brandId });
+    } = useGetItemReferencesPageQuery({
+        query: normalizedSearch,
+        brandId,
+        page,
+    });
 
     if (isError) {
         const errorMessage = error && "error" in error && typeof error.error === "string"
@@ -38,10 +51,14 @@ const Items = ({ brandId }: { brandId: number | null }) => {
 
     return (
         <Table
-            items={data ?? []}
-            searchQuery={debouncedSearch.trim()}
+            items={currentData?.items ?? []}
+            totalCount={currentData?.totalCount ?? 0}
+            pageSize={currentData?.pageSize ?? 20}
+            page={currentData?.page ?? page}
+            onPageChange={onPageChange}
+            searchQuery={normalizedSearch}
             brandFiltered={brandId !== null}
-            loading={isFetching || search.trim() !== debouncedSearch.trim()}
+            loading={isFetching || search.trim() !== normalizedSearch}
         />
     );
 };

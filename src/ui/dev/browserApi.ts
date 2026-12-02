@@ -64,6 +64,19 @@ const demoQuotations: Quotation[] = [
     },
 ];
 
+const filterDemoQuotations = (filter?: string | QuotationSummaryFilter) => {
+    const search = typeof filter === "string" ? filter : filter?.query;
+    const status = typeof filter === "object" ? filter?.status : undefined;
+    const query = search?.trim().toLocaleLowerCase();
+
+    return demoQuotations.filter((quotation) => (
+        (status === undefined || quotation.status === status) &&
+        (!query ||
+            String(quotation.id).includes(query) ||
+            quotation.notes?.toLocaleLowerCase().includes(query))
+    ));
+};
+
 export const createBrowserPreviewApi = (): API => {
     let settings = cloneSettings(DEFAULT_APP_SETTINGS);
     let aliases: QuotationStatusAliases = {};
@@ -75,15 +88,19 @@ export const createBrowserPreviewApi = (): API => {
     return {
         quotation: {
             async getAllSummary(filter) {
-                const search = typeof filter === "string" ? filter : filter?.query;
-                const status = typeof filter === "object" ? filter?.status : undefined;
-                const query = search?.trim().toLocaleLowerCase();
-                return success(demoQuotations.filter((quotation) => (
-                    (status === undefined || quotation.status === status) &&
-                    (!query ||
-                        String(quotation.id).includes(query) ||
-                        quotation.notes?.toLocaleLowerCase().includes(query))
-                )));
+                return success(filterDemoQuotations(filter));
+            },
+            async getSummaryPage(filter) {
+                const quotations = filterDemoQuotations(filter);
+                const pageSize = 20;
+                const start = (filter.page - 1) * pageSize;
+
+                return success({
+                    items: quotations.slice(start, start + pageSize),
+                    page: filter.page,
+                    pageSize,
+                    totalCount: quotations.length,
+                });
             },
             async getFull() {
                 return success(undefined);
@@ -110,6 +127,14 @@ export const createBrowserPreviewApi = (): API => {
             },
             async findItemReferences() {
                 return success([]);
+            },
+            async getReferencesPage(filter) {
+                return success({
+                    items: [],
+                    page: filter.page,
+                    pageSize: 20,
+                    totalCount: 0,
+                });
             },
             async getReferenceLinks() {
                 return success([]);

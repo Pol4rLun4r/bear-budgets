@@ -20,6 +20,24 @@ export const itemsApi = api.injectEndpoints({
             },
             providesTags: ["Items"],
         }),
+        getItemReferencesPage: build.query<PaginatedResult<ItemReference>, ItemReferencesPageFilter>({
+            async queryFn(filter) {
+                const result = await window.api.item.getReferencesPage(filter);
+
+                if (!result.success) {
+                    return {
+                        error: {
+                            status: "CUSTOM_ERROR",
+                            error: result.data,
+                            code: result.code,
+                        },
+                    };
+                }
+
+                return { data: result.data };
+            },
+            providesTags: ["Items"],
+        }),
         getItemDetailsByReferenceId: build.query<ItemDetails | undefined, GetByReferenceId>({
             async queryFn(itemReferenceId) {
                 const result = await window.api.item.getDetailsByReferenceId(itemReferenceId);
@@ -119,6 +137,7 @@ export const itemsApi = api.injectEndpoints({
 
 export const {
     useFindItemReferencesQuery,
+    useGetItemReferencesPageQuery,
     useGetItemDetailsByReferenceIdQuery,
     useLazyGetItemDetailsByReferenceIdQuery,
     useUpdateItemReferenceMutation,

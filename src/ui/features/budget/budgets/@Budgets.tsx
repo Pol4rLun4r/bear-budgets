@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 // mantine
 import { useDebouncedValue, useDisclosure } from "@mantine/hooks";
 import { Button, Group, Modal, Stack, TextInput } from "@mantine/core";
@@ -9,7 +11,7 @@ import List from "./List/@List.tsx";
 
 // redux
 import { useAppDispatch, useAppSelector } from "@/app/reduxHooks.ts";
-import { useGetQuotationSummariesQuery } from "../budgetForm/store/quotation.api.ts";
+import { useGetQuotationSummaryPageQuery } from "../budgetForm/store/quotation.api.ts";
 import { selectBudgetEditHasChanges } from "../budgetForm/store/budgetForm.selectors.ts";
 import { clearFilters, setSearch } from "./store/budgets.slice.ts";
 
@@ -23,16 +25,19 @@ const Budgets = () => {
   const search = useAppSelector((state) => state.budgets.search);
   const statusFilter = useAppSelector((state) => state.budgets.statusFilter);
   const [debouncedSearch] = useDebouncedValue(search, 250);
+  const [page, setPage] = useState(1);
+  const normalizedSearch = debouncedSearch.trim();
 
   const {
-    data: budgets,
+    currentData,
     error,
     isError,
     isFetching,
     refetch,
-  } = useGetQuotationSummariesQuery({
-    query: debouncedSearch.trim() || undefined,
+  } = useGetQuotationSummaryPageQuery({
+    query: normalizedSearch || undefined,
     status: statusFilter ?? undefined,
+    page,
   });
   
   const hasChanges = useAppSelector(selectBudgetEditHasChanges);
@@ -77,7 +82,7 @@ const Budgets = () => {
     );
   }
 
-  const budgetList = budgets ?? [];
+  const budgetList = currentData?.items ?? [];
 
   return (
     <Stack w="100%" h="100%" gap="md" style={{ minWidth: 0 }}>
@@ -89,7 +94,10 @@ const Budgets = () => {
           aria-label="Buscar orçamentos por ID ou anotações"
           leftSection={<IconSearch />}
           value={search}
-          onChange={(event) => dispatch(setSearch(event.currentTarget.value))}
+          onChange={(event) => {
+            setPage(1);
+            dispatch(setSearch(event.currentTarget.value));
+          }}
           style={{ flex: 1, minWidth: 0 }}
         />
         <Button
@@ -99,7 +107,10 @@ const Budgets = () => {
           variant="light"
           leftSection={<IconEraser size={18} />}
           disabled={!search && statusFilter === null}
-          onClick={() => dispatch(clearFilters())}
+          onClick={() => {
+            setPage(1);
+            dispatch(clearFilters());
+          }}
         >
           Limpar filtros
         </Button>
@@ -107,9 +118,14 @@ const Budgets = () => {
 
       <List
         budgets={budgetList}
+        totalCount={currentData?.totalCount ?? 0}
+        pageSize={currentData?.pageSize ?? 20}
+        page={currentData?.page ?? page}
+        onPageChange={setPage}
+        onFilterChange={() => setPage(1)}
         open={formOpen}
-        searchQuery={debouncedSearch.trim()}
-        loading={isFetching || search.trim() !== debouncedSearch.trim()}
+        searchQuery={normalizedSearch}
+        loading={isFetching || search.trim() !== normalizedSearch}
       />
 
       {/* modal que mostra o formulário do orçamento */}

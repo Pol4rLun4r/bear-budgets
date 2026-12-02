@@ -56,6 +56,21 @@ type FindItemReferencesPayload = {
     brandId?: ItemBrand["id"] | null;
 };
 
+type PaginatedResult<T> = {
+    items: T[];
+    page: number;
+    pageSize: number;
+    totalCount: number;
+};
+
+type ItemReferencesPageFilter = FindItemReferencesPayload & {
+    page: number;
+};
+
+type QuotationSummaryPageFilter = QuotationSummaryFilter & {
+    page: number;
+};
+
 type AddToQuotationPayload = {
     quotation: {
         id: Quotation['id'];
@@ -83,6 +98,7 @@ type EventPayloadMapping = {
     // quotation
     "quotation:create": Result<QuotationLink[] | undefined>;
     "quotation:getAllSummary": Result<Quotation[] | undefined>;
+    "quotation:getSummaryPage": Result<PaginatedResult<Quotation>>;
     "quotation:getFull": Result<QuotationFull | undefined>;
     "quotation:getByItemValuesId": Result<QuotationFull>;
     "quotation:duplicate": Result<QuotationFull | undefined>;
@@ -93,6 +109,7 @@ type EventPayloadMapping = {
     "item:searchDescription": Result<ItemReference[] | undefined>;
     "item:getReferenceLinks": Result<ReferenceLink[] | undefined>;
     "item:findItemReferences": Result<ItemReference[] | undefined>;
+    "item:getReferencesPage": Result<PaginatedResult<ItemReference>>;
     "item:getAllValuesByReferenceId": Result<ItemValues[] | undefined>;
     "item:getValuesById": Result<ItemValues>;
     "item:getDetailsByReferenceId": Result<ItemDetails | undefined>;
@@ -156,6 +173,7 @@ type Result<T> = FailureResponse | SuccessResponse<T>;
 interface QuotationAPI {
     create(quotation: CreateQuotation): Promise<Result<QuotationLink[] | undefined>>;
     getAllSummary(filter?: string | QuotationSummaryFilter): Promise<Result<Quotation[] | undefined>>;
+    getSummaryPage(filter: QuotationSummaryPageFilter): Promise<Result<PaginatedResult<Quotation>>>;
     getFull(quotationId: Quotation['id']): Promise<Result<QuotationFull | undefined>>;
     getByItemValuesId(itemValuesId: ItemValues["id"]): Promise<Result<QuotationFull>>;
     duplicate(quotationId: Quotation["id"]): Promise<Result<QuotationFull | undefined>>;
@@ -171,6 +189,7 @@ type QuotationSummaryFilter = {
 interface ItemAPI {
     searchDescription(query: SearchItemReferenceQuery): Promise<Result<ItemReference[] | undefined>>;
     findItemReferences(query: SearchItemDescriptionIsOptional | FindItemReferencesPayload): Promise<Result<ItemReference[] | undefined>>;
+    getReferencesPage(filter: ItemReferencesPageFilter): Promise<Result<PaginatedResult<ItemReference>>>;
     getReferenceLinks(itemReferenceId: GetReferenceLinks): Promise<Result<ReferenceLink[] | undefined>>;
     getAllValuesByReferenceId(itemReferenceId: GetByReferenceId): Promise<Result<ItemValues[] | undefined>>;
     getValuesById(itemValuesId: ItemValues["id"]): Promise<Result<ItemValues>>;

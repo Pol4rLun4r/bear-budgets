@@ -1,4 +1,5 @@
 import type { Database } from "better-sqlite3";
+import { getPageOffset, PAGE_SIZE } from "../utils/pagination.js";
 
 const quotationSummaryQuery = `
     SELECT
@@ -66,7 +67,7 @@ const getAllSummary = (db: Database) =>
         return db.prepare(`
             ${quotationSummaryQuery}
             ${statusFilter}
-            ORDER BY created_at DESC, id DESC
+            ORDER BY quotations.created_at DESC, quotations.id DESC
             ${resultLimit}
         `).all(...(status === undefined ? [] : [status])) as Quotation[];
     };
@@ -85,8 +86,53 @@ const searchSummary = (db: Database) =>
                     OR instr(LOWER(COALESCE(notes, '')), LOWER(?)) > 0
                 )
                 ${statusFilter}
-            ORDER BY created_at DESC, id DESC
+            ORDER BY quotations.created_at DESC, quotations.id DESC
         `).all(query, query, query, ...(status === undefined ? [] : [status])) as Quotation[];
+    };
+
+/** consulta uma página de resumos mantendo a contagem alinhada aos filtros */
+const getSummaryPage = (db: Database) =>
+    (
+        query: string | undefined,
+        status: QuotationStatus | undefined,
+        page: number,
+    ): PaginatedResult<Quotation> => {
+        const conditions: string[] = [];
+        const parameters: (string | number)[] = [];
+
+        if (query) {
+            conditions.push(`(
+                instr(CAST(id AS TEXT), ?) > 0
+                OR instr(printf('%06d', id), ?) > 0
+                OR instr(LOWER(COALESCE(notes, '')), LOWER(?)) > 0
+            )`);
+            parameters.push(query, query, query);
+        }
+
+        if (status !== undefined) {
+            conditions.push("status = ?");
+            parameters.push(status);
+        }
+
+        const where = conditions.length > 0
+            ? `WHERE ${conditions.join(" AND ")}`
+            : "";
+        return db.transaction(() => {
+            const totalCount = (db.prepare(`
+                SELECT COUNT(*) AS total_count
+                FROM quotations
+                ${where}
+            `).get(...parameters) as { total_count: number }).total_count;
+            const currentPage = Math.max(1, Math.min(page, Math.ceil(totalCount / PAGE_SIZE)));
+            const items = db.prepare(`
+                ${quotationSummaryQuery}
+                ${where}
+                ORDER BY quotations.created_at DESC, quotations.id DESC
+                LIMIT ? OFFSET ?
+            `).all(...parameters, PAGE_SIZE, getPageOffset(currentPage)) as Quotation[];
+
+            return { items, page: currentPage, pageSize: PAGE_SIZE, totalCount };
+        })();
     };
 
 /** pega a cotação pelo id */
@@ -164,6 +210,7 @@ const quotationRepository = (db: Database) => {
         getById: getById(db),
         deleteById: deleteById(db),
         getAllSummary: getAllSummary(db),
+        getSummaryPage: getSummaryPage(db),
         searchSummary: searchSummary(db),
         update: update(db)
     };

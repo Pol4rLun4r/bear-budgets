@@ -130,6 +130,22 @@ describe("runMigrations", () => {
         expect(() => db.prepare(`
             INSERT INTO quotations (amount, quotation_freight) VALUES (1, -1)
         `).run()).toThrow();
+        const paginationIndexes = db.prepare(`
+            SELECT name FROM sqlite_master
+            WHERE type = 'index' AND name IN (
+                'idx_item_references_created_at_id',
+                'idx_item_references_brand_created_at_id',
+                'idx_quotations_created_at_id',
+                'idx_quotations_status_created_at_id'
+            )
+            ORDER BY name
+        `).all() as Array<{ name: string }>;
+        expect(paginationIndexes.map(({ name }) => name)).toEqual([
+            "idx_item_references_brand_created_at_id",
+            "idx_item_references_created_at_id",
+            "idx_quotations_created_at_id",
+            "idx_quotations_status_created_at_id",
+        ]);
 
         db.close();
     });
@@ -163,6 +179,7 @@ describe("runMigrations", () => {
         });
 
         db.exec(`
+            DROP INDEX IF EXISTS idx_item_references_brand_created_at_id;
             DROP INDEX IF EXISTS idx_item_references_brand_id;
             ALTER TABLE item_references DROP COLUMN brand_id;
             DROP TABLE IF EXISTS brands;
@@ -185,6 +202,13 @@ describe("runMigrations", () => {
                 notes TEXT,
                 total_value REAL,
                 amount INTEGER NOT NULL,
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+            );
+            CREATE TABLE item_references (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                description TEXT NOT NULL,
+                brand_id INTEGER,
                 created_at TEXT DEFAULT CURRENT_TIMESTAMP,
                 updated_at TEXT DEFAULT CURRENT_TIMESTAMP
             );
@@ -258,7 +282,10 @@ describe("runMigrations", () => {
                 updated_at TEXT DEFAULT CURRENT_TIMESTAMP
             );
 
-            CREATE TABLE item_references (id INTEGER PRIMARY KEY);
+            CREATE TABLE item_references (
+                id INTEGER PRIMARY KEY,
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP
+            );
             CREATE TABLE item_values (
                 id INTEGER PRIMARY KEY,
                 item_reference_id INTEGER NOT NULL REFERENCES item_references(id)

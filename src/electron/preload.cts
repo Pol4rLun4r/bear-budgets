@@ -12,6 +12,7 @@ const api: API = {
     quotation: {
         create: (quotation) => ipcInvoke('quotation:create', quotation),
         getAllSummary: (query) => ipcInvoke('quotation:getAllSummary', query),
+        getSummaryPage: (filter) => ipcInvoke('quotation:getSummaryPage', filter),
         getFull: (quotationId: Quotation['id']) => ipcInvoke('quotation:getFull', quotationId),
         getByItemValuesId: (itemValuesId: ItemValues["id"]) => ipcInvoke('quotation:getByItemValuesId', itemValuesId),
         duplicate: (quotationId: Quotation["id"]) => ipcInvoke('quotation:duplicate', quotationId),
@@ -21,6 +22,7 @@ const api: API = {
     item: {
         searchDescription: (description) => ipcInvoke('item:searchDescription', description),
         findItemReferences: (description) => ipcInvoke('item:findItemReferences', description),
+        getReferencesPage: (filter) => ipcInvoke('item:getReferencesPage', filter),
         getReferenceLinks: (itemReferenceId) => ipcInvoke('item:getReferenceLinks', itemReferenceId),
         getAllValuesByReferenceId: (itemReferenceId) => ipcInvoke('item:getAllValuesByReferenceId', itemReferenceId),
         getValuesById: (itemValuesId) => ipcInvoke('item:getValuesById', itemValuesId),

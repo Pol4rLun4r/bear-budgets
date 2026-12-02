@@ -3,12 +3,14 @@ import type { Database } from "better-sqlite3";
 // quotation
 import createQuotationService from "./quotation/createQuotation.service.js";
 import getAllQuotationsSummaryService from "./quotation/getAllQuotationsSummary.service.js";
+import getQuotationSummaryPageService from "./quotation/getQuotationSummaryPage.service.js";
 import getQuotationFullService from "./quotation/getQuotationFull.service.js";
 import getQuotationByItemValuesIdService from "./quotation/getQuotationByItemValuesId.service.js";
 
 // item
 import searchDescriptionService from "./item/searchDescription.service.js";
 import findItemReferences from "./item/findItemReferences.service.js";
+import getItemReferencesPageService from "./item/getItemReferencesPage.service.js";
 import getReferenceLinksService from "./item/getReferenceLinks.service.js";
 import getAllItemValuesByReferenceIdService from "./item/getAllItemValuesByReferenceId.service.js";
 import getItemValuesByIdService from "./item/getItemValuesById.service.js";
@@ -24,6 +26,7 @@ export const createServices = (db: Database) => ({
     quotation: {
         create: createQuotationService(db),
         getAllSummary: getAllQuotationsSummaryService(db),
+        getSummaryPage: getQuotationSummaryPageService(db),
         getFull: getQuotationFullService(db),
         getByItemValuesId: getQuotationByItemValuesIdService(db),
         duplicate: duplicateQuotationService(db),
@@ -33,6 +36,7 @@ export const createServices = (db: Database) => ({
     item: {
         searchDescription: searchDescriptionService(db),
         findItemReferences: findItemReferences(db),
+        getReferencesPage: getItemReferencesPageService(db),
         getReferenceLinks: getReferenceLinksService(db),
         getAllItemValuesByReferenceId: getAllItemValuesByReferenceIdService(db),
         getItemValuesById: getItemValuesByIdService(db),

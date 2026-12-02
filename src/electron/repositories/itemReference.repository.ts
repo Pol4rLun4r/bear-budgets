@@ -1,4 +1,5 @@
 import type { Database } from "better-sqlite3";
+import { getPageOffset, PAGE_SIZE } from "../utils/pagination.js";
 
 /** cria a referência do item (dados mestre) */
 export const create = (db: Database) =>
@@ -163,93 +164,107 @@ export const searchByDescription = (db: Database) =>
         return db.prepare(sql).all(query) as ItemReference[];
     };
 
+const createSearchMatchQuery = (rawQuery: SearchItemReferenceQuery) => {
+    const search = typeof rawQuery === "string"
+        ? { description: rawQuery, internal_code: "", manufacturer_code: "" }
+        : {
+            description: rawQuery.description?.trim() ?? "",
+            internal_code: rawQuery.internal_code?.trim() ?? "",
+            manufacturer_code: rawQuery.manufacturer_code?.trim() ?? "",
+        };
+    const matches: string[] = [];
+    const parameters: string[] = [];
+    const descriptionQuery = createDescriptionSearchQuery(search.description);
+
+    if (descriptionQuery) {
+        matches.push(`
+            SELECT s.rowid AS id, 1 AS priority, rank AS relevance
+            FROM item_references_search s
+            WHERE s.description MATCH ?
+        `);
+        parameters.push(descriptionQuery);
+    }
+
+    if (search.description) {
+        const pattern = `%${search.description.replace(/[!%_]/g, "!$&")}%`;
+        matches.push(`
+            SELECT
+                ir.id,
+                0 AS priority,
+                CASE
+                    WHEN ir.internal_code = ? OR ir.manufacturer_code = ? THEN 0
+                    ELSE 1
+                END AS relevance
+            FROM item_references ir
+            WHERE ir.internal_code LIKE ? ESCAPE '!'
+                OR ir.manufacturer_code LIKE ? ESCAPE '!'
+        `);
+        parameters.push(search.description, search.description, pattern, pattern);
+    }
+
+    if (search.internal_code) {
+        const pattern = `%${search.internal_code.replace(/[!%_]/g, "!$&")}%`;
+        matches.push(`
+            SELECT
+                ir.id,
+                0 AS priority,
+                CASE WHEN ir.internal_code = ? THEN 0 ELSE 1 END AS relevance
+            FROM item_references ir
+            WHERE ir.internal_code LIKE ? ESCAPE '!'
+        `);
+        parameters.push(search.internal_code, pattern);
+    }
+
+    if (search.manufacturer_code) {
+        const pattern = `%${search.manufacturer_code.replace(/[!%_]/g, "!$&")}%`;
+        matches.push(`
+            SELECT
+                ir.id,
+                0 AS priority,
+                CASE WHEN ir.manufacturer_code = ? THEN 0 ELSE 1 END AS relevance
+            FROM item_references ir
+            WHERE ir.manufacturer_code LIKE ? ESCAPE '!'
+        `);
+        parameters.push(search.manufacturer_code, pattern);
+    }
+
+    if (matches.length === 0) return undefined;
+
+    return {
+        matches: matches.join("\nUNION ALL\n"),
+        parameters,
+    };
+};
+
+const rankedReferencesCte = (matches: string) => `
+    WITH matched_references AS (
+        ${matches}
+    ),
+    ranked_references AS (
+        SELECT id, priority, relevance
+        FROM (
+            SELECT
+                id,
+                priority,
+                relevance,
+                ROW_NUMBER() OVER (
+                    PARTITION BY id
+                    ORDER BY priority, relevance
+                ) AS match_rank
+            FROM matched_references
+        )
+        WHERE match_rank = 1
+    )
+`;
+
 /** pesquisa item_references pela descrição ou pelos códigos */
 export const searchByDescriptionOrCodes = (db: Database) =>
     (rawQuery: SearchItemReferenceQuery, brandId?: number): ItemReference[] => {
-        const search = typeof rawQuery === "string"
-            ? { description: rawQuery, internal_code: "", manufacturer_code: "" }
-            : {
-                description: rawQuery.description?.trim() ?? "",
-                internal_code: rawQuery.internal_code?.trim() ?? "",
-                manufacturer_code: rawQuery.manufacturer_code?.trim() ?? "",
-            };
-        const matches: string[] = [];
-        const parameters: string[] = [];
-        const descriptionQuery = createDescriptionSearchQuery(search.description);
-
-        if (descriptionQuery) {
-            matches.push(`
-                SELECT s.rowid AS id, 1 AS priority, rank AS relevance
-                FROM item_references_search s
-                WHERE s.description MATCH ?
-            `);
-            parameters.push(descriptionQuery);
-        }
-
-        if (search.description) {
-            const pattern = `%${search.description.replace(/[!%_]/g, "!$&")}%`;
-            matches.push(`
-                SELECT
-                    ir.id,
-                    0 AS priority,
-                    CASE
-                        WHEN ir.internal_code = ? OR ir.manufacturer_code = ? THEN 0
-                        ELSE 1
-                    END AS relevance
-                FROM item_references ir
-                WHERE ir.internal_code LIKE ? ESCAPE '!'
-                    OR ir.manufacturer_code LIKE ? ESCAPE '!'
-            `);
-            parameters.push(search.description, search.description, pattern, pattern);
-        }
-
-        if (search.internal_code) {
-            const pattern = `%${search.internal_code.replace(/[!%_]/g, "!$&")}%`;
-            matches.push(`
-                SELECT
-                    ir.id,
-                    0 AS priority,
-                    CASE WHEN ir.internal_code = ? THEN 0 ELSE 1 END AS relevance
-                FROM item_references ir
-                WHERE ir.internal_code LIKE ? ESCAPE '!'
-            `);
-            parameters.push(search.internal_code, pattern);
-        }
-
-        if (search.manufacturer_code) {
-            const pattern = `%${search.manufacturer_code.replace(/[!%_]/g, "!$&")}%`;
-            matches.push(`
-                SELECT
-                    ir.id,
-                    0 AS priority,
-                    CASE WHEN ir.manufacturer_code = ? THEN 0 ELSE 1 END AS relevance
-                FROM item_references ir
-                WHERE ir.manufacturer_code LIKE ? ESCAPE '!'
-            `);
-            parameters.push(search.manufacturer_code, pattern);
-        }
-
-        if (matches.length === 0) return [];
+        const search = createSearchMatchQuery(rawQuery);
+        if (!search) return [];
 
         const sql = `
-            WITH matched_references AS (
-                ${matches.join("\nUNION ALL\n")}
-            ),
-            ranked_references AS (
-                SELECT id, priority, relevance
-                FROM (
-                    SELECT
-                        id,
-                        priority,
-                        relevance,
-                        ROW_NUMBER() OVER (
-                            PARTITION BY id
-                            ORDER BY priority, relevance
-                        ) AS match_rank
-                    FROM matched_references
-                )
-                WHERE match_rank = 1
-            )
+            ${rankedReferencesCte(search.matches)}
             SELECT
                 ir.id,
                 ir.description,
@@ -269,7 +284,95 @@ export const searchByDescriptionOrCodes = (db: Database) =>
             LIMIT 8
         `;
 
-        return db.prepare(sql).all(...parameters, brandId ?? null, brandId ?? null) as ItemReference[];
+        return db.prepare(sql).all(
+            ...search.parameters,
+            brandId ?? null,
+            brandId ?? null,
+        ) as ItemReference[];
+    };
+
+/** consulta uma página de referências, com contagem exata dos filtros aplicados */
+export const getPage = (db: Database) =>
+    (query: string | undefined, brandId: number | undefined, page: number): PaginatedResult<ItemReference> => {
+        return db.transaction(() => {
+            if (!query) {
+                const where = brandId === undefined ? "" : "WHERE ir.brand_id = ?";
+                const filterParameters = brandId === undefined ? [] : [brandId];
+                const totalCount = (db.prepare(`
+                    SELECT COUNT(*) AS total_count
+                    FROM item_references ir
+                    ${where}
+                `).get(...filterParameters) as { total_count: number }).total_count;
+                const currentPage = Math.max(1, Math.min(page, Math.ceil(totalCount / PAGE_SIZE)));
+                const items = db.prepare(`
+                    SELECT
+                        ir.id,
+                        ir.description,
+                        ir.internal_code,
+                        ir.manufacturer_code,
+                        ir.brand_id,
+                        b.name AS brand_name,
+                        ir.ncm,
+                        ir.notes,
+                        datetime(ir.created_at, 'localtime') AS created_at,
+                        datetime(ir.updated_at, 'localtime') AS updated_at
+                    FROM item_references ir
+                    LEFT JOIN brands b ON b.id = ir.brand_id
+                    ${where}
+                    ORDER BY ir.created_at DESC, ir.id DESC
+                    LIMIT ? OFFSET ?
+                `).all(...filterParameters, PAGE_SIZE, getPageOffset(currentPage)) as ItemReference[];
+
+                return { items, page: currentPage, pageSize: PAGE_SIZE, totalCount };
+            }
+
+            const search = createSearchMatchQuery(query);
+            if (!search) {
+                return { items: [], page: 1, pageSize: PAGE_SIZE, totalCount: 0 };
+            }
+
+            const brandFilter = brandId === undefined ? "" : "AND ir.brand_id = ?";
+            const filterParameters = brandId === undefined ? [] : [brandId];
+            const totalCount = (db.prepare(`
+                WITH matched_references AS (
+                    ${search.matches}
+                )
+                SELECT COUNT(DISTINCT mr.id) AS total_count
+                FROM matched_references mr
+                JOIN item_references ir ON ir.id = mr.id
+                WHERE 1 = 1
+                ${brandFilter}
+            `).get(...search.parameters, ...filterParameters) as { total_count: number }).total_count;
+            const currentPage = Math.max(1, Math.min(page, Math.ceil(totalCount / PAGE_SIZE)));
+            const items = db.prepare(`
+                ${rankedReferencesCte(search.matches)}
+                SELECT
+                    ir.id,
+                    ir.description,
+                    ir.internal_code,
+                    ir.manufacturer_code,
+                    ir.brand_id,
+                    b.name AS brand_name,
+                    ir.ncm,
+                    ir.notes,
+                    datetime(ir.created_at, 'localtime') AS created_at,
+                    datetime(ir.updated_at, 'localtime') AS updated_at
+                FROM ranked_references rr
+                JOIN item_references ir ON ir.id = rr.id
+                LEFT JOIN brands b ON b.id = ir.brand_id
+                WHERE 1 = 1
+                ${brandFilter}
+                ORDER BY rr.priority, rr.relevance, ir.created_at DESC, ir.id DESC
+                LIMIT ? OFFSET ?
+            `).all(
+                ...search.parameters,
+                ...filterParameters,
+                PAGE_SIZE,
+                getPageOffset(currentPage),
+            ) as ItemReference[];
+
+            return { items, page: currentPage, pageSize: PAGE_SIZE, totalCount };
+        })();
     };
 
 /** apaga todos os item_references */
@@ -374,6 +477,7 @@ const itemReferenceRepository = (db: Database) => {
         deleteById: deleteById(db),
         deleteAll: deleteAll(db),
         getAll: getAll(db),
+        getPage: getPage(db),
         searchByDescription: searchByDescription(db),
         searchByDescriptionOrCodes: searchByDescriptionOrCodes(db),
         update: update(db)

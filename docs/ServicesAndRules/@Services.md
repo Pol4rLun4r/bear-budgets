@@ -33,6 +33,7 @@ services que envolve as cotações.
 
 - [createQuotation](createQuotation.md) -> `service` para `criar` uma nova cotação
 - [getAllQuotationSummary](getAllQuotationSummary.md) -> `service` para listar e pesquisar cotações por ID ou anotações, sem os dados dos itens
+- [getQuotationSummaryPage](services/quotation/getQuotationSummaryPage.md) -> `service` para paginar resumos de cotações por ID, anotações e status
 - [getQuotationFull](getQuotationFull.md) -> `service` para `pegar` uma cotação completa com base no `id`
 - [duplicateQuotation](duplicateQuotation.md) -> `service` para duplicar uma cotação com novos registros de valores dos itens
 - [deleteQuotation](services/quotation/deleteQuotation.md) -> `service` para excluir uma cotação e seus valores não utilizados
@@ -43,6 +44,7 @@ services que envolve os itens
 - [deleteItemReference](services/item/deleteItemReference.md) -> `service` para excluir referências de item sem uso e identificar os orçamentos que impedem a exclusão
 - [searchDescription](ServicesAndRules/services/item/searchDescription.md) -> `service` para `buscar` um item pela descrição
 - [findItemReferences](ServicesAndRules/services/item/findItemReferences.md) -> `service` para `buscar` todos os `item_references` com base no filtro de pesquisa
+- [getItemReferencesPage](services/item/getItemReferencesPage.md) -> `service` para paginar referências de itens por busca e marca
 - [getReferenceLinks](ServicesAndRules/services/item/getReferenceLinks) -> `service` para `pegar` todos os `reference_links` de um `item_references`
 - [getAllItemValuesByReferenceId](ServicesAndRules/services/item/getAllItemValuesByReferenceId) -> `service` para `pegar` todos os `item_values` de um `item_references`
 - [getItemValuesById](ServicesAndRules/services/item/getItemValuesById.md) -> `service` para pegar um registro `item_values` pelo identificador

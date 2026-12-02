@@ -12,9 +12,10 @@ import { resetSearch, setSearch } from "@/features/items/store/search.slice";
 interface SearchFormProps {
     brandId: number | null;
     onBrandChange: (brandId: number | null) => void;
+    onFilterChange: () => void;
 }
 
-const SearchForm = ({ brandId, onBrandChange }: SearchFormProps) => {
+const SearchForm = ({ brandId, onBrandChange, onFilterChange }: SearchFormProps) => {
     const search = useAppSelector((state) => state.items.search);
     const dispatch = useAppDispatch();
 
@@ -29,7 +30,10 @@ const SearchForm = ({ brandId, onBrandChange }: SearchFormProps) => {
 
                 // configurações do valor do input
                 value={search || ''}
-                onChange={(e) => dispatch(setSearch(e.currentTarget.value))}
+                onChange={(e) => {
+                    onFilterChange();
+                    dispatch(setSearch(e.currentTarget.value));
+                }}
             />
             <div style={{ flex: "0 1 16rem" }}>
                 <BrandSelect
@@ -44,7 +48,10 @@ const SearchForm = ({ brandId, onBrandChange }: SearchFormProps) => {
                     size="xl"
                     radius="lg"
                     variant="light"
-                    onClick={() => dispatch(resetSearch())}
+                    onClick={() => {
+                        onFilterChange();
+                        dispatch(resetSearch());
+                    }}
                 >
                     <IconEraser />
                 </ActionIcon>

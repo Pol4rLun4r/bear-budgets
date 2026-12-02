@@ -20,6 +20,24 @@ export const quotationApi = api.injectEndpoints({
             },
             providesTags: ["QuotationSummary", "Items"],
         }),
+        getQuotationSummaryPage: build.query<PaginatedResult<Quotation>, QuotationSummaryPageFilter>({
+            async queryFn(filter) {
+                const result = await window.api.quotation.getSummaryPage(filter);
+
+                if (!result.success) {
+                    return {
+                        error: {
+                            status: "CUSTOM_ERROR",
+                            error: result.data,
+                            code: result.code,
+                        },
+                    };
+                }
+
+                return { data: result.data };
+            },
+            providesTags: ["QuotationSummary", "Items"],
+        }),
         getFullQuotation: build.query<QuotationFull | undefined, Quotation["id"]>({
             async queryFn(quotationId) {
                 const result = await window.api.quotation.getFull(quotationId);
@@ -141,6 +159,7 @@ export const quotationApi = api.injectEndpoints({
 
 export const {
     useGetQuotationSummariesQuery,
+    useGetQuotationSummaryPageQuery,
     useLazyGetQuotationByItemValuesIdQuery,
     useDuplicateQuotationMutation,
     useDeleteQuotationMutation,
