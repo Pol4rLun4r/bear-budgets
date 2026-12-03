@@ -2,11 +2,15 @@ import type { ReactNode } from 'react';
 import {
     IconAdjustments,
     IconBuildingStore,
+    IconColumns3,
     IconColorSwatch,
-    IconDeviceDesktop,
+    IconFileInvoice,
     IconFolder,
+    IconListDetails,
     IconPercentage,
     IconRobot,
+    IconReceipt,
+    IconRulerMeasure,
     IconTag,
 } from '@tabler/icons-react';
 
@@ -16,6 +20,7 @@ export interface SettingsCategory {
     description: string;
     icon: ReactNode;
     disabled: boolean;
+    group: string;
 }
 
 export const settingsCategories: SettingsCategory[] = [
@@ -25,13 +30,47 @@ export const settingsCategories: SettingsCategory[] = [
         description: 'Preferências gerais do aplicativo.',
         icon: <IconAdjustments size={18} stroke={1.5} />,
         disabled: false,
+        group: 'PREFERÊNCIAS',
     },
     {
-        value: 'interface',
-        label: 'Interface',
-        description: 'Personalize como as informações são exibidas nas telas do aplicativo.',
-        icon: <IconDeviceDesktop size={18} stroke={1.5} />,
+        value: 'scale',
+        label: 'Escala',
+        description: 'Ajuste o tamanho dos textos, ícones e elementos do aplicativo.',
+        icon: <IconRulerMeasure size={17} stroke={1.6} />,
         disabled: false,
+        group: 'PREFERÊNCIAS',
+    },
+    {
+        value: 'budget-settings',
+        label: 'Padrões',
+        description: 'Defina como novos orçamentos serão iniciados.',
+        icon: <IconReceipt size={17} stroke={1.6} />,
+        disabled: false,
+        group: 'ORÇAMENTOS',
+    },
+    {
+        value: 'budget-columns',
+        label: 'Colunas',
+        description: 'Escolha as colunas exibidas no modo simples dos orçamentos.',
+        icon: <IconColumns3 size={17} stroke={1.6} />,
+        disabled: false,
+        group: 'ORÇAMENTOS',
+    },
+    {
+        value: 'item-form-settings',
+        label: 'Padrões',
+        description: 'Configure os valores e o modo inicial do formulário do item.',
+        icon: <IconFileInvoice size={17} stroke={1.6} />,
+        disabled: false,
+        group: 'FORMULÁRIO DO ITEM',
+    },
+    {
+        value: 'item-form-fields',
+        label: 'Campos',
+        description: 'Escolha quais campos aparecem no modo simples do formulário.',
+        icon: <IconListDetails size={17} stroke={1.6} />,
+        disabled: false,
+        group: 'FORMULÁRIO DO ITEM',
     },
     {
         value: 'margins',
@@ -39,6 +78,7 @@ export const settingsCategories: SettingsCategory[] = [
         description: 'Crie atalhos nomeados para percentuais de markup.',
         icon: <IconPercentage size={18} stroke={1.5} />,
         disabled: false,
+        group: 'PERSONALIZAÇÃO',
     },
     {
         value: 'brands',
@@ -46,6 +86,7 @@ export const settingsCategories: SettingsCategory[] = [
         description: 'Cadastre e gerencie marcas associadas aos itens.',
         icon: <IconBuildingStore size={18} stroke={1.5} />,
         disabled: false,
+        group: 'PERSONALIZAÇÃO',
     },
     {
         value: 'status-aliases',
@@ -53,6 +94,7 @@ export const settingsCategories: SettingsCategory[] = [
         description: 'Personalize os nomes dos status coloridos dos orçamentos.',
         icon: <IconTag size={18} stroke={1.5} />,
         disabled: false,
+        group: 'PERSONALIZAÇÃO',
     },
     {
         value: 'prompts',
@@ -60,6 +102,7 @@ export const settingsCategories: SettingsCategory[] = [
         description: 'Crie prompts personalizados para a importação de itens por texto.',
         icon: <IconRobot size={18} stroke={1.5} />,
         disabled: false,
+        group: 'PERSONALIZAÇÃO',
     },
     {
         value: 'appearance',
@@ -67,6 +110,7 @@ export const settingsCategories: SettingsCategory[] = [
         description: 'Escolha o tema visual do aplicativo.',
         icon: <IconColorSwatch size={18} stroke={1.5} />,
         disabled: false,
+        group: 'PREFERÊNCIAS',
     },
     {
         value: 'files',
@@ -74,5 +118,12 @@ export const settingsCategories: SettingsCategory[] = [
         description: 'Preferências de arquivos serão adicionadas aqui.',
         icon: <IconFolder size={18} stroke={1.5} />,
         disabled: true,
+        group: 'PERSONALIZAÇÃO',
     },
 ];
+
+export const getSettingsCategory = (value: string): SettingsCategory => {
+    const category = settingsCategories.find((item) => item.value === value);
+    if (!category) throw new Error(`Categoria de configuração desconhecida: ${value}`);
+    return category;
+};

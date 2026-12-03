@@ -6,22 +6,30 @@ import {
     Group,
     Loader,
     Modal,
-    Paper,
     Stack,
     Tabs,
     Text,
     TextInput,
-    Title,
     Tooltip,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconAlertCircle, IconCheck, IconPencil, IconTrash, IconX } from "@tabler/icons-react";
+import {
+    IconAlertCircle,
+    IconBuildingStore,
+    IconCheck,
+    IconPencil,
+    IconTrash,
+    IconX,
+} from "@tabler/icons-react";
 import {
     useCreateBrandMutation,
     useDeleteBrandMutation,
     useGetBrandsQuery,
     useRenameBrandMutation,
 } from "../store/brands.api";
+import SettingsSectionHeader from "@/features/settings/components/SettingsSectionHeader";
+import SettingsGroup from "@/features/settings/components/SettingsGroup";
+import { getSettingsCategory } from "@/features/settings/settings.data";
 import classes from "@/features/settings/Settings.module.css";
 
 const errorMessage = (error: unknown) =>
@@ -87,17 +95,13 @@ const BrandManagementPanel = () => {
     return (
         <Tabs.Panel value="brands" className={classes.panel}>
             <Stack gap="lg">
-                <Stack gap={4}>
-                    <Title order={3}>Marcas</Title>
-                    <Text size="sm" c="dimmed">
-                        Cadastre marcas para associá-las às referências dos itens. Ao remover uma marca,
-                        os itens relacionados permanecem cadastrados, mas ficam sem marca.
-                    </Text>
-                </Stack>
+                <SettingsSectionHeader category={getSettingsCategory("brands")} />
 
-                <Paper className={classes.exampleCard} radius="lg" p="md" withBorder>
-                    <Stack gap="sm">
-                        <Title order={5}>Adicionar marca</Title>
+                <SettingsGroup
+                    title="Adicionar marca"
+                    description="Cadastre marcas para associá-las às referências dos itens."
+                    icon={<IconBuildingStore size={18} stroke={1.6} />}
+                >
                         <Group align="flex-end" wrap="wrap">
                             <TextInput
                                 label="Nome da marca"
@@ -115,13 +119,15 @@ const BrandManagementPanel = () => {
                                 Adicionar marca
                             </Button>
                         </Group>
-                    </Stack>
-                </Paper>
+                </SettingsGroup>
 
-                <Paper className={classes.exampleCard} radius="lg" p="md" withBorder>
+                <SettingsGroup
+                    title="Marcas cadastradas"
+                    description="Ao remover uma marca, os itens permanecem cadastrados, mas ficam sem marca."
+                    icon={<IconBuildingStore size={18} stroke={1.6} />}
+                >
                     <Stack gap="sm">
                         <Group justify="space-between">
-                            <Title order={5}>Marcas cadastradas</Title>
                             <Text size="sm" c="dimmed">{brands.length}</Text>
                         </Group>
                         {isLoading ? (
@@ -200,7 +206,7 @@ const BrandManagementPanel = () => {
                             </Group>
                         ))}
                     </Stack>
-                </Paper>
+                </SettingsGroup>
             </Stack>
 
             <Modal

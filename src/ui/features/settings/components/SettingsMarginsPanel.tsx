@@ -6,16 +6,17 @@ import {
     Group,
     Loader,
     NumberInput,
-    Paper,
     Stack,
     Tabs,
     Text,
     TextInput,
-    Title,
     Tooltip,
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { IconAlertCircle, IconTrash } from '@tabler/icons-react';
+import { IconAlertCircle, IconPercentage, IconTrash } from '@tabler/icons-react';
+import SettingsGroup from './SettingsGroup';
+import SettingsSectionHeader from './SettingsSectionHeader';
+import { getSettingsCategory } from '../settings.data';
 import classes from '../Settings.module.css';
 
 const errorMessage = (error: unknown) =>
@@ -94,23 +95,13 @@ const SettingsMarginsPanel = () => {
     return (
         <Tabs.Panel value="margins" className={classes.panel}>
             <Stack gap="lg">
-                <Stack gap={4}>
-                    <Title order={3}>Margens personalizadas</Title>
-                    <Text size="sm" c="dimmed">
-                        Crie nomes fáceis de reconhecer para percentuais usados com frequência.
-                        Elas são salvas em um arquivo separado das configurações e do banco de dados.
-                    </Text>
-                </Stack>
+                <SettingsSectionHeader category={getSettingsCategory('margins')} />
 
-                <Paper className={classes.exampleCard} radius="lg" p="md" withBorder>
-                    <Stack gap="sm">
-                        <Stack gap={4}>
-                            <Title order={5}>Adicionar margem</Title>
-                            <Text size="sm" c="dimmed">
-                                No campo Markup, o atalho aparece com o percentual antes do nome,
-                                por exemplo: 40% Revenda.
-                            </Text>
-                        </Stack>
+                <SettingsGroup
+                    title="Adicionar atalho"
+                    description="Crie um nome fácil de reconhecer para percentuais usados com frequência, como 40% Revenda."
+                    icon={<IconPercentage size={18} stroke={1.6} />}
+                >
                         <Group align="flex-end" wrap="wrap">
                             <TextInput
                                 label="Nome"
@@ -148,13 +139,15 @@ const SettingsMarginsPanel = () => {
                                 Adicionar margem
                             </Button>
                         </Group>
-                    </Stack>
-                </Paper>
+                </SettingsGroup>
 
-                <Paper className={classes.exampleCard} radius="lg" p="md" withBorder>
+                <SettingsGroup
+                    title="Atalhos salvos"
+                    description="Use esses atalhos nos campos de markup."
+                    icon={<IconPercentage size={18} stroke={1.6} />}
+                >
                     <Stack gap="sm">
                         <Group justify="space-between">
-                            <Title order={5}>Atalhos salvos</Title>
                             <Text size="sm" c="dimmed">{margins.length}</Text>
                         </Group>
                         {loading ? (
@@ -217,7 +210,7 @@ const SettingsMarginsPanel = () => {
                             </Stack>
                         )}
                     </Stack>
-                </Paper>
+                </SettingsGroup>
             </Stack>
         </Tabs.Panel>
     );

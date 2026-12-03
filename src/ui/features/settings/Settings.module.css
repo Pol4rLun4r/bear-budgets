@@ -1,32 +1,79 @@
 .tabs {
     display: flex;
+    gap: var(--mantine-spacing-lg);
     height: 100%;
     min-height: 24rem;
 }
 
 .navigationContainer {
-    width: 13rem;
-    flex: 0 0 13rem;
-    padding-right: var(--mantine-spacing-md);
+    display: flex;
+    width: 14rem;
+    flex: 0 0 14rem;
+    min-height: 0;
+    padding: var(--mantine-spacing-sm) var(--mantine-spacing-md) var(--mantine-spacing-sm) 0;
     border-right: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
 }
 
+.navigationHeader {
+    flex: 0 0 auto;
+    padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm) var(--mantine-spacing-sm);
+}
+
+.navigationScrollArea {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+}
+
 .navigation {
+    display: flex;
+    flex-direction: column;
     align-items: stretch;
+    gap: var(--mantine-spacing-sm);
+}
+
+.navigationGroup {
+    display: flex;
+    flex-direction: column;
     gap: 2px;
 }
 
 .navigationTab {
     justify-content: flex-start;
     border-radius: var(--mantine-radius-md);
+    min-height: 2.4rem;
     padding-inline: var(--mantine-spacing-sm);
+    color: var(--mantine-color-dimmed);
+    transition: color 140ms ease, background-color 140ms ease;
+}
+
+.navigationTab:hover:not([data-disabled]) {
+    color: var(--mantine-color-text);
+    background-color: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+}
+
+.navigationTab[data-active] {
+    color: var(--mantine-primary-color-filled);
+    background-color: var(--mantine-primary-color-light);
+    font-weight: 600;
+}
+
+.navigationGroupLabel {
+    padding: var(--mantine-spacing-sm) var(--mantine-spacing-sm) var(--mantine-spacing-xs);
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-xs);
+    font-weight: 700;
+    letter-spacing: 0.06em;
 }
 
 .panel {
     flex: 1;
     min-width: 0;
     overflow-y: auto;
-    padding: var(--mantine-spacing-md) var(--mantine-spacing-lg);
+    padding: var(--mantine-spacing-xl) clamp(var(--mantine-spacing-lg), 3vw, 3rem);
+    overscroll-behavior: contain;
 }
 
 .interfacePanel {
@@ -36,7 +83,7 @@
     min-width: 0;
     min-height: 0;
     overflow: hidden;
-    padding: var(--mantine-spacing-md) var(--mantine-spacing-lg);
+    padding: var(--mantine-spacing-xl) clamp(var(--mantine-spacing-lg), 3vw, 3rem);
 }
 
 .interfaceScrollArea {
@@ -46,30 +93,68 @@
     overscroll-behavior: contain;
 }
 
+.sectionHeading {
+    min-width: 0;
+}
+
+.sectionIcon {
+    flex: 0 0 auto;
+}
+
 .exampleCard {
     background-color: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-8));
+    border: 0 !important;
+}
+
+.settingsGroup {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mantine-spacing-sm);
+}
+
+.settingsGroupHeading {
+    min-width: 0;
+}
+
+.settingsGroupSurface {
+    background-color: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-7));
+    border: 0 !important;
 }
 
 .fieldGroup {
     background-color: light-dark(var(--mantine-color-white), var(--mantine-color-dark-7));
-}
-
-.subcategoryNavigation {
-    gap: var(--mantine-spacing-xs);
+    border: 0 !important;
 }
 
 .panelHeader {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
-    gap: var(--mantine-spacing-sm);
-    margin-bottom: var(--mantine-spacing-md);
-    padding-bottom: var(--mantine-spacing-sm);
+    gap: var(--mantine-spacing-lg);
+    margin-bottom: var(--mantine-spacing-lg);
+    padding-bottom: var(--mantine-spacing-lg);
     border-bottom: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+}
+
+.panelHeader > :last-child {
+    min-width: 0;
+    justify-content: flex-end;
+}
+
+.panelActions {
+    flex-wrap: wrap;
+}
+
+.settingControlRow {
+    padding-block: var(--mantine-spacing-sm);
 }
 
 .optionDivider {
     border-top: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+}
+
+.statusAliasRow {
+    padding-block: var(--mantine-spacing-md);
 }
 
 .requiredColumn {
@@ -82,17 +167,62 @@
 }
 
 @media (max-width: 48em) {
+    .tabs {
+        flex-direction: column;
+        gap: 0;
+    }
+
     .navigationContainer {
-        width: 10rem;
-        flex-basis: 10rem;
+        width: 100%;
+        flex: 0 0 auto;
+        max-height: 45%;
+        gap: var(--mantine-spacing-xs);
+        padding: 0 0 var(--mantine-spacing-xs);
+        border-right: 0;
+        border-bottom: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+    }
+
+    .navigation {
+        flex-direction: row;
+    }
+
+    .navigationGroup {
+        display: contents;
+    }
+
+    .navigationScrollArea {
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
+
+    .navigationTab {
+        flex: 0 0 auto;
+    }
+
+    .navigationGroupLabel {
+        display: none;
     }
 
     .panel {
-        padding: var(--mantine-spacing-sm);
+        padding: var(--mantine-spacing-lg) var(--mantine-spacing-sm);
     }
 
     .interfacePanel {
-        padding: var(--mantine-spacing-sm);
+        padding: var(--mantine-spacing-lg) var(--mantine-spacing-sm);
+    }
+
+    .panelHeader {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .panelHeader > :last-child {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+    }
+
+    .panelActions {
+        gap: var(--mantine-spacing-xs);
     }
 
 }

@@ -13,12 +13,14 @@ import {
     Text,
     TextInput,
     Textarea,
-    Title,
     Tooltip,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { IconAlertCircle, IconEdit, IconRobot, IconTrash } from "@tabler/icons-react";
 import { genericAiPrompt } from "@/features/budget/budgetForm/components/itemTable/header/actions/importItems/promptScripts.data";
+import SettingsGroup from "./SettingsGroup";
+import SettingsSectionHeader from "./SettingsSectionHeader";
+import { getSettingsCategory } from "../settings.data";
 import classes from "../Settings.module.css";
 
 const errorMessage = (error: unknown) =>
@@ -155,22 +157,14 @@ const SettingsPromptScriptsPanel = () => {
     return (
         <Tabs.Panel value="prompts" className={classes.panel}>
             <Stack gap="lg">
-                <Stack gap={4}>
-                    <Title order={3}>Prompts personalizados</Title>
-                    <Text size="sm" c="dimmed">
-                        Crie e organize prompts para preparar os dados da importação TXT. Eles são
-                        salvos em um arquivo JSON separado das configurações e do banco de dados.
-                    </Text>
-                </Stack>
+                <SettingsSectionHeader category={getSettingsCategory("prompts")} />
 
-                <Paper className={classes.exampleCard} radius="lg" p="md" withBorder>
-                    <Group justify="space-between" align="center">
-                        <Stack gap={4}>
-                            <Title order={5}>Seus prompts</Title>
-                            <Text size="sm" c="dimmed">
-                                Um prompt genérico será preenchido como base ao criar um novo.
-                            </Text>
-                        </Stack>
+                <SettingsGroup
+                    title="Seus prompts"
+                    description="Um prompt genérico será preenchido como base ao criar um novo."
+                    icon={<IconRobot size={18} stroke={1.6} />}
+                >
+                    <Group justify="flex-end">
                         <Button onClick={openCreateForm} disabled={loading || loadError !== null}>
                             Criar prompt
                         </Button>
@@ -266,7 +260,7 @@ const SettingsPromptScriptsPanel = () => {
                             ))}
                         </Stack>
                     )}
-                </Paper>
+                </SettingsGroup>
             </Stack>
 
             <Modal

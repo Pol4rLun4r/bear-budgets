@@ -23,13 +23,15 @@ const ItemFormDefaultValues = ({
     const deliveryInput = useDraftNumber(values.defaultDelivery, (defaultDelivery) => onChange({ defaultDelivery }));
 
     return (
-        <Paper className={classes.fieldGroup} radius="md" p="sm" withBorder>
-            <Stack gap="xs">
+        <Stack gap="sm">
+            <Stack gap={2}>
                 <Title order={5}>Valores iniciais de novos itens</Title>
                 <Text size="sm" c="dimmed">
                     Padrão atual do aplicativo: markup 40%, embarque 0 dias corridos e entrega 3 dias úteis.
                     As alterações só serão aplicadas depois de salvar.
                 </Text>
+            </Stack>
+            <Paper className={classes.fieldGroup} radius="md" p="md">
                 <SimpleGrid cols={{ base: 1, sm: 2 }}>
                     <NumberInput
                         label="Markup padrão (%)"
@@ -80,8 +82,8 @@ const ItemFormDefaultValues = ({
                         }}
                     />
                 </SimpleGrid>
-            </Stack>
-        </Paper>
+            </Paper>
+        </Stack>
     );
 };
 

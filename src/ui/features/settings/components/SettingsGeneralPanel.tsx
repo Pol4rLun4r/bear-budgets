@@ -1,8 +1,18 @@
 import { useState } from 'react';
-import { ActionIcon, Alert, Button, Group, Modal, Paper, Stack, Tabs, Text, Title } from '@mantine/core';
-import { IconAlertTriangle, IconDeviceFloppy, IconTrash, IconX } from '@tabler/icons-react';
+import { ActionIcon, Alert, Button, Group, Modal, Stack, Tabs, Text } from '@mantine/core';
+import {
+    IconAlertTriangle,
+    IconDeviceFloppy,
+    IconInfoCircle,
+    IconSettings,
+    IconTrash,
+    IconX,
+} from '@tabler/icons-react';
 import SettingsOption from './SettingsOption';
 import SettingsSaveStatus from './SettingsSaveStatus';
+import SettingsSectionHeader from './SettingsSectionHeader';
+import SettingsGroup from './SettingsGroup';
+import { getSettingsCategory } from '../settings.data';
 import classes from '../Settings.module.css';
 
 interface SettingsGeneralPanelProps {
@@ -43,15 +53,11 @@ const PreviewFeaturesOption = ({
 
     return (
         <>
-            <Paper className={classes.exampleCard} radius="lg" p="md" withBorder>
-                <Stack gap="sm">
-                    <Stack gap={4}>
-                        <Title order={5}>Funções em prévia</Title>
-                        <Text size="sm" c="dimmed">
-                            Uma iniciativa para testar novas funcionalidades do app em produção.
-                            Nenhuma função em prévia tem garantia de fazer parte da versão final.
-                        </Text>
-                    </Stack>
+            <SettingsGroup
+                title="Funções em prévia"
+                description="Teste funcionalidades experimentais do aplicativo."
+                icon={<IconSettings size={18} stroke={1.6} />}
+            >
                     <SettingsOption
                         label="Habilitar funções em prévia"
                         description="Ativa funcionalidades experimentais disponibilizadas para teste."
@@ -59,8 +65,7 @@ const PreviewFeaturesOption = ({
                         disabled={disabled}
                         onChange={handleChange}
                     />
-                </Stack>
-            </Paper>
+            </SettingsGroup>
             <Modal
                 opened={warningOpened}
                 onClose={() => setWarningOpened(false)}
@@ -108,7 +113,7 @@ const SettingsGeneralPanel = ({
 }: SettingsGeneralPanelProps) => (
     <Tabs.Panel value="general" className={classes.interfacePanel}>
         <div className={classes.panelHeader}>
-            <Title order={3}>Geral</Title>
+            <SettingsSectionHeader category={getSettingsCategory('general')} />
             <Group gap="sm">
                 <SettingsSaveStatus pendingWrites={saving ? 1 : 0} />
                 <Button
@@ -154,22 +159,20 @@ const SettingsGeneralPanel = ({
         </div>
         <div className={classes.interfaceScrollArea}>
             <Stack gap="lg">
-                <Paper className={classes.exampleCard} radius="lg" p="md" withBorder>
-                    <Stack gap={4}>
-                        <Title order={5}>Versão do aplicativo</Title>
+                <SettingsGroup
+                    title="Versão do aplicativo"
+                    description="Informações da versão instalada."
+                    icon={<IconInfoCircle size={18} stroke={1.6} />}
+                >
                         <Text size="sm" c="dimmed">
                             Bear Budgets {__APP_VERSION__}
                         </Text>
-                    </Stack>
-                </Paper>
-                <Paper className={classes.exampleCard} radius="lg" p="md" withBorder>
-                    <Stack gap="sm">
-                        <Stack gap={4}>
-                            <Title order={5}>Atualizações do aplicativo</Title>
-                            <Text size="sm" c="dimmed">
-                                Escolha como o Bear Budgets deve instalar novas versões.
-                            </Text>
-                        </Stack>
+                </SettingsGroup>
+                <SettingsGroup
+                    title="Atualizações do aplicativo"
+                    description="Escolha como o Bear Budgets deve instalar novas versões."
+                    icon={<IconSettings size={18} stroke={1.6} />}
+                >
                         <SettingsOption
                             label="Atualizar o aplicativo automaticamente"
                             description="Verifica, baixa e instala novas versões ao iniciar o aplicativo."
@@ -188,8 +191,7 @@ const SettingsGeneralPanel = ({
                                 general: { autoOpenNews },
                             })}
                         />
-                    </Stack>
-                </Paper>
+                </SettingsGroup>
                 <PreviewFeaturesOption
                     enabled={settings?.previewFeaturesEnabled ?? false}
                     disabled={!settings}

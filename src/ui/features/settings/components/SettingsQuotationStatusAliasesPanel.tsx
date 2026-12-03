@@ -6,15 +6,13 @@ import {
     Button,
     Group,
     Loader,
-    Paper,
     Stack,
     Tabs,
     Text,
     TextInput,
-    Title,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconAlertCircle } from "@tabler/icons-react";
+import { IconAlertCircle, IconTag } from "@tabler/icons-react";
 
 import { useAppDispatch, useAppSelector } from "@/app/reduxHooks";
 import {
@@ -22,6 +20,9 @@ import {
     setQuotationStatusAlias,
 } from "@/features/budget/store/quotationStatusAliases.slice";
 import { quotationStatusOptions } from "@/features/budget/quotationStatus";
+import SettingsSectionHeader from "./SettingsSectionHeader";
+import SettingsGroup from "./SettingsGroup";
+import { getSettingsCategory } from "../settings.data";
 
 import classes from "../Settings.module.css";
 
@@ -68,14 +69,7 @@ const SettingsQuotationStatusAliasesPanel = () => {
     return (
         <Tabs.Panel value="status-aliases" className={classes.panel}>
             <Stack gap="lg">
-                <Stack gap={4}>
-                    <Title order={3}>Apelidos dos status</Title>
-                    <Text size="sm" c="dimmed">
-                        Personalize os nomes das cores usados para identificar os status
-                        dos orçamentos. Sem apelido, o nome da cor é exibido.
-                        Os apelidos ficam em um arquivo JSON separado e não são salvos no banco de dados.
-                    </Text>
-                </Stack>
+                <SettingsSectionHeader category={getSettingsCategory("status-aliases")} />
 
                 {loadStatus === "error" && (
                     <Alert color="red" icon={<IconAlertCircle size={16} />}>
@@ -99,56 +93,66 @@ const SettingsQuotationStatusAliasesPanel = () => {
                         <Text size="sm" c="dimmed">Carregando apelidos…</Text>
                     </Group>
                 ) : (
-                    statusOptions.map((option) => {
-                        const alias = draft[option.value] ?? aliases[option.value] ?? "";
-                        const hasSavedAlias = aliases[option.value] !== undefined;
-                        return (
-                            <Paper
-                                key={option.value}
-                                className={classes.exampleCard}
-                                radius="lg"
-                                p="md"
-                                withBorder
-                            >
-                                <Group align="flex-end" wrap="wrap">
-                                    <Stack gap={4} style={{ flex: "1 1 14rem" }}>
-                                        <Text size="sm" fw={500}>Cor padrão</Text>
-                                        <Badge color={option.color} variant="light" w="fit-content">
-                                            {option.label}
-                                        </Badge>
-                                    </Stack>
-                                    <TextInput
-                                        label={`Apelido para ${option.label}`}
-                                        placeholder={option.label}
-                                        value={alias}
-                                        maxLength={80}
-                                        disabled={pendingWrites > 0 || loadStatus !== "loaded"}
-                                        style={{ flex: "1 1 14rem" }}
-                                        onChange={(event) => {
-                                            const value = event.currentTarget.value;
-                                            setDraft((current) => ({
-                                                ...current,
-                                                [option.value]: value,
-                                            }));
-                                        }}
-                                    />
-                                    <Button
-                                        onClick={() => void saveAlias(option.value)}
-                                        loading={pendingWrites > 0}
-                                        disabled={
-                                            loadStatus !== "loaded" ||
-                                            pendingWrites > 0 ||
-                                            alias.trim() === (aliases[option.value] ?? "")
-                                        }
-                                    >
-                                        {alias.trim() || !hasSavedAlias
-                                            ? "Salvar apelido"
-                                            : "Restaurar nome"}
-                                    </Button>
-                                </Group>
-                            </Paper>
-                        );
-                    })
+                    <SettingsGroup
+                        title="Nomes dos status"
+                        description="Personalize o nome de cada cor; deixe o campo vazio para usar o nome padrão."
+                        icon={<IconTag size={18} stroke={1.6} />}
+                    >
+                            <Stack gap={0}>
+                                {statusOptions.map((option, index) => {
+                                    const alias = draft[option.value] ?? aliases[option.value] ?? "";
+                                    const hasSavedAlias = aliases[option.value] !== undefined;
+
+                                    return (
+                                        <div
+                                            key={option.value}
+                                            className={index === 0 ? undefined : classes.optionDivider}
+                                        >
+                                            <Group
+                                                className={classes.statusAliasRow}
+                                                align="flex-end"
+                                                wrap="wrap"
+                                            >
+                                                <Stack gap={4} style={{ flex: "1 1 10rem" }}>
+                                                    <Text size="sm" fw={500}>Cor padrão</Text>
+                                                    <Badge color={option.color} variant="light" w="fit-content">
+                                                        {option.label}
+                                                    </Badge>
+                                                </Stack>
+                                                <TextInput
+                                                    label={`Apelido para ${option.label}`}
+                                                    placeholder={option.label}
+                                                    value={alias}
+                                                    maxLength={80}
+                                                    disabled={pendingWrites > 0 || loadStatus !== "loaded"}
+                                                    style={{ flex: "2 1 14rem" }}
+                                                    onChange={(event) => {
+                                                        const value = event.currentTarget.value;
+                                                        setDraft((current) => ({
+                                                            ...current,
+                                                            [option.value]: value,
+                                                        }));
+                                                    }}
+                                                />
+                                                <Button
+                                                    onClick={() => void saveAlias(option.value)}
+                                                    loading={pendingWrites > 0}
+                                                    disabled={
+                                                        loadStatus !== "loaded" ||
+                                                        pendingWrites > 0 ||
+                                                        alias.trim() === (aliases[option.value] ?? "")
+                                                    }
+                                                >
+                                                    {alias.trim() || !hasSavedAlias
+                                                        ? "Salvar apelido"
+                                                        : "Restaurar nome"}
+                                                </Button>
+                                            </Group>
+                                        </div>
+                                    );
+                                })}
+                            </Stack>
+                    </SettingsGroup>
                 )}
             </Stack>
         </Tabs.Panel>

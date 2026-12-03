@@ -130,10 +130,17 @@ const SettingsTabs = ({ onDirtyChange, onRequestClose }: SettingsTabsProps) => {
                         onRequestClose={onRequestClose}
                     />
                 )
-                : category.value === 'interface'
+                : [
+                    'scale',
+                    'budget-settings',
+                    'budget-columns',
+                    'item-form-settings',
+                    'item-form-fields',
+                ].includes(category.value)
                 ? (
                     <SettingsInterfacePanel
                         key={category.value}
+                        category={category.value}
                         settings={draft?.interface}
                         dirty={dirty}
                         saving={pendingWrites > 0}

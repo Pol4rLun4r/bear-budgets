@@ -2,15 +2,22 @@ import {
     ActionIcon,
     Button,
     Group,
-    Paper,
     Radio,
     Stack,
     Tabs,
-    Text,
-    Title,
 } from '@mantine/core';
-import { IconDeviceFloppy, IconMoon, IconSun, IconTrash, IconX } from '@tabler/icons-react';
+import {
+    IconColorSwatch,
+    IconDeviceFloppy,
+    IconMoon,
+    IconSun,
+    IconTrash,
+    IconX,
+} from '@tabler/icons-react';
 import SettingsSaveStatus from './SettingsSaveStatus';
+import SettingsSectionHeader from './SettingsSectionHeader';
+import SettingsGroup from './SettingsGroup';
+import { getSettingsCategory } from '../settings.data';
 import classes from '../Settings.module.css';
 
 interface SettingsAppearancePanelProps {
@@ -37,7 +44,7 @@ const SettingsAppearancePanel = ({
     return (
         <Tabs.Panel value="appearance" className={classes.interfacePanel}>
             <div className={classes.panelHeader}>
-                <Title order={3}>Aparência</Title>
+                <SettingsSectionHeader category={getSettingsCategory('appearance')} />
                 <Group gap="sm">
                     <SettingsSaveStatus pendingWrites={saving ? 1 : 0} />
                     <Button
@@ -73,15 +80,11 @@ const SettingsAppearancePanel = ({
             </div>
             <div className={classes.interfaceScrollArea}>
                 <Stack gap="lg">
-                    <Paper className={classes.exampleCard} radius="lg" p="md" withBorder>
-                        <Stack gap="sm">
-                            <Stack gap={4}>
-                                <Title order={5}>Tema</Title>
-                                <Text size="sm" c="dimmed">
-                                    Escolha como o Bear Budgets deve aparecer. A opção do sistema acompanha
-                                    automaticamente a preferência do seu dispositivo.
-                                </Text>
-                            </Stack>
+                    <SettingsGroup
+                        title="Tema"
+                        description="Escolha como o Bear Budgets deve aparecer. A opção do sistema acompanha automaticamente a preferência do seu dispositivo."
+                        icon={<IconColorSwatch size={18} stroke={1.6} />}
+                    >
                             <Radio.Group
                                 label="Aparência do aplicativo"
                                 value={settings?.colorScheme ?? 'auto'}
@@ -111,8 +114,7 @@ const SettingsAppearancePanel = ({
                                     />
                                 </Stack>
                             </Radio.Group>
-                        </Stack>
-                    </Paper>
+                    </SettingsGroup>
                 </Stack>
             </div>
         </Tabs.Panel>
