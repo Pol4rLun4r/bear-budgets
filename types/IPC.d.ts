@@ -71,6 +71,26 @@ type QuotationSummaryPageFilter = QuotationSummaryFilter & {
     page: number;
 };
 
+type QuotationDashboardData = {
+    quotationCount: number;
+    totalValue: number;
+    statuses: {
+        status: QuotationStatus;
+        quotationCount: number;
+        totalValue: number;
+    }[];
+    months: {
+        month: string;
+        quotationCount: number;
+        totalValue: number;
+    }[];
+    daily: {
+        date: string;
+        quotationCount: number;
+        totalValue: number;
+    }[];
+};
+
 type AddToQuotationPayload = {
     quotation: {
         id: Quotation['id'];
@@ -98,6 +118,7 @@ type EventPayloadMapping = {
     // quotation
     "quotation:create": Result<QuotationLink[] | undefined>;
     "quotation:getAllSummary": Result<Quotation[] | undefined>;
+    "quotation:getDashboardMetrics": Result<QuotationDashboardData>;
     "quotation:getSummaryPage": Result<PaginatedResult<Quotation>>;
     "quotation:getFull": Result<QuotationFull | undefined>;
     "quotation:getByItemValuesId": Result<QuotationFull>;
@@ -173,6 +194,7 @@ type Result<T> = FailureResponse | SuccessResponse<T>;
 interface QuotationAPI {
     create(quotation: CreateQuotation): Promise<Result<QuotationLink[] | undefined>>;
     getAllSummary(filter?: string | QuotationSummaryFilter): Promise<Result<Quotation[] | undefined>>;
+    getDashboardMetrics(month: string): Promise<Result<QuotationDashboardData>>;
     getSummaryPage(filter: QuotationSummaryPageFilter): Promise<Result<PaginatedResult<Quotation>>>;
     getFull(quotationId: Quotation['id']): Promise<Result<QuotationFull | undefined>>;
     getByItemValuesId(itemValuesId: ItemValues["id"]): Promise<Result<QuotationFull>>;

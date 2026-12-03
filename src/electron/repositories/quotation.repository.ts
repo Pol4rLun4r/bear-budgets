@@ -135,6 +135,103 @@ const getSummaryPage = (db: Database) =>
         })();
     };
 
+const getDashboardMetrics = (db: Database) => (month: string): QuotationDashboardData => {
+    const summary = db.prepare(`
+        SELECT
+            COUNT(*) AS quotation_count,
+            COALESCE(SUM(total_value), 0) AS total_value
+        FROM quotations
+    `).get() as {
+        quotation_count: number;
+        total_value: number;
+    };
+
+    const statuses = db.prepare(`
+        SELECT
+            status,
+            COUNT(*) AS quotation_count,
+            COALESCE(SUM(total_value), 0) AS total_value
+        FROM quotations
+        GROUP BY status
+    `).all() as Array<{
+        status: QuotationStatus;
+        quotation_count: number;
+        total_value: number;
+    }>;
+
+    const months = db.prepare(`
+        SELECT
+            strftime('%Y-%m', created_at, 'localtime') AS month,
+            COUNT(*) AS quotation_count,
+            COALESCE(SUM(total_value), 0) AS total_value
+        FROM quotations
+        WHERE created_at IS NOT NULL
+            AND strftime('%Y-%m', created_at, 'localtime') IS NOT NULL
+        GROUP BY month
+        ORDER BY month
+    `).all() as Array<{
+        month: string;
+        quotation_count: number;
+        total_value: number;
+    }>;
+
+    const daily = db.prepare(`
+        WITH RECURSIVE calendar(day, day_offset) AS (
+            SELECT date(?), 1
+            UNION ALL
+            SELECT date(day, '+1 day'), day_offset + 1
+            FROM calendar
+            WHERE day < date(?, '+1 month', '-1 day')
+        ),
+        totals AS (
+            SELECT
+                date(created_at, 'localtime') AS day,
+                COUNT(*) AS quotation_count,
+                COALESCE(SUM(total_value), 0) AS total_value
+            FROM quotations
+            WHERE created_at >= datetime(?, 'utc')
+                AND created_at < datetime(date(?, '+1 month'), 'utc')
+            GROUP BY day
+        )
+        SELECT
+            calendar.day AS date,
+            COALESCE(totals.quotation_count, 0) AS quotation_count,
+            COALESCE(totals.total_value, 0) AS total_value
+        FROM calendar
+        LEFT JOIN totals ON totals.day = calendar.day
+        ORDER BY calendar.day
+    `).all(
+        `${month}-01`,
+        `${month}-01`,
+        `${month}-01 00:00:00`,
+        `${month}-01`,
+    ) as Array<{
+        date: string;
+        quotation_count: number;
+        total_value: number;
+    }>;
+
+    return {
+        quotationCount: summary.quotation_count,
+        totalValue: summary.total_value,
+        statuses: statuses.map(({ status, quotation_count, total_value }) => ({
+            status,
+            quotationCount: quotation_count,
+            totalValue: total_value,
+        })),
+        months: months.map(({ month, quotation_count, total_value }) => ({
+            month,
+            quotationCount: quotation_count,
+            totalValue: total_value,
+        })),
+        daily: daily.map(({ date, quotation_count, total_value }) => ({
+            date,
+            quotationCount: quotation_count,
+            totalValue: total_value,
+        })),
+    };
+};
+
 /** pega a cotação pelo id */
 const getById = (db: Database) =>
     (quotation_id: Quotation['id']) => {
@@ -211,6 +308,7 @@ const quotationRepository = (db: Database) => {
         deleteById: deleteById(db),
         getAllSummary: getAllSummary(db),
         getSummaryPage: getSummaryPage(db),
+        getDashboardMetrics: getDashboardMetrics(db),
         searchSummary: searchSummary(db),
         update: update(db)
     };

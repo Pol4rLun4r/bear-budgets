@@ -2,7 +2,7 @@
 
 Obtém os resumos das cotações cadastradas ou pesquisa por ID, anotações e status.
 
-Este serviço retorna apenas os dados principais de cada cotação. Os itens pertencentes à cotação não são carregados. Quando recebe um texto de pesquisa, retorna todas as cotações cujo ID exibido ou anotação contêm o texto.
+Este serviço retorna apenas os dados principais de cada cotação. Os itens pertencentes à cotação não são carregados. Quando recebe um texto de pesquisa, retorna todas as cotações cujo ID exibido ou anotação contêm o texto. Para indicadores do dashboard, use o serviço específico [getQuotationDashboardMetrics](./getQuotationDashboardMetrics.md), que agrega os dados diretamente no SQLite sem transferir uma lista completa de cotações.
 
 ## Objetivo
 

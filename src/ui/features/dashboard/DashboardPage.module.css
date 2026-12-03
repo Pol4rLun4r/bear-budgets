@@ -80,6 +80,21 @@
     transition: border-color 160ms ease, transform 160ms ease;
 }
 
+.summaryDetails {
+    width: 100%;
+}
+
+.monthSelect {
+    width: 136px;
+    flex: 0 0 136px;
+}
+
+.monthSelect :global(.mantine-Input-input) {
+    min-height: 28px;
+    padding-inline: 8px;
+    font-size: var(--mantine-font-size-xs);
+}
+
 .summaryCard:hover {
     transform: translateY(-2px);
     border-color: var(--mantine-primary-color-4);
@@ -121,6 +136,11 @@
 .chartPanel {
     min-width: 0;
     overflow: hidden;
+}
+
+.skeletonPanel {
+    grid-column: span 6;
+    min-height: 306px;
 }
 
 .trendPanel {
@@ -213,6 +233,7 @@
 }
 
 @media (max-width: 900px) {
+    .skeletonPanel,
     .trendPanel,
     .valuePanel,
     .distributionPanel {

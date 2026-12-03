@@ -77,6 +77,85 @@ const filterDemoQuotations = (filter?: string | QuotationSummaryFilter) => {
     ));
 };
 
+const getDemoDashboardMetrics = (month: string): QuotationDashboardData => {
+    const statuses: QuotationDashboardData["statuses"] = ([0, 1, 2, 3, 4, 5] as const).map(
+        (status) => {
+            const matchingQuotations = demoQuotations.filter(
+                (quotation) => (quotation.status ?? 0) === status,
+            );
+            return {
+                status,
+                quotationCount: matchingQuotations.length,
+                totalValue: matchingQuotations.reduce(
+                    (total, quotation) => total + quotation.total_value,
+                    0,
+                ),
+            };
+        },
+    );
+    const monthsByKey = new Map<string, QuotationDashboardData["months"][number]>();
+
+    demoQuotations.forEach((quotation) => {
+        const month = quotation.created_at?.slice(0, 7);
+        if (!month) return;
+
+        const current = monthsByKey.get(month) ?? {
+            month,
+            quotationCount: 0,
+            totalValue: 0,
+        };
+        current.quotationCount += 1;
+        current.totalValue += quotation.total_value;
+        monthsByKey.set(month, current);
+    });
+
+    const dailyByDate = new Map<string, QuotationDashboardData["daily"][number]>();
+
+    demoQuotations.forEach((quotation) => {
+        const date = quotation.created_at?.slice(0, 10);
+        if (!date) return;
+
+        const current = dailyByDate.get(date) ?? {
+            date,
+            quotationCount: 0,
+            totalValue: 0,
+        };
+        current.quotationCount += 1;
+        current.totalValue += quotation.total_value;
+        dailyByDate.set(date, current);
+    });
+
+    const [year, monthNumber] = month.split("-").map(Number);
+    const daysInMonth = new Date(year, monthNumber, 0).getDate();
+    const daily = Array.from({ length: daysInMonth }, (_, index) => {
+        const date = new Date(year, monthNumber - 1, index + 1);
+        const key = [
+            date.getFullYear(),
+            String(date.getMonth() + 1).padStart(2, "0"),
+            String(date.getDate()).padStart(2, "0"),
+        ].join("-");
+
+        return dailyByDate.get(key) ?? {
+            date: key,
+            quotationCount: 0,
+            totalValue: 0,
+        };
+    });
+
+    return {
+        quotationCount: demoQuotations.length,
+        totalValue: demoQuotations.reduce(
+            (total, quotation) => total + quotation.total_value,
+            0,
+        ),
+        statuses,
+        months: [...monthsByKey.values()].sort((first, second) =>
+            first.month.localeCompare(second.month),
+        ),
+        daily,
+    };
+};
+
 export const createBrowserPreviewApi = (): API => {
     let settings = cloneSettings(DEFAULT_APP_SETTINGS);
     let aliases: QuotationStatusAliases = {};
@@ -87,6 +166,12 @@ export const createBrowserPreviewApi = (): API => {
 
     return {
         quotation: {
+            async getDashboardMetrics(month) {
+                if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
+                    return failure("O mês deve estar no formato AAAA-MM.");
+                }
+                return success(getDemoDashboardMetrics(month));
+            },
             async getAllSummary(filter) {
                 return success(filterDemoQuotations(filter));
             },

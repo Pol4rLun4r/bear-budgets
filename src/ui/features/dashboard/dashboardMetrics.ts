@@ -15,63 +15,71 @@ export interface QuotationDashboardMonth {
     totalValue: number;
 }
 
+export interface QuotationDashboardDay {
+    date: string;
+    label: string;
+    quotationCount: number;
+    totalValue: number;
+}
+
 const monthFormatter = new Intl.DateTimeFormat("pt-BR", {
     month: "short",
     timeZone: "UTC",
 });
 
-export const getQuotationDashboardMonths = (
-    quotations: Pick<Quotation, "created_at" | "total_value">[],
-): QuotationDashboardMonth[] => {
-    const months = new Map<string, QuotationDashboardMonth>();
-
-    quotations.forEach(({ created_at, total_value }) => {
-        const match = created_at?.match(/^(\d{4})-(\d{2})-\d{2} \d{2}:\d{2}:\d{2}$/);
-        if (!match) return;
-
-        const [, year, month] = match;
-        const key = `${year}-${month}`;
-        const monthData = months.get(key) ?? {
-            month: key,
-            label: monthFormatter.format(new Date(Date.UTC(Number(year), Number(month) - 1, 1))),
-            quotationCount: 0,
-            totalValue: 0,
-        };
-
-        monthData.quotationCount += 1;
-        monthData.totalValue += total_value;
-        months.set(key, monthData);
-    });
-
-    return [...months.values()].sort((first, second) => first.month.localeCompare(second.month));
-};
+const dayFormatter = new Intl.DateTimeFormat("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+    timeZone: "UTC",
+});
 
 export const getQuotationDashboardMetrics = (
-    quotations: Pick<Quotation, "status" | "total_value">[],
+    dashboard: QuotationDashboardData | undefined,
     aliases: QuotationStatusAliases = {},
 ) => {
     const statuses: QuotationDashboardStatus[] = Object.values(quotationStatusOptions).map(
         ({ value, color }) => {
-            const matchingQuotations = quotations.filter(
-                (quotation) => (quotation.status ?? 0) === value,
+            const matchingStatus = dashboard?.statuses.find(
+                (status) => status.status === value,
             );
 
             return {
                 value,
                 label: getQuotationStatusOption(value, aliases).label,
                 color: `${color}.6`,
-                count: matchingQuotations.length,
-                totalValue: matchingQuotations.reduce(
-                    (total, quotation) => total + quotation.total_value,
-                    0,
-                ),
+                count: matchingStatus?.quotationCount ?? 0,
+                totalValue: matchingStatus?.totalValue ?? 0,
             };
         },
     );
 
     return {
-        quotationCount: quotations.length,
-        totalValue: quotations.reduce((total, quotation) => total + quotation.total_value, 0),
+        quotationCount: dashboard?.quotationCount ?? 0,
+        totalValue: dashboard?.totalValue ?? 0,
         statuses,
     };
 };
+
+export const getQuotationDashboardMonths = (
+    months: QuotationDashboardData["months"] = [],
+): QuotationDashboardMonth[] => months.map(({ month, quotationCount, totalValue }) => {
+    const [year, monthNumber] = month.split("-").map(Number);
+    return {
+        month,
+        label: monthFormatter.format(new Date(Date.UTC(year, monthNumber - 1, 1))),
+        quotationCount,
+        totalValue,
+    };
+});
+
+export const getQuotationDashboardDays = (
+    days: QuotationDashboardData["daily"] = [],
+): QuotationDashboardDay[] => days.map(({ date, quotationCount, totalValue }) => {
+    const [year, month, day] = date.split("-").map(Number);
+    return {
+        date,
+        label: dayFormatter.format(new Date(Date.UTC(year, month - 1, day))),
+        quotationCount,
+        totalValue,
+    };
+});

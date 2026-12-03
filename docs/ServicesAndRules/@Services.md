@@ -38,6 +38,8 @@ services que envolve as cotações.
 - [duplicateQuotation](duplicateQuotation.md) -> `service` para duplicar uma cotação com novos registros de valores dos itens
 - [deleteQuotation](services/quotation/deleteQuotation.md) -> `service` para excluir uma cotação e seus valores não utilizados
 - [updateQuotation](updateQuotation.md) -> `service` para `editar/atualizar` uma cotação completa (a cotação base e os itens)
+- [getQuotationDashboardMetrics](services/quotation/getQuotationDashboardMetrics.md) -> agregações do dashboard sem carregar cotações individuais
+
 ### item
 services que envolve os itens
 

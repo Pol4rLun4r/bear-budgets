@@ -3,6 +3,7 @@ import type { Database } from "better-sqlite3";
 // quotation
 import createQuotationService from "./quotation/createQuotation.service.js";
 import getAllQuotationsSummaryService from "./quotation/getAllQuotationsSummary.service.js";
+import getQuotationDashboardMetricsService from "./quotation/getQuotationDashboardMetrics.service.js";
 import getQuotationSummaryPageService from "./quotation/getQuotationSummaryPage.service.js";
 import getQuotationFullService from "./quotation/getQuotationFull.service.js";
 import getQuotationByItemValuesIdService from "./quotation/getQuotationByItemValuesId.service.js";
@@ -26,6 +27,7 @@ export const createServices = (db: Database) => ({
     quotation: {
         create: createQuotationService(db),
         getAllSummary: getAllQuotationsSummaryService(db),
+        getDashboardMetrics: getQuotationDashboardMetricsService(db),
         getSummaryPage: getQuotationSummaryPageService(db),
         getFull: getQuotationFullService(db),
         getByItemValuesId: getQuotationByItemValuesIdService(db),

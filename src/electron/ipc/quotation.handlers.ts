@@ -12,6 +12,7 @@ const quotationHandlers = (db: Database) => {
 
     ipcMainHandle('quotation:create', services.quotation.create);
     ipcMainHandle('quotation:getAllSummary', services.quotation.getAllSummary);
+    ipcMainHandle('quotation:getDashboardMetrics', services.quotation.getDashboardMetrics);
     ipcMainHandle('quotation:getSummaryPage', services.quotation.getSummaryPage);
     ipcMainHandle('quotation:getFull', services.quotation.getFull);
     ipcMainHandle('quotation:getByItemValuesId', services.quotation.getByItemValuesId);

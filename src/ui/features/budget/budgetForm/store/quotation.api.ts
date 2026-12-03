@@ -2,6 +2,24 @@ import { api } from "@/app/api";
 
 export const quotationApi = api.injectEndpoints({
     endpoints: (build) => ({
+        getQuotationDashboardMetrics: build.query<QuotationDashboardData, string>({
+            async queryFn(month) {
+                const result = await window.api.quotation.getDashboardMetrics(month);
+
+                if (!result.success) {
+                    return {
+                        error: {
+                            status: "CUSTOM_ERROR",
+                            error: result.data,
+                            code: result.code,
+                        },
+                    };
+                }
+
+                return { data: result.data };
+            },
+            providesTags: ["QuotationSummary"],
+        }),
         getQuotationSummaries: build.query<Quotation[] | undefined, QuotationSummaryFilter>({
             async queryFn(filter) {
                 const result = await window.api.quotation.getAllSummary(filter);
@@ -158,6 +176,7 @@ export const quotationApi = api.injectEndpoints({
 });
 
 export const {
+    useGetQuotationDashboardMetricsQuery,
     useGetQuotationSummariesQuery,
     useGetQuotationSummaryPageQuery,
     useLazyGetQuotationByItemValuesIdQuery,

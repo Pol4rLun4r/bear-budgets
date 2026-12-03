@@ -7,13 +7,21 @@ import { createBrowserPreviewApi } from "./browserApi";
 describe("createBrowserPreviewApi", () => {
     it("provides dashboard examples with valid SQLite dates and status filters", async () => {
         const api = createBrowserPreviewApi();
+        const dashboardMetrics = await api.quotation.getDashboardMetrics("2026-08");
         const allQuotations = await api.quotation.getAllSummary({});
         const approvedQuotations = await api.quotation.getAllSummary({ status: 1 });
 
+        expect(dashboardMetrics).toMatchObject({ success: true });
         expect(allQuotations).toMatchObject({ success: true });
         expect(approvedQuotations).toMatchObject({ success: true });
-        if (!allQuotations.success || !approvedQuotations.success) return;
+        if (!dashboardMetrics.success || !allQuotations.success || !approvedQuotations.success) return;
 
+        expect(dashboardMetrics.data.quotationCount).toBe(5);
+        expect(dashboardMetrics.data.statuses.find(({ status }) => status === 1)?.quotationCount).toBe(1);
+        expect(dashboardMetrics.data.daily).toHaveLength(31);
+        expect(dashboardMetrics.data.daily.find(({ date }) =>
+            date === "2026-08-20",
+        )?.quotationCount).toBe(1);
         expect(allQuotations.data).toHaveLength(5);
         expect(approvedQuotations.data).toHaveLength(1);
         expect(approvedQuotations.data?.[0].status).toBe(1);
