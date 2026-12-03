@@ -1,3 +1,12 @@
+# [4.25.0](https://github.com/Pol4rLun4r/bear-budgets/compare/v4.24.0...v4.25.0) (2026-12-03)
+
+
+### Features
+
+* **dashboard:** add optimized monthly analytics ([eec9678](https://github.com/Pol4rLun4r/bear-budgets/commit/eec96785f71411b930be9c675ff7eb2aa8bcb079))
+* **pagination:** paginate item and quotation lists ([bfe521f](https://github.com/Pol4rLun4r/bear-budgets/commit/bfe521facd71075f113d895af88f97df866dcc7a))
+* **settings:** reorganize settings navigation and panels ([0f5eac0](https://github.com/Pol4rLun4r/bear-budgets/commit/0f5eac0b5d985780c92b4c767d73dbf236a5c1e9))
+
 # [4.24.0](https://github.com/Pol4rLun4r/bear-budgets/compare/v4.23.0...v4.24.0) (2026-12-02)
 
 
