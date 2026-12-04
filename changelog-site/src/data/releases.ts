@@ -11,9 +11,9 @@ export const releases: Release[] = [
         version: "4.25.1",
         date: "2026-12-03",
         dateLabel: "3 de dezembro de 2026",
-        title: "Paginação e filtros por tela",
+        title: "Paginação e correções no formulário de itens",
         summary:
-            "Mantenha a página e os filtros ao alternar entre Itens e Orçamentos; após criar um orçamento, listas sem filtros voltam ao início.",
+            "Mantenha a página e os filtros ao alternar entre Itens e Orçamentos; no formulário de inclusão, aplique o markup do histórico e preserve a última margem escolhida.",
         content: releaseContent["../content/4.25.1.md"],
         isDraft: true,
     },

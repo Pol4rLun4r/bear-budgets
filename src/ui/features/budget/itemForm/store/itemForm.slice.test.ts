@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import itemFormReducer, {
+    applyDefaultItemValues,
+    resetItemForm,
     resetItemValues,
     setReferenceBrand,
     setValues,
@@ -73,6 +75,67 @@ describe("resetItemValues", () => {
             position: 2,
             quantity: 1,
             unit_price: undefined,
+        });
+    });
+
+    describe("item form markup", () => {
+        const scope = "item_form_add";
+        const defaultValues = {
+            scope,
+            markup: 30,
+            boarding: 0,
+            delivery: 3,
+        } as const;
+
+        it("keeps a manually selected markup when the add form is reset and reopened", () => {
+            const withDefault = itemFormReducer(undefined, applyDefaultItemValues(defaultValues));
+            const withSelectedMarkup = itemFormReducer(
+                withDefault,
+                setValuesField({ scope, key: "markup", value: "65" }),
+            );
+            const reset = itemFormReducer(withSelectedMarkup, resetItemForm(scope));
+            const reopened = itemFormReducer(reset, applyDefaultItemValues(defaultValues));
+
+            expect(reopened.item_form_add.item_values.markup).toBe("65");
+        });
+
+        it("uses the selected historical markup when applying defaults again", () => {
+            const withDefault = itemFormReducer(undefined, applyDefaultItemValues(defaultValues));
+            const withHistory = itemFormReducer(
+                withDefault,
+                setValues({
+                    scope,
+                    values: {
+                        unit_price: 25,
+                        markup: "55",
+                    },
+                }),
+            );
+
+            expect(withHistory.item_form_add.item_values.markup).toBe("55");
+
+            const reopened = itemFormReducer(withHistory, applyDefaultItemValues(defaultValues));
+
+            expect(reopened.item_form_add.item_values).toMatchObject({
+                unit_price: 25,
+                markup: "55",
+            });
+        });
+
+        it("keeps the current markup when historical values do not include one", () => {
+            const withDefault = itemFormReducer(undefined, applyDefaultItemValues(defaultValues));
+            const withHistory = itemFormReducer(
+                withDefault,
+                setValues({
+                    scope,
+                    values: { unit_price: 25 },
+                }),
+            );
+
+            expect(withHistory.item_form_add.item_values).toMatchObject({
+                unit_price: 25,
+                markup: "30",
+            });
         });
     });
 

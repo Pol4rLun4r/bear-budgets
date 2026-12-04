@@ -18,6 +18,7 @@ export interface ItemFormSliceState {
     item_form_add: ItemFormState;
     item_form_edit: ItemFormState;
     item_form_add_budget_edit: ItemFormState;
+    lastUsedMarkup: Partial<Record<ItemFormScope, string>>;
 }
 
 export const createEmptyItemData = (): ItemFormState => {
@@ -53,7 +54,8 @@ export const createEmptyItemData = (): ItemFormState => {
 const initialState: ItemFormSliceState = {
     item_form_add: createEmptyItemData(),
     item_form_edit: createEmptyItemData(),
-    item_form_add_budget_edit: createEmptyItemData()
+    item_form_add_budget_edit: createEmptyItemData(),
+    lastUsedMarkup: {},
 };
 
 const draft = (state: ItemFormSliceState, scope: ItemFormScope): ItemFormState => {
@@ -126,6 +128,10 @@ const itemValuesReducers = {
         const target = draft(state, scope).item_values as any;
 
         target[key] = value;
+
+        if (key === "markup" && scope !== "item_form_edit" && typeof value === "string") {
+            state.lastUsedMarkup[scope] = value;
+        }
     },
     applyDefaultItemValues: (
         state: ItemFormSliceState,
@@ -137,7 +143,7 @@ const itemValuesReducers = {
         }>,
     ) => {
         const values = draft(state, action.payload.scope).item_values;
-        values.markup = String(action.payload.markup);
+        values.markup = state.lastUsedMarkup[action.payload.scope] ?? String(action.payload.markup);
         values.boarding = action.payload.boarding;
         values.delivery = action.payload.delivery;
     },
@@ -145,7 +151,20 @@ const itemValuesReducers = {
         state: ItemFormSliceState,
         action: PayloadAction<{ scope: ItemFormScope; values: Partial<ItemValues> }>,
     ) => {
-        draft(state, action.payload.scope).item_values = action.payload.values;
+        const { scope, values } = action.payload;
+        const currentValues = draft(state, scope).item_values;
+        const nextValues = {
+            ...values,
+            ...(values.markup === undefined && currentValues.markup !== undefined
+                ? { markup: currentValues.markup }
+                : {}),
+        };
+        draft(state, scope).item_values = nextValues;
+
+        const markup = nextValues.markup;
+        if (scope !== "item_form_edit" && markup !== undefined) {
+            state.lastUsedMarkup[scope] = markup;
+        }
     },
     switchStMode: (
         state: ItemFormSliceState,

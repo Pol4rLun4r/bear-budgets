@@ -15,7 +15,8 @@ const Markup = ({ scope }: { scope: ItemFormScope }) => {
     const markup = useAppSelector((state) => state.itemForm.form[scope].item_values.markup);
     const dispatch = useAppDispatch();
     const customMargins = useCustomMargins();
-    const [search, setSearch] = useState("");
+    const [searchState, setSearchState] = useState({ markup, value: "" });
+    const search = searchState.markup === markup ? searchState.value : "";
     const selectedMarkup = customMargins.some(
         (margin) => `${margin.percentage}.${margin.id}` === markup,
     )
@@ -39,8 +40,8 @@ const Markup = ({ scope }: { scope: ItemFormScope }) => {
             selectFirstOptionOnChange
             selectFirstOptionOnDropdownOpen
             searchValue={search}
-            onSearchChange={setSearch}
-            onDropdownClose={() => setSearch("")}
+            onSearchChange={(value) => setSearchState({ markup, value })}
+            onDropdownClose={() => setSearchState({ markup, value: "" })}
             maxDropdownHeight={360}
             data={markupOptions}
             renderOption={({ option }) => (
@@ -52,7 +53,7 @@ const Markup = ({ scope }: { scope: ItemFormScope }) => {
             value={selectedMarkup}
             onChange={(value) => {
                 dispatch(setValuesField({ scope, key: "markup", value: value ?? "" }));
-                setSearch("");
+                setSearchState({ markup, value: "" });
             }}
         />
     )
