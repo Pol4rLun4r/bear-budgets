@@ -1,3 +1,13 @@
+## [4.25.1](https://github.com/Pol4rLun4r/bear-budgets/compare/v4.25.0...v4.25.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **budget:** improve quotation ID copying and duplication flow ([1b48713](https://github.com/Pol4rLun4r/bear-budgets/commit/1b4871306378549f8da2de32761803934fff76d8))
+* **item-form:** show markup selected from price history ([0c3d106](https://github.com/Pol4rLun4r/bear-budgets/commit/0c3d106f5b0055babbce6e124512ba95dff2c384))
+* **package:** name fix ([9cd742f](https://github.com/Pol4rLun4r/bear-budgets/commit/9cd742f9a673ce9e13f6396bd0e976a3a1cd7dc7))
+* **pagination:** reset unfiltered lists after budget creation ([4b95ea0](https://github.com/Pol4rLun4r/bear-budgets/commit/4b95ea0ef7c2faaa721a9c4d270e6a1722e70cdb))
+
 # [4.25.0](https://github.com/Pol4rLun4r/bear-budgets/compare/v4.24.0...v4.25.0) (2026-12-03)
 
 
