@@ -41,7 +41,6 @@ interface ListType {
     pageSize: number;
     page: number;
     onPageChange: (page: number) => void;
-    onFilterChange: () => void;
     open: () => void;
     searchQuery: string;
     loading: boolean;
@@ -55,7 +54,6 @@ const List = ({
     pageSize,
     page,
     onPageChange,
-    onFilterChange,
     open,
     searchQuery,
     loading,
@@ -112,7 +110,6 @@ const List = ({
                                                     data={statusFilterOptions}
                                                     value={statusFilter === null ? null : String(statusFilter)}
                                                     onChange={(value) => {
-                                                        onFilterChange();
                                                         dispatch(setStatusFilter(
                                                             statusOptions.find((status) => String(status.value) === value)?.value ?? null,
                                                         ));

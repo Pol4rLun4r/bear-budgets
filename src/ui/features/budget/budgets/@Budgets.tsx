@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect } from "react";
 
 // mantine
 import { useDebouncedValue, useDisclosure } from "@mantine/hooks";
@@ -13,7 +13,7 @@ import List from "./List/@List.tsx";
 import { useAppDispatch, useAppSelector } from "@/app/reduxHooks.ts";
 import { useGetQuotationSummaryPageQuery } from "../budgetForm/store/quotation.api.ts";
 import { selectBudgetEditHasChanges } from "../budgetForm/store/budgetForm.selectors.ts";
-import { clearFilters, setSearch } from "./store/budgets.slice.ts";
+import { clearFilters, setPage, setSearch } from "./store/budgets.slice.ts";
 
 // styles
 import budgetFormClasses from "../budgetForm/budgetForm.module.css";
@@ -24,8 +24,8 @@ const Budgets = () => {
   const dispatch = useAppDispatch();
   const search = useAppSelector((state) => state.budgets.search);
   const statusFilter = useAppSelector((state) => state.budgets.statusFilter);
+  const page = useAppSelector((state) => state.budgets.page);
   const [debouncedSearch] = useDebouncedValue(search, 250);
-  const [page, setPage] = useState(1);
   const normalizedSearch = debouncedSearch.trim();
 
   const {
@@ -39,6 +39,12 @@ const Budgets = () => {
     status: statusFilter ?? undefined,
     page,
   });
+
+  useEffect(() => {
+    if (currentData && currentData.page !== page) {
+      dispatch(setPage(currentData.page));
+    }
+  }, [currentData, dispatch, page]);
   
   const hasChanges = useAppSelector(selectBudgetEditHasChanges);
 
@@ -94,10 +100,7 @@ const Budgets = () => {
           aria-label="Buscar orçamentos por ID ou anotações"
           leftSection={<IconSearch />}
           value={search}
-          onChange={(event) => {
-            setPage(1);
-            dispatch(setSearch(event.currentTarget.value));
-          }}
+          onChange={(event) => dispatch(setSearch(event.currentTarget.value))}
           style={{ flex: 1, minWidth: 0 }}
         />
         <Button
@@ -107,10 +110,7 @@ const Budgets = () => {
           variant="light"
           leftSection={<IconEraser size={18} />}
           disabled={!search && statusFilter === null}
-          onClick={() => {
-            setPage(1);
-            dispatch(clearFilters());
-          }}
+          onClick={() => dispatch(clearFilters())}
         >
           Limpar filtros
         </Button>
@@ -121,8 +121,7 @@ const Budgets = () => {
         totalCount={currentData?.totalCount ?? 0}
         pageSize={currentData?.pageSize ?? 20}
         page={currentData?.page ?? page}
-        onPageChange={setPage}
-        onFilterChange={() => setPage(1)}
+        onPageChange={(nextPage) => dispatch(setPage(nextPage))}
         open={formOpen}
         searchQuery={normalizedSearch}
         loading={isFetching || search.trim() !== normalizedSearch}

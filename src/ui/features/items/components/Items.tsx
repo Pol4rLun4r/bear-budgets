@@ -1,12 +1,15 @@
-// components
-import Table from "./table/@Table";
+import { useEffect } from "react";
 
 // mantine
 import { Button } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
 
+// components
+import Table from "./table/@Table";
+
 // redux
-import { useAppSelector } from "@/app/reduxHooks";
+import { useAppDispatch, useAppSelector } from "@/app/reduxHooks";
+import { setPage } from "../store/list.slice";
 
 // api
 import { useGetItemReferencesPageQuery } from "../store/items.api";
@@ -35,6 +38,14 @@ const Items = ({
         brandId,
         page,
     });
+
+    const dispatch = useAppDispatch();
+
+    useEffect(() => {
+        if (currentData && currentData.page !== page) {
+            dispatch(setPage(currentData.page));
+        }
+    }, [currentData, dispatch, page]);
 
     if (isError) {
         const errorMessage = error && "error" in error && typeof error.error === "string"

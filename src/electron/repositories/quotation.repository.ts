@@ -1,5 +1,5 @@
 import type { Database } from "better-sqlite3";
-import { getPageOffset, PAGE_SIZE } from "../utils/pagination.js";
+import { getCurrentPage, getPageOffset, PAGE_SIZE } from "../utils/pagination.js";
 
 const quotationSummaryQuery = `
     SELECT
@@ -123,7 +123,7 @@ const getSummaryPage = (db: Database) =>
                 FROM quotations
                 ${where}
             `).get(...parameters) as { total_count: number }).total_count;
-            const currentPage = Math.max(1, Math.min(page, Math.ceil(totalCount / PAGE_SIZE)));
+            const currentPage = getCurrentPage(page, totalCount);
             const items = db.prepare(`
                 ${quotationSummaryQuery}
                 ${where}

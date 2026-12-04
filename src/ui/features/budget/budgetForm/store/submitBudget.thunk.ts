@@ -4,6 +4,8 @@ import { quotationApi } from "./quotation.api";
 import { resetAllBudgetData } from "./resetAllBudgetData.thunk";
 import { setOriginalBudget } from "./originalBudgetSlice";
 import type { BudgetFormScope } from "./@rootReducer";
+import { resetPageIfUnfiltered as resetBudgetsPageIfUnfiltered } from "@/features/budget/budgets/store/budgets.slice";
+import { resetPageIfUnfiltered as resetItemsPageIfUnfiltered } from "@/features/items/store/list.slice";
 import {
     selectBudgetItems,
     selectBudgetQuotation,
@@ -52,6 +54,10 @@ export const submitBudget = createAsyncThunk<
                     items,
                 })).unwrap();
 
+                dispatch(resetBudgetsPageIfUnfiltered());
+                dispatch(resetItemsPageIfUnfiltered(
+                    Boolean(getState().items.search?.trim()),
+                ));
                 dispatch(resetAllBudgetData());
                 return;
             }

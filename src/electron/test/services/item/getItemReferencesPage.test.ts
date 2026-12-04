@@ -73,7 +73,16 @@ describe("getItemReferencesPage service", () => {
 
         expect(firstPage.success && firstPage.data.totalCount).toBe(23);
         expect(firstPage.success && firstPage.data.items).toHaveLength(20);
+        expect(secondPage.success && secondPage.data.page).toBe(2);
         expect(secondPage.success && secondPage.data.items).toHaveLength(3);
+
+        const stalePage = services.item.getReferencesPage({
+            query: "controle",
+            brandId: Number(brand.lastInsertRowid),
+            page: 99,
+        });
+        expect(stalePage.success && stalePage.data.page).toBe(2);
+        expect(stalePage.success && stalePage.data.totalCount).toBe(23);
 
         db.close();
     });

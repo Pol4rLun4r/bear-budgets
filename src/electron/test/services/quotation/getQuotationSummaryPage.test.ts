@@ -43,17 +43,25 @@ describe("getQuotationSummaryPage service", () => {
             VALUES (?, ?, 0, 1)
         `);
 
-        for (let index = 1; index <= 48; index += 1) {
+        for (let index = 1; index <= 168; index += 1) {
             const notes = index % 3 === 0 ? `Projeto Acme ${index}` : `Outro orçamento ${index}`;
             insertQuotation.run(index % 2 === 1 ? 5 : 0, notes);
         }
 
         const filtered = service({ query: "acme", status: 5, page: 1 });
+        const filteredSecondPage = service({ query: "acme", status: 5, page: 2 });
+        const staleFilteredPage = service({ query: "acme", status: 5, page: 99 });
 
-        expect(filtered.success && filtered.data.totalCount).toBe(8);
+        expect(filtered.success && filtered.data.totalCount).toBe(28);
         expect(filtered.success && filtered.data.items.map(({ id }) => id)).toEqual([
+            165, 159, 153, 147, 141, 135, 129, 123, 117, 111,
+            105, 99, 93, 87, 81, 75, 69, 63, 57, 51,
+        ]);
+        expect(filteredSecondPage.success && filteredSecondPage.data.page).toBe(2);
+        expect(filteredSecondPage.success && filteredSecondPage.data.items.map(({ id }) => id)).toEqual([
             45, 39, 33, 27, 21, 15, 9, 3,
         ]);
+        expect(staleFilteredPage.success && staleFilteredPage.data.page).toBe(2);
 
         db.close();
     });

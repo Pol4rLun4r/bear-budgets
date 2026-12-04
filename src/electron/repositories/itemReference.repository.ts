@@ -1,5 +1,5 @@
 import type { Database } from "better-sqlite3";
-import { getPageOffset, PAGE_SIZE } from "../utils/pagination.js";
+import { getCurrentPage, getPageOffset, PAGE_SIZE } from "../utils/pagination.js";
 
 /** cria a referência do item (dados mestre) */
 export const create = (db: Database) =>
@@ -303,7 +303,7 @@ export const getPage = (db: Database) =>
                     FROM item_references ir
                     ${where}
                 `).get(...filterParameters) as { total_count: number }).total_count;
-                const currentPage = Math.max(1, Math.min(page, Math.ceil(totalCount / PAGE_SIZE)));
+                const currentPage = getCurrentPage(page, totalCount);
                 const items = db.prepare(`
                     SELECT
                         ir.id,
@@ -343,7 +343,7 @@ export const getPage = (db: Database) =>
                 WHERE 1 = 1
                 ${brandFilter}
             `).get(...search.parameters, ...filterParameters) as { total_count: number }).total_count;
-            const currentPage = Math.max(1, Math.min(page, Math.ceil(totalCount / PAGE_SIZE)));
+            const currentPage = getCurrentPage(page, totalCount);
             const items = db.prepare(`
                 ${rankedReferencesCte(search.matches)}
                 SELECT

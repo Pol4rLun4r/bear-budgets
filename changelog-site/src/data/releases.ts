@@ -8,6 +8,16 @@ const releaseContent = import.meta.glob("../content/*.md", {
 
 export const releases: Release[] = [
     {
+        version: "4.25.1",
+        date: "2026-12-03",
+        dateLabel: "3 de dezembro de 2026",
+        title: "Paginação e filtros por tela",
+        summary:
+            "Mantenha a página e os filtros ao alternar entre Itens e Orçamentos; após criar um orçamento, listas sem filtros voltam ao início.",
+        content: releaseContent["../content/4.25.1.md"],
+        isDraft: true,
+    },
+    {
         version: "4.25.0",
         date: "2026-12-02",
         dateLabel: "2 de dezembro de 2026",
