@@ -40,6 +40,7 @@ const MenuBudget = ({ open, children }: MenuBudgetType) => {
     const dispatch = useAppDispatch();
     const [duplicateQuotation, { isLoading: isDuplicating }] = useDuplicateQuotationMutation();
     const [deleteQuotation, { isLoading: isDeleting }] = useDeleteQuotationMutation();
+    const [duplicateOpened, { open: openDuplicate, close: closeDuplicate }] = useDisclosure(false);
     const [deleteOpened, { open: openDelete, close: closeDelete }] = useDisclosure(false);
 
     // estado para armazenar o id da cotação ativa (selecionada) ao menu de contexto
@@ -151,6 +152,8 @@ const MenuBudget = ({ open, children }: MenuBudgetType) => {
                 allowClose: true,
                 position: 'bottom-right'
             });
+            closeDuplicate();
+            setSelectedQuotationId(undefined);
         } catch (error) {
             const errorMessage = typeof error === "object" && error !== null && "error" in error
                 && typeof error.error === "string"
@@ -249,7 +252,7 @@ const MenuBudget = ({ open, children }: MenuBudgetType) => {
                     || isDeleting
                     || loadingQuotationIds.has(selectedQuotationId)
                 }
-                onClick={handleDuplicate}
+                onClick={openDuplicate}
             >
                 Duplicar Orçamento
             </Menu.Item>
@@ -279,6 +282,33 @@ const MenuBudget = ({ open, children }: MenuBudgetType) => {
 
                 <Menu.Dropdown>{menuItems}</Menu.Dropdown>
             </Menu>
+
+            <Modal
+                opened={duplicateOpened}
+                onClose={closeDuplicate}
+                title="Deseja realmente duplicar este orçamento?"
+            >
+                <Text>
+                    Orçamento {selectedQuotationId === undefined
+                        ? ""
+                        : String(selectedQuotationId).padStart(6, "0")}
+                </Text>
+                <Text c="dimmed" size="sm" mt="xs">
+                    Os dados e itens deste orçamento serão copiados para um novo orçamento.
+                </Text>
+                <Group justify="flex-end" mt="lg">
+                    <Button variant="default" disabled={isDuplicating} onClick={closeDuplicate}>
+                        Cancelar
+                    </Button>
+                    <Button
+                        loading={isDuplicating}
+                        disabled={selectedQuotationId === undefined}
+                        onClick={handleDuplicate}
+                    >
+                        Duplicar orçamento
+                    </Button>
+                </Group>
+            </Modal>
 
             <Modal
                 opened={deleteOpened}
