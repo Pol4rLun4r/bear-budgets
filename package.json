@@ -7,7 +7,7 @@
   "homepage": "https://github.com/Pol4rLun4r/bear-budgets",
   "author": {
     "email": "polaroid@hotmail.com",
-    "name": "Polaroid"
+    "name": "polar"
   },
   "lint-staged": {
     "*.{js,ts,tsx}": [
