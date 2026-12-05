@@ -193,8 +193,10 @@ export const createBrowserPreviewApi = (): API => {
             async getByItemValuesId() {
                 return failure("Os orçamentos de demonstração não possuem itens detalhados.");
             },
-            async create() {
-                return failure();
+            async create(): Promise<
+                Result<QuotationLink[] | undefined> & { warnings?: string[] }
+            > {
+                return failure<QuotationLink[] | undefined>();
             },
             async duplicate() {
                 return failure();
@@ -203,7 +205,36 @@ export const createBrowserPreviewApi = (): API => {
                 return failure();
             },
             async update() {
-                return failure();
+                return failure<QuotationFull | undefined>();
+            },
+        },
+        attachments: {
+            async createDraft() {
+                return { id: crypto.randomUUID() };
+            },
+            async addFiles() {
+                throw new Error(previewError);
+            },
+            async getDraft() {
+                return [];
+            },
+            async rename() {
+                throw new Error(previewError);
+            },
+            async remove() {
+                throw new Error(previewError);
+            },
+            async discardDraft() {
+                return true;
+            },
+            async commitDraft(_draftId, quotationId) {
+                return { committed: 0, quotationId };
+            },
+            async list() {
+                return [];
+            },
+            onCopyProgress() {
+                return () => {};
             },
         },
         item: {

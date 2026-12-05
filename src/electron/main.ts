@@ -21,6 +21,7 @@ import {
     restorePendingDatabaseBackup,
 } from "./app/databaseBackups.js";
 import { createDatabaseTransferManager } from "./app/databaseTransfer.js";
+import { createQuotationAttachmentManager } from "./app/quotationAttachments.js";
 import { getDatabaseEncryptionKey } from "./app/databaseEncryption.js";
 import { createSettingsStore } from "./app/settings.js";
 import { createMarginsStore } from "./app/margins.js";
@@ -68,6 +69,7 @@ const main = () => {
 
         const dbPath = getDBPath();
         const backupDirectory = path.join(getAppDataDirectoryPath(), "backups");
+        const attachmentsDirectory = path.join(getAppDataDirectoryPath(), "attachments");
         const restoreRequestPath = path.join(
             getAppDataDirectoryPath(),
             "database-restore-request.json",
@@ -79,6 +81,7 @@ const main = () => {
             await restorePendingDatabaseBackup({
                 databasePath: dbPath,
                 backupDirectory,
+                attachmentsDirectory,
                 restoreRequestPath,
                 encryptionKey,
             });
@@ -94,11 +97,18 @@ const main = () => {
         const promptScriptsStore = createPromptScriptsStore(getPromptScriptsPath(dbPath));
 
         db = createDatabase(dbPath, encryptionKey); // cria a conexão com o banco de dados
+        const attachmentManager = createQuotationAttachmentManager(db, getAppDataDirectoryPath());
+        try {
+            await attachmentManager.cleanupAbandonedDeletions();
+        } catch (error) {
+            logError(`Attachment startup recovery failed: ${String(error)}`);
+        }
         const transferAvailable = dbPath !== ":memory:" && !isTestDatabase() && !isDev();
         const backupManager = createDatabaseBackupManager({
             database: db,
             databasePath: dbPath,
             backupDirectory,
+            attachmentsDirectory,
             restoreRequestPath,
             encryptionKey,
             enabled: !isTestDatabase(),
@@ -109,6 +119,7 @@ const main = () => {
             database: db,
             databasePath: dbPath,
             backupDirectory,
+            attachmentsDirectory,
             encryptionKey,
             prepareRestore: backupManager.prepareRestore,
             enabled: transferAvailable,
@@ -141,6 +152,7 @@ const main = () => {
             setApplicationScaleSettings,
             backupManager,
             transferManager,
+            attachmentManager,
         ); // registro dos handlers antes de abrir a janela
         windowEvents(focusOrCreateMainWindow); // registro dos eventos da janela
         createMainWindow(); // cria a janela principal do aplicativo

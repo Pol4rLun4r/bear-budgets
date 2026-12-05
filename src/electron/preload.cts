@@ -20,6 +20,33 @@ const api: API = {
         delete: (quotationId: Quotation["id"]) => ipcInvoke('quotation:delete', quotationId),
         update: (quotation) => ipcInvoke('quotation:update', quotation),
     },
+    attachments: {
+        createDraft: (mode, quotationId) => ipcInvoke("attachment:createDraft", {
+            mode,
+            ...(quotationId === undefined ? {} : { quotationId }),
+        }),
+        addFiles: (draftId, files) => ipcInvoke("attachment:addFiles", {
+            draftId,
+            filePaths: files.map((file) => electron.webUtils.getPathForFile(file)),
+        }),
+        getDraft: (draftId) => ipcInvoke("attachment:getDraft", draftId),
+        rename: (draftId, attachmentId, baseName) =>
+            ipcInvoke("attachment:rename", { draftId, attachmentId, baseName }),
+        remove: (draftId, attachmentId) =>
+            ipcInvoke("attachment:remove", { draftId, attachmentId }),
+        discardDraft: (draftId) => ipcInvoke("attachment:discardDraft", draftId),
+        commitDraft: (draftId, quotationId, mode) =>
+            ipcInvoke("attachment:commitDraft", { draftId, quotationId, mode }),
+        list: (quotationId) => ipcInvoke("attachment:list", quotationId),
+        onCopyProgress: (callback) => {
+            const listener = (
+                _event: Electron.IpcRendererEvent,
+                progress: QuotationAttachmentCopyProgress,
+            ) => callback(progress);
+            electron.ipcRenderer.on("attachment:copyProgress", listener);
+            return () => electron.ipcRenderer.removeListener("attachment:copyProgress", listener);
+        },
+    },
     item: {
         searchDescription: (description) => ipcInvoke('item:searchDescription', description),
         findItemReferences: (description) => ipcInvoke('item:findItemReferences', description),

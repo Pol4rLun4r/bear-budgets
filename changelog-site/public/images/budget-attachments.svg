@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="500" viewBox="0 0 920 500" fill="none">
+  <defs>
+    <linearGradient id="background" x1="58" y1="30" x2="858" y2="470" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#34303F"/>
+      <stop offset="1" stop-color="#1A1B1E"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="92" y1="111" x2="837" y2="396" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9775FA"/>
+      <stop offset="1" stop-color="#63E6BE"/>
+    </linearGradient>
+    <filter id="shadow" x="85" y="61" width="750" height="384" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+  </defs>
+  <rect width="920" height="500" rx="24" fill="url(#background)"/>
+  <circle cx="790" cy="72" r="152" fill="#9775FA" fill-opacity=".12"/>
+  <circle cx="93" cy="450" r="156" fill="#63E6BE" fill-opacity=".07"/>
+  <rect x="85" y="77" width="750" height="368" rx="22" fill="#000" fill-opacity=".35" filter="url(#shadow)"/>
+  <rect x="85" y="65" width="750" height="368" rx="20" fill="#25262B" stroke="#FFFFFF" stroke-opacity=".16"/>
+
+  <path d="M105 65H815C826.046 65 835 73.9543 835 85V134H85V85C85 73.9543 93.9543 65 105 65Z" fill="#2C2E33"/>
+  <circle cx="113" cy="99" r="5" fill="#9775FA"/>
+  <text x="132" y="105" fill="#F1F3F5" font-family="Arial, sans-serif" font-size="17" font-weight="700">ANEXOS DO ORÇAMENTO</text>
+  <rect x="650" y="84" width="154" height="30" rx="15" fill="#9775FA" fill-opacity=".16"/>
+  <text x="727" y="104" fill="#B197FC" font-family="Arial, sans-serif" font-size="12" font-weight="700" text-anchor="middle">4 arquivos</text>
+
+  <text x="112" y="166" fill="#C1C2C5" font-family="Arial, sans-serif" font-size="13" font-weight="700">ARQUIVOS ADICIONADOS</text>
+  <text x="804" y="166" fill="#909296" font-family="Arial, sans-serif" font-size="11" text-anchor="end">ícones por formato</text>
+
+  <rect x="108" y="183" width="704" height="53" rx="12" fill="#1A1B1E" stroke="#373A40"/>
+  <rect x="121" y="192" width="36" height="36" rx="9" fill="#FA5252" fill-opacity=".14"/>
+  <path d="M131 199H142L148 205V220H131V199Z" stroke="#FF6B6B" stroke-width="1.7" stroke-linejoin="round"/>
+  <path d="M142 199V205H148M134 212H145M134 216H143" stroke="#FF6B6B" stroke-width="1.4" stroke-linecap="round"/>
+  <text x="173" y="206" fill="#E9ECEF" font-family="Arial, sans-serif" font-size="13" font-weight="700">proposta.pdf</text>
+  <text x="173" y="223" fill="#909296" font-family="Arial, sans-serif" font-size="11">PDF · 1,8 MB</text>
+  <circle cx="783" cy="209" r="12" fill="#63E6BE" fill-opacity=".12"/>
+  <path d="M777 209L781 213L789 205" stroke="#63E6BE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="108" y="245" width="704" height="53" rx="12" fill="#1A1B1E" stroke="#373A40"/>
+  <rect x="121" y="254" width="36" height="36" rx="9" fill="#339AF0" fill-opacity=".14"/>
+  <path d="M131 261H142L148 267V282H131V261Z" stroke="#74C0FC" stroke-width="1.7" stroke-linejoin="round"/>
+  <path d="M142 261V267H148M134 273H145M134 277H143" stroke="#74C0FC" stroke-width="1.4" stroke-linecap="round"/>
+  <text x="173" y="268" fill="#E9ECEF" font-family="Arial, sans-serif" font-size="13" font-weight="700">dados-cliente.docx</text>
+  <text x="173" y="285" fill="#909296" font-family="Arial, sans-serif" font-size="11">DOCUMENTO · 820 KB</text>
+  <circle cx="783" cy="271" r="12" fill="#63E6BE" fill-opacity=".12"/>
+  <path d="M777 271L781 275L789 267" stroke="#63E6BE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="108" y="307" width="704" height="53" rx="12" fill="#1A1B1E" stroke="#373A40"/>
+  <rect x="121" y="316" width="36" height="36" rx="9" fill="#40C057" fill-opacity=".14"/>
+  <path d="M131 323H142L148 329V344H131V323Z" stroke="#69DB7C" stroke-width="1.7" stroke-linejoin="round"/>
+  <path d="M142 323V329H148M134 335H145M134 339H143" stroke="#69DB7C" stroke-width="1.4" stroke-linecap="round"/>
+  <text x="173" y="330" fill="#E9ECEF" font-family="Arial, sans-serif" font-size="13" font-weight="700">itens-orcamento.xlsx</text>
+  <text x="173" y="347" fill="#909296" font-family="Arial, sans-serif" font-size="11">PLANILHA · 2,4 MB</text>
+  <circle cx="783" cy="333" r="12" fill="#63E6BE" fill-opacity=".12"/>
+  <path d="M777 333L781 337L789 329" stroke="#63E6BE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="108" y="369" width="704" height="49" rx="12" fill="#1A1B1E" stroke="#373A40"/>
+  <rect x="121" y="376" width="36" height="36" rx="9" fill="#BE4BDB" fill-opacity=".14"/>
+  <rect x="129" y="384" width="20" height="20" rx="4" stroke="#E599F7" stroke-width="1.7"/>
+  <circle cx="135" cy="390" r="2" fill="#E599F7"/>
+  <path d="M131 400L136 395L139 398L143 393L147 400H131Z" fill="#E599F7" fill-opacity=".35" stroke="#E599F7" stroke-width="1.2" stroke-linejoin="round"/>
+  <text x="173" y="390" fill="#E9ECEF" font-family="Arial, sans-serif" font-size="13" font-weight="700">referencia.png</text>
+  <text x="173" y="407" fill="#909296" font-family="Arial, sans-serif" font-size="11">IMAGEM · 3,1 MB</text>
+  <rect x="654" y="389" width="104" height="5" rx="2.5" fill="#373A40"/>
+  <rect x="654" y="389" width="72" height="5" rx="2.5" fill="url(#accent)"/>
+  <text x="806" y="400" fill="#B197FC" font-family="Arial, sans-serif" font-size="11" text-anchor="end">copiando</text>
+</svg>

@@ -8,8 +8,10 @@ import { resetPageIfUnfiltered as resetBudgetsPageIfUnfiltered } from "@/feature
 import { resetPageIfUnfiltered as resetItemsPageIfUnfiltered } from "@/features/items/store/list.slice";
 import {
     selectBudgetItems,
+    selectBudgetAttachmentsBusy,
     selectBudgetQuotation,
 } from "./budgetForm.selectors";
+import { resetBudgetAttachments } from "./attachments.slice";
 
 interface SubmitBudgetArgs {
     scope: BudgetFormScope;
@@ -31,7 +33,7 @@ const getErrorMessage = (error: unknown) => {
 };
 
 export const submitBudget = createAsyncThunk<
-    void,
+    string[],
     SubmitBudgetArgs,
     { state: RootState; rejectValue: string }
 >(
@@ -40,10 +42,15 @@ export const submitBudget = createAsyncThunk<
         const state = getState();
         const quotation = selectBudgetQuotation(state, scope);
         const items = selectBudgetItems(state, scope);
+        const attachmentState = state.budgetForm.attachments[scope];
+
+        if (selectBudgetAttachmentsBusy(state, scope)) {
+            return rejectWithValue("Aguarde a conclusão do carregamento ou da cópia dos anexos.");
+        }
 
         try {
             if (scope === "budget_form_create") {
-                await dispatch(quotationApi.endpoints.createQuotation.initiate({
+                const result = await dispatch(quotationApi.endpoints.createQuotation.initiate({
                     quotation: {
                         notes: quotation.notes,
                         status: quotation.status ?? 0,
@@ -51,6 +58,9 @@ export const submitBudget = createAsyncThunk<
                         total_value: quotation.total_value,
                         quotation_freight: quotation.quotation_freight ?? 0,
                     },
+                    ...(attachmentState.draftId
+                        ? { attachmentDraftId: attachmentState.draftId }
+                        : {}),
                     items,
                 })).unwrap();
 
@@ -59,14 +69,14 @@ export const submitBudget = createAsyncThunk<
                     Boolean(getState().items.search?.trim()),
                 ));
                 dispatch(resetAllBudgetData());
-                return;
+                return result.warnings ?? [];
             }
 
             if (quotation.id === undefined) {
                 return rejectWithValue("Não foi possível identificar o orçamento para edição.");
             }
 
-            await dispatch(quotationApi.endpoints.updateQuotation.initiate({
+            const result = await dispatch(quotationApi.endpoints.updateQuotation.initiate({
                 quotation: {
                     id: quotation.id,
                     status: quotation.status ?? 0,
@@ -75,10 +85,15 @@ export const submitBudget = createAsyncThunk<
                     notes: quotation.notes,
                     quotation_freight: quotation.quotation_freight ?? 0,
                 },
+                ...(attachmentState.draftId
+                    ? { attachmentDraftId: attachmentState.draftId }
+                    : {}),
                 items,
             })).unwrap();
 
             dispatch(setOriginalBudget(null));
+            dispatch(resetBudgetAttachments(scope));
+            return result.warnings ?? [];
         } catch (error) {
             return rejectWithValue(getErrorMessage(error));
         }

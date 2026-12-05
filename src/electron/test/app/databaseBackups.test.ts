@@ -1,5 +1,5 @@
 import * as Database from "better-sqlite3";
-import { mkdir, mkdtemp, readFile, readdir, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {
@@ -68,6 +68,39 @@ describe("database backup manager", () => {
         const restoredDatabase = new Database.default(databasePath, { readonly: true });
         expect(restoredDatabase.prepare("SELECT value FROM values_table").all()).toEqual([{ value: "old" }]);
         restoredDatabase.close();
+    });
+
+    it("backs up and restores the attachment directory with the database", async () => {
+        const databasePath = path.join(directory, "source.db");
+        const backupDirectory = path.join(directory, "backups");
+        const attachmentsDirectory = path.join(directory, "attachments");
+        const restoreRequestPath = path.join(directory, "restore-request.json");
+        const attachmentPath = path.join(attachmentsDirectory, "quotations", "7", "file.pdf");
+        await mkdir(path.dirname(attachmentPath), { recursive: true });
+        await writeFile(attachmentPath, "original attachment");
+
+        const database = new Database.default(databasePath);
+        database.exec("CREATE TABLE quotations (id INTEGER PRIMARY KEY); CREATE TABLE item_references (id INTEGER PRIMARY KEY);");
+        const manager = createDatabaseBackupManager({
+            database,
+            databasePath,
+            backupDirectory,
+            attachmentsDirectory,
+            restoreRequestPath,
+        });
+        const backup = await manager.createBackup();
+        await writeFile(attachmentPath, "changed attachment");
+        await manager.prepareRestore(backup.id);
+        database.close();
+
+        await expect(restorePendingDatabaseBackup({
+            databasePath,
+            backupDirectory,
+            attachmentsDirectory,
+            restoreRequestPath,
+        })).resolves.toBe(true);
+
+        await expect(readFile(attachmentPath, "utf8")).resolves.toBe("original attachment");
     });
 
     it("rejects backup identifiers that could address arbitrary paths", async () => {

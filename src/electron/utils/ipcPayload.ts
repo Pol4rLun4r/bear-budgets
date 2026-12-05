@@ -22,6 +22,8 @@ const STRING_CHANNELS = new Set<keyof EventRequestMapping>([
     "margins:remove",
     "promptScripts:remove",
     "data:restoreBackup",
+    "attachment:getDraft",
+    "attachment:discardDraft",
 ]);
 
 const ID_CHANNELS = new Set<keyof EventRequestMapping>([
@@ -34,6 +36,7 @@ const ID_CHANNELS = new Set<keyof EventRequestMapping>([
     "item:getValuesById",
     "item:getDetailsByReferenceId",
     "item:deleteReference",
+    "attachment:list",
 ]);
 
 const OBJECT_CHANNELS = new Set<keyof EventRequestMapping>([
@@ -49,6 +52,11 @@ const OBJECT_CHANNELS = new Set<keyof EventRequestMapping>([
     "quotationStatusAliases:set",
     "promptScripts:add",
     "promptScripts:update",
+    "attachment:createDraft",
+    "attachment:addFiles",
+    "attachment:rename",
+    "attachment:remove",
+    "attachment:commitDraft",
 ]);
 
 const OPTIONAL_FILTER_CHANNELS = new Set<keyof EventRequestMapping>([
@@ -66,6 +74,50 @@ const isTransferPasswordPayload = (value: unknown): value is { password: string 
     value.password.length >= 12 &&
     value.password.length <= 1024;
 
+const isUuid = (value: unknown): value is string =>
+    typeof value === "string"
+    && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+
+const isPositiveSafeInteger = (value: unknown): value is number =>
+    typeof value === "number" && Number.isSafeInteger(value) && value > 0;
+
+const isAttachmentPayload = (channel: keyof EventRequestMapping, value: unknown) => {
+    if (!isRecord(value)) return false;
+
+    switch (channel) {
+        case "quotation:create":
+        case "quotation:update":
+            return value.attachmentDraftId === undefined || isUuid(value.attachmentDraftId);
+        case "attachment:createDraft":
+            return (value.mode === "create" && value.quotationId === undefined)
+                || (value.mode === "edit" && isPositiveSafeInteger(value.quotationId));
+        case "attachment:addFiles":
+            return isUuid(value.draftId)
+                && Array.isArray(value.filePaths)
+                && value.filePaths.length > 0
+                && value.filePaths.length <= 100
+                && value.filePaths.every((filePath) =>
+                    typeof filePath === "string" && filePath.length > 0,
+                );
+        case "attachment:rename":
+            return isUuid(value.draftId)
+                && typeof value.attachmentId === "string"
+                && value.attachmentId.length > 0
+                && typeof value.baseName === "string"
+                && value.baseName.length <= 255;
+        case "attachment:remove":
+            return isUuid(value.draftId)
+                && typeof value.attachmentId === "string"
+                && value.attachmentId.length > 0;
+        case "attachment:commitDraft":
+            return isUuid(value.draftId)
+                && isPositiveSafeInteger(value.quotationId)
+                && (value.mode === "create" || value.mode === "edit");
+        default:
+            return false;
+    }
+};
+
 export const validateIpcPayload = <Key extends keyof EventRequestMapping>(
     channel: Key,
     payload: unknown,
@@ -79,7 +131,17 @@ export const validateIpcPayload = <Key extends keyof EventRequestMapping>(
                 : channel === "data:exportTransfer" || channel === "data:importTransfer"
                     ? isTransferPasswordPayload(payload)
                     : OBJECT_CHANNELS.has(channel)
-                    ? isRecord(payload)
+                        ? isRecord(payload) && (
+                            channel === "quotation:create"
+                            || channel === "quotation:update"
+                            || channel === "attachment:createDraft"
+                            || channel === "attachment:addFiles"
+                            || channel === "attachment:rename"
+                            || channel === "attachment:remove"
+                            || channel === "attachment:commitDraft"
+                                ? isAttachmentPayload(channel, payload)
+                                : true
+                        )
                     : OPTIONAL_FILTER_CHANNELS.has(channel)
                         ? payload === undefined || typeof payload === "string" || isRecord(payload)
                         : false;

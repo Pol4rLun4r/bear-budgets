@@ -2,8 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import { createEmptyItemData, type ItemFormState } from "@/features/budget/itemForm/store/itemForm.slice";
 import budgetFormReducer from "./@rootReducer";
-import { selectBudgetSummary } from "./budgetForm.selectors";
+import {
+    selectBudgetEditHasChanges,
+    selectBudgetSummary,
+} from "./budgetForm.selectors";
 import itemTableReducer, { addItems } from "./itemTable.slice";
+import { createEmptyQuotationData } from "./quotationInfo.slice";
+import { setOriginalBudget } from "./originalBudgetSlice";
+import { setAttachmentItems, setAttachmentSnapshot } from "./attachments.slice";
 
 const scope = "budget_form_create";
 
@@ -59,6 +65,7 @@ describe("budget summary selector", () => {
             showDiscount: false,
             showMarginAfterDiscount: false,
         });
+
     });
 
     it("keeps the discount card without showing margin or margin-after-discount cards", () => {
@@ -122,5 +129,57 @@ describe("budget summary selector", () => {
             totalBudget: 135.5,
             totalCost: 100,
         });
+    });
+});
+
+describe("budget edit change selector", () => {
+    const attachment: QuotationAttachmentDraftItem = {
+        id: "11111111-1111-4111-8111-111111111111",
+        storage_name: "22222222-2222-4222-8222-222222222222.pdf",
+        original_name: "original.pdf",
+        display_name: "original.pdf",
+        mime_type: "application/pdf",
+        size_bytes: 128,
+        availability: "available",
+        staged: false,
+        removed: false,
+    };
+
+    it("detects attachment rename and removal without changes to the budget fields", () => {
+        const quotation = createEmptyQuotationData();
+        let budgetForm = budgetFormReducer(
+            undefined,
+            setOriginalBudget({ quotation, items: [] }),
+        );
+        budgetForm = budgetFormReducer(
+            budgetForm,
+            setAttachmentSnapshot({
+                scope: "budget_form_edit",
+                draftId: null,
+                quotationId: 10,
+                items: [attachment],
+                originalItems: [attachment],
+            }),
+        );
+
+        expect(selectBudgetEditHasChanges({ budgetForm })).toBe(false);
+
+        budgetForm = budgetFormReducer(
+            budgetForm,
+            setAttachmentItems({
+                scope: "budget_form_edit",
+                items: [{ ...attachment, display_name: "renamed.pdf" }],
+            }),
+        );
+        expect(selectBudgetEditHasChanges({ budgetForm })).toBe(true);
+
+        budgetForm = budgetFormReducer(
+            budgetForm,
+            setAttachmentItems({
+                scope: "budget_form_edit",
+                items: [{ ...attachment, removed: true }],
+            }),
+        );
+        expect(selectBudgetEditHasChanges({ budgetForm })).toBe(true);
     });
 });

@@ -11,6 +11,7 @@ type CreateQuotationData = Pick<
 /** dados da cotação aceitos na criação. */
 interface CreateQuotation {
     quotation: CreateQuotationData;
+    attachmentDraftId?: string;
     items: {
         item_reference: Partial<ItemReference>;
         item_values: Partial<ItemValues>;
@@ -26,6 +27,7 @@ type UpdateQuotationData = Required<
 /** dados da cotação completa esperados na atualização */
 interface UpdateQuotation {
     quotation: UpdateQuotationData;
+    attachmentDraftId?: string;
     items: {
         quotation_link_id?: QuotationLink['id'];
         item_reference: Partial<ItemReference>;
@@ -124,6 +126,18 @@ type EventRequestMapping = {
     "quotation:duplicate": Quotation["id"];
     "quotation:delete": Quotation["id"];
     "quotation:update": UpdateQuotation;
+    "attachment:createDraft": { mode: QuotationAttachmentDraftMode; quotationId?: number };
+    "attachment:addFiles": { draftId: string; filePaths: string[] };
+    "attachment:getDraft": string;
+    "attachment:rename": { draftId: string; attachmentId: string; baseName: string };
+    "attachment:remove": { draftId: string; attachmentId: string };
+    "attachment:discardDraft": string;
+    "attachment:commitDraft": {
+        draftId: string;
+        quotationId: number;
+        mode: QuotationAttachmentDraftMode;
+    };
+    "attachment:list": number;
     "item:searchDescription": SearchItemReferenceQuery;
     "item:getReferenceLinks": GetReferenceLinks;
     "item:findItemReferences": SearchItemDescriptionIsOptional | FindItemReferencesPayload;
@@ -165,7 +179,7 @@ type EventRequestMapping = {
 
 type EventPayloadMapping = {
     // quotation
-    "quotation:create": Result<QuotationLink[] | undefined>;
+    "quotation:create": Result<QuotationLink[] | undefined> & { warnings?: string[] };
     "quotation:getAllSummary": Result<Quotation[] | undefined>;
     "quotation:getDashboardMetrics": Result<QuotationDashboardData>;
     "quotation:getSummaryPage": Result<PaginatedResult<Quotation>>;
@@ -173,7 +187,15 @@ type EventPayloadMapping = {
     "quotation:getByItemValuesId": Result<QuotationFull>;
     "quotation:duplicate": Result<QuotationFull | undefined>;
     "quotation:delete": Result<boolean>;
-    "quotation:update": Result<QuotationFull | undefined>;
+    "quotation:update": Result<QuotationFull | undefined> & { warnings?: string[] };
+    "attachment:createDraft": { id: string };
+    "attachment:addFiles": QuotationAttachmentDraftItem[];
+    "attachment:getDraft": QuotationAttachmentDraftItem[];
+    "attachment:rename": { id: string; display_name: string };
+    "attachment:remove": boolean;
+    "attachment:discardDraft": boolean;
+    "attachment:commitDraft": { committed: number; quotationId: number; warnings?: string[] };
+    "attachment:list": QuotationAttachment[];
 
     // item
     "item:searchDescription": Result<ItemReference[] | undefined>;
@@ -262,7 +284,9 @@ interface DatabaseBackupState {
 }
 
 interface QuotationAPI {
-    create(quotation: CreateQuotation): Promise<Result<QuotationLink[] | undefined>>;
+    create(quotation: CreateQuotation): Promise<
+        Result<QuotationLink[] | undefined> & { warnings?: string[] }
+    >;
     getAllSummary(filter?: string | QuotationSummaryFilter): Promise<Result<Quotation[] | undefined>>;
     getDashboardMetrics(month: string): Promise<Result<QuotationDashboardData>>;
     getSummaryPage(filter: QuotationSummaryPageFilter): Promise<Result<PaginatedResult<Quotation>>>;
@@ -270,7 +294,30 @@ interface QuotationAPI {
     getByItemValuesId(itemValuesId: ItemValues["id"]): Promise<Result<QuotationFull>>;
     duplicate(quotationId: Quotation["id"]): Promise<Result<QuotationFull | undefined>>;
     delete(quotationId: Quotation["id"]): Promise<Result<boolean>>;
-    update(quotation: UpdateQuotation): Promise<Result<QuotationFull | undefined>>;
+    update(quotation: UpdateQuotation): Promise<Result<QuotationFull | undefined> & { warnings?: string[] }>;
+}
+
+interface QuotationAttachmentsAPI {
+    createDraft(mode: QuotationAttachmentDraftMode, quotationId?: number): Promise<{ id: string }>;
+    addFiles(draftId: string, files: File[]): Promise<QuotationAttachmentDraftItem[]>;
+    getDraft(draftId: string): Promise<QuotationAttachmentDraftItem[]>;
+    rename(draftId: string, attachmentId: string, baseName: string): Promise<{
+        id: string;
+        display_name: string;
+    }>;
+    remove(draftId: string, attachmentId: string): Promise<boolean>;
+    discardDraft(draftId: string): Promise<boolean>;
+    commitDraft(
+        draftId: string,
+        quotationId: number,
+        mode: QuotationAttachmentDraftMode,
+    ): Promise<{
+        committed: number;
+        quotationId: number;
+        warnings?: string[];
+    }>;
+    list(quotationId: number): Promise<QuotationAttachment[]>;
+    onCopyProgress(callback: (progress: QuotationAttachmentCopyProgress) => void): () => void;
 }
 
 type QuotationSummaryFilter = {
@@ -348,6 +395,7 @@ interface DataAPI {
 
 interface API {
     quotation: QuotationAPI;
+    attachments: QuotationAttachmentsAPI;
     item: ItemAPI;
     brands: BrandAPI;
     window: WindowAPI;

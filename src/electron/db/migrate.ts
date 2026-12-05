@@ -323,6 +323,84 @@ const PAGINATION_INDEXES_DOWN = `
     DROP INDEX IF EXISTS idx_quotations_status_created_at_id;
 `;
 
+const QUOTATION_ATTACHMENTS_UP = `
+    CREATE TABLE attachment_drafts (
+        id TEXT PRIMARY KEY,
+        mode TEXT NOT NULL CHECK (mode IN ('create', 'edit')),
+        quotation_id INTEGER,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        CHECK (
+            (mode = 'create' AND quotation_id IS NULL)
+            OR (mode = 'edit' AND quotation_id IS NOT NULL)
+        ),
+        FOREIGN KEY (quotation_id) REFERENCES quotations(id) ON DELETE CASCADE
+    );
+
+    CREATE INDEX idx_attachment_drafts_quotation_id
+        ON attachment_drafts(quotation_id);
+
+    CREATE TABLE quotation_attachments (
+        id TEXT PRIMARY KEY,
+        quotation_id INTEGER NOT NULL,
+        storage_name TEXT NOT NULL UNIQUE,
+        original_name TEXT NOT NULL,
+        display_name TEXT NOT NULL,
+        mime_type TEXT,
+        size_bytes INTEGER NOT NULL CHECK (size_bytes >= 0),
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (quotation_id) REFERENCES quotations(id) ON DELETE CASCADE
+    );
+
+    CREATE INDEX idx_quotation_attachments_quotation_id
+        ON quotation_attachments(quotation_id);
+
+    CREATE TABLE staged_quotation_attachments (
+        id TEXT PRIMARY KEY,
+        draft_id TEXT NOT NULL,
+        storage_name TEXT NOT NULL UNIQUE,
+        original_name TEXT NOT NULL,
+        display_name TEXT NOT NULL,
+        mime_type TEXT,
+        size_bytes INTEGER NOT NULL CHECK (size_bytes >= 0),
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (draft_id) REFERENCES attachment_drafts(id) ON DELETE CASCADE
+    );
+
+    CREATE INDEX idx_staged_quotation_attachments_draft_id
+        ON staged_quotation_attachments(draft_id);
+
+    CREATE TABLE attachment_draft_changes (
+        draft_id TEXT NOT NULL,
+        attachment_id TEXT NOT NULL,
+        display_name TEXT,
+        is_removed INTEGER NOT NULL DEFAULT 0 CHECK (is_removed IN (0, 1)),
+        PRIMARY KEY (draft_id, attachment_id),
+        FOREIGN KEY (draft_id) REFERENCES attachment_drafts(id) ON DELETE CASCADE,
+        FOREIGN KEY (attachment_id) REFERENCES quotation_attachments(id) ON DELETE CASCADE
+    );
+`;
+
+const QUOTATION_ATTACHMENTS_DOWN = `
+    DROP TABLE IF EXISTS attachment_draft_changes;
+    DROP INDEX IF EXISTS idx_staged_quotation_attachments_draft_id;
+    DROP TABLE IF EXISTS staged_quotation_attachments;
+    DROP INDEX IF EXISTS idx_quotation_attachments_quotation_id;
+    DROP TABLE IF EXISTS quotation_attachments;
+    DROP INDEX IF EXISTS idx_attachment_drafts_quotation_id;
+    DROP TABLE IF EXISTS attachment_drafts;
+`;
+
+const ATTACHMENT_DRAFT_TARGET_UP = `
+    ALTER TABLE attachment_drafts
+        ADD COLUMN target_quotation_id INTEGER
+        REFERENCES quotations(id) ON DELETE CASCADE;
+`;
+
+const ATTACHMENT_DRAFT_TARGET_DOWN = `
+    ALTER TABLE attachment_drafts DROP COLUMN target_quotation_id;
+`;
+
 const rebuildQuotationStatusConstraint = (
     db: DatabaseType,
     statusConstraint: "0, 1" | "0, 1, 2, 3" | "0, 1, 2, 3, 4, 5",
@@ -424,6 +502,8 @@ const MIGRATIONS = [
     { version: 11, up: ITEM_BRAND_NAME_KEY_UP, down: ITEM_BRAND_NAME_KEY_DOWN },
     { version: 12, up: QUOTATION_FREIGHT_UP, down: QUOTATION_FREIGHT_DOWN },
     { version: 13, up: PAGINATION_INDEXES_UP, down: PAGINATION_INDEXES_DOWN },
+    { version: 14, up: QUOTATION_ATTACHMENTS_UP, down: QUOTATION_ATTACHMENTS_DOWN },
+    { version: 15, up: ATTACHMENT_DRAFT_TARGET_UP, down: ATTACHMENT_DRAFT_TARGET_DOWN },
 ];
 
 export function runMigrations(db: DatabaseType): void {
