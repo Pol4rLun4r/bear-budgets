@@ -8,6 +8,16 @@ const releaseContent = import.meta.glob("../content/*.md", {
 
 export const releases: Release[] = [
     {
+        version: "4.25.2",
+        date: "2026-12-05",
+        dateLabel: "5 de dezembro de 2026",
+        title: "Mais proteção para os dados e links",
+        summary:
+            "Proteja os dados locais com backups recuperáveis e navegue com maior controle ao abrir links cadastrados no aplicativo.",
+        content: releaseContent["../content/4.25.2.md"],
+        isDraft: true,
+    },
+    {
         version: "4.25.1",
         date: "2026-12-03",
         dateLabel: "3 de dezembro de 2026",
