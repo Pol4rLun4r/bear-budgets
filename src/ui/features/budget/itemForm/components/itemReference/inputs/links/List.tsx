@@ -5,6 +5,7 @@ import { ActionIcon, Anchor, Group, ScrollArea, Stack, Tooltip } from "@mantine/
 import { IconTrash } from "@tabler/icons-react";
 import { useAppDispatch, useAppSelector } from "@/app/reduxHooks";
 import { ItemFormScope, removeLink } from "@/features/budget/itemForm/store/itemForm.slice";
+import { parseSafeReferenceUrl } from "@/../electron/utils/safeExternalUrl.js";
 
 interface ListProps {
     links: Partial<ReferenceLink>[];
@@ -35,15 +36,22 @@ const List = ({ links, scope }: ListProps) => {
             <Stack gap="xs" px="xs" py={4}>
                 {links.map((link, index) => (
                     <Group key={link.id ?? `new-link-${index}`} wrap="nowrap">
-                        <Anchor
-                            target="_blank"
-                            href={link.content}
-                            size="sm"
-                            lineClamp={1}
-                            style={{ flex: 1, wordBreak: "break-all" }}
-                        >
-                            {link.content}
-                        </Anchor>
+                        {parseSafeReferenceUrl(link.content)?.href ? (
+                            <Anchor
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                href={parseSafeReferenceUrl(link.content)?.href}
+                                size="sm"
+                                lineClamp={1}
+                                style={{ flex: 1, wordBreak: "break-all" }}
+                            >
+                                {link.content}
+                            </Anchor>
+                        ) : (
+                            <span style={{ flex: 1, overflow: "hidden", textOverflow: "ellipsis" }}>
+                                {link.content}
+                            </span>
+                        )}
                         {hasId === undefined && (
                             <Tooltip label="Remover link">
                                 <ActionIcon

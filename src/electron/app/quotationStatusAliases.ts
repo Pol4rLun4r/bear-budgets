@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { logError } from "../utils/logError.js";
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
     typeof value === "object" && value !== null && !Array.isArray(value);
@@ -59,7 +60,7 @@ const persistAliases = async (
             await unlink(temporaryPath);
         } catch (cleanupError) {
             if (!isErrorWithCode(cleanupError, "ENOENT")) {
-                console.error("Failed to remove temporary quotation status aliases file:", cleanupError);
+                logError("Failed to remove temporary quotation status aliases file.");
             }
         }
         throw error;

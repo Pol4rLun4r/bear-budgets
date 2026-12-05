@@ -1,5 +1,6 @@
 // utils
 import { success, failure } from "../../utils/handleSuccess.js";
+import { parseSafeReferenceUrl } from "../../utils/safeExternalUrl.js";
 import validateItemReference, { rulesCode as itemReferenceRulesCode } from "./validateItemReference.js";
 import validateItemValues from "./validateItemValues.js";
 
@@ -14,6 +15,7 @@ export const rulesCode = {
     SAME_POSITION: "Não é permitido ter mais de um item com a mesma posição/ordem",
     DESCRIPTION_NOT_INFORMED: "Cada item deve ter uma descrição",
     QUOTATION_NOT_EXISTS: "Não é possível adicionar itens a uma cotação que não existe",
+    INVALID_REFERENCE_LINK: "Os links de referência devem usar HTTP ou HTTPS.",
 }
 
 /** Verifica a criação e adição de um item ou mais de um a uma cotação (informando referencias e valores de um item) */
@@ -70,11 +72,19 @@ const createAndAdd = ({ items, quotationExists }: CreateAndAdd) => {
         const quantity = validateValues.data.itemValues.quantity;
 
         // valida os links de referência se existirem
-        const reference_links = itemReferenceLinks
-            ?.map((link: Partial<ReferenceLink>) => ({
-                content: (link.content ?? "").trim(),
-            }))
-            .filter((link) => link.content.length > 0) as ReferenceLink[];
+        const reference_links: ReferenceLink[] = [];
+        for (const link of itemReferenceLinks ?? []) {
+            if (!link || typeof link.content !== "string") {
+                return failure(rulesCode.INVALID_REFERENCE_LINK);
+            }
+
+            const content = link.content.trim();
+            if (!content) continue;
+
+            const safeUrl = parseSafeReferenceUrl(content);
+            if (!safeUrl) return failure(rulesCode.INVALID_REFERENCE_LINK);
+            reference_links.push({ content } as ReferenceLink);
+        }
 
         validItems.push({
             item_reference: normalizedItemReference,

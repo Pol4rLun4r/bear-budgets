@@ -4,6 +4,15 @@
   "files": ["dist-electron", "dist-react"],
   "extraResources": ["dist-electron/preload.cjs", "src/assets/**"],
   "icon": "./src/assets/bear-budgets-icon.png",
+  "electronFuses": {
+    "runAsNode": false,
+    "enableCookieEncryption": true,
+    "enableNodeOptionsEnvironmentVariable": false,
+    "enableNodeCliInspectArguments": false,
+    "enableEmbeddedAsarIntegrityValidation": true,
+    "onlyLoadAppFromAsar": true,
+    "loadBrowserProcessSpecificV8Snapshot": true
+  },
   "mac": {
     "target": "dmg"
   },
@@ -13,7 +22,9 @@
     "executableName": "bear-budgets"
   },
   "win": {
-    "target": ["nsis"]
+    "target": ["nsis"],
+    "forceCodeSigning": false,
+    "verifyUpdateCodeSignature": false
   },
   "nsis": {
     "artifactName": "Bear-Budgets-Setup-${version}.${ext}"

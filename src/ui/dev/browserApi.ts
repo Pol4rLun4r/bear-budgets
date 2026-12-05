@@ -365,6 +365,17 @@ export const createBrowserPreviewApi = (): API => {
                 return scripts;
             },
         },
+        data: {
+            async getBackupState() {
+                return { enabled: false, dataDirectory: "", directory: "", backups: [] };
+            },
+            async createBackup() {
+                throw new Error(previewError);
+            },
+            async restoreBackup() {
+                throw new Error(previewError);
+            },
+        },
     };
 };
 

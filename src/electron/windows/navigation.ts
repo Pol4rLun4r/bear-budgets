@@ -1,37 +1,45 @@
 // electron
 import { shell, type BrowserWindow } from "electron";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 // utils
 import { isDev } from "../utils/env.js";
+import { getUIPath } from "../utils/pathResolver.js";
+import { parseSafeExternalUrl } from "../utils/safeExternalUrl.js";
 
-// função para lidar com links externos e evitar que o app navegue para fora do conteúdo interno
-const openExternalIfNeeded = (url: string) => {
-    // Deixa o app navegar normalmente em recursos internos
-    if (url.startsWith("file:")) return false;
-    if (isDev() && url.startsWith("http://localhost:5173/")) return false;
+const isAppUrl = (rawUrl: string) => {
+    try {
+        const url = new URL(rawUrl);
+        if (isDev()) {
+            return url.origin === "http://localhost:5173";
+        }
 
-    // Abre links externos no navegador padrão
-    if (url.startsWith("http:") || url.startsWith("https:") || url.startsWith("mailto:")) {
-        void shell.openExternal(url);
-        return true;
+        if (url.protocol !== "file:") return false;
+        return path.resolve(fileURLToPath(url)) === path.resolve(getUIPath());
+    } catch {
+        return false;
     }
+};
 
-    return false;
+const openExternal = (rawUrl: string) => {
+    const url = parseSafeExternalUrl(rawUrl);
+    if (!url) return false;
+
+    void shell.openExternal(url.href).catch(() => undefined);
+    return true;
 };
 
 /** Configura as proteções de navegação para a janela principal */
 export const setupWindowNavigationGuards = (win: BrowserWindow) => {
 
-    // Impede que target="_blank" crie uma "aba/janela" dentro do Electron
     win.webContents.setWindowOpenHandler(({ url }) => {
-        if (openExternalIfNeeded(url)) return { action: "deny" };
-        return { action: "allow" };
+        openExternal(url);
+        return { action: "deny" };
     });
 
-    // Impede navegação da janela principal para fora do app
     win.webContents.on("will-navigate", (event, url) => {
-        if (openExternalIfNeeded(url)) {
-            event.preventDefault();
-        }
+        if (isAppUrl(url)) return;
+        event.preventDefault();
     });
-}
+};

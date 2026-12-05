@@ -4,6 +4,7 @@ import { createRequire } from "node:module";
 
 // ipc
 import { publishAppUpdateState } from "../ipc/updater.events.js";
+import { logError } from "../utils/logError.js";
 
 const require = createRequire(import.meta.url);
 const electronUpdater: typeof import("electron-updater") = require("electron-updater");
@@ -32,15 +33,15 @@ export const downloadAppUpdate = async () => {
 
     try {
         await autoUpdater.downloadUpdate();
-    } catch (error) {
-        console.error("Failed to download application update:", error);
+    } catch {
+        logError("Failed to download application update.");
         setAppUpdateState({
             status: "error",
             version: appUpdateState.version,
             error: "Não foi possível baixar a atualização.",
             automatic: appUpdateState.automatic,
         });
-        throw error;
+        throw new Error("Não foi possível baixar a atualização.");
     }
 };
 
@@ -100,8 +101,8 @@ export const setupAutoUpdater = (automaticUpdates: boolean) => {
         });
         console.info(`Application update available: ${updateInfo.version}`);
         if (automaticUpdates) {
-            void downloadAppUpdate().catch((error: unknown) => {
-                console.error("Failed to download application update automatically:", error);
+            void downloadAppUpdate().catch(() => {
+                logError("Failed to download application update automatically.");
             });
         }
     });
@@ -133,14 +134,14 @@ export const setupAutoUpdater = (automaticUpdates: boolean) => {
         }
     });
 
-    autoUpdater.on("error", (error) => {
+    autoUpdater.on("error", () => {
         setAppUpdateState({
             status: "error",
             version: appUpdateState.version,
             error: "Ocorreu um erro ao verificar ou baixar a atualização.",
             automatic: appUpdateState.automatic,
         });
-        console.error("Application update error:", error);
+        logError("Application update error.");
     });
 
     const updateSource = app.isPackaged ? "GitHub Releases" : "development GitHub Releases";
@@ -148,12 +149,12 @@ export const setupAutoUpdater = (automaticUpdates: boolean) => {
     setAppUpdateState({ status: "checking", automatic: automaticUpdates });
 
     // a checagem não bloqueia a inicialização do aplicativo
-    void autoUpdater.checkForUpdates().catch((error: unknown) => {
+    void autoUpdater.checkForUpdates().catch(() => {
         setAppUpdateState({
             status: "error",
             error: "Não foi possível verificar se há atualizações.",
             automatic: automaticUpdates,
         });
-        console.error("Failed to check for application updates:", error);
+        logError("Failed to check for application updates.");
     });
 };

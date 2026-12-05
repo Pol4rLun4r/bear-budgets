@@ -12,6 +12,7 @@ import SettingsOption from './SettingsOption';
 import SettingsSaveStatus from './SettingsSaveStatus';
 import SettingsSectionHeader from './SettingsSectionHeader';
 import SettingsGroup from './SettingsGroup';
+import SettingsDataPanel from './SettingsDataPanel';
 import { getSettingsCategory } from '../settings.data';
 import classes from '../Settings.module.css';
 
@@ -192,6 +193,7 @@ const SettingsGeneralPanel = ({
                             })}
                         />
                 </SettingsGroup>
+                <SettingsDataPanel />
                 <PreviewFeaturesOption
                     enabled={settings?.previewFeaturesEnabled ?? false}
                     disabled={!settings}

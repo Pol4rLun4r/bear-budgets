@@ -230,5 +230,21 @@ describe("Falhas ao criar cotação", () => {
             expect(quotation.success).toBe(false);
             expect(quotation.data).toBe(itemValuesRulesCode.INVALID_DELIVERY);
         });
+
+        it("rejeita links de referência com protocolo não permitido", () => {
+            const payload: CreateQuotation = {
+                items: [{
+                    item_reference: { ...fakeItens[0] },
+                    reference_links: [{ content: "javascript:alert(1)" }],
+                    item_values: { quantity: 1, unit_price: 2, position: 0 },
+                }],
+                quotation: { amount: 1, total_value: 2 },
+            };
+
+            expect(services.quotation.create(payload)).toMatchObject({
+                success: false,
+                data: itemRulesCode.INVALID_REFERENCE_LINK,
+            });
+        });
     });
 });

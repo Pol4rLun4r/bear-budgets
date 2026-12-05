@@ -1,10 +1,11 @@
 import path from "path";
-import electron, { WebFrameMain } from "electron";
+import electron, { type IpcMainInvokeEvent, type WebFrameMain } from "electron";
 import { fileURLToPath } from "url";
 
 // utils
 import { isDev } from "./env.js";
 import { getUIPath } from "./pathResolver.js";
+import { validateIpcPayload } from "./ipcPayload.js";
 
 // tirar # e ? porque o Electron devolve por vezes .../index.html#/… e antes eu comparava string a string → IPC sempre “Malicious event” na prod
 const frameTopDocumentPath = (frameUrlStr: string) => {
@@ -16,8 +17,8 @@ const frameTopDocumentPath = (frameUrlStr: string) => {
 export function validateEventFrame(frame: WebFrameMain) {
     if (isDev()) {
         try {
-            const { host } = new URL(frame.url);
-            if (host === "localhost:5173") return;
+            const { origin } = new URL(frame.url);
+            if (origin === "http://localhost:5173") return;
         } catch {
             /* compara pelo ficheiro abaixo */
         }
@@ -39,16 +40,23 @@ export function validateEventFrame(frame: WebFrameMain) {
     }
 }
 
+export const validateIpcSender = (event: IpcMainInvokeEvent) => {
+    const frame = event.senderFrame;
+    if (!frame || frame !== event.sender.mainFrame) {
+        throw new Error("Malicious event");
+    }
+
+    validateEventFrame(frame);
+};
+
 // função para lidar com eventos do ipcMain, garantindo que o evento seja legítimo e passando o banco de dados para a função de manipulação
 export const ipcMainHandle = <Key extends keyof EventPayloadMapping>(
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    channels: Key, handle: (args: any) => EventPayloadMapping[Key] | Promise<EventPayloadMapping[Key]>
+    channels: Key,
+    handle: (args: EventRequestMapping[Key]) => EventPayloadMapping[Key] | Promise<EventPayloadMapping[Key]>,
 ) => {
     electron.ipcMain.handle(channels, (event, args) => {
-        if (!event.senderFrame) {
-            throw new Error('Malicious event');
-        }
-        validateEventFrame(event.senderFrame);
-        return handle(args);
+        validateIpcSender(event);
+        validateIpcPayload(channels, args);
+        return handle(args as EventRequestMapping[Key]);
     });
 };

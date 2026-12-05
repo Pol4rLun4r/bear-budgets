@@ -3,6 +3,7 @@ import { app } from "electron";
 
 // database
 import type { Database } from "better-sqlite3";
+import { logError } from "../utils/logError.js";
 
 type GetDatabase = () => Database | undefined;
 
@@ -13,12 +14,17 @@ export const setupAppLifeCycle = (getDB: GetDatabase) => {
     app.on("before-quit", () => {
         try {
             getDB()?.close();
-        } catch (error) {
-            console.error("Error closing database:", error);
+        } catch {
+            logError("Error closing database.");
         }
     });
 
-    // captura erros não tratados para evitar que o aplicativo trave e para facilitar a depuração
-    process.on('uncaughtException', console.error);
-    process.on('unhandledRejection', console.error);
+    process.on("uncaughtException", () => {
+        logError("Unhandled application exception; shutting down.");
+        app.quit();
+    });
+    process.on("unhandledRejection", () => {
+        logError("Unhandled application rejection; shutting down.");
+        app.quit();
+    });
 }

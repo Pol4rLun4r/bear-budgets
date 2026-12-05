@@ -26,20 +26,7 @@ import {
 } from "@tabler/icons-react";
 
 import { useAppSelector } from "@/app/reduxHooks";
-
-const getLinkHref = (content: string) => {
-    const value = content.trim();
-    if (!value) return null;
-
-    try {
-        const href = /^[a-z][a-z\d+.-]*:/i.test(value) ? value : `https://${value}`;
-        const url = new URL(href);
-
-        return ["http:", "https:", "mailto:"].includes(url.protocol) ? url.href : null;
-    } catch {
-        return null;
-    }
-};
+import { parseSafeReferenceUrl } from "@/../electron/utils/safeExternalUrl.js";
 
 interface CopyFieldProps {
     label: string;
@@ -153,7 +140,7 @@ const ItemReference = () => {
                 {links.length > 0 ? (
                     <Stack gap="xs">
                         {links.map((link, index) => {
-                            const href = getLinkHref(link.content);
+                            const href = parseSafeReferenceUrl(link.content)?.href;
 
                             return (
                                 <Card key={link.id ?? `${link.content}-${index}`} withBorder padding="sm" radius="md">

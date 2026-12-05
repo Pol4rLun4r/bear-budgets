@@ -46,7 +46,9 @@ export const createMainWindow = () => {
         // segurança
         webPreferences: {
             nodeIntegration: false, // desativa a integração do Node.js para segurança
-            sandbox: true, // necessário para contextBridge funcionar corretamente
+            contextIsolation: true,
+            sandbox: true,
+            webSecurity: true,
             preload: getPreloadPath(), // caminho para o arquivo preload, que é responsável por expor as APIs do Electron para o renderer process de forma segura
             devTools: isDev() || isTestDatabase(),
             spellcheck: true

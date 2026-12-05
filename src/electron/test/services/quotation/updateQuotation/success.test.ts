@@ -142,7 +142,7 @@ describe("Sucessos ao atualizar cotação (completa)", () => {
         const newItem: UpdateQuotation["items"][number] = {
             item_reference: { ...fakeItens[0] },
             item_values: fakeItemValues(position, { quantity: 3, unit_price: 12 }),
-            reference_links: [{ content: "teste de link" }],
+            reference_links: [{ content: "https://example.com/novo-item" }],
         };
 
         const payload = quotationUpdatePayloadUtils.addQuotationItem(quotation, newItem);
@@ -389,7 +389,7 @@ describe("Sucessos ao atualizar cotação (completa)", () => {
             {
                 ...editItem,
                 item_reference: { ...itemReferenceEmpty, description: "Descrição alterada", },
-                reference_links: [{ content: "Novo link" }],
+                reference_links: [{ content: "https://example.com/novo-link" }],
             }
         );
 
@@ -442,7 +442,7 @@ describe("Sucessos ao atualizar cotação (completa)", () => {
                     id: anotherItemReferenceId,
                     description: "Descrição adulterada",
                 },
-                reference_links: [{ content: "Link adulterado" }],
+                reference_links: [{ content: "https://example.com/link-adulterado" }],
             },
         );
 

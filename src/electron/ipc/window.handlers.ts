@@ -1,7 +1,8 @@
 import { BrowserWindow, ipcMain, type WebContents } from "electron";
 
 // utils
-import { validateEventFrame } from "../utils/electron.js";
+import { validateIpcSender } from "../utils/electron.js";
+import { validateIpcPayload } from "../utils/ipcPayload.js";
 
 // função para obter a janela a partir do sender
 const targetWindowFrom = (sender: WebContents) =>
@@ -13,10 +14,8 @@ const safeHandle = <Key extends keyof EventPayloadMapping>(
     run: (win: BrowserWindow) => void,
 ) => {
     ipcMain.handle(channel, (event) => {
-        if (!event.senderFrame) {
-            throw new Error("Malicious event");
-        }
-        validateEventFrame(event.senderFrame);
+        validateIpcSender(event);
+        validateIpcPayload(channel, undefined);
         const win = targetWindowFrom(event.sender);
         if (win) run(win);
     });

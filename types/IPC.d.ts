@@ -114,6 +114,53 @@ type ItemReferenceDeleteResult = Result<boolean> | {
 };
 
 // --------------- IPC channels and API ---------------
+type EventRequestMapping = {
+    "quotation:create": CreateQuotation;
+    "quotation:getAllSummary": string | QuotationSummaryFilter | undefined;
+    "quotation:getDashboardMetrics": string;
+    "quotation:getSummaryPage": QuotationSummaryPageFilter;
+    "quotation:getFull": Quotation["id"];
+    "quotation:getByItemValuesId": ItemValues["id"];
+    "quotation:duplicate": Quotation["id"];
+    "quotation:delete": Quotation["id"];
+    "quotation:update": UpdateQuotation;
+    "item:searchDescription": SearchItemReferenceQuery;
+    "item:getReferenceLinks": GetReferenceLinks;
+    "item:findItemReferences": SearchItemDescriptionIsOptional | FindItemReferencesPayload;
+    "item:getReferencesPage": ItemReferencesPageFilter;
+    "item:getAllValuesByReferenceId": GetByReferenceId;
+    "item:getValuesById": ItemValues["id"];
+    "item:getDetailsByReferenceId": GetByReferenceId;
+    "item:updateReference": UpdateItemReferencePayload;
+    "item:deleteReference": GetByReferenceId;
+    "brand:getAll": undefined;
+    "brand:create": string;
+    "brand:rename": { id: ItemBrand["id"]; name: string };
+    "brand:delete": { id: ItemBrand["id"]; expectedItemCount: number };
+    "window:minimize": undefined;
+    "window:maximizeToggle": undefined;
+    "window:close": undefined;
+    "update:getState": undefined;
+    "update:download": undefined;
+    "update:install": undefined;
+    "news:getState": undefined;
+    "news:markRead": undefined;
+    "settings:get": undefined;
+    "settings:update": AppSettingsUpdate;
+    "margins:get": undefined;
+    "margins:add": NewCustomMargin;
+    "margins:remove": string;
+    "quotationStatusAliases:get": undefined;
+    "quotationStatusAliases:set": { status: QuotationStatus; alias: string | null };
+    "promptScripts:get": undefined;
+    "promptScripts:add": NewCustomPromptScript;
+    "promptScripts:update": CustomPromptScript;
+    "promptScripts:remove": string;
+    "data:getBackupState": undefined;
+    "data:createBackup": undefined;
+    "data:restoreBackup": string;
+};
+
 type EventPayloadMapping = {
     // quotation
     "quotation:create": Result<QuotationLink[] | undefined>;
@@ -175,6 +222,11 @@ type EventPayloadMapping = {
     "promptScripts:add": CustomPromptScript[];
     "promptScripts:update": CustomPromptScript[];
     "promptScripts:remove": CustomPromptScript[];
+
+    // database backups
+    "data:getBackupState": DatabaseBackupState;
+    "data:createBackup": DatabaseBackupInfo;
+    "data:restoreBackup": boolean;
 }
 
 // --------------- IPC API ---------------
@@ -190,6 +242,18 @@ type FailureResponse = {
 };
 
 type Result<T> = FailureResponse | SuccessResponse<T>;
+
+interface DatabaseBackupInfo {
+    id: string;
+    createdAt: string;
+}
+
+interface DatabaseBackupState {
+    enabled: boolean;
+    dataDirectory: string;
+    directory: string;
+    backups: DatabaseBackupInfo[];
+}
 
 interface QuotationAPI {
     create(quotation: CreateQuotation): Promise<Result<QuotationLink[] | undefined>>;
@@ -268,6 +332,12 @@ interface PromptScriptsAPI {
     remove(id: string): Promise<CustomPromptScript[]>;
 }
 
+interface DataAPI {
+    getBackupState(): Promise<DatabaseBackupState>;
+    createBackup(): Promise<DatabaseBackupInfo>;
+    restoreBackup(id: string): Promise<boolean>;
+}
+
 interface API {
     quotation: QuotationAPI;
     item: ItemAPI;
@@ -279,6 +349,7 @@ interface API {
     margins: MarginsAPI;
     quotationStatusAliases: QuotationStatusAliasesAPI;
     promptScripts: PromptScriptsAPI;
+    data: DataAPI;
 };
 
 interface Window {
