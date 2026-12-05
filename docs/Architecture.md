@@ -8,6 +8,9 @@ Backend:
   
 Banco:  
 - SQLite
+- O banco principal e as cópias em `backups` usam SQLCipher 4; o aplicativo gera a chave automaticamente e não pede uma senha ao usuário.
+- A chave fica separada do banco, em `app.getPath("userData")`, protegida pelo `safeStorage` do Electron quando o sistema oferece um cofre. No Linux sem cofre compatível, o arquivo da chave usa permissões restritas do usuário.
+- Na primeira inicialização após a atualização, o banco e os backups locais antigos em SQLite sem criptografia são migrados automaticamente, preservando os dados.
 
 Preferências do aplicativo:
 - Os arquivos de dados do aplicativo ficam em `bear-budgets-folder`, dentro da pasta de documentos do usuário. O aplicativo cria essa pasta na inicialização.

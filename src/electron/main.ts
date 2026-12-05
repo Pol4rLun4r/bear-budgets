@@ -20,6 +20,7 @@ import {
     createDatabaseBackupManager,
     restorePendingDatabaseBackup,
 } from "./app/databaseBackups.js";
+import { getDatabaseEncryptionKey } from "./app/databaseEncryption.js";
 import { createSettingsStore } from "./app/settings.js";
 import { createMarginsStore } from "./app/margins.js";
 import { createQuotationStatusAliasesStore } from "./app/quotationStatusAliases.js";
@@ -70,11 +71,15 @@ const main = () => {
             getAppDataDirectoryPath(),
             "database-restore-request.json",
         );
+        const encryptionKey = dbPath === ":memory:"
+            ? undefined
+            : await getDatabaseEncryptionKey(dbPath);
         try {
             await restorePendingDatabaseBackup({
                 databasePath: dbPath,
                 backupDirectory,
                 restoreRequestPath,
+                encryptionKey,
             });
         } catch {
             logError("Database backup restoration failed; the existing database was kept.");
@@ -87,17 +92,21 @@ const main = () => {
         );
         const promptScriptsStore = createPromptScriptsStore(getPromptScriptsPath(dbPath));
 
-        db = createDatabase(dbPath); // cria a conexão com o banco de dados
-                const backupManager = createDatabaseBackupManager({
-                    database: db,
-                    databasePath: dbPath,
-                    backupDirectory,
-                    restoreRequestPath,
-                    enabled: !isTestDatabase(),
-                });
-                backupManager.startAutomaticBackups(() => {
-                    logError("Automatic database backup failed.");
-                });
+        db = createDatabase(dbPath, encryptionKey); // cria a conexão com o banco de dados
+        const backupManager = createDatabaseBackupManager({
+            database: db,
+            databasePath: dbPath,
+            backupDirectory,
+            restoreRequestPath,
+            encryptionKey,
+            enabled: !isTestDatabase(),
+        });
+        await backupManager.migrateExistingBackups((error) => {
+            logError(`Legacy database backup encryption failed: ${String(error)}`);
+        });
+        backupManager.startAutomaticBackups(() => {
+            logError("Automatic database backup failed.");
+        });
         await settingsStore.initialize();
         await marginsStore.initialize();
         await quotationStatusAliasesStore.initialize();
@@ -123,8 +132,8 @@ const main = () => {
         windowEvents(focusOrCreateMainWindow); // registro dos eventos da janela
         createMainWindow(); // cria a janela principal do aplicativo
         setupAutoUpdater(settingsStore.get().general.automaticUpdates); // verifica atualizações, inclusive durante o desenvolvimento
-    }).catch(() => {
-        logError("Failed to initialize application.");
+    }).catch((error: unknown) => {
+        logError(`Failed to initialize application: ${String(error)}`);
         app.quit();
     });
 }
