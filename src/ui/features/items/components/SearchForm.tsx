@@ -41,6 +41,7 @@ const SearchForm = ({ brandId, onBrandChange, onFilterChange }: SearchFormProps)
                     onChange={onBrandChange}
                     label="Filtrar por marca"
                     placeholder="Todas as marcas"
+                    size="md"
                 />
             </div>
             <Tooltip label="Limpar busca" position="bottom">
