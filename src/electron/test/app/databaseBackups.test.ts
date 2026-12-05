@@ -1,11 +1,12 @@
 import * as Database from "better-sqlite3";
-import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {
     createDatabaseBackupManager,
     restorePendingDatabaseBackup,
 } from "../../app/databaseBackups.js";
+import { createDatabase } from "../../db/connection.js";
 
 describe("database backup manager", () => {
     let directory: string;
@@ -83,5 +84,106 @@ describe("database backup manager", () => {
         await expect(manager.prepareRestore("../../outside")).rejects.toThrow("backup selecionado");
         expect(await readdir(directory)).toContain("source.db");
         database.close();
+    });
+
+    it("creates encrypted backups that remain unreadable without the key", async () => {
+        const databasePath = path.join(directory, "source.db");
+        const backupDirectory = path.join(directory, "backups");
+        const encryptionKey = Buffer.alloc(32, 11);
+        const database = createDatabase(databasePath, encryptionKey);
+        database.prepare("INSERT INTO item_references (description) VALUES (?)")
+            .run("Encrypted backup reference");
+
+        const manager = createDatabaseBackupManager({
+            database,
+            databasePath,
+            backupDirectory,
+            restoreRequestPath: path.join(directory, "restore-request.json"),
+            encryptionKey,
+        });
+
+        const backup = await manager.createBackup();
+        const backupPath = path.join(backupDirectory, `${backup.id}.db`);
+        const unkeyedDatabase = new Database.default(backupPath);
+        expect(() => unkeyedDatabase.prepare("SELECT * FROM item_references").all()).toThrow();
+        unkeyedDatabase.close();
+
+        const encryptedBackup = createDatabase(backupPath, encryptionKey);
+        expect(encryptedBackup.prepare(
+            "SELECT description FROM item_references",
+        ).pluck().get()).toBe("Encrypted backup reference");
+        encryptedBackup.close();
+        database.close();
+    });
+
+    it("migrates legacy plaintext backups before they are exposed for restore", async () => {
+        const databasePath = path.join(directory, "source.db");
+        const backupDirectory = path.join(directory, "backups");
+        const encryptionKey = Buffer.alloc(32, 13);
+        const database = createDatabase(databasePath, encryptionKey);
+        await mkdir(backupDirectory, { recursive: true });
+        const backupId = `backup-${Date.now()}-00000000-0000-4000-8000-000000000000`;
+        const legacyBackupPath = path.join(backupDirectory, `${backupId}.db`);
+        const legacyBackup = createDatabase(legacyBackupPath);
+        legacyBackup.prepare("INSERT INTO item_references (description) VALUES (?)")
+            .run("Legacy backup");
+        legacyBackup.close();
+
+        const manager = createDatabaseBackupManager({
+            database,
+            databasePath,
+            backupDirectory,
+            restoreRequestPath: path.join(directory, "restore-request.json"),
+            encryptionKey,
+        });
+        await manager.migrateExistingBackups(() => {
+            throw new Error("A valid legacy backup should be migrated.");
+        });
+
+        const unkeyedDatabase = new Database.default(legacyBackupPath);
+        expect(() => unkeyedDatabase.prepare("SELECT * FROM item_references").all()).toThrow();
+        unkeyedDatabase.close();
+
+        const encryptedBackup = createDatabase(legacyBackupPath, encryptionKey);
+        expect(encryptedBackup.prepare(
+            "SELECT description FROM item_references",
+        ).pluck().get()).toBe("Legacy backup");
+        encryptedBackup.close();
+        database.close();
+    });
+
+    it("restores an encrypted backup after application restart", async () => {
+        const databasePath = path.join(directory, "source.db");
+        const backupDirectory = path.join(directory, "backups");
+        const restoreRequestPath = path.join(directory, "restore-request.json");
+        const encryptionKey = Buffer.alloc(32, 17);
+        const database = createDatabase(databasePath, encryptionKey);
+        database.prepare("INSERT INTO item_references (description) VALUES (?)")
+            .run("Saved before restore");
+        const manager = createDatabaseBackupManager({
+            database,
+            databasePath,
+            backupDirectory,
+            restoreRequestPath,
+            encryptionKey,
+        });
+        const selectedBackup = await manager.createBackup();
+        database.prepare("INSERT INTO item_references (description) VALUES (?)")
+            .run("Added after backup");
+        await manager.prepareRestore(selectedBackup.id);
+        database.close();
+
+        await expect(restorePendingDatabaseBackup({
+            databasePath,
+            backupDirectory,
+            restoreRequestPath,
+            encryptionKey,
+        })).resolves.toBe(true);
+
+        const restoredDatabase = createDatabase(databasePath, encryptionKey);
+        expect(restoredDatabase.prepare(
+            "SELECT description FROM item_references",
+        ).pluck().all()).toEqual(["Saved before restore"]);
+        restoredDatabase.close();
     });
 });

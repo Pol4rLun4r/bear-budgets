@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="460" viewBox="0 0 920 460" fill="none">
+  <rect width="920" height="460" rx="24" fill="#1A1B1E"/>
+  <g font-family="Arial, sans-serif">
+    <text x="460" y="58" fill="#F1F3F5" font-size="20" font-weight="700" text-anchor="middle">BANCO E BACKUPS CRIPTOGRAFADOS</text>
+
+    <rect x="74" y="112" width="220" height="252" rx="18" fill="#25262B" stroke="#373A40"/>
+    <text x="184" y="148" fill="#E9ECEF" font-size="15" font-weight="700" text-anchor="middle">NO COMPUTADOR</text>
+    <ellipse cx="184" cy="202" rx="68" ry="23" fill="#34333A" stroke="#9775FA" stroke-width="2"/>
+    <path d="M116 202V258C116 271 146 282 184 282C222 282 252 271 252 258V202" fill="#202124" stroke="#9775FA" stroke-width="2"/>
+    <ellipse cx="184" cy="258" rx="68" ry="23" fill="#25262B" stroke="#9775FA" stroke-width="2"/>
+    <ellipse cx="184" cy="230" rx="68" ry="23" fill="#25262B" stroke="#48464D"/>
+    <text x="184" y="322" fill="#C1C2C5" font-size="13" text-anchor="middle">Seus dados e backups</text>
+
+    <path d="M294 238H348" stroke="#9775FA" stroke-width="2" stroke-linecap="round"/>
+    <path d="M340 230L348 238L340 246" stroke="#9775FA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <rect x="350" y="112" width="220" height="252" rx="18" fill="#25262B" stroke="#373A40"/>
+    <text x="460" y="148" fill="#E9ECEF" font-size="15" font-weight="700" text-anchor="middle">PROTEGIDOS</text>
+    <circle cx="460" cy="230" r="67" fill="#1A1B1E" stroke="#63E6BE" stroke-width="2"/>
+    <path d="M460 190L486 200V222C486 243 475 257 460 265C445 257 434 243 434 222V200L460 190Z" fill="#63E6BE" fill-opacity="0.12" stroke="#63E6BE" stroke-width="2"/>
+    <rect x="448" y="219" width="24" height="22" rx="4" fill="#63E6BE"/>
+    <path d="M453 219V213C453 209 456 206 460 206C464 206 467 209 467 213V219" stroke="#63E6BE" stroke-width="3" stroke-linecap="round"/>
+    <text x="460" y="322" fill="#C1C2C5" font-size="13" text-anchor="middle">Sem criar senha própria</text>
+
+    <path d="M570 238H624" stroke="#9775FA" stroke-width="2" stroke-linecap="round"/>
+    <path d="M616 230L624 238L616 246" stroke="#9775FA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <rect x="626" y="112" width="220" height="252" rx="18" fill="#25262B" stroke="#373A40"/>
+    <text x="736" y="148" fill="#E9ECEF" font-size="15" font-weight="700" text-anchor="middle">CHAVE LOCAL</text>
+    <circle cx="736" cy="230" r="52" fill="#1A1B1E" stroke="#FFC078" stroke-width="2"/>
+    <circle cx="720" cy="222" r="12" stroke="#FFC078" stroke-width="7"/>
+    <path d="M731 231L759 259M747 247L756 238M756 256L765 247" stroke="#FFC078" stroke-width="7" stroke-linecap="round"/>
+    <text x="736" y="322" fill="#C1C2C5" font-size="13" text-anchor="middle">Guardada separadamente</text>
+
+    <text x="460" y="414" fill="#909296" font-size="12" text-anchor="middle">A chave depende do armazenamento local deste computador</text>
+  </g>
+</svg>

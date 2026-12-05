@@ -14,10 +14,60 @@ import {
     writeFile,
 } from "node:fs/promises";
 import path from "node:path";
+import { encryptLegacyDatabase } from "../db/connection.js";
 
 const BACKUP_FILE_PATTERN = /^backup-\d{13}-[0-9a-f-]{36}\.db$/;
 const BACKUP_RETENTION_COUNT = 10;
 const BACKUP_INTERVAL_MS = 24 * 60 * 60 * 1000;
+
+const configureSqlCipher = (database: DatabaseType, key: Buffer) => {
+    database.pragma("cipher='sqlcipher'");
+    database.pragma("legacy=4");
+    database.key(key);
+};
+
+const validateDatabaseFile = (filePath: string, key?: Buffer) => {
+    const database = new Database.default(filePath, {
+        readonly: true,
+        fileMustExist: true,
+    });
+
+    try {
+        if (key) configureSqlCipher(database, key);
+        const integrity = database.pragma("integrity_check") as Array<{ integrity_check: string }>;
+        const hasExpectedTables = database.prepare(`
+            SELECT COUNT(*) AS count
+            FROM sqlite_master
+            WHERE type = 'table' AND name IN ('quotations', 'item_references')
+        `).get() as { count: number };
+
+        if (integrity[0]?.integrity_check !== "ok" || hasExpectedTables.count !== 2) {
+            throw new Error("O arquivo de backup não passou na validação do banco de dados.");
+        }
+    } finally {
+        database.close();
+    }
+};
+
+const validateOrEncryptDatabaseFile = (filePath: string, key?: Buffer) => {
+    try {
+        validateDatabaseFile(filePath, key);
+    } catch (encryptedFileError) {
+        if (!key) throw encryptedFileError;
+
+        try {
+            const database = encryptLegacyDatabase(filePath, key);
+            database.close();
+            validateDatabaseFile(filePath, key);
+        } catch (legacyFileError) {
+            throw new AggregateError(
+                [encryptedFileError],
+                "O arquivo não é um backup válido nem pôde ser migrado para o formato criptografado.",
+                { cause: legacyFileError },
+            );
+        }
+    }
+};
 
 export interface DatabaseBackupInfo {
     id: string;
@@ -36,39 +86,19 @@ interface DatabaseBackupManagerOptions {
     databasePath: string;
     backupDirectory: string;
     restoreRequestPath: string;
+    encryptionKey?: Buffer;
     enabled?: boolean;
 }
 
 const isBackupId = (id: unknown): id is string =>
     typeof id === "string" && BACKUP_FILE_PATTERN.test(`${id}.db`);
 
-const validateDatabaseFile = (filePath: string) => {
-    const database = new Database.default(filePath, {
-        readonly: true,
-        fileMustExist: true,
-    });
-
-    try {
-        const integrity = database.pragma("integrity_check") as Array<{ integrity_check: string }>;
-        const hasExpectedTables = database.prepare(`
-            SELECT COUNT(*) AS count
-            FROM sqlite_master
-            WHERE type = 'table' AND name IN ('quotations', 'item_references')
-        `).get() as { count: number };
-
-        if (integrity[0]?.integrity_check !== "ok" || hasExpectedTables.count !== 2) {
-            throw new Error("O arquivo de backup não passou na validação do banco de dados.");
-        }
-    } finally {
-        database.close();
-    }
-};
-
 export const restorePendingDatabaseBackup = async ({
     databasePath,
     backupDirectory,
     restoreRequestPath,
-}: Omit<DatabaseBackupManagerOptions, "database">): Promise<boolean> => {
+    encryptionKey,
+}: Omit<DatabaseBackupManagerOptions, "database" | "enabled">): Promise<boolean> => {
     if (databasePath === ":memory:") return false;
 
     let request: unknown;
@@ -95,9 +125,9 @@ export const restorePendingDatabaseBackup = async ({
     let previousDatabaseMoved = false;
 
     try {
-        validateDatabaseFile(sourcePath);
+        validateOrEncryptDatabaseFile(sourcePath, encryptionKey);
         await copyFile(sourcePath, temporaryPath);
-        validateDatabaseFile(temporaryPath);
+        validateDatabaseFile(temporaryPath, encryptionKey);
 
         try {
             await rename(databasePath, previousPath);
@@ -126,6 +156,7 @@ export const createDatabaseBackupManager = ({
     databasePath,
     backupDirectory,
     restoreRequestPath,
+    encryptionKey,
     enabled: backupsEnabled = true,
 }: DatabaseBackupManagerOptions) => {
     const enabled = databasePath !== ":memory:" && backupsEnabled;
@@ -169,8 +200,8 @@ export const createDatabaseBackupManager = ({
             const temporaryPath = `${destination}.tmp`;
 
             try {
-                await database.backup(temporaryPath);
-                validateDatabaseFile(temporaryPath);
+                database.exec(`VACUUM INTO '${temporaryPath.replace(/'/g, "''")}'`);
+                validateDatabaseFile(temporaryPath, encryptionKey);
                 await chmod(temporaryPath, 0o600);
                 await rename(temporaryPath, destination);
             } catch (error) {
@@ -210,6 +241,19 @@ export const createDatabaseBackupManager = ({
         return createBackup();
     };
 
+    const migrateExistingBackups = async (onError: (error: unknown) => void) => {
+        if (!enabled || !encryptionKey) return;
+
+        for (const backup of await listBackups()) {
+            const backupPath = path.join(backupDirectory, `${backup.id}.db`);
+            try {
+                validateOrEncryptDatabaseFile(backupPath, encryptionKey);
+            } catch (error) {
+                onError(error);
+            }
+        }
+    };
+
     const startAutomaticBackups = (onError: (error: unknown) => void) => {
         if (!enabled) return;
 
@@ -225,7 +269,7 @@ export const createDatabaseBackupManager = ({
         }
 
         const sourcePath = path.resolve(backupDirectory, `${id}.db`);
-        validateDatabaseFile(sourcePath);
+        validateOrEncryptDatabaseFile(sourcePath, encryptionKey);
         await createBackup(id);
 
         const requestTemporaryPath = `${restoreRequestPath}.tmp`;
@@ -237,6 +281,7 @@ export const createDatabaseBackupManager = ({
         getState,
         createBackup: () => createBackup(),
         createAutomaticBackupIfDue,
+        migrateExistingBackups,
         startAutomaticBackups,
         prepareRestore,
     };

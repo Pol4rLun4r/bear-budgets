@@ -11,9 +11,9 @@ export const releases: Release[] = [
         version: "4.25.2",
         date: "2026-12-05",
         dateLabel: "5 de dezembro de 2026",
-        title: "Mais proteção para os dados e links",
+        title: "Mais proteção para seus dados e links",
         summary:
-            "Proteja os dados locais com backups recuperáveis e navegue com maior controle ao abrir links cadastrados no aplicativo.",
+            "O banco e os backups locais passam a ser criptografados automaticamente, sem senha própria; links cadastrados também recebem controles adicionais.",
         content: releaseContent["../content/4.25.2.md"],
         isDraft: true,
     },
