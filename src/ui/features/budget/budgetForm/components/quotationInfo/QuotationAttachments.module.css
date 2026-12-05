@@ -1,0 +1,120 @@
+.modalContent {
+    height: min(85vh, 760px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.modalBody {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: minmax(280px, 0.8fr) minmax(360px, 1.2fr);
+    gap: var(--mantine-spacing-lg);
+    height: 100%;
+}
+
+.dropzone {
+    min-height: 420px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px dashed var(--mantine-primary-color-filled);
+    border-radius: var(--mantine-radius-lg);
+    background: color-mix(in srgb, var(--mantine-primary-color-filled) 4%, transparent);
+    transition: 160ms ease;
+}
+
+.dragging {
+    border-style: solid;
+    background: color-mix(in srgb, var(--mantine-primary-color-filled) 12%, transparent);
+    transform: scale(0.995);
+}
+
+.uploadIcon {
+    width: 86px;
+    height: 86px;
+    display: grid;
+    place-items: center;
+    color: var(--mantine-primary-color-filled);
+    border-radius: 50%;
+    background: var(--mantine-primary-color-light);
+}
+
+.dropzoneText {
+    text-align: center;
+}
+
+.attachmentsPanel {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.scrollArea {
+    flex: 1;
+    min-height: 0;
+}
+
+.emptyState {
+    height: 100%;
+    min-height: 260px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: var(--mantine-color-dimmed);
+    border-style: dashed;
+}
+
+.fileRow {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 80px;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+}
+
+.fileIcon {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    color: var(--mantine-primary-color-filled);
+    border-radius: var(--mantine-radius-md);
+    background: var(--mantine-primary-color-light);
+}
+
+.fileInfo {
+    min-width: 0;
+}
+
+.fileActions {
+    justify-content: flex-end;
+}
+
+@media (max-width: 768px) {
+    .modalContent {
+        height: 92vh;
+    }
+
+    .layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: 240px minmax(240px, 1fr);
+    }
+
+    .dropzone {
+        min-height: 240px;
+    }
+
+    .uploadIcon {
+        width: 58px;
+        height: 58px;
+    }
+}

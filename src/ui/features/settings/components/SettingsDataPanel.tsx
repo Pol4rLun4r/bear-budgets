@@ -288,15 +288,16 @@ const SettingsDataPanel = () => {
 
                     <SettingsGroup
                         title="Trocar de computador"
-                        description="Transfira seus orçamentos e itens para outro computador, sem confundir a transferência com os backups locais."
+                        description="Transfira orçamentos, itens e anexos para outro computador, sem confundir a transferência com os backups locais."
                         icon={<IconDeviceFloppy size={18} stroke={1.6} />}
                     >
                         <Stack gap="md">
                             <Text size="sm" c="dimmed">
-                                Exporte os orçamentos e itens do banco em um arquivo protegido
-                                por senha. No computador novo, importe esse arquivo; o banco
-                                local será substituído após a criação de um backup. Preferências
-                                e scripts personalizados não são incluídos.
+                                Exporte os orçamentos, itens e anexos em um arquivo de
+                                transferência. A senha protege o banco; os bytes dos anexos
+                                não são criptografados. No computador novo, importe esse
+                                arquivo; o banco local será substituído após a criação de um
+                                backup. Preferências e scripts personalizados não são incluídos.
                             </Text>
                             {backupState && !backupState.transferAvailable && (
                                 <Alert color="gray" icon={<IconInfoCircle size={18} />}>

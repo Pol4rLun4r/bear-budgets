@@ -14,6 +14,7 @@ Explicações das tabelas, campos e regras de negócios da mesma.
  - [item_values](item_values) -> valores do item
  - [reference_links](reference_links) -> links de referencia do item 
  - [quotation_links](quotation_links) -> conexão entre cotação, item e valores do item
+ - [quotation_attachments](quotation_attachments) -> arquivos associados às cotações
  - [brands](brands) -> marcas associadas às referências dos itens
 
 ## Índices de listagem

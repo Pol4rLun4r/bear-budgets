@@ -38,4 +38,35 @@ describe("validateIpcPayload", () => {
         })).toThrow("Invalid IPC payload");
         expect(() => validateIpcPayload("data:importTransfer", [])).toThrow("Invalid IPC payload");
     });
+
+    it("validates attachment draft and copy payloads", () => {
+        const draftId = "9c2c6e6a-5e1b-4ace-bdb1-f25ac0f4e3b2";
+        expect(() => validateIpcPayload("attachment:createDraft", { mode: "create" })).not.toThrow();
+        expect(() => validateIpcPayload("attachment:createDraft", {
+            mode: "edit",
+            quotationId: 2,
+        })).not.toThrow();
+        expect(() => validateIpcPayload("attachment:createDraft", {
+            mode: "edit",
+            quotationId: -1,
+        })).toThrow("Invalid IPC payload");
+        expect(() => validateIpcPayload("attachment:addFiles", {
+            draftId,
+            filePaths: ["/tmp/example.pdf"],
+        })).not.toThrow();
+        expect(() => validateIpcPayload("attachment:addFiles", {
+            draftId: "../../outside",
+            filePaths: ["/tmp/example.pdf"],
+        })).toThrow("Invalid IPC payload");
+        expect(() => validateIpcPayload("attachment:commitDraft", {
+            draftId,
+            quotationId: 7,
+            mode: "edit",
+        })).not.toThrow();
+        expect(() => validateIpcPayload("attachment:commitDraft", {
+            draftId,
+            quotationId: 7,
+            mode: "other",
+        })).toThrow("Invalid IPC payload");
+    });
 });

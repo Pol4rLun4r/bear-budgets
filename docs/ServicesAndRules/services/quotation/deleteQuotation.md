@@ -4,7 +4,7 @@ Exclui uma cotação pelo identificador.
 
 ## Objetivo
 
-Remover um orçamento da lista e apagar os registros de `item_values` que deixarem de ser usados após a exclusão.
+Remover um orçamento da lista, apagar os registros de `item_values` que deixarem de ser usados e limpar seus anexos físicos.
 
 ## Entrada
 
@@ -32,6 +32,8 @@ Em caso de erro esperado, retorna `failure(message)` com o código `INVALID_QUOT
 2. Em uma transação, obter os valores associados à cotação e apagar a cotação.
 3. Apagar os valores que não estiverem mais associados a nenhuma cotação.
 4. Retornar sucesso.
+
+O handler coordena a exclusão física da pasta de anexos após a remoção transacional no SQLite. Se a limpeza do disco falhar, o erro é registrado e a rotina de inicialização tenta remover diretórios órfãos. Arquivos já ausentes não impedem a exclusão.
 
 ## Garantias
 

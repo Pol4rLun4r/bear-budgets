@@ -21,14 +21,16 @@ const ButtonHandleBudget = ({
 
     const handleBudget = async () => {
         try {
-            await dispatch(submitBudget({ scope })).unwrap();
+            const warnings = await dispatch(submitBudget({ scope })).unwrap();
             notifications.show({
                 title: scope === "budget_form_create" ? "Criado" : "Editado",
-                message: scope === "budget_form_create"
-                    ? "Orçamento criado com sucesso!"
-                    : "Orçamento editado com sucesso!",
+                message: warnings.length > 0
+                    ? warnings.join("\n")
+                    : scope === "budget_form_create"
+                        ? "Orçamento criado com sucesso!"
+                        : "Orçamento editado com sucesso!",
                 position: "bottom-right",
-                color: "teal",
+                color: warnings.length > 0 ? "yellow" : "teal",
             });
 
             if (scope === "budget_form_edit") {

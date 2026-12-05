@@ -9,6 +9,7 @@ import brandRepository from "./brand.repository.js";
 // quotation
 import quotationRepository from "./quotation.repository.js";
 import quotationLinksRepository from "./quotationLinks.repository.js";
+import quotationAttachmentsRepository from "./quotationAttachments.repository.js";
 
 // workflows
 import addItemToQuotationRepository from "./workFlows/addToQuotation.repository.js";
@@ -24,6 +25,7 @@ export const createRepositories = (db: Database) => {
         quotation: {
             base: quotationRepository(db),
             links: quotationLinksRepository(db),
+            attachments: quotationAttachmentsRepository(db),
         },
         item: {
             reference: itemReference,

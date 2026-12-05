@@ -1,5 +1,10 @@
 import { api } from "@/app/api";
 
+type QuotationSaveResult<T> = {
+    data: T;
+    warnings?: string[];
+};
+
 export const quotationApi = api.injectEndpoints({
     endpoints: (build) => ({
         getQuotationDashboardMetrics: build.query<QuotationDashboardData, string>({
@@ -95,7 +100,10 @@ export const quotationApi = api.injectEndpoints({
             },
             providesTags: ["Items"],
         }),
-        createQuotation: build.mutation<QuotationLink[] | undefined, CreateQuotation>({
+        createQuotation: build.mutation<
+            QuotationSaveResult<QuotationLink[] | undefined>,
+            CreateQuotation
+        >({
             async queryFn(quotation) {
                 const result = await window.api.quotation.create(quotation);
 
@@ -109,7 +117,9 @@ export const quotationApi = api.injectEndpoints({
                     };
                 }
 
-                return { data: result.data };
+                return {
+                    data: { data: result.data, warnings: result.warnings },
+                };
             },
             invalidatesTags: ["QuotationSummary", "QuotationFull", "Items", "Brands"],
         }),
@@ -149,7 +159,10 @@ export const quotationApi = api.injectEndpoints({
             },
             invalidatesTags: ["QuotationSummary", "QuotationFull", "Items"],
         }),
-        updateQuotation: build.mutation<QuotationFull | undefined, UpdateQuotation>({
+        updateQuotation: build.mutation<
+            QuotationSaveResult<QuotationFull | undefined>,
+            UpdateQuotation
+        >({
             async queryFn(quotation) {
                 const result = await window.api.quotation.update(quotation);
 
@@ -163,7 +176,9 @@ export const quotationApi = api.injectEndpoints({
                     };
                 }
 
-                return { data: result.data };
+                return {
+                    data: { data: result.data, warnings: result.warnings },
+                };
             },
             invalidatesTags: (_result, _error, { quotation }) => [
                 "QuotationSummary",

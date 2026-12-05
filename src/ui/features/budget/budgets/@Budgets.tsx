@@ -2,6 +2,7 @@ import { useEffect } from "react";
 
 // mantine
 import { useDebouncedValue, useDisclosure } from "@mantine/hooks";
+import { notifications } from "@mantine/notifications";
 import { Button, Group, Modal, Stack, TextInput } from "@mantine/core";
 import { IconEraser, IconSearch } from "@tabler/icons-react";
 
@@ -14,6 +15,7 @@ import { useAppDispatch, useAppSelector } from "@/app/reduxHooks.ts";
 import { useGetQuotationSummaryPageQuery } from "../budgetForm/store/quotation.api.ts";
 import { selectBudgetEditHasChanges } from "../budgetForm/store/budgetForm.selectors.ts";
 import { clearFilters, setPage, setSearch } from "./store/budgets.slice.ts";
+import { resetBudgetAttachments } from "../budgetForm/store/attachments.slice.ts";
 
 // styles
 import budgetFormClasses from "../budgetForm/budgetForm.module.css";
@@ -47,6 +49,9 @@ const Budgets = () => {
   }, [currentData, dispatch, page]);
   
   const hasChanges = useAppSelector(selectBudgetEditHasChanges);
+  const attachmentState = useAppSelector(
+    (state) => state.budgetForm.attachments.budget_form_edit,
+  );
 
   type CloseReason = "requested" | "saved";
 
@@ -54,9 +59,32 @@ const Budgets = () => {
     requestClose();
   };
 
-  const discardChangesAndClose = () => {
-    requestClose();
-    formClose();
+  const discardChangesAndClose = async () => {
+    if (attachmentState.copying || attachmentState.mutating) {
+      notifications.show({
+        title: "Anexos em processamento",
+        message: "Aguarde a conclusão da operação antes de descartar as alterações.",
+        color: "orange",
+        position: "bottom-right",
+      });
+      return;
+    }
+
+    try {
+      if (attachmentState.draftId) {
+        await window.api.attachments.discardDraft(attachmentState.draftId);
+      }
+      dispatch(resetBudgetAttachments("budget_form_edit"));
+      requestClose();
+      formClose();
+    } catch (error) {
+      notifications.show({
+        title: "Não foi possível descartar os anexos",
+        message: error instanceof Error ? error.message : "Ocorreu um erro desconhecido.",
+        color: "red",
+        position: "bottom-right",
+      });
+    }
   };
 
   const requestCloseModal = (reason: CloseReason = "requested") => {
@@ -71,8 +99,7 @@ const Budgets = () => {
       return;
     }
 
-    requestClose();
-    formClose();
+    void discardChangesAndClose();
   };
 
   if (isError) {

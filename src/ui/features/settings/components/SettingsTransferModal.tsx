@@ -73,6 +73,11 @@ const SettingsTransferModal = ({
                         Crie uma senha temporária com pelo menos 12 caracteres. Ela será
                         necessária para abrir o arquivo no computador novo.
                     </Text>
+                    <Alert color="orange" icon={<IconAlertTriangle size={18} />}>
+                        O banco será protegido pela senha, mas os arquivos dos anexos serão
+                        incluídos sem criptografia. Guarde o arquivo de transferência em um
+                        local seguro.
+                    </Alert>
                     <PasswordInput
                         label="Senha de transferência"
                         autoComplete="new-password"
@@ -93,7 +98,8 @@ const SettingsTransferModal = ({
                     <Alert color="orange" icon={<IconAlertTriangle size={18} />}>
                         A importação substituirá os orçamentos e itens deste computador.
                         Um backup local será criado antes. Os dados do computador antigo
-                        não serão alterados.
+                        não serão alterados. Os arquivos dos anexos estão sem criptografia
+                        dentro do arquivo de transferência.
                     </Alert>
                     <PasswordInput
                         label="Senha de transferência"

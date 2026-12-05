@@ -54,6 +54,33 @@ type QuotationFull = {
     items: QuotationDetailLine[];
 };
 
+type QuotationAttachmentDraftMode = "create" | "edit";
+
+type QuotationAttachment = {
+    id: string;
+    quotation_id: number;
+    storage_name: string;
+    original_name: string;
+    display_name: string;
+    mime_type: string | null;
+    size_bytes: number;
+    created_at: string;
+    availability: "available" | "missing" | "inaccessible";
+};
+
+type QuotationAttachmentDraftItem = Omit<QuotationAttachment, "quotation_id" | "created_at"> & {
+    staged: boolean;
+    removed: boolean;
+};
+
+type QuotationAttachmentCopyProgress = {
+    draftId: string;
+    attachmentId: string;
+    fileName: string;
+    bytesCopied: number;
+    totalBytes: number;
+};
+
 // --------------- Item ---------------
 
 /** referência do item – dados mestres (descrição, código, NCM). Criada uma vez */

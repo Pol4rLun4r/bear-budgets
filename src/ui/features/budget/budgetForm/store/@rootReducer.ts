@@ -6,11 +6,13 @@ import itemTableSwitchSlice from "./itemTableSwitch.slice";
 import importItemsSlice from "./importItems.slice";
 import quotationInfoSlice from './quotationInfo.slice';
 import originalBudgetSlice from "./originalBudgetSlice";
+import attachmentsSlice from "./attachments.slice";
 
 export type BudgetFormScope = "budget_form_create" | "budget_form_edit";
 
 const budgetFormReducer = combineReducers({
     quotationInfo: quotationInfoSlice,
+    attachments: attachmentsSlice,
     itemTable: itemTableSlice,
     importItems: importItemsSlice,
     itemTableSwitch: itemTableSwitchSlice,

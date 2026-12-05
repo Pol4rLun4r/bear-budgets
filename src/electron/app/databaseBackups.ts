@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import {
     copyFile,
     chmod,
+    cp,
     mkdir,
     readFile,
     readdir,
@@ -15,6 +16,7 @@ import {
 } from "node:fs/promises";
 import path from "node:path";
 import { encryptLegacyDatabase } from "../db/connection.js";
+import { logError } from "../utils/logError.js";
 
 const BACKUP_FILE_PATTERN = /^backup-\d{13}-[0-9a-f-]{36}\.db$/;
 const BACKUP_RETENTION_COUNT = 10;
@@ -87,6 +89,7 @@ interface DatabaseBackupManagerOptions {
     database: DatabaseType;
     databasePath: string;
     backupDirectory: string;
+    attachmentsDirectory?: string;
     restoreRequestPath: string;
     encryptionKey?: Buffer;
     enabled?: boolean;
@@ -97,11 +100,22 @@ interface DatabaseBackupManagerOptions {
 const isBackupId = (id: unknown): id is string =>
     typeof id === "string" && BACKUP_FILE_PATTERN.test(`${id}.db`);
 
+const pathExists = async (target: string) => {
+    try {
+        await stat(target);
+        return true;
+    } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === "ENOENT") return false;
+        throw error;
+    }
+};
+
 export const restorePendingDatabaseBackup = async ({
     databasePath,
     backupDirectory,
     restoreRequestPath,
     encryptionKey,
+    attachmentsDirectory,
 }: Omit<DatabaseBackupManagerOptions, "database" | "enabled">): Promise<boolean> => {
     if (databasePath === ":memory:") return false;
 
@@ -126,12 +140,32 @@ export const restorePendingDatabaseBackup = async ({
     const sourcePath = path.resolve(backupDirectory, `${backupId}.db`);
     const temporaryPath = `${databasePath}.restore-${randomUUID()}.tmp`;
     const previousPath = `${databasePath}.before-restore-${randomUUID()}`;
+    const attachmentSource = path.join(backupDirectory, `${backupId}.attachments`);
+    const temporaryAttachmentsPath = attachmentsDirectory
+        ? `${attachmentsDirectory}.restore-${randomUUID()}.tmp`
+        : undefined;
+    const previousAttachmentsPath = attachmentsDirectory
+        ? `${attachmentsDirectory}.before-restore-${randomUUID()}`
+        : undefined;
     let previousDatabaseMoved = false;
+    let previousAttachmentsMoved = false;
+    let restoredAttachments = false;
+    let hasAttachmentSnapshot = false;
 
     try {
         validateOrEncryptDatabaseFile(sourcePath, encryptionKey);
         await copyFile(sourcePath, temporaryPath);
         validateDatabaseFile(temporaryPath, encryptionKey);
+        if (attachmentsDirectory && temporaryAttachmentsPath) {
+            hasAttachmentSnapshot = await pathExists(attachmentSource);
+            if (hasAttachmentSnapshot) {
+                await cp(attachmentSource, temporaryAttachmentsPath, {
+                    recursive: true,
+                    errorOnExist: true,
+                    force: false,
+                });
+            }
+        }
 
         try {
             await rename(databasePath, previousPath);
@@ -140,15 +174,55 @@ export const restorePendingDatabaseBackup = async ({
             if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
         }
 
+        if (
+            hasAttachmentSnapshot
+            && attachmentsDirectory
+            && previousAttachmentsPath
+            && temporaryAttachmentsPath
+        ) {
+            try {
+                await rename(attachmentsDirectory, previousAttachmentsPath);
+                previousAttachmentsMoved = true;
+            } catch (error) {
+                if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+            }
+        }
+
         await rename(temporaryPath, databasePath);
+        if (
+            attachmentsDirectory
+            && temporaryAttachmentsPath
+            && previousAttachmentsPath
+            && hasAttachmentSnapshot
+        ) {
+            await rename(temporaryAttachmentsPath, attachmentsDirectory);
+            restoredAttachments = true;
+        }
         await unlink(restoreRequestPath);
-        if (previousDatabaseMoved) await rm(previousPath, { force: true });
+
+        if (previousDatabaseMoved) {
+            await rm(previousPath, { force: true }).catch((error: unknown) =>
+                logError(`Database restore cleanup failed: ${String(error)}`));
+        }
+        if (previousAttachmentsMoved && previousAttachmentsPath) {
+            await rm(previousAttachmentsPath, { recursive: true, force: true }).catch((error: unknown) =>
+                logError(`Attachment restore cleanup failed: ${String(error)}`));
+        }
         return true;
     } catch (error) {
         await rm(temporaryPath, { force: true });
+        if (restoredAttachments && attachmentsDirectory) {
+            await rm(attachmentsDirectory, { recursive: true, force: true });
+        }
+        if (previousAttachmentsMoved && previousAttachmentsPath && attachmentsDirectory) {
+            await rename(previousAttachmentsPath, attachmentsDirectory);
+        }
         if (previousDatabaseMoved) {
             await rm(databasePath, { force: true });
             await rename(previousPath, databasePath);
+        }
+        if (temporaryAttachmentsPath) {
+            await rm(temporaryAttachmentsPath, { recursive: true, force: true });
         }
         await rm(restoreRequestPath, { force: true });
         throw error;
@@ -160,6 +234,7 @@ export const createDatabaseBackupManager = ({
     databasePath,
     backupDirectory,
     restoreRequestPath,
+    attachmentsDirectory,
     encryptionKey,
     enabled: backupsEnabled = true,
     transferAvailable = false,
@@ -204,14 +279,33 @@ export const createDatabaseBackupManager = ({
             const id = `backup-${Date.now()}-${randomUUID()}`;
             const destination = path.join(backupDirectory, `${id}.db`);
             const temporaryPath = `${destination}.tmp`;
+            const attachmentsDestination = path.join(backupDirectory, `${id}.attachments`);
+            const temporaryAttachmentsPath = `${attachmentsDestination}.tmp`;
 
             try {
                 database.exec(`VACUUM INTO '${temporaryPath.replace(/'/g, "''")}'`);
                 validateDatabaseFile(temporaryPath, encryptionKey);
                 await chmod(temporaryPath, 0o600);
+                if (attachmentsDirectory) {
+                    if (await pathExists(attachmentsDirectory)) {
+                        await cp(attachmentsDirectory, temporaryAttachmentsPath, {
+                            recursive: true,
+                            errorOnExist: true,
+                            force: false,
+                        });
+                    } else {
+                        await mkdir(temporaryAttachmentsPath, { recursive: true, mode: 0o700 });
+                    }
+                }
+                if (attachmentsDirectory) {
+                    await rename(temporaryAttachmentsPath, attachmentsDestination);
+                }
                 await rename(temporaryPath, destination);
             } catch (error) {
                 await rm(temporaryPath, { force: true });
+                await rm(temporaryAttachmentsPath, { recursive: true, force: true });
+                await rm(destination, { force: true });
+                await rm(attachmentsDestination, { recursive: true, force: true });
                 throw error;
             }
 
@@ -219,7 +313,13 @@ export const createDatabaseBackupManager = ({
             const retained = backups.filter((backup) => backup.id !== preserveId);
             const removable = retained.slice(BACKUP_RETENTION_COUNT - (preserveId ? 1 : 0));
             await Promise.all(removable.map((backup) =>
-                rm(path.join(backupDirectory, `${backup.id}.db`), { force: true }),
+                Promise.all([
+                    rm(path.join(backupDirectory, `${backup.id}.db`), { force: true }),
+                    rm(path.join(backupDirectory, `${backup.id}.attachments`), {
+                        recursive: true,
+                        force: true,
+                    }),
+                ]),
             ));
 
             return { id, createdAt: new Date().toISOString() };

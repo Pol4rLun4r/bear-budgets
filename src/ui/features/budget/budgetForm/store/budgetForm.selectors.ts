@@ -73,23 +73,46 @@ export const selectBudgetQuotation = (
 export const selectOriginalBudget = (state: RootState) =>
     state.budgetForm.originalBudget;
 
-export const selectBudgetEditHasChanges = (state: RootState) => {
-    const originalBudget = selectOriginalBudget(state);
+export const selectBudgetEditHasChanges = (state: Pick<RootState, "budgetForm">) => {
+    const originalBudget = state.budgetForm.originalBudget;
 
-    if (originalBudget === null) return false;
+    const attachments = state.budgetForm.attachments.budget_form_edit;
+    const originalAttachments = new Map(
+        attachments.originalItems.map((attachment) => [attachment.id, attachment]),
+    );
+    const hasAttachmentChanges = attachments.items.some((attachment) => {
+        if (attachment.staged || attachment.removed) return true;
+        return originalAttachments.get(attachment.id)?.display_name !== attachment.display_name;
+    }) || attachments.copying
+        || attachments.mutating
+        || Object.keys(attachments.progress).length > 0
+        || (attachments.draftId !== null && attachments.status === "loading");
 
-    return hasBudgetChanged(originalBudget, {
-        quotation: selectBudgetQuotation(state, "budget_form_edit"),
-        items: selectBudgetItems(state, "budget_form_edit"),
-    });
+    return hasAttachmentChanges || (
+        originalBudget !== null
+        && hasBudgetChanged(originalBudget, {
+            quotation: state.budgetForm.quotationInfo.budget_form_edit,
+            items: state.budgetForm.itemTable.budget_form_edit,
+        })
+    );
 };
+
+export const selectBudgetAttachmentsBusy = (
+    state: RootState,
+    scope: BudgetFormScope,
+) => state.budgetForm.attachments[scope].copying
+    || state.budgetForm.attachments[scope].mutating
+    || state.budgetForm.attachments[scope].status === "loading";
 
 export const selectCanSubmitBudget = (
     state: RootState,
     scope: BudgetFormScope,
-) => scope === "budget_form_create"
-    ? selectBudgetItems(state, scope).length > 0
-    : selectBudgetEditHasChanges(state);
+) => {
+    if (selectBudgetAttachmentsBusy(state, scope)) return false;
+    return scope === "budget_form_create"
+        ? selectBudgetItems(state, scope).length > 0
+        : selectBudgetEditHasChanges(state);
+};
 
 const selectBoardingDays = (
     _state: RootState,

@@ -74,11 +74,13 @@ A tabela é responsável por:
 
 ## Relações
 
-* Uma cotação possui vários itens.
+* uma cotação possui vários itens e anexos.
 
 ## Exclusão
 
 Ao excluir uma cotação, seus vínculos com os itens são removidos e os registros de `item_values` que não estiverem associados a outra cotação também são apagados. Os registros de `item_references` e `reference_links` são preservados.
+
+Os registros de anexos relacionados são removidos junto com a cotação. O backend também apaga a pasta de arquivos físicos correspondente; se um arquivo tiver sido removido ou movido manualmente antes disso, a ausência não impede a exclusão.
 
 ## Notas sobre os campos
 
