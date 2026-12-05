@@ -159,6 +159,8 @@ type EventRequestMapping = {
     "data:getBackupState": undefined;
     "data:createBackup": undefined;
     "data:restoreBackup": string;
+    "data:exportTransfer": { password: string };
+    "data:importTransfer": { password: string };
 };
 
 type EventPayloadMapping = {
@@ -227,6 +229,8 @@ type EventPayloadMapping = {
     "data:getBackupState": DatabaseBackupState;
     "data:createBackup": DatabaseBackupInfo;
     "data:restoreBackup": boolean;
+    "data:exportTransfer": boolean;
+    "data:importTransfer": boolean;
 }
 
 // --------------- IPC API ---------------
@@ -250,6 +254,8 @@ interface DatabaseBackupInfo {
 
 interface DatabaseBackupState {
     enabled: boolean;
+    transferAvailable: boolean;
+    developmentMode: boolean;
     dataDirectory: string;
     directory: string;
     backups: DatabaseBackupInfo[];
@@ -336,6 +342,8 @@ interface DataAPI {
     getBackupState(): Promise<DatabaseBackupState>;
     createBackup(): Promise<DatabaseBackupInfo>;
     restoreBackup(id: string): Promise<boolean>;
+    exportTransfer(password: string): Promise<boolean>;
+    importTransfer(password: string): Promise<boolean>;
 }
 
 interface API {

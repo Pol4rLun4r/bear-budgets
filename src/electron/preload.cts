@@ -79,6 +79,8 @@ const api: API = {
         getBackupState: () => ipcInvoke('data:getBackupState'),
         createBackup: () => ipcInvoke('data:createBackup'),
         restoreBackup: (id) => ipcInvoke('data:restoreBackup', id),
+        exportTransfer: (password) => ipcInvoke('data:exportTransfer', { password }),
+        importTransfer: (password) => ipcInvoke('data:importTransfer', { password }),
     },
 }
 

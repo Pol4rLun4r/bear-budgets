@@ -17,10 +17,8 @@ import { IconAlertCircle, IconPercentage, IconTrash } from '@tabler/icons-react'
 import SettingsGroup from './SettingsGroup';
 import SettingsSectionHeader from './SettingsSectionHeader';
 import { getSettingsCategory } from '../settings.data';
+import errorMessage from '../utils/errorMessage';
 import classes from '../Settings.module.css';
-
-const errorMessage = (error: unknown) =>
-    error instanceof Error ? error.message : 'Tente novamente.';
 
 const SettingsMarginsPanel = () => {
     const [margins, setMargins] = useState<CustomMargin[]>([]);

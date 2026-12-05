@@ -1,18 +1,16 @@
 import { useState } from 'react';
-import { ActionIcon, Alert, Button, Group, Modal, Stack, Tabs, Text } from '@mantine/core';
+import { Alert, Button, Group, Modal, Stack, Tabs, Text } from '@mantine/core';
 import {
     IconAlertTriangle,
     IconDeviceFloppy,
     IconInfoCircle,
     IconSettings,
     IconTrash,
-    IconX,
 } from '@tabler/icons-react';
 import SettingsOption from './SettingsOption';
 import SettingsSaveStatus from './SettingsSaveStatus';
 import SettingsSectionHeader from './SettingsSectionHeader';
 import SettingsGroup from './SettingsGroup';
-import SettingsDataPanel from './SettingsDataPanel';
 import { getSettingsCategory } from '../settings.data';
 import classes from '../Settings.module.css';
 
@@ -22,7 +20,6 @@ interface SettingsGeneralPanelProps {
     saving: boolean;
     onChange: (update: AppSettingsUpdate) => void;
     onSave: () => void;
-    onRequestClose: () => void;
 }
 
 interface PreviewFeaturesOptionProps {
@@ -110,7 +107,6 @@ const SettingsGeneralPanel = ({
     saving,
     onChange,
     onSave,
-    onRequestClose,
 }: SettingsGeneralPanelProps) => (
     <Tabs.Panel value="general" className={classes.interfacePanel}>
         <div className={classes.panelHeader}>
@@ -147,15 +143,6 @@ const SettingsGeneralPanel = ({
                 >
                     Restaurar padrões gerais
                 </Button>
-                <ActionIcon
-                    variant="light"
-                    color="gray"
-                    aria-label="Fechar configurações"
-                    disabled={saving}
-                    onClick={onRequestClose}
-                >
-                    <IconX size={16} />
-                </ActionIcon>
             </Group>
         </div>
         <div className={classes.interfaceScrollArea}>
@@ -193,7 +180,6 @@ const SettingsGeneralPanel = ({
                             })}
                         />
                 </SettingsGroup>
-                <SettingsDataPanel />
                 <PreviewFeaturesOption
                     enabled={settings?.previewFeaturesEnabled ?? false}
                     disabled={!settings}

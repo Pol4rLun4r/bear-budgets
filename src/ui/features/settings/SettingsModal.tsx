@@ -35,7 +35,11 @@ const SettingsModal = ({ opened, onClose }: SettingsModalProps) => {
                 onClose={requestClose}
                 closeOnEscape={!saving}
                 closeOnClickOutside={!saving}
-                withCloseButton={false}
+                title="Configurações"
+                closeButtonProps={{
+                    "aria-label": "Fechar configurações",
+                    disabled: saving,
+                }}
                 size="90vw"
                 styles={{
                     content: {
@@ -54,7 +58,6 @@ const SettingsModal = ({ opened, onClose }: SettingsModalProps) => {
                 {opened && (
                     <SettingsTabs
                         onDirtyChange={setHasChanges}
-                        onRequestClose={requestClose}
                     />
                 )}
             </Modal>

@@ -76,6 +76,8 @@ export interface DatabaseBackupInfo {
 
 export interface DatabaseBackupState {
     enabled: boolean;
+    transferAvailable: boolean;
+    developmentMode: boolean;
     dataDirectory: string;
     directory: string;
     backups: DatabaseBackupInfo[];
@@ -88,6 +90,8 @@ interface DatabaseBackupManagerOptions {
     restoreRequestPath: string;
     encryptionKey?: Buffer;
     enabled?: boolean;
+    transferAvailable?: boolean;
+    developmentMode?: boolean;
 }
 
 const isBackupId = (id: unknown): id is string =>
@@ -158,6 +162,8 @@ export const createDatabaseBackupManager = ({
     restoreRequestPath,
     encryptionKey,
     enabled: backupsEnabled = true,
+    transferAvailable = false,
+    developmentMode = false,
 }: DatabaseBackupManagerOptions) => {
     const enabled = databasePath !== ":memory:" && backupsEnabled;
     let activeBackup: Promise<DatabaseBackupInfo> | undefined;
@@ -226,6 +232,8 @@ export const createDatabaseBackupManager = ({
 
     const getState = async (): Promise<DatabaseBackupState> => ({
         enabled,
+        transferAvailable: enabled && transferAvailable,
+        developmentMode,
         dataDirectory: enabled ? path.dirname(databasePath) : "",
         directory: backupDirectory,
         backups: await listBackups(),
