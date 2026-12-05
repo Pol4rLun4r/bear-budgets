@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="460" viewBox="0 0 920 460" fill="none">
+  <rect width="920" height="460" rx="24" fill="#1A1B1E"/>
+  <g font-family="Arial, sans-serif">
+    <text x="460" y="54" fill="#F1F3F5" font-size="18" font-weight="700" text-anchor="middle">DADOS LOCAIS COM MAIS CONTROLE</text>
+
+    <rect x="48" y="92" width="250" height="300" rx="18" fill="#25262B" stroke="#373A40"/>
+    <rect x="48" y="92" width="250" height="48" rx="18" fill="#2C2E33"/>
+    <path d="M48 122H298V140H48V122Z" fill="#2C2E33"/>
+    <circle cx="76" cy="116" r="5" fill="#9775FA"/>
+    <text x="90" y="121" fill="#E9ECEF" font-size="14" font-weight="700">Dados e backups</text>
+
+    <rect x="72" y="160" width="202" height="58" rx="10" fill="#1A1B1E" stroke="#48464D"/>
+    <circle cx="94" cy="189" r="12" fill="#9775FA" fill-opacity="0.16" stroke="#9775FA"/>
+    <path d="M94 181V197M86 189H102" stroke="#B197FC" stroke-width="2" stroke-linecap="round"/>
+    <text x="116" y="184" fill="#C1C2C5" font-size="12" font-weight="700">Criar backup</text>
+    <text x="116" y="202" fill="#909296" font-size="11">Cópia manual agora</text>
+
+    <rect x="72" y="230" width="202" height="58" rx="10" fill="#1A1B1E" stroke="#48464D"/>
+    <circle cx="94" cy="259" r="12" fill="#63E6BE" fill-opacity="0.12" stroke="#63E6BE"/>
+    <path d="M88 254L94 260L101 252" stroke="#63E6BE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="116" y="254" fill="#C1C2C5" font-size="12" font-weight="700">Backup validado</text>
+    <text x="116" y="272" fill="#909296" font-size="11">Integridade verificada</text>
+
+    <rect x="72" y="300" width="202" height="58" rx="10" fill="#1A1B1E" stroke="#48464D"/>
+    <circle cx="94" cy="329" r="12" fill="#FFC078" fill-opacity="0.12" stroke="#FFC078"/>
+    <path d="M94 322V330M94 336V336.5" stroke="#FFC078" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="116" y="324" fill="#C1C2C5" font-size="12" font-weight="700">Restaurar</text>
+    <text x="116" y="342" fill="#909296" font-size="11">Confirmação necessária</text>
+
+    <path d="M298 242H348" stroke="#9775FA" stroke-width="2" stroke-linecap="round"/>
+    <path d="M340 234L348 242L340 250" stroke="#9775FA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <rect x="348" y="112" width="224" height="260" rx="18" fill="#25262B" stroke="#373A40"/>
+    <ellipse cx="460" cy="170" rx="70" ry="24" fill="#34333A" stroke="#9775FA" stroke-width="2"/>
+    <path d="M390 170V236C390 249 421 260 460 260C499 260 530 249 530 236V170" fill="#202124" stroke="#9775FA" stroke-width="2"/>
+    <ellipse cx="460" cy="236" rx="70" ry="24" fill="#25262B" stroke="#9775FA" stroke-width="2"/>
+    <ellipse cx="460" cy="203" rx="70" ry="24" fill="#25262B" stroke="#48464D"/>
+
+    <circle cx="460" cy="202" r="26" fill="#1A1B1E" stroke="#63E6BE" stroke-width="2"/>
+    <path d="M460 186L472 191V201C472 211 467 217 460 220C453 217 448 211 448 201V191L460 186Z" fill="#63E6BE" fill-opacity="0.12" stroke="#63E6BE"/>
+    <path d="M453 202L458 207L467 197" stroke="#63E6BE" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <text x="460" y="290" fill="#E9ECEF" font-size="15" font-weight="700" text-anchor="middle">BANCO LOCAL</text>
+    <text x="460" y="314" fill="#909296" font-size="12" text-anchor="middle">Dados no dispositivo</text>
+
+    <rect x="460" y="328" width="116" height="28" rx="8" fill="#63E6BE" fill-opacity="0.1" stroke="#63E6BE"/>
+    <text x="518" y="347" fill="#63E6BE" font-size="12" font-weight="700" text-anchor="middle">INTEGRIDADE OK</text>
+
+    <path d="M572 242H622" stroke="#9775FA" stroke-width="2" stroke-linecap="round"/>
+    <path d="M614 234L622 242L614 250" stroke="#9775FA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <rect x="622" y="92" width="250" height="300" rx="18" fill="#25262B" stroke="#373A40"/>
+    <text x="747" y="126" fill="#E9ECEF" font-size="14" font-weight="700" text-anchor="middle">CONTROLE DE LINKS</text>
+
+    <rect x="646" y="148" width="202" height="64" rx="10" fill="#1A1B1E" stroke="#48464D"/>
+    <circle cx="670" cy="180" r="10" fill="#63E6BE" fill-opacity="0.12" stroke="#63E6BE"/>
+    <path d="M665 180L669 184L676 176" stroke="#63E6BE" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="692" y="175" fill="#C1C2C5" font-size="12" font-weight="700">HTTPS permitido</text>
+    <text x="692" y="194" fill="#909296" font-size="11">Abre apenas ao clicar</text>
+
+    <rect x="646" y="224" width="202" height="64" rx="10" fill="#1A1B1E" stroke="#48464D"/>
+    <circle cx="670" cy="256" r="10" fill="#E67B7B" fill-opacity="0.12" stroke="#E67B7B"/>
+    <path d="M666 252L674 260M674 252L666 260" stroke="#E67B7B" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="692" y="251" fill="#C1C2C5" font-size="12" font-weight="700">Protocolo bloqueado</text>
+    <text x="692" y="270" fill="#909296" font-size="11">Código ou arquivo local</text>
+
+    <rect x="646" y="300" width="202" height="64" rx="10" fill="#1A1B1E" stroke="#48464D"/>
+    <circle cx="670" cy="332" r="10" fill="#9775FA" fill-opacity="0.12" stroke="#9775FA"/>
+    <path d="M670 326V338M664 332H676" stroke="#B197FC" stroke-width="2" stroke-linecap="round"/>
+    <text x="692" y="327" fill="#C1C2C5" font-size="12" font-weight="700">Proteções ativas</text>
+    <text x="692" y="346" fill="#909296" font-size="11">CSP, sandbox e isolamento</text>
+  </g>
+</svg>
