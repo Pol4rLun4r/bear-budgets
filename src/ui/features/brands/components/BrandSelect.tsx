@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Select } from "@mantine/core";
+import { Select, type SelectProps } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { IconBuildingStore } from "@tabler/icons-react";
 import { useGetBrandsQuery } from "../store/brands.api";
@@ -10,6 +10,7 @@ interface BrandSelectProps {
     disabled?: boolean;
     label?: string;
     placeholder?: string;
+    size?: SelectProps["size"];
 }
 
 const BrandSelect = ({
@@ -18,6 +19,7 @@ const BrandSelect = ({
     disabled,
     label = "Marca",
     placeholder = "(opcional)",
+    size,
 }: BrandSelectProps) => {
     const { data: brands = [], error, isLoading } = useGetBrandsQuery();
 
@@ -37,6 +39,7 @@ const BrandSelect = ({
     return (
         <Select
             label={label}
+            size={size}
             radius={"lg"}
             placeholder={isLoading ? "Carregando marcas..." : placeholder}
             leftSection={<IconBuildingStore size={17} />}

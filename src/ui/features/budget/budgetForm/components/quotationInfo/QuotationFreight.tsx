@@ -1,4 +1,4 @@
-import { ActionIcon, Group, Text, Tooltip } from "@mantine/core";
+import { ActionIcon, Group, Tooltip } from "@mantine/core";
 import { IconExclamationCircle } from "@tabler/icons-react";
 
 import { useAppDispatch, useAppSelector } from "@/app/reduxHooks";
@@ -21,7 +21,7 @@ const QuotationFreight = ({ scope }: { scope: BudgetFormScope }) => {
             }))}
             label={(
                 <Group component="span" gap={4} wrap="nowrap">
-                    <Text component="span" size="sm">Frete do orçamento</Text>
+                    <span>Frete do orçamento</span>
                     <Tooltip
                         label="Valor adicional de frete cobrado no orçamento. É somado ao Total completo e não compõe o Total de custo dos itens."
                         position="top"

@@ -13,7 +13,7 @@ export const releases: Release[] = [
         dateLabel: "5 de dezembro de 2026",
         title: "Mais proteção para seus dados e links",
         summary:
-            "O banco e os backups locais passam a ser criptografados automaticamente, sem senha própria; links cadastrados também recebem controles adicionais.",
+            "O banco e os backups locais são criptografados automaticamente, e agora você pode transferir orçamentos, itens e marcas para outro computador com um arquivo protegido por senha.",
         content: releaseContent["../content/4.25.2.md"],
         isDraft: true,
     },
