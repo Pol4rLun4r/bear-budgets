@@ -1,6 +1,7 @@
 // electron
-import { app } from "electron";
+import { app, session } from "electron";
 import { mkdir } from "node:fs/promises";
+import path from "node:path";
 
 // utils
 import {
@@ -15,6 +16,10 @@ import { createFakeData } from "./utils/createFakeData.js";
 
 // database
 import { createDatabase } from "./db/connection.js";
+import {
+    createDatabaseBackupManager,
+    restorePendingDatabaseBackup,
+} from "./app/databaseBackups.js";
 import { createSettingsStore } from "./app/settings.js";
 import { createMarginsStore } from "./app/margins.js";
 import { createQuotationStatusAliasesStore } from "./app/quotationStatusAliases.js";
@@ -35,6 +40,8 @@ import {
 import { setupSingleInstance } from "./app/singleInstance.js";
 import { setupAppLifeCycle } from "./app/lifeCycle.js";
 import { setupAutoUpdater } from "./app/updater.js";
+import { logError } from "./utils/logError.js";
+import { isTestDatabase } from "./utils/env.js";
 
 // database
 let db: ReturnType<typeof createDatabase> | undefined;
@@ -50,9 +57,29 @@ const main = () => {
 
     // quando o app estiver pronto, cria a janela principal, inicializa o banco de dados e registra os handlers do IPC
     app.whenReady().then(async () => {
+        session.defaultSession.setPermissionCheckHandler(() => false);
+        session.defaultSession.setPermissionRequestHandler((_webContents, _permission, callback) => {
+            callback(false);
+        });
+
         await mkdir(getAppDataDirectoryPath(), { recursive: true });
 
         const dbPath = getDBPath();
+        const backupDirectory = path.join(getAppDataDirectoryPath(), "backups");
+        const restoreRequestPath = path.join(
+            getAppDataDirectoryPath(),
+            "database-restore-request.json",
+        );
+        try {
+            await restorePendingDatabaseBackup({
+                databasePath: dbPath,
+                backupDirectory,
+                restoreRequestPath,
+            });
+        } catch {
+            logError("Database backup restoration failed; the existing database was kept.");
+        }
+
         const settingsStore = createSettingsStore(getSettingsPath(dbPath));
         const marginsStore = createMarginsStore(getMarginsPath(dbPath));
         const quotationStatusAliasesStore = createQuotationStatusAliasesStore(
@@ -61,6 +88,16 @@ const main = () => {
         const promptScriptsStore = createPromptScriptsStore(getPromptScriptsPath(dbPath));
 
         db = createDatabase(dbPath); // cria a conexão com o banco de dados
+                const backupManager = createDatabaseBackupManager({
+                    database: db,
+                    databasePath: dbPath,
+                    backupDirectory,
+                    restoreRequestPath,
+                    enabled: !isTestDatabase(),
+                });
+                backupManager.startAutomaticBackups(() => {
+                    logError("Automatic database backup failed.");
+                });
         await settingsStore.initialize();
         await marginsStore.initialize();
         await quotationStatusAliasesStore.initialize();
@@ -81,12 +118,13 @@ const main = () => {
             quotationStatusAliasesStore,
             promptScriptsStore,
             setApplicationScaleSettings,
+            backupManager,
         ); // registro dos handlers antes de abrir a janela
         windowEvents(focusOrCreateMainWindow); // registro dos eventos da janela
         createMainWindow(); // cria a janela principal do aplicativo
         setupAutoUpdater(settingsStore.get().general.automaticUpdates); // verifica atualizações, inclusive durante o desenvolvimento
-    }).catch((error: unknown) => {
-        console.error("Failed to initialize application:", error);
+    }).catch(() => {
+        logError("Failed to initialize application.");
         app.quit();
     });
 }

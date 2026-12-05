@@ -1,4 +1,5 @@
 import { failure, success } from "../../utils/handleSuccess.js";
+import { parseSafeReferenceUrl } from "../../utils/safeExternalUrl.js";
 
 export interface UpdateItemReferenceRulesInput {
     payload: UpdateItemReferencePayload;
@@ -95,6 +96,11 @@ const updateItemReference = ({
 
         const content = link.content.trim();
         if (content) {
+            const safeUrl = parseSafeReferenceUrl(content);
+            if (!safeUrl) {
+                return failure(rulesCode.REFERENCE_LINK_CONTENT_INVALID);
+            }
+
             referenceLinks.push({
                 ...(link.id === undefined ? {} : { id: link.id }),
                 content,

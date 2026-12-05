@@ -29,7 +29,7 @@ describe("Pegar cotação completa", () => {
             {
                 item_reference: { ...fakeItens[1] },
                 reference_links: [
-                    { content: 'mother' }
+                    { content: 'https://mother.com' }
                 ],
                 item_values: fakeItemValues(1, {
                     quantity: 22,
@@ -114,7 +114,7 @@ describe("Pegar cotação completa", () => {
             expect(item.item_values).toMatchObject(itemPayload.item_values);
 
             if (index === 0) {
-                expect(item.reference_links[0]).toMatchObject({ content: itemPayload.reference_links[0].content });
+                expect(item.reference_links[0]).toMatchObject({ content: 'https://mother.com' });
             }
 
             if (index === 1) {

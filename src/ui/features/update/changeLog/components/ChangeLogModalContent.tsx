@@ -39,7 +39,7 @@ export const ChangeLogModalContent = ({ version, loadError }: ChangeLogModalCont
                     title={`Novidades da versão ${version}`}
                     loading="lazy"
                     referrerPolicy="no-referrer"
-                    sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+                    sandbox="allow-scripts"
                     onLoad={() => setLoadedUrl(releaseUrl)}
                 />
             ) : (

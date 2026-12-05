@@ -2,7 +2,7 @@ import electron from "electron";
 
 // função handle dos ipcRenderer.invoke
 export const ipcInvoke = <Key extends keyof EventPayloadMapping>(
-    channels: Key, data?: unknown
+    channels: Key, data?: EventRequestMapping[Key]
 ): Promise<EventPayloadMapping[Key]> => {
     return electron.ipcRenderer.invoke(channels, data);
 }
@@ -74,6 +74,11 @@ const api: API = {
         add: (script) => ipcInvoke('promptScripts:add', script),
         update: (script) => ipcInvoke('promptScripts:update', script),
         remove: (id) => ipcInvoke('promptScripts:remove', id),
+    },
+    data: {
+        getBackupState: () => ipcInvoke('data:getBackupState'),
+        createBackup: () => ipcInvoke('data:createBackup'),
+        restoreBackup: (id) => ipcInvoke('data:restoreBackup', id),
     },
 }
 

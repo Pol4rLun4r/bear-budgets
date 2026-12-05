@@ -144,7 +144,7 @@ describe("Sucessos ao criar cotação", () => {
                 {
                     item_reference: { ...fakeItens[1] },
                     reference_links: [
-                        { content: '312' }
+                        { content: 'https://example.com/312' }
                     ],
                     item_values: fakeItemValues(1, {
                         markup: "40",
@@ -155,7 +155,7 @@ describe("Sucessos ao criar cotação", () => {
                     item_reference: { ...fakeItens[2] },
                     reference_links: [
                         { content: 'https://nota1.com' },
-                        { content: 'nota 2' }
+                        { content: 'https://example.com/nota-2' }
                     ],
                     item_values: fakeItemValues(2, {
                         purchase_shipping: 31,

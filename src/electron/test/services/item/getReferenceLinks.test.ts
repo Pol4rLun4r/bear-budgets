@@ -37,7 +37,7 @@ describe("Pegar links de referencias", () => {
 
     it("retorna todos os links associados à referência", () => {
         const contents = [
-            "material contra explosão",
+            "https://example.com/material",
             "https://aluminium.wetzel.com.br/produtos/",
         ];
         const itemReferenceId = createReferenceWithLinks(contents);

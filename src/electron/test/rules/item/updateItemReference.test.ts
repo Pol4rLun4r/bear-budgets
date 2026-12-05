@@ -83,4 +83,17 @@ describe("updateItemReference rule", () => {
             data: rulesCode.DUPLICATE_REFERENCE_LINK_ID(21),
         });
     });
+
+    it("rejects links with unsupported protocols", () => {
+        const response = updateItemReference({
+            payload: { ...payload, reference_links: [{ content: "javascript:alert(1)" }] },
+            itemReferenceExists: true,
+            existingReferenceLinks,
+        });
+
+        expect(response).toEqual({
+            success: false,
+            data: rulesCode.REFERENCE_LINK_CONTENT_INVALID,
+        });
+    });
 });
