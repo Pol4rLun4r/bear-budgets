@@ -60,6 +60,12 @@ const OPTIONAL_FILTER_CHANNELS = new Set<keyof EventRequestMapping>([
 const isRecord = (value: unknown): value is Record<string, unknown> =>
     typeof value === "object" && value !== null && !Array.isArray(value);
 
+const isTransferPasswordPayload = (value: unknown): value is { password: string } =>
+    isRecord(value) &&
+    typeof value.password === "string" &&
+    value.password.length >= 12 &&
+    value.password.length <= 1024;
+
 export const validateIpcPayload = <Key extends keyof EventRequestMapping>(
     channel: Key,
     payload: unknown,
@@ -70,7 +76,9 @@ export const validateIpcPayload = <Key extends keyof EventRequestMapping>(
             ? typeof payload === "string"
             : ID_CHANNELS.has(channel)
                 ? typeof payload === "number" && Number.isSafeInteger(payload) && payload > 0
-                : OBJECT_CHANNELS.has(channel)
+                : channel === "data:exportTransfer" || channel === "data:importTransfer"
+                    ? isTransferPasswordPayload(payload)
+                    : OBJECT_CHANNELS.has(channel)
                     ? isRecord(payload)
                     : OPTIONAL_FILTER_CHANNELS.has(channel)
                         ? payload === undefined || typeof payload === "string" || isRecord(payload)

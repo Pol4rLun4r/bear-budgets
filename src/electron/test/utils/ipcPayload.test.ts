@@ -25,4 +25,17 @@ describe("validateIpcPayload", () => {
         expect(() => validateIpcPayload("quotation:getAllSummary", "query")).not.toThrow();
         expect(() => validateIpcPayload("quotation:getAllSummary", [])).toThrow("Invalid IPC payload");
     });
+
+    it("validates temporary transfer passwords at the IPC boundary", () => {
+        expect(() => validateIpcPayload("data:exportTransfer", {
+            password: "temporary password",
+        })).not.toThrow();
+        expect(() => validateIpcPayload("data:importTransfer", {
+            password: "too short",
+        })).toThrow("Invalid IPC payload");
+        expect(() => validateIpcPayload("data:importTransfer", {
+            password: "x".repeat(1025),
+        })).toThrow("Invalid IPC payload");
+        expect(() => validateIpcPayload("data:importTransfer", [])).toThrow("Invalid IPC payload");
+    });
 });

@@ -13,6 +13,7 @@ import promptScriptsHandlers from "./promptScripts.handlers.js";
 import brandHandlers from "./brand.handlers.js";
 import dataHandlers from "./data.handlers.js";
 import type { createDatabaseBackupManager } from "../app/databaseBackups.js";
+import type { createDatabaseTransferManager } from "../app/databaseTransfer.js";
 import type { createSettingsStore } from "../app/settings.js";
 import type { createMarginsStore } from "../app/margins.js";
 import type { createQuotationStatusAliasesStore } from "../app/quotationStatusAliases.js";
@@ -27,6 +28,7 @@ const ipcHandlers = (
     promptScriptsStore: ReturnType<typeof createPromptScriptsStore>,
     applyApplicationScale: typeof setApplicationScaleSettings,
     backupManager: ReturnType<typeof createDatabaseBackupManager>,
+    transferManager: ReturnType<typeof createDatabaseTransferManager>,
 ) => {
     windowHandlers();
     updaterHandlers();
@@ -38,7 +40,7 @@ const ipcHandlers = (
     quotationHandlers(db);
     itemHandlers(db);
     brandHandlers(db);
-    dataHandlers(backupManager);
+    dataHandlers(backupManager, transferManager);
 };
 
 export default ipcHandlers;

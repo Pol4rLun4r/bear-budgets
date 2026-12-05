@@ -4,13 +4,13 @@ import {
     IconBuildingStore,
     IconColumns3,
     IconColorSwatch,
+    IconDeviceFloppy,
     IconFileInvoice,
     IconFolder,
     IconListDetails,
     IconPercentage,
     IconRobot,
     IconReceipt,
-    IconRulerMeasure,
     IconTag,
 } from '@tabler/icons-react';
 
@@ -33,12 +33,12 @@ export const settingsCategories: SettingsCategory[] = [
         group: 'PREFERÊNCIAS',
     },
     {
-        value: 'scale',
-        label: 'Escala',
-        description: 'Ajuste o tamanho dos textos, ícones e elementos do aplicativo.',
-        icon: <IconRulerMeasure size={17} stroke={1.6} />,
+        value: 'data-backups',
+        label: 'Dados e backups',
+        description: 'Gerencie backups locais e transfira seus dados para outro computador.',
+        icon: <IconDeviceFloppy size={18} stroke={1.5} />,
         disabled: false,
-        group: 'PREFERÊNCIAS',
+        group: 'DADOS',
     },
     {
         value: 'budget-settings',
@@ -107,7 +107,7 @@ export const settingsCategories: SettingsCategory[] = [
     {
         value: 'appearance',
         label: 'Aparência',
-        description: 'Escolha o tema visual do aplicativo.',
+        description: 'Escolha o tema visual e ajuste a escala do aplicativo.',
         icon: <IconColorSwatch size={18} stroke={1.5} />,
         disabled: false,
         group: 'PREFERÊNCIAS',

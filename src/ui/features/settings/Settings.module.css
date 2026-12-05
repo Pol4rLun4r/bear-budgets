@@ -55,7 +55,10 @@
 }
 
 .navigationTab[data-active] {
-    color: var(--mantine-primary-color-filled);
+    color: light-dark(
+        var(--mantine-primary-color-filled),
+        var(--mantine-primary-color-light-color)
+    );
     background-color: var(--mantine-primary-color-light);
     font-weight: 600;
 }
@@ -119,6 +122,16 @@
 .settingsGroupSurface {
     background-color: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-7));
     border: 0 !important;
+}
+
+.backupRow {
+    box-sizing: border-box;
+    min-height: 44px;
+    border-bottom: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+}
+
+.backupRow:last-child {
+    border-bottom: 0;
 }
 
 .fieldGroup {

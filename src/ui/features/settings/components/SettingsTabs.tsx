@@ -8,72 +8,20 @@ import SettingsGeneralPanel from './SettingsGeneralPanel';
 import SettingsInterfacePanel from './SettingsInterfacePanel';
 import SettingsAppearancePanel from './SettingsAppearancePanel';
 import SettingsMarginsPanel from './SettingsMarginsPanel';
+import SettingsDataPanel from './SettingsDataPanel';
 import BrandManagementPanel from '@/features/brands/components/BrandManagementPanel';
 import SettingsQuotationStatusAliasesPanel from './SettingsQuotationStatusAliasesPanel';
 import SettingsPromptScriptsPanel from './SettingsPromptScriptsPanel';
 import { settingsCategories } from '../settings.data';
 import { updateSettings } from '../store/settings.slice';
+import applySettingsUpdate from '../utils/applySettingsUpdate';
 import classes from '../Settings.module.css';
 
 interface SettingsTabsProps {
     onDirtyChange: (dirty: boolean) => void;
-    onRequestClose: () => void;
 }
 
-const applyUpdate = (settings: AppSettings, update: AppSettingsUpdate): AppSettings => {
-    const nextSettings = {
-        ...settings,
-        ...(update.general && {
-            general: { ...settings.general, ...update.general },
-        }),
-        ...(update.appearance && {
-            appearance: { ...settings.appearance, ...update.appearance },
-        }),
-    };
-    const interfaceUpdate = update.interface;
-    if (!interfaceUpdate) return nextSettings;
-
-    const nextInterface = { ...settings.interface };
-    if (interfaceUpdate.autoScale !== undefined) {
-        nextInterface.autoScale = interfaceUpdate.autoScale;
-    }
-
-    if (interfaceUpdate.scalePercent !== undefined) {
-        nextInterface.scalePercent = interfaceUpdate.scalePercent;
-    }
-
-    if (interfaceUpdate.budgetTable) {
-        nextInterface.budgetTable = {
-            ...settings.interface.budgetTable,
-            ...interfaceUpdate.budgetTable,
-        };
-    }
-
-    if (interfaceUpdate.itemForm) {
-        nextInterface.itemForm = {
-            ...settings.interface.itemForm,
-            ...(interfaceUpdate.itemForm.itemReference && {
-                itemReference: {
-                    ...settings.interface.itemForm.itemReference,
-                    ...interfaceUpdate.itemForm.itemReference,
-                },
-            }),
-            ...(interfaceUpdate.itemForm.itemValues && {
-                itemValues: {
-                    ...settings.interface.itemForm.itemValues,
-                    ...interfaceUpdate.itemForm.itemValues,
-                },
-            }),
-        };
-    }
-
-    return {
-        ...nextSettings,
-        interface: nextInterface,
-    };
-};
-
-const SettingsTabs = ({ onDirtyChange, onRequestClose }: SettingsTabsProps) => {
+const SettingsTabs = ({ onDirtyChange }: SettingsTabsProps) => {
     const dispatch = useAppDispatch();
     const settings = useAppSelector((state) => state.settings.value);
     const pendingWrites = useAppSelector((state) => state.settings.pendingWrites);
@@ -85,7 +33,7 @@ const SettingsTabs = ({ onDirtyChange, onRequestClose }: SettingsTabsProps) => {
     }, [dirty, onDirtyChange]);
 
     const updateDraft = (update: AppSettingsUpdate) => {
-        setDraft((current) => current ? applyUpdate(current, update) : current);
+        setDraft((current) => current ? applySettingsUpdate(current, update) : current);
     };
 
     const saveDraft = async () => {
@@ -127,11 +75,15 @@ const SettingsTabs = ({ onDirtyChange, onRequestClose }: SettingsTabsProps) => {
                         saving={pendingWrites > 0}
                         onChange={updateDraft}
                         onSave={() => void saveDraft()}
-                        onRequestClose={onRequestClose}
+                    />
+                )
+                : category.value === 'data-backups'
+                ? (
+                    <SettingsDataPanel
+                        key={category.value}
                     />
                 )
                 : [
-                    'scale',
                     'budget-settings',
                     'budget-columns',
                     'item-form-settings',
@@ -146,7 +98,6 @@ const SettingsTabs = ({ onDirtyChange, onRequestClose }: SettingsTabsProps) => {
                         saving={pendingWrites > 0}
                         onChange={updateDraft}
                         onSave={() => void saveDraft()}
-                        onRequestClose={onRequestClose}
                     />
                 )
                 : category.value === 'appearance'
@@ -154,11 +105,11 @@ const SettingsTabs = ({ onDirtyChange, onRequestClose }: SettingsTabsProps) => {
                     <SettingsAppearancePanel
                         key={category.value}
                         settings={draft?.appearance}
+                        interfaceSettings={draft?.interface}
                         dirty={dirty}
                         saving={pendingWrites > 0}
                         onChange={updateDraft}
                         onSave={() => void saveDraft()}
-                        onRequestClose={onRequestClose}
                     />
                 )
                 : category.value === 'margins'

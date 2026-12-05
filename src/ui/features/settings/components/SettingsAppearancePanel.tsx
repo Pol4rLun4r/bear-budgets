@@ -1,5 +1,4 @@
 import {
-    ActionIcon,
     Button,
     Group,
     Radio,
@@ -12,30 +11,30 @@ import {
     IconMoon,
     IconSun,
     IconTrash,
-    IconX,
 } from '@tabler/icons-react';
 import SettingsSaveStatus from './SettingsSaveStatus';
 import SettingsSectionHeader from './SettingsSectionHeader';
 import SettingsGroup from './SettingsGroup';
+import SettingsScalePanel from './interface/SettingsScalePanel';
 import { getSettingsCategory } from '../settings.data';
 import classes from '../Settings.module.css';
 
 interface SettingsAppearancePanelProps {
     settings?: AppSettings['appearance'];
+    interfaceSettings?: Pick<AppSettings['interface'], 'autoScale' | 'scalePercent'>;
     dirty: boolean;
     saving: boolean;
     onChange: (update: AppSettingsUpdate) => void;
     onSave: () => void;
-    onRequestClose: () => void;
 }
 
 const SettingsAppearancePanel = ({
     settings,
+    interfaceSettings,
     dirty,
     saving,
     onChange,
     onSave,
-    onRequestClose,
 }: SettingsAppearancePanelProps) => {
     const restoreDefaults = () => onChange({
         appearance: { colorScheme: 'auto' },
@@ -67,19 +66,17 @@ const SettingsAppearancePanel = ({
                     >
                         Restaurar padrão
                     </Button>
-                    <ActionIcon
-                        variant="light"
-                        color="gray"
-                        aria-label="Fechar configurações"
-                        disabled={saving}
-                        onClick={onRequestClose}
-                    >
-                        <IconX size={16} />
-                    </ActionIcon>
                 </Group>
             </div>
             <div className={classes.interfaceScrollArea}>
                 <Stack gap="lg">
+                    {interfaceSettings && (
+                        <SettingsScalePanel
+                            autoScale={interfaceSettings.autoScale}
+                            scalePercent={interfaceSettings.scalePercent}
+                            onChange={onChange}
+                        />
+                    )}
                     <SettingsGroup
                         title="Tema"
                         description="Escolha como o Bear Budgets deve aparecer. A opção do sistema acompanha automaticamente a preferência do seu dispositivo."

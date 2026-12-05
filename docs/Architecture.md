@@ -11,6 +11,8 @@ Banco:
 - O banco principal e as cópias em `backups` usam SQLCipher 4; o aplicativo gera a chave automaticamente e não pede uma senha ao usuário.
 - A chave fica separada do banco, em `app.getPath("userData")`, protegida pelo `safeStorage` do Electron quando o sistema oferece um cofre. No Linux sem cofre compatível, o arquivo da chave usa permissões restritas do usuário.
 - Na primeira inicialização após a atualização, o banco e os backups locais antigos em SQLite sem criptografia são migrados automaticamente, preservando os dados.
+- A tela **Configurações > Dados e backups** permite exportar uma transferência do banco protegido por uma senha temporária. Na importação, o banco é validado, recriptografado com a chave local do novo computador e restaurado após criar um backup do banco atual.
+- O arquivo de transferência inclui o banco SQLite, mas não inclui preferências nem arquivos auxiliares JSON. A senha temporária é necessária somente para exportar e importar; não substitui nem altera a chave local usada no aplicativo.
 
 Preferências do aplicativo:
 - Os arquivos de dados do aplicativo ficam em `bear-budgets-folder`, dentro da pasta de documentos do usuário. O aplicativo cria essa pasta na inicialização.

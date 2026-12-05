@@ -20,6 +20,7 @@ import {
     createDatabaseBackupManager,
     restorePendingDatabaseBackup,
 } from "./app/databaseBackups.js";
+import { createDatabaseTransferManager } from "./app/databaseTransfer.js";
 import { getDatabaseEncryptionKey } from "./app/databaseEncryption.js";
 import { createSettingsStore } from "./app/settings.js";
 import { createMarginsStore } from "./app/margins.js";
@@ -42,7 +43,7 @@ import { setupSingleInstance } from "./app/singleInstance.js";
 import { setupAppLifeCycle } from "./app/lifeCycle.js";
 import { setupAutoUpdater } from "./app/updater.js";
 import { logError } from "./utils/logError.js";
-import { isTestDatabase } from "./utils/env.js";
+import { isDev, isTestDatabase } from "./utils/env.js";
 
 // database
 let db: ReturnType<typeof createDatabase> | undefined;
@@ -93,6 +94,7 @@ const main = () => {
         const promptScriptsStore = createPromptScriptsStore(getPromptScriptsPath(dbPath));
 
         db = createDatabase(dbPath, encryptionKey); // cria a conexão com o banco de dados
+        const transferAvailable = dbPath !== ":memory:" && !isTestDatabase() && !isDev();
         const backupManager = createDatabaseBackupManager({
             database: db,
             databasePath: dbPath,
@@ -100,6 +102,16 @@ const main = () => {
             restoreRequestPath,
             encryptionKey,
             enabled: !isTestDatabase(),
+            transferAvailable,
+            developmentMode: isDev(),
+        });
+        const transferManager = createDatabaseTransferManager({
+            database: db,
+            databasePath: dbPath,
+            backupDirectory,
+            encryptionKey,
+            prepareRestore: backupManager.prepareRestore,
+            enabled: transferAvailable,
         });
         await backupManager.migrateExistingBackups((error) => {
             logError(`Legacy database backup encryption failed: ${String(error)}`);
@@ -128,6 +140,7 @@ const main = () => {
             promptScriptsStore,
             setApplicationScaleSettings,
             backupManager,
+            transferManager,
         ); // registro dos handlers antes de abrir a janela
         windowEvents(focusOrCreateMainWindow); // registro dos eventos da janela
         createMainWindow(); // cria a janela principal do aplicativo
