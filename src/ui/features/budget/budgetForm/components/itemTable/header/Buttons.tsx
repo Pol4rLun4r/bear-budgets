@@ -1,4 +1,4 @@
-import { Button, Group, Tooltip } from "@mantine/core"
+import { Button, Divider, Group, Stack, Tooltip } from "@mantine/core"
 import { useDisclosure } from "@mantine/hooks"
 import { IconPlus } from "@tabler/icons-react"
 
@@ -7,6 +7,7 @@ import ItemFormModal from "@/features/budget/itemForm/@ItemFormModal"
 import { applyDefaultItemValues } from "@/features/budget/itemForm/store/itemForm.slice"
 import type { BudgetFormScope } from "../../../store/@rootReducer"
 import { resetItemTags } from "../../../store/itemTable.slice"
+import QuotationAttachments from "../../quotationInfo/QuotationAttachments"
 
 import BulkItemActionsMenu from "./actions/BulkItemActionsMenu"
 import BudgetActionsMenu from "./actions/BudgetActionsMenu"
@@ -60,32 +61,41 @@ const Buttons = ({ scope, tagEditingEnabled, onTagEditingChange }: ButtonsProps)
 
     return (
         <>
-            <Group>
-                <BudgetActionsMenu
-                    tagEditingEnabled={tagEditingEnabled}
-                    onTagEditingChange={onTagEditingChange}
-                    onClearTags={() => dispatch(resetItemTags(scope))}
-                    onImportItems={importOpen}
-                    onDeleteItems={deleteOpen}
-                />
-                <BulkItemActionsMenu
-                    onAssignBrand={itemBrandOpen}
-                    onDiluteFreight={freightOpen}
-                    onDiluteQuotationFreight={quotationFreightOpen}
-                    onApplyDiscount={discountOpen}
-                    onChangeMarkup={markupOpen}
-                    onChangeDeliveryEstimate={deliveryEstimateOpen}
-                />
-                <Tooltip label="Adicionar Item">
-                    <Button
-                        leftSection={<IconPlus size={20} />}
-                        radius="lg"
-                        variant="light"
-                        onClick={handleOpenItem}
-                    >
-                        Item
-                    </Button>
-                </Tooltip>
+            <Group gap="sm" align="flex-end" wrap="nowrap">
+                <Stack gap="xs" w={160}>
+                    <BudgetActionsMenu
+                        tagEditingEnabled={tagEditingEnabled}
+                        onTagEditingChange={onTagEditingChange}
+                        onClearTags={() => dispatch(resetItemTags(scope))}
+                        onImportItems={importOpen}
+                        onDeleteItems={deleteOpen}
+                    />
+                    <BulkItemActionsMenu
+                        onAssignBrand={itemBrandOpen}
+                        onDiluteFreight={freightOpen}
+                        onDiluteQuotationFreight={quotationFreightOpen}
+                        onApplyDiscount={discountOpen}
+                        onChangeMarkup={markupOpen}
+                        onChangeDeliveryEstimate={deliveryEstimateOpen}
+                    />
+                </Stack>
+                <Divider orientation="vertical" />
+                <Stack gap="xs" w={160}>
+                    <QuotationAttachments scope={scope} />
+                    <Tooltip label="Adicionar Item">
+                        <Button
+                            w="100%"
+                            size="md"
+                            h={36}
+                            leftSection={<IconPlus size={20} />}
+                            radius="lg"
+                            variant="light"
+                            onClick={handleOpenItem}
+                        >
+                            Item
+                        </Button>
+                    </Tooltip>
+                </Stack>
             </Group>
 
             <DeleteItemsDialog

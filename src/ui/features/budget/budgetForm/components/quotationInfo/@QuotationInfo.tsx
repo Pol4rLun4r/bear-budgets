@@ -3,7 +3,6 @@ import ButtonHandleBudget from "./ButtonHandleBudget";
 import QuotationFreight from "./QuotationFreight";
 import QuotationNotes from "./QuotationNotes";
 import QuotationStatus from "./QuotationStatus";
-import QuotationAttachments from "./QuotationAttachments";
 
 // redux
 import { BudgetFormScope } from "../../store/@rootReducer";
@@ -21,6 +20,7 @@ const QuotationInfo = ({ scope, close }: QuotationInfoProps) => {
         <Group
             w="100%"
             mb='md'
+            wrap="wrap"
             style={{
                 alignItems: 'flex-end'
 
@@ -28,7 +28,6 @@ const QuotationInfo = ({ scope, close }: QuotationInfoProps) => {
             <QuotationNotes scope={scope} />
             <QuotationStatus scope={scope} />
             <QuotationFreight scope={scope} />
-            <QuotationAttachments scope={scope} />
             <ButtonHandleBudget scope={scope} close={close} />
         </Group>
     )

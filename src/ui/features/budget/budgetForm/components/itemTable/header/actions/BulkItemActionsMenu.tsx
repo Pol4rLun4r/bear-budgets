@@ -31,6 +31,9 @@ const BulkItemActionsMenu = ({
                 variant="light"
                 color="teal"
                 radius="lg"
+                size="md"
+                h={36}
+                w="100%"
                 leftSection={<IconTag size={18} />}
                 rightSection={<IconChevronDown size={16} />}
             >
