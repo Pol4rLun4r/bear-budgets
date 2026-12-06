@@ -163,7 +163,7 @@ const Values = ({ scope }: { scope: BudgetFormScope }) => {
                         ].filter(Boolean).join(" "),
                     }}
                     style={{ width: carouselWidth }}
-                    height={64}
+                    height={80}
                     slideSize={`${slideSize}px`}
                     slideGap={SLIDE_GAP}
                     withControls={false}
@@ -174,7 +174,7 @@ const Values = ({ scope }: { scope: BudgetFormScope }) => {
                         const clipboardValue = formatNumberForClipboard(value);
 
                         return (
-                            <Carousel.Slide key={label}>
+                            <Carousel.Slide key={label} className={classes.carouselSlide}>
                                 <CopyButton value={clipboardValue ?? ""} timeout={1500}>
                                     {({ copied, copy }) => (
                                         <Tooltip
@@ -186,7 +186,9 @@ const Values = ({ scope }: { scope: BudgetFormScope }) => {
                                             <Paper
                                                 withBorder
                                                 radius="lg"
-                                                p="xs"
+                                                p="sm"
+                                                mih={72}
+                                                style={{ display: "flex", alignItems: "center" }}
                                                 className={[
                                                     clipboardValue ? classes.copyableCard : undefined,
                                                     accent === "discount"

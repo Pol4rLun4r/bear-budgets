@@ -28,8 +28,11 @@ const BudgetActionsMenu = ({
         <Menu.Target>
             <Button
                 variant="light"
-                color="violet"
+                color="blue"
                 radius="lg"
+                size="md"
+                h={36}
+                w="100%"
                 leftSection={<IconSettings size={18} />}
                 rightSection={<IconChevronDown size={16} />}
             >

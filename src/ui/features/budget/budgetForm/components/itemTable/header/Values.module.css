@@ -18,6 +18,11 @@
     margin-inline: 8px;
 }
 
+.carouselSlide {
+    display: flex;
+    align-items: center;
+}
+
 .carouselWithTeaser {
     position: relative;
 }

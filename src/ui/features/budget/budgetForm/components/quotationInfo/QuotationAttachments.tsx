@@ -250,10 +250,12 @@ const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
     const activeDraftIdRef = useRef(attachmentsState.draftId);
     const [reloadCounter, setReloadCounter] = useState(0);
 
+    const activeAttachmentCount = attachmentsState.items.filter(
+        (attachment) => !attachment.removed,
+    ).length;
     const attachmentLabel = useMemo(() => {
-        const count = attachmentsState.items.filter((attachment) => !attachment.removed).length;
-        return `${count} ${count === 1 ? "anexo" : "anexos"}`;
-    }, [attachmentsState.items]);
+        return `${activeAttachmentCount} ${activeAttachmentCount === 1 ? "anexo" : "anexos"}`;
+    }, [activeAttachmentCount]);
 
     useEffect(() => {
         attachmentsStateRef.current = attachmentsState;
@@ -793,10 +795,14 @@ const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
                     variant="light"
                     radius="lg"
                     size="md"
+                    h={36}
+                    w="100%"
+                    className={classes.attachmentsButton}
+                    aria-label={`Anexos, ${attachmentLabel}`}
                     leftSection={<IconPaperclip size={20} />}
                     rightSection={
-                        <Badge size="sm" circle variant="filled">
-                            {attachmentsState.items.filter((attachment) => !attachment.removed).length}
+                        <Badge size="sm" w={28} px={0} variant="filled">
+                            {activeAttachmentCount > 9 ? "9+" : activeAttachmentCount}
                         </Badge>
                     }
                     onClick={handleOpen}
