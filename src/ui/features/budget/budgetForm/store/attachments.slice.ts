@@ -17,6 +17,7 @@ interface BudgetAttachmentsScopeState {
     error: string | null;
     copying: boolean;
     mutating: boolean;
+    reordering: boolean;
     progress: Record<string, AttachmentProgress>;
 }
 
@@ -31,6 +32,7 @@ const createEmptyScopeState = (): BudgetAttachmentsScopeState => ({
     error: null,
     copying: false,
     mutating: false,
+    reordering: false,
     progress: {},
 });
 
@@ -92,6 +94,12 @@ const attachmentsSlice = createSlice({
         ) => {
             state[action.payload.scope].mutating = action.payload.mutating;
         },
+        setAttachmentReordering: (
+            state,
+            action: PayloadAction<{ scope: BudgetFormScope; reordering: boolean }>,
+        ) => {
+            state[action.payload.scope].reordering = action.payload.reordering;
+        },
         updateAttachmentProgress: (
             state,
             action: PayloadAction<{
@@ -127,6 +135,7 @@ export const {
     setAttachmentCopying,
     setAttachmentItems,
     setAttachmentMutating,
+    setAttachmentReordering,
     setAttachmentSnapshot,
     setAttachmentStatus,
     updateAttachmentProgress,

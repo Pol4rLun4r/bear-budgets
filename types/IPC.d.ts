@@ -127,10 +127,15 @@ type EventRequestMapping = {
     "quotation:delete": Quotation["id"];
     "quotation:update": UpdateQuotation;
     "attachment:createDraft": { mode: QuotationAttachmentDraftMode; quotationId?: number };
-    "attachment:addFiles": { draftId: string; filePaths: string[] };
+    "attachment:addFiles": {
+        draftId: string;
+        filePaths: string[];
+        replaceExisting?: boolean;
+    };
     "attachment:getDraft": string;
     "attachment:rename": { draftId: string; attachmentId: string; baseName: string };
     "attachment:remove": { draftId: string; attachmentId: string };
+    "attachment:reorder": { draftId: string; attachmentIds: string[] };
     "attachment:discardDraft": string;
     "attachment:commitDraft": {
         draftId: string;
@@ -138,6 +143,9 @@ type EventRequestMapping = {
         mode: QuotationAttachmentDraftMode;
     };
     "attachment:list": number;
+    "attachment:export": string;
+    "attachment:open": { draftId: string; attachmentId: string };
+    "attachment:showInFolder": { draftId: string; attachmentId: string };
     "item:searchDescription": SearchItemReferenceQuery;
     "item:getReferenceLinks": GetReferenceLinks;
     "item:findItemReferences": SearchItemDescriptionIsOptional | FindItemReferencesPayload;
@@ -193,9 +201,13 @@ type EventPayloadMapping = {
     "attachment:getDraft": QuotationAttachmentDraftItem[];
     "attachment:rename": { id: string; display_name: string };
     "attachment:remove": boolean;
+    "attachment:reorder": QuotationAttachmentDraftItem[];
     "attachment:discardDraft": boolean;
     "attachment:commitDraft": { committed: number; quotationId: number; warnings?: string[] };
     "attachment:list": QuotationAttachment[];
+    "attachment:export": number | null;
+    "attachment:open": void;
+    "attachment:showInFolder": boolean;
 
     // item
     "item:searchDescription": Result<ItemReference[] | undefined>;
@@ -299,13 +311,18 @@ interface QuotationAPI {
 
 interface QuotationAttachmentsAPI {
     createDraft(mode: QuotationAttachmentDraftMode, quotationId?: number): Promise<{ id: string }>;
-    addFiles(draftId: string, files: File[]): Promise<QuotationAttachmentDraftItem[]>;
+    addFiles(
+        draftId: string,
+        files: File[],
+        replaceExisting?: boolean,
+    ): Promise<QuotationAttachmentDraftItem[]>;
     getDraft(draftId: string): Promise<QuotationAttachmentDraftItem[]>;
     rename(draftId: string, attachmentId: string, baseName: string): Promise<{
         id: string;
         display_name: string;
     }>;
     remove(draftId: string, attachmentId: string): Promise<boolean>;
+    reorder(draftId: string, attachmentIds: string[]): Promise<QuotationAttachmentDraftItem[]>;
     discardDraft(draftId: string): Promise<boolean>;
     commitDraft(
         draftId: string,
@@ -317,6 +334,10 @@ interface QuotationAttachmentsAPI {
         warnings?: string[];
     }>;
     list(quotationId: number): Promise<QuotationAttachment[]>;
+    export(draftId: string): Promise<number | null>;
+    open(draftId: string, attachmentId: string): void;
+    onOpenError(callback: (error: { message: string }) => void): () => void;
+    showInFolder(draftId: string, attachmentId: string): Promise<boolean>;
     onCopyProgress(callback: (progress: QuotationAttachmentCopyProgress) => void): () => void;
 }
 

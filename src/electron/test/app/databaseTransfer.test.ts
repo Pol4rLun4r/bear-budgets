@@ -30,7 +30,7 @@ describe("database transfer", () => {
             VALUES (1, 25, 0)
         `).run().lastInsertRowid);
         const sourceAttachmentsDirectory = path.join(directory, "source-data", "attachments");
-        const attachmentStorageName = "11111111-1111-4111-8111-111111111111.pdf";
+        const attachmentStorageName = "Relatório final.pdf";
         const attachmentContents = "un-encrypted attachment bytes";
         await mkdir(path.join(sourceAttachmentsDirectory, "quotations", String(quotationId)), {
             recursive: true,
@@ -41,9 +41,9 @@ describe("database transfer", () => {
         );
         sourceDatabase.prepare(`
             INSERT INTO quotation_attachments (
-                id, quotation_id, storage_name, original_name, display_name, size_bytes
+                id, quotation_id, storage_name, original_name, display_name, size_bytes, position
             )
-            VALUES (?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
         `).run(
             "22222222-2222-4222-8222-222222222222",
             quotationId,
@@ -51,12 +51,13 @@ describe("database transfer", () => {
             "source.pdf",
             "source.pdf",
             Buffer.byteLength(attachmentContents),
+            1,
         );
         sourceDatabase.prepare(`
             INSERT INTO quotation_attachments (
-                id, quotation_id, storage_name, original_name, display_name, size_bytes
+                id, quotation_id, storage_name, original_name, display_name, size_bytes, position
             )
-            VALUES (?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
         `).run(
             "33333333-3333-4333-8333-333333333333",
             quotationId,
@@ -64,6 +65,7 @@ describe("database transfer", () => {
             "missing.txt",
             "missing.txt",
             15,
+            0,
         );
         const transferPath = path.join(directory, "budgets.bbtransfer");
         const password = "temporary migration password";
@@ -144,6 +146,14 @@ describe("database transfer", () => {
         expect(restoredDatabase.prepare(
             "SELECT original_name FROM quotation_attachments ORDER BY original_name",
         ).pluck().all()).toEqual(["missing.txt", "source.pdf"]);
+        expect(restoredDatabase.prepare(`
+            SELECT original_name, position
+            FROM quotation_attachments
+            ORDER BY position
+        `).all()).toEqual([
+            { original_name: "missing.txt", position: 0 },
+            { original_name: "source.pdf", position: 1 },
+        ]);
         restoredDatabase.close();
         await expect(readFile(path.join(
             targetAttachmentsDirectory,

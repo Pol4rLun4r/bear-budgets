@@ -343,7 +343,7 @@ const QUOTATION_ATTACHMENTS_UP = `
     CREATE TABLE quotation_attachments (
         id TEXT PRIMARY KEY,
         quotation_id INTEGER NOT NULL,
-        storage_name TEXT NOT NULL UNIQUE,
+        storage_name TEXT NOT NULL,
         original_name TEXT NOT NULL,
         display_name TEXT NOT NULL,
         mime_type TEXT,
@@ -354,6 +354,9 @@ const QUOTATION_ATTACHMENTS_UP = `
 
     CREATE INDEX idx_quotation_attachments_quotation_id
         ON quotation_attachments(quotation_id);
+
+    CREATE UNIQUE INDEX idx_quotation_attachments_quotation_storage_name
+        ON quotation_attachments(quotation_id, storage_name COLLATE NOCASE);
 
     CREATE TABLE staged_quotation_attachments (
         id TEXT PRIMARY KEY,
@@ -399,6 +402,58 @@ const ATTACHMENT_DRAFT_TARGET_UP = `
 
 const ATTACHMENT_DRAFT_TARGET_DOWN = `
     ALTER TABLE attachment_drafts DROP COLUMN target_quotation_id;
+`;
+
+const QUOTATION_ATTACHMENT_POSITION_UP = `
+    ALTER TABLE quotation_attachments
+        ADD COLUMN position INTEGER NOT NULL DEFAULT 0 CHECK (position >= 0);
+
+    UPDATE quotation_attachments AS attachment
+    SET position = (
+        SELECT COUNT(*)
+        FROM quotation_attachments AS earlier
+        WHERE earlier.quotation_id = attachment.quotation_id
+            AND (
+                earlier.created_at < attachment.created_at
+                OR (earlier.created_at = attachment.created_at AND earlier.id < attachment.id)
+            )
+    );
+
+    ALTER TABLE staged_quotation_attachments
+        ADD COLUMN position INTEGER NOT NULL DEFAULT 0 CHECK (position >= 0);
+
+    UPDATE staged_quotation_attachments AS staged
+    SET position = (
+        SELECT COUNT(*)
+        FROM quotation_attachments AS existing
+        JOIN attachment_drafts AS draft ON draft.quotation_id = existing.quotation_id
+        WHERE draft.id = staged.draft_id
+    ) + (
+        SELECT COUNT(*)
+        FROM staged_quotation_attachments AS earlier
+        WHERE earlier.draft_id = staged.draft_id
+            AND (
+                earlier.created_at < staged.created_at
+                OR (earlier.created_at = staged.created_at AND earlier.id < staged.id)
+            )
+    );
+
+    ALTER TABLE attachment_draft_changes
+        ADD COLUMN position INTEGER CHECK (position IS NULL OR position >= 0);
+
+    CREATE INDEX idx_quotation_attachments_quotation_position
+        ON quotation_attachments(quotation_id, position, id);
+
+    CREATE INDEX idx_staged_quotation_attachments_draft_position
+        ON staged_quotation_attachments(draft_id, position, id);
+`;
+
+const QUOTATION_ATTACHMENT_POSITION_DOWN = `
+    DROP INDEX IF EXISTS idx_staged_quotation_attachments_draft_position;
+    DROP INDEX IF EXISTS idx_quotation_attachments_quotation_position;
+    ALTER TABLE attachment_draft_changes DROP COLUMN position;
+    ALTER TABLE staged_quotation_attachments DROP COLUMN position;
+    ALTER TABLE quotation_attachments DROP COLUMN position;
 `;
 
 const rebuildQuotationStatusConstraint = (
@@ -504,6 +559,7 @@ const MIGRATIONS = [
     { version: 13, up: PAGINATION_INDEXES_UP, down: PAGINATION_INDEXES_DOWN },
     { version: 14, up: QUOTATION_ATTACHMENTS_UP, down: QUOTATION_ATTACHMENTS_DOWN },
     { version: 15, up: ATTACHMENT_DRAFT_TARGET_UP, down: ATTACHMENT_DRAFT_TARGET_DOWN },
+    { version: 16, up: QUOTATION_ATTACHMENT_POSITION_UP, down: QUOTATION_ATTACHMENT_POSITION_DOWN },
 ];
 
 export function runMigrations(db: DatabaseType): void {

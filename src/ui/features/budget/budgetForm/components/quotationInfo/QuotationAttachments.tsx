@@ -20,9 +20,14 @@ import {
 import { notifications } from "@mantine/notifications";
 import { useDisclosure } from "@mantine/hooks";
 
+// dnd-kit
+import { DragDropProvider } from "@dnd-kit/react";
+import { useSortable } from "@dnd-kit/react/sortable";
+
 // icons
 import {
     IconCheck,
+    IconAlertTriangle,
     IconFile,
     IconFileCode2,
     IconFileDescription,
@@ -36,6 +41,10 @@ import {
     IconFileTypeTxt,
     IconFileTypeXls,
     IconFileTypeZip,
+    IconEye,
+    IconFolder,
+    IconFolderOpen,
+    IconGripVertical,
     IconMovie,
     IconPaperclip,
     IconPencil,
@@ -46,7 +55,7 @@ import {
 } from "@tabler/icons-react";
 
 // react
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 // redux
 import { useAppDispatch, useAppSelector } from "@/app/reduxHooks";
@@ -57,6 +66,7 @@ import {
     setAttachmentCopying,
     setAttachmentItems,
     setAttachmentMutating,
+    setAttachmentReordering,
     setAttachmentSnapshot,
     setAttachmentStatus,
     updateAttachmentProgress,
@@ -109,6 +119,9 @@ const getFileBaseName = (fileName: string) => {
 
 const getErrorMessage = (error: unknown) =>
     error instanceof Error ? error.message : "Não foi possível acessar os anexos.";
+
+const normalizeAttachmentName = (fileName: string) =>
+    fileName.normalize("NFC").toLowerCase();
 
 const toDraftItem = (attachment: QuotationAttachment): AttachmentItem => ({
     ...attachment,
@@ -169,12 +182,62 @@ const getFileIcon = (mimeType: string | null, fileName: string) => {
     return <IconFile size={22} />;
 };
 
+interface SortableAttachmentRowProps {
+    id: string;
+    index: number;
+    disabled: boolean;
+    removed: boolean;
+    onDoubleClick?: (event: React.MouseEvent<HTMLDivElement>) => void;
+    children: ReactNode;
+}
+
+const SortableAttachmentRow = ({
+    id,
+    index,
+    disabled,
+    removed,
+    onDoubleClick,
+    children,
+}: SortableAttachmentRowProps) => {
+    const dragHandleRef = useRef<HTMLButtonElement>(null);
+    const { ref } = useSortable({ id, index, handle: dragHandleRef, disabled });
+
+    return (
+        <Paper
+            ref={ref}
+            withBorder
+            radius="md"
+            className={`${classes.fileRow} ${onDoubleClick ? classes.fileRowInteractive : ""}`}
+            style={{ opacity: removed ? 0.6 : 1 }}
+            onDoubleClick={onDoubleClick}
+        >
+            <ActionIcon
+                ref={dragHandleRef}
+                size="sm"
+                variant="subtle"
+                color="gray"
+                aria-label={`Arrastar anexo ${index + 1} para reordenar`}
+                title="Arrastar para reordenar anexo"
+                disabled={disabled}
+            >
+                <IconGripVertical size={18} />
+            </ActionIcon>
+            {children}
+        </Paper>
+    );
+};
+
 const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
     const [opened, { open, close }] = useDisclosure(false);
     const [dragging, setDragging] = useState(false);
+    const [duplicateImport, setDuplicateImport] = useState<{
+        files: File[];
+        names: string[];
+    } | null>(null);
     const [editingId, setEditingId] = useState<string | null>(null);
     const [editingName, setEditingName] = useState("");
     const [editingError, setEditingError] = useState("");
+    const [exporting, setExporting] = useState(false);
     const dispatch = useAppDispatch();
     const quotation = useAppSelector((state) => selectBudgetQuotation(state, scope));
     const quotationId = scope === "budget_form_edit" ? quotation.id ?? null : null;
@@ -182,6 +245,7 @@ const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
     const initializationPromise = useRef<Promise<void> | null>(null);
     const ensureDraftPromise = useRef<Promise<string> | null>(null);
     const copyInProgress = useRef(false);
+    const reorderInProgress = useRef(false);
     const attachmentsStateRef = useRef(attachmentsState);
     const activeDraftIdRef = useRef(attachmentsState.draftId);
     const [reloadCounter, setReloadCounter] = useState(0);
@@ -366,21 +430,100 @@ const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
         }
     }, [dispatch, quotationId, scope]);
 
-    useEffect(() => window.api.attachments.onCopyProgress((progress) => {
-        if (progress.draftId !== activeDraftIdRef.current) return;
-        dispatch(updateAttachmentProgress({ scope, progress }));
-    }), [dispatch, scope]);
+    const openAttachment = async (attachment: AttachmentItem) => {
+        try {
+            const draftId = await ensureDraft();
+            await window.api.attachments.open(draftId, attachment.id);
+        } catch (error) {
+            notifications.show({
+                title: "Não foi possível abrir o anexo",
+                message: getErrorMessage(error),
+                color: "red",
+                position: "bottom-right",
+            });
+        }
+    };
 
-    const addFiles = useCallback(async (files: File[]) => {
+    const showAttachmentInFolder = async (attachment: AttachmentItem) => {
+        try {
+            const draftId = await ensureDraft();
+            await window.api.attachments.showInFolder(draftId, attachment.id);
+        } catch (error) {
+            notifications.show({
+                title: "Não foi possível localizar o anexo",
+                message: getErrorMessage(error),
+                color: "red",
+                position: "bottom-right",
+            });
+        }
+    };
+
+    useEffect(() => {
+        const removeCopyListener = window.api.attachments.onCopyProgress((progress) => {
+            if (progress.draftId !== activeDraftIdRef.current) return;
+            dispatch(updateAttachmentProgress({ scope, progress }));
+        });
+        const removeOpenErrorListener = window.api.attachments.onOpenError((error) => {
+            notifications.show({
+                title: "Não foi possível abrir o anexo",
+                message: error.message,
+                color: "red",
+                position: "bottom-right",
+            });
+        });
+
+        return () => {
+            removeCopyListener();
+            removeOpenErrorListener();
+        };
+    }, [dispatch, scope]);
+
+    const addFiles = useCallback(async (files: File[], replaceExisting = false) => {
         if (files.length === 0) return;
+        if (duplicateImport && !replaceExisting) return;
         if (copyInProgress.current || attachmentsStateRef.current.copying) return;
         copyInProgress.current = true;
+        let copyingStarted = false;
 
         try {
-            dispatch(setAttachmentCopying({ scope, copying: true }));
             const draftId = await ensureDraft();
-            const added = await window.api.attachments.addFiles(draftId, files);
+            if (!replaceExisting) {
+                const currentNames = new Set(
+                    attachmentsStateRef.current.items
+                        .filter((attachment) => !attachment.removed)
+                        .map((attachment) => normalizeAttachmentName(attachment.display_name)),
+                );
+                const selectedCounts = new Map<string, number>();
+                files.forEach((file) => {
+                    const name = normalizeAttachmentName(file.name);
+                    selectedCounts.set(name, (selectedCounts.get(name) ?? 0) + 1);
+                });
+                const duplicates = [...selectedCounts.keys()].filter((name) =>
+                    currentNames.has(name) || (selectedCounts.get(name) ?? 0) > 1,
+                );
+
+                if (duplicates.length > 0) {
+                    setDuplicateImport({
+                        files,
+                        names: duplicates.map((name) =>
+                            files.find((file) => normalizeAttachmentName(file.name) === name)?.name ?? name),
+                    });
+                    return;
+                }
+            }
+
+            dispatch(setAttachmentCopying({ scope, copying: true }));
+            copyingStarted = true;
+            const added = await window.api.attachments.addFiles(
+                draftId,
+                files,
+                replaceExisting,
+            );
             const items = await window.api.attachments.getDraft(draftId);
+            attachmentsStateRef.current = {
+                ...attachmentsStateRef.current,
+                items,
+            };
             dispatch(setAttachmentItems({ scope, items }));
             dispatch(clearAttachmentProgress({
                 scope,
@@ -410,10 +553,75 @@ const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
                 }
             }
         } finally {
-            dispatch(setAttachmentCopying({ scope, copying: false }));
+            if (copyingStarted) dispatch(setAttachmentCopying({ scope, copying: false }));
             copyInProgress.current = false;
         }
-    }, [dispatch, ensureDraft, scope]);
+    }, [dispatch, duplicateImport, ensureDraft, scope]);
+
+    const cancelDuplicateImport = () => setDuplicateImport(null);
+
+    const replaceDuplicateImport = () => {
+        if (!duplicateImport) return;
+        const { files } = duplicateImport;
+        setDuplicateImport(null);
+        void addFiles(files, true);
+    };
+
+    const handleAttachmentDragEnd: React.ComponentProps<typeof DragDropProvider>["onDragEnd"] = (event) => {
+        if (event.canceled || reorderInProgress.current) return;
+
+        const { source } = event.operation;
+        if (!source) return;
+
+        // @ts-expect-error dnd-kit source type does not expose sortable indexes.
+        const oldIndex = source.initialIndex;
+        // @ts-expect-error dnd-kit source type does not expose sortable indexes.
+        const newIndex = source.index;
+        const currentItems = attachmentsStateRef.current.items;
+
+        if (
+            typeof oldIndex !== "number"
+            || typeof newIndex !== "number"
+            || oldIndex === newIndex
+            || oldIndex < 0
+            || oldIndex >= currentItems.length
+            || newIndex < 0
+            || newIndex >= currentItems.length
+        ) return;
+
+        const reorderedItems = [...currentItems];
+        const [movedItem] = reorderedItems.splice(oldIndex, 1);
+        if (!movedItem) return;
+        reorderedItems.splice(newIndex, 0, movedItem);
+
+        reorderInProgress.current = true;
+        dispatch(setAttachmentReordering({ scope, reordering: true }));
+
+        void (async () => {
+            try {
+                const draftId = await ensureDraft();
+                const items = await window.api.attachments.reorder(
+                    draftId,
+                    reorderedItems.map((attachment) => attachment.id),
+                );
+                attachmentsStateRef.current = {
+                    ...attachmentsStateRef.current,
+                    items,
+                };
+                dispatch(setAttachmentItems({ scope, items }));
+            } catch (error) {
+                notifications.show({
+                    title: "Não foi possível reordenar os anexos",
+                    message: getErrorMessage(error),
+                    color: "red",
+                    position: "bottom-right",
+                });
+            } finally {
+                reorderInProgress.current = false;
+                dispatch(setAttachmentReordering({ scope, reordering: false }));
+            }
+        })();
+    };
 
     useEffect(() => {
         if (!opened) return undefined;
@@ -432,6 +640,35 @@ const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
 
     const handleOpen = () => {
         open();
+    };
+
+    const exportAttachments = async () => {
+        setExporting(true);
+        try {
+            const draftId = await ensureDraft();
+            const copied = await window.api.attachments.export(draftId);
+            if (copied === null) return;
+            notifications.show({
+                title: "Anexos exportados",
+                message: `${copied} ${copied === 1 ? "arquivo foi copiado" : "arquivos foram copiados"} e a pasta foi aberta.`,
+                color: "teal",
+                position: "bottom-right",
+            });
+        } catch (error) {
+            notifications.show({
+                title: "Não foi possível exportar os anexos",
+                message: getErrorMessage(error),
+                color: "red",
+                position: "bottom-right",
+            });
+        } finally {
+            setExporting(false);
+        }
+    };
+
+    const handleClose = () => {
+        setDuplicateImport(null);
+        close();
     };
 
     const startEditing = (attachment: AttachmentItem) => {
@@ -532,13 +769,14 @@ const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
 
     const pendingItems = Object.values(attachmentsState.progress)
         .filter((progress) => !attachmentsState.items.some((item) => item.id === progress.attachmentId))
-        .map((progress): AttachmentItem => ({
+        .map((progress, index): AttachmentItem => ({
             id: progress.attachmentId,
             storage_name: "",
             original_name: progress.fileName,
             display_name: progress.fileName,
             mime_type: null,
             size_bytes: progress.totalBytes,
+            position: attachmentsState.items.length + index,
             availability: "available",
             staged: true,
             removed: false,
@@ -569,7 +807,7 @@ const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
 
             <Modal
                 opened={opened}
-                onClose={close}
+                onClose={handleClose}
                 title={
                     <Group gap="xs">
                         <IconPaperclip size={21} />
@@ -643,13 +881,33 @@ const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
                     <div className={classes.attachmentsPanel}>
                         <Group justify="space-between" mb="sm">
                             <Text fw={700}>Arquivos adicionados</Text>
-                            {attachmentsState.copying && <Text size="xs" c="dimmed">Copiando...</Text>}
-                            {attachmentsState.status === "loading" && !attachmentsState.copying && (
-                                <Group gap="xs">
-                                    <Loader size="xs" />
-                                    <Text size="xs" c="dimmed">Carregando...</Text>
-                                </Group>
-                            )}
+                            <Group gap="xs">
+                                {attachmentsState.copying && <Text size="xs" c="dimmed">Copiando...</Text>}
+                                {attachmentsState.status === "loading" && !attachmentsState.copying && (
+                                    <Group gap="xs">
+                                        <Loader size="xs" />
+                                        <Text size="xs" c="dimmed">Carregando...</Text>
+                                    </Group>
+                                )}
+                                {attachmentsState.items.some((attachment) => !attachment.removed) && (
+                                    <Button
+                                        size="xs"
+                                        variant="light"
+                                        leftSection={<IconFolderOpen size={16} />}
+                                        loading={exporting}
+                                        disabled={
+                                            attachmentsState.status !== "ready"
+                                            || attachmentsState.copying
+                                            || attachmentsState.mutating
+                                            || !attachmentsState.items.some((attachment) =>
+                                                !attachment.removed && attachment.availability === "available")
+                                        }
+                                        onClick={() => void exportAttachments()}
+                                    >
+                                        Exportar anexos
+                                    </Button>
+                                )}
+                            </Group>
                         </Group>
 
                         {attachmentsState.error && (
@@ -675,26 +933,79 @@ const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
                                 {" "}Os registros foram mantidos e serão incluídos no orçamento.
                             </Alert>
                         )}
+                        {duplicateImport && (
+                            <Alert
+                                color="yellow"
+                                icon={<IconAlertTriangle size={18} />}
+                                title={
+                                    duplicateImport.names.length === 1
+                                        ? "Há um nome de arquivo repetido"
+                                        : "Há nomes de arquivo repetidos"
+                                }
+                                mb="sm"
+                            >
+                                <Stack gap="sm">
+                                    <div>
+                                        <Text size="sm">
+                                            {duplicateImport.names.join(", ")}
+                                        </Text>
+                                        <Text size="sm" mt={4}>
+                                            Os nomes coincidem com anexos já adicionados ou com outros arquivos desta seleção.
+                                            Ao substituir, os arquivos correspondentes serão trocados e os demais serão adicionados.
+                                            Se a seleção contiver nomes repetidos, somente o último será mantido.
+                                        </Text>
+                                    </div>
+                                    <Group justify="flex-end">
+                                        <Button
+                                            size="xs"
+                                            variant="default"
+                                            onClick={cancelDuplicateImport}
+                                        >
+                                            Cancelar importação
+                                        </Button>
+                                        <Button
+                                            size="xs"
+                                            color="orange"
+                                            onClick={replaceDuplicateImport}
+                                        >
+                                            Substituir e adicionar
+                                        </Button>
+                                    </Group>
+                                </Stack>
+                            </Alert>
+                        )}
 
-                        <ScrollArea className={classes.scrollArea} offsetScrollbars>
-                            {displayedItems.length === 0 ? (
-                                <Paper
-                                    withBorder
-                                    radius="lg"
-                                    className={classes.emptyState}
-                                    ta="center"
-                                >
-                                    <IconFile size={34} stroke={1.5} />
-                                    <Text fw={600}>Nenhum anexo ainda</Text>
-                                    <Text c="dimmed" size="sm">
-                                        Adicione o primeiro arquivo para começar
-                                    </Text>
-                                </Paper>
-                            ) : (
-                                <Stack gap="xs">
-                                    {displayedItems.map((attachment) => {
+                        <DragDropProvider onDragEnd={handleAttachmentDragEnd}>
+                            <ScrollArea className={classes.scrollArea} offsetScrollbars>
+                                {displayedItems.length === 0 ? (
+                                    <Paper
+                                        withBorder
+                                        radius="lg"
+                                        className={classes.emptyState}
+                                        ta="center"
+                                    >
+                                        <IconFile size={34} stroke={1.5} />
+                                        <Text fw={600}>Nenhum anexo ainda</Text>
+                                        <Text c="dimmed" size="sm">
+                                            Adicione o primeiro arquivo para começar
+                                        </Text>
+                                    </Paper>
+                                ) : (
+                                    <>
+                                        <Text size="xs" c="dimmed" className={classes.interactionHint}>
+                                            Dê dois cliques para abrir; use o ícone de pasta para localizar o arquivo no computador.
+                                        </Text>
+                                        <Stack gap="xs">
+                                        {displayedItems.map((attachment, index) => {
                                         const { id, display_name: displayName } = attachment;
                                         const isEditing = editingId === id;
+                                        const canOpenAttachment =
+                                            !attachment.removed
+                                            && attachment.availability === "available"
+                                            && attachmentsState.status === "ready"
+                                            && !attachmentsState.copying
+                                            && !attachmentsState.mutating
+                                            && !isEditing;
                                         const extension = getFileExtension(displayName);
                                         const progress = attachmentsState.progress[id];
                                         const progressPercent = progress
@@ -707,12 +1018,28 @@ const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
                                             : 100;
 
                                         return (
-                                            <Paper
+                                            <SortableAttachmentRow
                                                 key={id}
-                                                withBorder
-                                                radius="md"
-                                                className={classes.fileRow}
-                                                style={{ opacity: attachment.removed ? 0.6 : 1 }}
+                                                id={id}
+                                                index={index}
+                                                disabled={
+                                                    attachmentsState.status !== "ready"
+                                                    || attachmentsState.copying
+                                                    || attachmentsState.mutating
+                                                    || Object.keys(attachmentsState.progress).length > 0
+                                                }
+                                                removed={attachment.removed}
+                                                onDoubleClick={canOpenAttachment
+                                                    ? (event) => {
+                                                        if (
+                                                            event.target instanceof Element
+                                                            && event.target.closest(
+                                                                "button, input, [contenteditable='true']",
+                                                            )
+                                                        ) return;
+                                                        void openAttachment(attachment);
+                                                    }
+                                                    : undefined}
                                             >
                                                 <Box className={classes.fileIcon}>
                                                     {getFileIcon(attachment.mime_type, attachment.original_name)}
@@ -827,6 +1154,26 @@ const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
                                                         </Tooltip>
                                                     ) : (
                                                         <>
+                                                            <Tooltip label="Abrir anexo">
+                                                                <ActionIcon
+                                                                    variant="subtle"
+                                                                    aria-label={`Abrir ${displayName}`}
+                                                                    disabled={!canOpenAttachment}
+                                                                    onClick={() => void openAttachment(attachment)}
+                                                                >
+                                                                    <IconEye size={18} />
+                                                                </ActionIcon>
+                                                            </Tooltip>
+                                                            <Tooltip label="Mostrar na pasta">
+                                                                <ActionIcon
+                                                                    variant="subtle"
+                                                                    aria-label={`Mostrar ${displayName} na pasta`}
+                                                                    disabled={!canOpenAttachment}
+                                                                    onClick={() => void showAttachmentInFolder(attachment)}
+                                                                >
+                                                                    <IconFolder size={18} />
+                                                                </ActionIcon>
+                                                            </Tooltip>
                                                             <Tooltip label="Editar nome">
                                                                 <ActionIcon
                                                                     variant="subtle"
@@ -859,12 +1206,14 @@ const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
                                                         </>
                                                     )}
                                                 </Group>
-                                            </Paper>
+                                            </SortableAttachmentRow>
                                         );
                                     })}
-                                </Stack>
-                            )}
-                        </ScrollArea>
+                                        </Stack>
+                                    </>
+                                )}
+                            </ScrollArea>
+                        </DragDropProvider>
                     </div>
                 </div>
             </Modal>

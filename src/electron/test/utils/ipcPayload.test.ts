@@ -55,6 +55,16 @@ describe("validateIpcPayload", () => {
             filePaths: ["/tmp/example.pdf"],
         })).not.toThrow();
         expect(() => validateIpcPayload("attachment:addFiles", {
+            draftId,
+            filePaths: ["/tmp/example.pdf"],
+            replaceExisting: true,
+        })).not.toThrow();
+        expect(() => validateIpcPayload("attachment:addFiles", {
+            draftId,
+            filePaths: ["/tmp/example.pdf"],
+            replaceExisting: "yes",
+        })).toThrow("Invalid IPC payload");
+        expect(() => validateIpcPayload("attachment:addFiles", {
             draftId: "../../outside",
             filePaths: ["/tmp/example.pdf"],
         })).toThrow("Invalid IPC payload");
@@ -67,6 +77,66 @@ describe("validateIpcPayload", () => {
             draftId,
             quotationId: 7,
             mode: "other",
+        })).toThrow("Invalid IPC payload");
+    });
+
+    it("validates attachment reorder payloads", () => {
+        const draftId = "9c2c6e6a-5e1b-4ace-bdb1-f25ac0f4e3b2";
+        const firstAttachmentId = "a3b2c1d0-5e1b-4ace-bdb1-f25ac0f4e3b2";
+        const secondAttachmentId = "b3b2c1d0-5e1b-4ace-bdb1-f25ac0f4e3b2";
+
+        expect(() => validateIpcPayload("attachment:reorder", {
+            draftId,
+            attachmentIds: [firstAttachmentId, secondAttachmentId],
+        })).not.toThrow();
+        expect(() => validateIpcPayload("attachment:reorder", {
+            draftId: "../../outside",
+            attachmentIds: [firstAttachmentId],
+        })).toThrow("Invalid IPC payload");
+        expect(() => validateIpcPayload("attachment:reorder", {
+            draftId,
+            attachmentIds: [firstAttachmentId, "not-a-uuid"],
+        })).toThrow("Invalid IPC payload");
+        expect(() => validateIpcPayload("attachment:reorder", {
+            draftId,
+            attachmentIds: [firstAttachmentId, firstAttachmentId],
+        })).toThrow("Invalid IPC payload");
+    });
+
+    it("validates the draft identifier used to export attachments", () => {
+        expect(() => validateIpcPayload(
+            "attachment:export",
+            "9c2c6e6a-5e1b-4ace-bdb1-f25ac0f4e3b2",
+        )).not.toThrow();
+        expect(() => validateIpcPayload("attachment:export", "../../outside"))
+            .toThrow("Invalid IPC payload");
+    });
+
+    it("validates attachment open requests", () => {
+        const draftId = "9c2c6e6a-5e1b-4ace-bdb1-f25ac0f4e3b2";
+        const attachmentId = "a3b2c1d0-5e1b-4ace-bdb1-f25ac0f4e3b2";
+
+        expect(() => validateIpcPayload("attachment:open", {
+            draftId,
+            attachmentId,
+        })).not.toThrow();
+        expect(() => validateIpcPayload("attachment:open", {
+            draftId,
+            attachmentId: "../../outside",
+        })).toThrow("Invalid IPC payload");
+    });
+
+    it("validates attachment show-in-folder requests", () => {
+        const draftId = "9c2c6e6a-5e1b-4ace-bdb1-f25ac0f4e3b2";
+        const attachmentId = "a3b2c1d0-5e1b-4ace-bdb1-f25ac0f4e3b2";
+
+        expect(() => validateIpcPayload("attachment:showInFolder", {
+            draftId,
+            attachmentId,
+        })).not.toThrow();
+        expect(() => validateIpcPayload("attachment:showInFolder", {
+            draftId: "../../outside",
+            attachmentId,
         })).toThrow("Invalid IPC payload");
     });
 });

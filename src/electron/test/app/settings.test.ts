@@ -216,6 +216,20 @@ describe("settings store", () => {
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
 
+    it("removes the legacy internal attachment preference from version 16 settings", async () => {
+        await writeFile(settingsPath, JSON.stringify({
+            ...DEFAULT_APP_SETTINGS,
+            version: 16,
+            files: { openAttachmentsInternally: true },
+        }));
+
+        const store = createSettingsStore(settingsPath);
+        await store.initialize();
+
+        expect(store.get().version).toBe(15);
+        expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
+    });
+
     it("persists the preview features preference", async () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();

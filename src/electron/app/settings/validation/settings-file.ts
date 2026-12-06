@@ -74,9 +74,17 @@ const settingsFileSchema = z.strictObject(
             error: fileSchemaError,
         }).int({
             error: fileSchemaError,
-        }).refine((version) => version >= 1 && version <= 15, {
+        }).refine((version) => version >= 1 && version <= 16, {
             error: fileSchemaError,
         }),
+        files: z.strictObject(
+            {
+                openAttachmentsInternally: z.boolean({
+                    error: "Invalid settings file: invalid files settings.",
+                }),
+            },
+            { error: "Invalid settings file: invalid files settings." },
+        ).optional(),
         general: z.strictObject(
             {
                 automaticUpdates: z.boolean({
@@ -126,7 +134,7 @@ const settingsFileSchema = z.strictObject(
     { error: fileSchemaError },
 ).superRefine((settings, context) => {
     // exige campos conforme a versão do formato em que cada configuração foi introduzida
-    const { version, general, appearance, interface: interfaceSettings } = settings;
+    const { version, files, general, appearance, interface: interfaceSettings } = settings;
     const budgetTable = interfaceSettings.budgetTable;
     const itemValues = interfaceSettings.itemForm?.itemValues;
     const itemReference = interfaceSettings.itemForm?.itemReference;
@@ -164,6 +172,17 @@ const settingsFileSchema = z.strictObject(
             code: "custom",
             path: ["general", "previewFeaturesEnabled"],
             message: "Invalid settings file: invalid general settings.",
+        });
+    }
+
+    if (
+        (version < 16 && files !== undefined) ||
+        (version >= 16 && files === undefined)
+    ) {
+        context.addIssue({
+            code: "custom",
+            path: ["files"],
+            message: "Invalid settings file: invalid files settings.",
         });
     }
 

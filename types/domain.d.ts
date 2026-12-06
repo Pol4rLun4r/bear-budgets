@@ -59,6 +59,7 @@ type QuotationAttachmentDraftMode = "create" | "edit";
 type QuotationAttachment = {
     id: string;
     quotation_id: number;
+    position: number;
     storage_name: string;
     original_name: string;
     display_name: string;

@@ -82,9 +82,12 @@ export const selectBudgetEditHasChanges = (state: Pick<RootState, "budgetForm">)
     );
     const hasAttachmentChanges = attachments.items.some((attachment) => {
         if (attachment.staged || attachment.removed) return true;
-        return originalAttachments.get(attachment.id)?.display_name !== attachment.display_name;
+        const original = originalAttachments.get(attachment.id);
+        return original?.display_name !== attachment.display_name
+            || original?.position !== attachment.position;
     }) || attachments.copying
         || attachments.mutating
+        || attachments.reordering
         || Object.keys(attachments.progress).length > 0
         || (attachments.draftId !== null && attachments.status === "loading");
 
@@ -98,10 +101,11 @@ export const selectBudgetEditHasChanges = (state: Pick<RootState, "budgetForm">)
 };
 
 export const selectBudgetAttachmentsBusy = (
-    state: RootState,
+    state: Pick<RootState, "budgetForm">,
     scope: BudgetFormScope,
 ) => state.budgetForm.attachments[scope].copying
     || state.budgetForm.attachments[scope].mutating
+    || state.budgetForm.attachments[scope].reordering
     || state.budgetForm.attachments[scope].status === "loading";
 
 export const selectCanSubmitBudget = (

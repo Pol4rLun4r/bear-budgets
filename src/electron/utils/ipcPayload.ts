@@ -24,6 +24,7 @@ const STRING_CHANNELS = new Set<keyof EventRequestMapping>([
     "data:restoreBackup",
     "attachment:getDraft",
     "attachment:discardDraft",
+    "attachment:export",
 ]);
 
 const ID_CHANNELS = new Set<keyof EventRequestMapping>([
@@ -56,7 +57,10 @@ const OBJECT_CHANNELS = new Set<keyof EventRequestMapping>([
     "attachment:addFiles",
     "attachment:rename",
     "attachment:remove",
+    "attachment:reorder",
     "attachment:commitDraft",
+    "attachment:open",
+    "attachment:showInFolder",
 ]);
 
 const OPTIONAL_FILTER_CHANNELS = new Set<keyof EventRequestMapping>([
@@ -93,6 +97,7 @@ const isAttachmentPayload = (channel: keyof EventRequestMapping, value: unknown)
                 || (value.mode === "edit" && isPositiveSafeInteger(value.quotationId));
         case "attachment:addFiles":
             return isUuid(value.draftId)
+                && (value.replaceExisting === undefined || typeof value.replaceExisting === "boolean")
                 && Array.isArray(value.filePaths)
                 && value.filePaths.length > 0
                 && value.filePaths.length <= 100
@@ -109,10 +114,19 @@ const isAttachmentPayload = (channel: keyof EventRequestMapping, value: unknown)
             return isUuid(value.draftId)
                 && typeof value.attachmentId === "string"
                 && value.attachmentId.length > 0;
+        case "attachment:reorder":
+            return isUuid(value.draftId)
+                && Array.isArray(value.attachmentIds)
+                && value.attachmentIds.length <= 10_000
+                && value.attachmentIds.every(isUuid)
+                && new Set(value.attachmentIds).size === value.attachmentIds.length;
         case "attachment:commitDraft":
             return isUuid(value.draftId)
                 && isPositiveSafeInteger(value.quotationId)
                 && (value.mode === "create" || value.mode === "edit");
+        case "attachment:open":
+        case "attachment:showInFolder":
+            return isUuid(value.draftId) && isUuid(value.attachmentId);
         default:
             return false;
     }
@@ -125,7 +139,7 @@ export const validateIpcPayload = <Key extends keyof EventRequestMapping>(
     const valid = NO_PAYLOAD_CHANNELS.has(channel)
         ? payload === undefined
         : STRING_CHANNELS.has(channel)
-            ? typeof payload === "string"
+            ? channel === "attachment:export" ? isUuid(payload) : typeof payload === "string"
             : ID_CHANNELS.has(channel)
                 ? typeof payload === "number" && Number.isSafeInteger(payload) && payload > 0
                 : channel === "data:exportTransfer" || channel === "data:importTransfer"
@@ -138,7 +152,10 @@ export const validateIpcPayload = <Key extends keyof EventRequestMapping>(
                             || channel === "attachment:addFiles"
                             || channel === "attachment:rename"
                             || channel === "attachment:remove"
+                            || channel === "attachment:reorder"
                             || channel === "attachment:commitDraft"
+                            || channel === "attachment:open"
+                            || channel === "attachment:showInFolder"
                                 ? isAttachmentPayload(channel, payload)
                                 : true
                         )

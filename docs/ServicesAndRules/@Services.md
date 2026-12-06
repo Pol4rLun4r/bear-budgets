@@ -31,7 +31,7 @@ Exemplo de como escrever o [service](services-example.md)
 ### quotation
 services que envolve as cotações.
 
-- [quotationAttachments](services/quotationAttachments.md) -> operações de staging, consulta, renomeação e remoção dos anexos de uma cotação
+- [quotationAttachments](services/quotationAttachments.md) -> staging, consulta, abertura, visualização, renomeação, remoção, ordenação e exportação dos anexos de um orçamento
 - [createQuotation](createQuotation.md) -> `service` para `criar` uma nova cotação
 - [getAllQuotationSummary](getAllQuotationSummary.md) -> `service` para listar e pesquisar cotações por ID ou anotações, sem os dados dos itens
 - [getQuotationSummaryPage](services/quotation/getQuotationSummaryPage.md) -> `service` para paginar resumos de cotações por ID, anotações e status
