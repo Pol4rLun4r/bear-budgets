@@ -1,6 +1,13 @@
 import { randomUUID } from "node:crypto";
-import { createReadStream, createWriteStream, promises as fsPromises } from "node:fs";
 import {
+    constants as fsConstants,
+    createReadStream,
+    createWriteStream,
+    promises as fsPromises,
+} from "node:fs";
+import {
+    copyFile,
+    lstat,
     mkdir,
     readdir,
     rm,
@@ -15,7 +22,8 @@ import { logError } from "../utils/logError.js";
 
 const COMPOUND_EXTENSIONS = [".tar.gz", ".tar.xz", ".tar.bz2", ".tar.zst"];
 const INVALID_FILE_NAME_CHARACTERS = /[<>:"/\\|?*]/;
-const STORAGE_NAME_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?:\.[a-zA-Z0-9]{1,16})?$/i;
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const RESERVED_FILE_NAME = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i;
 
 const getExtension = (fileName: string) => {
     const lowerName = fileName.toLowerCase();
@@ -26,27 +34,36 @@ const getExtension = (fileName: string) => {
     return extension.length > 1 ? extension : "";
 };
 
+const isValidFileName = (fileName: string) =>
+    fileName.length > 0
+    && fileName.length <= 255
+    && fileName !== "."
+    && fileName !== ".."
+    && !fileName.endsWith(".")
+    && !fileName.endsWith(" ")
+    && !INVALID_FILE_NAME_CHARACTERS.test(fileName)
+    && !RESERVED_FILE_NAME.test(fileName)
+    && !Array.from(fileName).some((character) => character.charCodeAt(0) < 32);
+
+const assertValidFileName = (fileName: string) => {
+    if (!isValidFileName(fileName)) throw new Error("Informe um nome de arquivo válido.");
+};
+
 const getDisplayName = (baseName: string, fileName: string) => {
-    const extension = getExtension(fileName);
-    const normalizedName = baseName.trim();
-    if (
-        !normalizedName
-        || normalizedName.endsWith(".")
-        || normalizedName.endsWith(" ")
-        || INVALID_FILE_NAME_CHARACTERS.test(normalizedName)
-        || Array.from(normalizedName).some((character) => character.charCodeAt(0) < 32)
-    ) {
-        throw new Error("Informe um nome de arquivo válido.");
-    }
-
-    return `${normalizedName}${extension}`;
+    const normalizedBaseName = baseName.trim();
+    if (!normalizedBaseName) throw new Error("Informe um nome de arquivo válido.");
+    const displayName = `${normalizedBaseName}${getExtension(fileName)}`;
+    assertValidFileName(displayName);
+    return displayName;
 };
 
-const createStorageName = (id: string, fileName: string) => {
-    const extension = getExtension(fileName).slice(1);
-    const safeExtension = /^[a-zA-Z0-9]{1,16}$/.test(extension) ? `.${extension}` : "";
-    return `${id}${safeExtension}`;
-};
+const normalizeAttachmentName = (fileName: string) =>
+    fileName.normalize("NFC").toLowerCase();
+
+const isValidStoredFileName = (fileName: string) =>
+    isValidFileName(fileName)
+    || /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?:\.[a-zA-Z0-9]{1,16})?$/i
+        .test(fileName);
 
 const getAvailability = async (
     filePath: string,
@@ -76,9 +93,12 @@ export const createQuotationAttachmentManager = (db: Database, dataDirectory: st
     const repo = quotationAttachmentsRepository(db);
     const attachmentRoot = path.join(dataDirectory, "attachments");
     const stagingRoot = path.join(attachmentRoot, "staging");
+    const transactionRoot = path.join(attachmentRoot, "transactions");
     const quotationRoot = path.join(attachmentRoot, "quotations");
 
     const stagingDirectory = (draftId: string) => path.join(stagingRoot, draftId);
+    const transactionDirectory = (draftId: string) =>
+        path.join(attachmentRoot, "transactions", draftId);
     const quotationDirectory = (quotationId: number) =>
         path.join(quotationRoot, String(quotationId));
     const stagedFilePath = (draftId: string, storageName: string) =>
@@ -126,25 +146,61 @@ export const createQuotationAttachmentManager = (db: Database, dataDirectory: st
         draftId: unknown,
         filePaths: unknown,
         onProgress?: (progress: QuotationAttachmentCopyProgress) => void,
+        replaceExisting = false,
     ) => {
         const draft = getDraftOrThrow(draftId);
         ensureDraftEditable(draft);
         if (!isValidPathList(filePaths)) {
             throw new Error("Selecione ao menos um arquivo válido.");
         }
+        if (typeof replaceExisting !== "boolean") {
+            throw new Error("A opção para substituir anexos é inválida.");
+        }
+
+        const existingItems = await getDraft(draft.id);
+        const inputNameCounts = new Map<string, number>();
+        const inputNames = filePaths.map((filePath) => {
+            const originalName = path.basename(filePath);
+            assertValidFileName(originalName);
+            const name = normalizeAttachmentName(originalName);
+            inputNameCounts.set(name, (inputNameCounts.get(name) ?? 0) + 1);
+            return name;
+        });
+        const duplicateNames = new Set(
+            inputNames.filter((name) =>
+                (inputNameCounts.get(name) ?? 0) > 1
+                || existingItems.some((item) =>
+                    !item.removed && normalizeAttachmentName(item.display_name) === name,
+                ),
+            ),
+        );
+
+        if (duplicateNames.size > 0 && !replaceExisting) {
+            const names = [...duplicateNames].map((name) =>
+                path.basename(filePaths[inputNames.indexOf(name)]!));
+            throw new Error(`Já existem anexos com estes nomes: ${names.join(", ")}`);
+        }
+
+        const lastInputIndexByName = new Map<string, number>();
+        inputNames.forEach((name, index) => lastInputIndexByName.set(name, index));
+        const pathsToAdd = replaceExisting
+            ? filePaths.filter((_, index) =>
+                lastInputIndexByName.get(inputNames[index]!) === index)
+            : filePaths;
 
         const staged: QuotationAttachmentDraftItem[] = [];
         await mkdir(stagingDirectory(draft.id), { recursive: true, mode: 0o700 });
 
-        for (const sourcePath of filePaths) {
+        for (const sourcePath of pathsToAdd) {
             const sourceInfo = await stat(sourcePath);
             if (!sourceInfo.isFile()) {
                 throw new Error(`O caminho selecionado não é um arquivo: ${path.basename(sourcePath)}`);
             }
 
             const originalName = path.basename(sourcePath);
+            assertValidFileName(originalName);
             const id = randomUUID();
-            const storageName = createStorageName(id, originalName);
+            const storageName = id;
             const destination = stagedFilePath(draft.id, storageName);
             let bytesCopied = 0;
             const progressTransform = new Transform({
@@ -186,6 +242,7 @@ export const createQuotationAttachmentManager = (db: Database, dataDirectory: st
                     display_name: originalName,
                     mime_type: null,
                     size_bytes: copiedInfo.size,
+                    position: repo.getNextDraftPosition(draft.id),
                 };
                 repo.createStaged(draft.id, stagedAttachment);
                 onProgress?.({
@@ -207,6 +264,47 @@ export const createQuotationAttachmentManager = (db: Database, dataDirectory: st
             }
         }
 
+        if (duplicateNames.size > 0) {
+            const replacedItems = existingItems.filter((item) =>
+                !item.removed && duplicateNames.has(normalizeAttachmentName(item.display_name)),
+            );
+            const removedStagedIds = new Set<string>();
+            for (const item of replacedItems) {
+                if (item.staged) {
+                    if (repo.removeStaged(draft.id, item.id)) {
+                        removedStagedIds.add(item.id);
+                        await rm(stagedFilePath(draft.id, item.storage_name), { force: true });
+                    }
+                } else {
+                    repo.setDraftChange(draft.id, item.id, { isRemoved: true });
+                }
+            }
+
+            const replacementByName = new Map(
+                staged.map((item) => [normalizeAttachmentName(item.display_name), item.id]),
+            );
+            const orderedIds: string[] = [];
+            const insertedReplacementNames = new Set<string>();
+            for (const item of existingItems) {
+                if (removedStagedIds.has(item.id)) continue;
+
+                const name = normalizeAttachmentName(item.display_name);
+                if (duplicateNames.has(name) && replacementByName.has(name)) {
+                    if (!insertedReplacementNames.has(name)) {
+                        orderedIds.push(replacementByName.get(name)!);
+                        insertedReplacementNames.add(name);
+                    }
+                    orderedIds.push(item.id);
+                    continue;
+                }
+                orderedIds.push(item.id);
+            }
+            for (const item of staged) {
+                if (!orderedIds.includes(item.id)) orderedIds.push(item.id);
+            }
+            repo.reorderDraft(draft.id, orderedIds);
+        }
+
         return staged;
     };
 
@@ -219,7 +317,7 @@ export const createQuotationAttachmentManager = (db: Database, dataDirectory: st
             );
             if (availability === "missing" && draft.target_quotation_id !== null) {
                 availability = await getAvailability(
-                    quotationFilePath(draft.target_quotation_id, attachment.storage_name),
+                    quotationFilePath(draft.target_quotation_id, attachment.display_name),
                 );
             }
             return {
@@ -229,6 +327,7 @@ export const createQuotationAttachmentManager = (db: Database, dataDirectory: st
                 display_name: attachment.display_name,
                 mime_type: attachment.mime_type,
                 size_bytes: attachment.size_bytes,
+                position: attachment.position,
                 availability,
                 staged: true,
                 removed: false,
@@ -246,16 +345,98 @@ export const createQuotationAttachmentManager = (db: Database, dataDirectory: st
                 return {
                     ...attachment,
                     display_name: change?.display_name ?? attachment.display_name,
-                    availability: await getAvailability(
-                        quotationFilePath(draft.quotation_id!, attachment.storage_name),
-                    ),
+                    position: change?.position ?? attachment.position,
+                    availability: await getAvailability(quotationFilePath(
+                        draft.quotation_id!,
+                        draft.target_quotation_id === null
+                            ? attachment.storage_name
+                            : change?.display_name ?? attachment.display_name,
+                    )),
                     staged: false,
                     removed: change?.is_removed === 1,
                 } satisfies QuotationAttachmentDraftItem;
             }),
         );
 
-        return [...existing, ...stagedItems];
+        return [...existing, ...stagedItems].sort((a, b) => a.position - b.position);
+    };
+
+    const getFileForOpening = async (draftId: unknown, attachmentId: unknown) => {
+        const draft = getDraftOrThrow(draftId);
+        if (typeof attachmentId !== "string") {
+            throw new Error("O identificador do anexo é inválido.");
+        }
+
+        const attachment = (await getDraft(draft.id)).find((item) =>
+            item.id === attachmentId && !item.removed,
+        );
+        if (!attachment) throw new Error("O anexo não pertence a este rascunho.");
+        if (attachment.availability !== "available") {
+            throw new Error(`O anexo ${attachment.display_name} não está disponível para abertura.`);
+        }
+        if (!isValidStoredFileName(attachment.storage_name)) {
+            throw new Error("O nome físico do anexo é inválido.");
+        }
+
+        const targetQuotationId = draft.target_quotation_id;
+        let filePath: string | null;
+        if (attachment.staged) {
+            const stagedPath = stagedFilePath(draft.id, attachment.storage_name);
+            filePath = await getAvailability(stagedPath) === "available"
+                ? stagedPath
+                : targetQuotationId === null
+                    ? null
+                    : quotationFilePath(targetQuotationId, attachment.display_name);
+        } else {
+            const pendingChange = targetQuotationId === null
+                ? undefined
+                : repo.getDraftChanges(draft.id).find((change) =>
+                    change.attachment_id === attachment.id,
+                );
+            const quotationId = targetQuotationId ?? draft.quotation_id;
+            const storageName = targetQuotationId === null
+                ? attachment.storage_name
+                : pendingChange?.display_name ?? attachment.display_name;
+            filePath = quotationId === null
+                ? null
+                : quotationFilePath(quotationId, storageName);
+        }
+        if (!filePath) throw new Error("O anexo não pertence a um orçamento salvo.");
+
+        const info = await lstat(filePath);
+        if (!info.isFile() || info.isSymbolicLink()) {
+            throw new Error("O anexo não é um arquivo regular.");
+        }
+
+        return {
+            path: filePath,
+            displayName: attachment.display_name,
+            size: info.size,
+        };
+    };
+
+    const reorder = async (draftId: unknown, attachmentIds: unknown) => {
+        const draft = getDraftOrThrow(draftId);
+        ensureDraftEditable(draft);
+        if (
+            !Array.isArray(attachmentIds)
+            || !attachmentIds.every((id): id is string => typeof id === "string")
+            || new Set(attachmentIds).size !== attachmentIds.length
+        ) {
+            throw new Error("A nova ordem dos anexos é inválida.");
+        }
+
+        const items = await getDraft(draft.id);
+        const expectedIds = new Set(items.map((item) => item.id));
+        if (
+            attachmentIds.length !== items.length
+            || attachmentIds.some((id) => !expectedIds.has(id))
+        ) {
+            throw new Error("A nova ordem deve conter todos os anexos deste rascunho.");
+        }
+
+        repo.reorderDraft(draft.id, attachmentIds);
+        return getDraft(draft.id);
     };
 
     const rename = (draftId: unknown, attachmentId: unknown, baseName: unknown) => {
@@ -265,9 +446,36 @@ export const createQuotationAttachmentManager = (db: Database, dataDirectory: st
             throw new Error("Os dados para renomear o anexo são inválidos.");
         }
 
+        const draftChanges = new Map(
+            repo.getDraftChanges(draft.id).map((change) => [change.attachment_id, change]),
+        );
+        const items = repo.getStagedByDraftId(draft.id).map((item) => ({
+            ...item,
+            staged: true,
+            removed: false,
+        }));
+        const fullItems = draft.mode === "edit" && draft.quotation_id !== null
+            ? [...items, ...repo.getAttachmentsByQuotationId(draft.quotation_id).map((item) => {
+                const change = draftChanges.get(item.id);
+                return {
+                    ...item,
+                    display_name: change?.display_name ?? item.display_name,
+                    staged: false,
+                    removed: change?.is_removed === 1,
+                };
+            })]
+            : items;
+
         const staged = repo.getStagedByDraftId(draft.id).find((item) => item.id === attachmentId);
         if (staged) {
             const displayName = getDisplayName(baseName, staged.original_name);
+            if (fullItems.some((item) =>
+                item.id !== staged.id
+                && !item.removed
+                && normalizeAttachmentName(item.display_name) === normalizeAttachmentName(displayName),
+            )) {
+                throw new Error("Já existe um anexo com esse nome neste orçamento.");
+            }
             repo.updateStagedDisplayName(draft.id, staged.id, displayName);
             return { id: staged.id, display_name: displayName };
         }
@@ -279,6 +487,13 @@ export const createQuotationAttachmentManager = (db: Database, dataDirectory: st
         }
 
         const displayName = getDisplayName(baseName, attachment.original_name);
+        if (fullItems.some((item) =>
+            item.id !== attachment.id
+            && !item.removed
+            && normalizeAttachmentName(item.display_name) === normalizeAttachmentName(displayName),
+        )) {
+            throw new Error("Já existe um anexo com esse nome neste orçamento.");
+        }
         repo.setDraftChange(draft.id, attachment.id, { displayName, isRemoved: false });
         return { id: attachment.id, display_name: displayName };
     };
@@ -313,6 +528,7 @@ export const createQuotationAttachmentManager = (db: Database, dataDirectory: st
         const draft = getDraftOrThrow(draftId);
         ensureDraftEditable(draft);
         await rm(stagingDirectory(draft.id), { recursive: true, force: true });
+        await rm(transactionDirectory(draft.id), { recursive: true, force: true });
         repo.deleteDraft(draft.id);
         return true;
     };
@@ -347,10 +563,20 @@ export const createQuotationAttachmentManager = (db: Database, dataDirectory: st
 
         const staged = repo.getStagedByDraftId(draft.id);
         const changes = draft.mode === "edit" ? repo.getDraftChanges(draft.id) : [];
-        const removedAttachments = changes
-            .filter((change) => change.is_removed)
-            .map((change) => repo.getAttachmentById(change.attachment_id))
-            .filter((attachment): attachment is NonNullable<typeof attachment> => attachment !== undefined);
+        const existingChanges = changes
+            .map((change) => ({
+                change,
+                attachment: repo.getAttachmentById(change.attachment_id),
+            }))
+            .filter((entry): entry is typeof entry & {
+                attachment: NonNullable<typeof entry.attachment>;
+            } => entry.attachment !== undefined)
+            .filter(({ change, attachment }) =>
+                change.is_removed || (
+                    change.display_name !== null
+                    && change.display_name !== attachment.display_name
+                ),
+            );
         const moved: Array<{ source: string; destination: string }> = [];
         const markedTargetForThisAttempt = draft.target_quotation_id === null;
         if (markedTargetForThisAttempt) {
@@ -359,14 +585,81 @@ export const createQuotationAttachmentManager = (db: Database, dataDirectory: st
 
         try {
             await mkdir(quotationDirectory(quotationId), { recursive: true, mode: 0o700 });
+            await mkdir(transactionRoot, { recursive: true, mode: 0o700 });
+            await mkdir(transactionDirectory(draft.id), { recursive: true, mode: 0o700 });
+
+            const finalNames = [
+                ...staged.map((attachment) => normalizeAttachmentName(attachment.display_name)),
+                ...existingChanges
+                    .filter(({ change }) => !change.is_removed && change.display_name !== null)
+                    .map(({ change }) => normalizeAttachmentName(change.display_name!)),
+            ];
+            for (const { attachment } of existingChanges) {
+                const source = quotationFilePath(quotationId, attachment.storage_name);
+                const backup = path.join(transactionDirectory(draft.id), attachment.id);
+                const sourceAvailability = await getAvailability(source);
+                const backupAvailability = await getAvailability(backup);
+                if (sourceAvailability === "inaccessible" || backupAvailability === "inaccessible") {
+                    throw new Error(`Não foi possível acessar o anexo ${attachment.display_name}.`);
+                }
+                if (sourceAvailability === "available" && backupAvailability === "available") {
+                    if (!finalNames.includes(normalizeAttachmentName(attachment.storage_name))) {
+                        throw new Error(`Há uma cópia temporária inesperada do anexo ${attachment.display_name}.`);
+                    }
+                    continue;
+                }
+                if (sourceAvailability === "available") {
+                    await fsPromises.rename(source, backup);
+                    moved.push({ source, destination: backup });
+                } else if (backupAvailability === "available") {
+                    moved.push({ source, destination: backup });
+                }
+            }
+
             for (const attachment of staged) {
                 const source = stagedFilePath(draft.id, attachment.storage_name);
-                const destination = quotationFilePath(quotationId, attachment.storage_name);
-                if (await getAvailability(source) === "available") {
+                const destination = quotationFilePath(quotationId, attachment.display_name);
+                const sourceAvailability = await getAvailability(source);
+                const destinationAvailability = await getAvailability(destination);
+                if (sourceAvailability === "inaccessible" || destinationAvailability === "inaccessible") {
+                    throw new Error(`Não foi possível acessar o anexo ${attachment.display_name}.`);
+                }
+                if (sourceAvailability === "available" && destinationAvailability === "available") {
+                    throw new Error(`Já existe um arquivo chamado ${attachment.display_name} neste orçamento.`);
+                }
+                if (sourceAvailability === "available") {
                     await fsPromises.rename(source, destination);
                     moved.push({ source, destination });
-                } else if (await getAvailability(destination) !== "available") {
+                } else if (destinationAvailability !== "available") {
                     throw new Error(`O arquivo temporário não foi encontrado: ${attachment.original_name}`);
+                }
+            }
+
+            for (const { change, attachment } of existingChanges) {
+                if (change.is_removed || change.display_name === null) continue;
+
+                const backup = path.join(transactionDirectory(draft.id), attachment.id);
+                const destination = quotationFilePath(quotationId, change.display_name);
+                const backupAvailability = await getAvailability(backup);
+                const destinationAvailability = await getAvailability(destination);
+                if (backupAvailability === "inaccessible" || destinationAvailability === "inaccessible") {
+                    throw new Error(`Não foi possível acessar o anexo ${change.display_name}.`);
+                }
+                if (backupAvailability === "available") {
+                    if (destinationAvailability === "available") {
+                        throw new Error(`Já existe um arquivo chamado ${change.display_name} neste orçamento.`);
+                    }
+                    await fsPromises.rename(backup, destination);
+                    moved.push({ source: backup, destination });
+                } else if (
+                    destinationAvailability === "available"
+                    && await getAvailability(quotationFilePath(quotationId, attachment.storage_name)) === "missing"
+                ) {
+                    moved.push({
+                        source: quotationFilePath(quotationId, attachment.storage_name),
+                        destination: backup,
+                    });
+                    moved.push({ source: backup, destination });
                 }
             }
 
@@ -403,18 +696,12 @@ export const createQuotationAttachmentManager = (db: Database, dataDirectory: st
         }
 
         const warnings: string[] = [];
-        for (const change of changes) {
-            if (!change.is_removed) continue;
-            const attachment = removedAttachments.find((item) => item.id === change.attachment_id);
-            if (attachment) {
-                try {
-                    await rm(quotationFilePath(quotationId, attachment.storage_name), { force: true });
-                } catch (error) {
-                    const warning = `Não foi possível remover o arquivo ${attachment.display_name} do disco.`;
-                    warnings.push(warning);
-                    logError(`${warning} ${String(error)}`);
-                }
-            }
+        try {
+            await rm(transactionDirectory(draft.id), { recursive: true, force: true });
+        } catch (error) {
+            const warning = "Não foi possível limpar completamente os arquivos temporários da confirmação.";
+            warnings.push(warning);
+            logError(`${warning} ${String(error)}`);
         }
 
         try {
@@ -444,6 +731,78 @@ export const createQuotationAttachmentManager = (db: Database, dataDirectory: st
         })));
     };
 
+    const exportDraftToDirectory = async (draftId: unknown, destinationDirectory: unknown) => {
+        const draft = getDraftOrThrow(draftId);
+        if (typeof destinationDirectory !== "string" || !path.isAbsolute(destinationDirectory)) {
+            throw new Error("Selecione uma pasta válida para exportar os anexos.");
+        }
+
+        const destinationInfo = await stat(destinationDirectory);
+        if (!destinationInfo.isDirectory()) {
+            throw new Error("A pasta selecionada para exportação não é válida.");
+        }
+
+        const draftItems = await getDraft(draft.id);
+        const availableAttachments = draftItems.filter((attachment) =>
+            !attachment.removed && attachment.availability === "available");
+        if (availableAttachments.length === 0) {
+            throw new Error("Não há anexos disponíveis para exportar.");
+        }
+
+        const baseName = `Orçamento ${draft.quotation_id ?? "novo"}`;
+        let exportDirectory: string | undefined;
+        for (let suffix = 1; suffix <= 100; suffix += 1) {
+            const name = suffix === 1 ? baseName : `${baseName} (${suffix})`;
+            const candidate = path.join(destinationDirectory, name);
+            try {
+                await mkdir(candidate, { mode: 0o700 });
+                exportDirectory = candidate;
+                break;
+            } catch (error) {
+                if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+            }
+        }
+        if (!exportDirectory) {
+            throw new Error("Não foi possível criar uma pasta exclusiva para os anexos exportados.");
+        }
+
+        try {
+            for (const attachment of availableAttachments) {
+                let sourcePath: string;
+                if (attachment.staged) {
+                    sourcePath = stagedFilePath(draft.id, attachment.storage_name);
+                } else {
+                    if (draft.quotation_id === null) {
+                        throw new Error("O anexo exportado não pertence a um orçamento salvo.");
+                    }
+                    const committed = repo.getAttachmentById(attachment.id);
+                    if (!committed || committed.quotation_id !== draft.quotation_id) {
+                        throw new Error("O anexo não pertence mais a este orçamento.");
+                    }
+                    sourcePath = quotationFilePath(draft.quotation_id, committed.storage_name);
+                }
+                await copyFile(
+                    sourcePath,
+                    path.join(exportDirectory, attachment.display_name),
+                    fsConstants.COPYFILE_EXCL,
+                );
+            }
+        } catch (error) {
+            try {
+                await rm(exportDirectory, { recursive: true, force: true });
+            } catch (cleanupError) {
+                throw new AggregateError(
+                    [error, cleanupError],
+                    "Falha ao exportar os anexos e limpar a pasta incompleta.",
+                    { cause: cleanupError },
+                );
+            }
+            throw error;
+        }
+
+        return { directory: exportDirectory, copied: availableAttachments.length };
+    };
+
     const deleteQuotation = async <T extends { success: boolean }>(
         quotationId: unknown,
         deleteQuotationRecord: () => T,
@@ -456,7 +815,7 @@ export const createQuotationAttachmentManager = (db: Database, dataDirectory: st
 
         const directories = [
             quotationDirectory(quotationId),
-            ...draftIds.map(stagingDirectory),
+            ...draftIds.flatMap((id) => [stagingDirectory(id), transactionDirectory(id)]),
         ];
         await Promise.all(directories.map(async (directory) => {
             try {
@@ -497,6 +856,8 @@ export const createQuotationAttachmentManager = (db: Database, dataDirectory: st
             && repo.quotationExists(Number(name)));
         await cleanDirectory(stagingRoot, (name) =>
             isValidDraftId(name) && repo.draftExists(name));
+        await cleanDirectory(transactionRoot, (name) =>
+            isValidDraftId(name) && repo.draftExists(name));
 
         const quotationDirectories = await readdir(quotationRoot, { withFileTypes: true })
             .catch((error: NodeJS.ErrnoException) => {
@@ -518,7 +879,7 @@ export const createQuotationAttachmentManager = (db: Database, dataDirectory: st
                 if (
                     !file.isFile()
                     || trackedNames.has(file.name)
-                    || !STORAGE_NAME_PATTERN.test(file.name)
+                    || !isValidStoredFileName(file.name)
                 ) continue;
                 try {
                     await rm(path.join(quotationRoot, directory.name, file.name), { force: true });
@@ -540,7 +901,7 @@ export const createQuotationAttachmentManager = (db: Database, dataDirectory: st
                 withFileTypes: true,
             });
             for (const file of files) {
-                if (!file.isFile() || trackedNames.has(file.name) || !STORAGE_NAME_PATTERN.test(file.name)) {
+                if (!file.isFile() || trackedNames.has(file.name) || !UUID_PATTERN.test(file.name)) {
                     continue;
                 }
                 try {
@@ -586,11 +947,14 @@ export const createQuotationAttachmentManager = (db: Database, dataDirectory: st
         createDraft,
         addFiles,
         getDraft,
+        getFileForOpening,
         rename,
         remove,
+        reorder,
         discardDraft,
         commitDraft,
         list,
+        exportDraftToDirectory,
         deleteQuotation,
         cleanupAbandonedDeletions,
         attachmentRoot,

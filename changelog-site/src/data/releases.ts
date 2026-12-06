@@ -13,7 +13,7 @@ export const releases: Release[] = [
         dateLabel: "5 de dezembro de 2026",
         title: "Anexos nos orçamentos e mais proteção para seus dados",
         summary:
-            "Adicione e organize arquivos nos orçamentos, identifique cada formato pelos ícones e transfira seus dados para outro computador; o banco e os backups locais também são protegidos automaticamente.",
+            "Adicione, organize e abra anexos no aplicativo associado, ou localize-os no computador; transfira seus dados para outro computador com proteção automática do banco e dos backups locais.",
         content: releaseContent["../content/4.25.2.md"],
         isDraft: true,
     },

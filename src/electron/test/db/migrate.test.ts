@@ -150,6 +150,132 @@ describe("runMigrations", () => {
         db.close();
     });
 
+    it("permite nomes físicos iguais em orçamentos diferentes", () => {
+        const db = new Database(":memory:");
+        db.pragma("foreign_keys = ON");
+        runMigrations(db);
+
+        const quotationIds = [1, 2].map(() => Number(db.prepare(`
+            INSERT INTO quotations (amount, total_value, quotation_freight)
+            VALUES (1, 0, 0)
+        `).run().lastInsertRowid));
+        const insertAttachment = db.prepare(`
+            INSERT INTO quotation_attachments (
+                id, quotation_id, storage_name, original_name, display_name, size_bytes
+            )
+            VALUES (?, ?, ?, ?, ?, 0)
+        `);
+
+        quotationIds.forEach((quotationId, index) => {
+            insertAttachment.run(
+                `11111111-1111-4111-8111-11111111111${index + 1}`,
+                quotationId,
+                "relatório final.pdf",
+                "relatório final.pdf",
+                "relatório final.pdf",
+            );
+        });
+        expect(() => insertAttachment.run(
+            "22222222-2222-4222-8222-222222222222",
+            quotationIds[0],
+            "relatório final.pdf",
+            "relatório final.pdf",
+            "relatório final.pdf",
+        )).toThrow();
+
+        db.close();
+    });
+
+    it("backfills committed and staged attachment positions in creation order", () => {
+        const db = new Database(":memory:");
+        db.pragma("foreign_keys = ON");
+        runMigrations(db);
+
+        const quotationId = Number(db.prepare(`
+            INSERT INTO quotations (amount, total_value, quotation_freight)
+            VALUES (1, 0, 0)
+        `).run().lastInsertRowid);
+        const draftId = "11111111-1111-4111-8111-111111111111";
+        db.prepare(`
+            INSERT INTO attachment_drafts (id, mode, quotation_id)
+            VALUES (?, 'edit', ?)
+        `).run(draftId, quotationId);
+        const insertAttachment = db.prepare(`
+            INSERT INTO quotation_attachments (
+                id, quotation_id, storage_name, original_name, display_name, size_bytes, created_at
+            )
+            VALUES (?, ?, ?, ?, ?, 0, ?)
+        `);
+        insertAttachment.run(
+            "22222222-2222-4222-8222-222222222222",
+            quotationId,
+            "22222222-2222-4222-8222-222222222222.pdf",
+            "later.pdf",
+            "later.pdf",
+            "2025-02-02",
+        );
+        insertAttachment.run(
+            "33333333-3333-4333-8333-333333333333",
+            quotationId,
+            "33333333-3333-4333-8333-333333333333.pdf",
+            "earlier.pdf",
+            "earlier.pdf",
+            "2025-02-01",
+        );
+        const insertStagedAttachment = db.prepare(`
+            INSERT INTO staged_quotation_attachments (
+                id, draft_id, storage_name, original_name, display_name, size_bytes, created_at
+            )
+            VALUES (?, ?, ?, ?, ?, 0, ?)
+        `);
+        insertStagedAttachment.run(
+            "44444444-4444-4444-8444-444444444444",
+            draftId,
+            "44444444-4444-4444-8444-444444444444.pdf",
+            "staged-later.pdf",
+            "staged-later.pdf",
+            "2025-02-04",
+        );
+        insertStagedAttachment.run(
+            "55555555-5555-4555-8555-555555555555",
+            draftId,
+            "55555555-5555-4555-8555-555555555555.pdf",
+            "staged-earlier.pdf",
+            "staged-earlier.pdf",
+            "2025-02-03",
+        );
+
+        db.exec(`
+            DROP INDEX idx_staged_quotation_attachments_draft_position;
+            DROP INDEX idx_quotation_attachments_quotation_position;
+            ALTER TABLE attachment_draft_changes DROP COLUMN position;
+            ALTER TABLE staged_quotation_attachments DROP COLUMN position;
+            ALTER TABLE quotation_attachments DROP COLUMN position;
+            PRAGMA user_version = 15;
+        `);
+        runMigrations(db);
+
+        expect(db.prepare(`
+            SELECT original_name, position
+            FROM quotation_attachments
+            WHERE quotation_id = ?
+            ORDER BY position
+        `).all(quotationId)).toEqual([
+            { original_name: "earlier.pdf", position: 0 },
+            { original_name: "later.pdf", position: 1 },
+        ]);
+        expect(db.prepare(`
+            SELECT original_name, position
+            FROM staged_quotation_attachments
+            WHERE draft_id = ?
+            ORDER BY position
+        `).all(draftId)).toEqual([
+            { original_name: "staged-earlier.pdf", position: 2 },
+            { original_name: "staged-later.pdf", position: 3 },
+        ]);
+        db.close();
+    });
+
     it("adiciona marcas sem perder referências existentes e mantém a exclusão desvinculada", () => {
         const db = new Database(":memory:");
         db.pragma("foreign_keys = ON");

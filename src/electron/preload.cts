@@ -25,19 +25,35 @@ const api: API = {
             mode,
             ...(quotationId === undefined ? {} : { quotationId }),
         }),
-        addFiles: (draftId, files) => ipcInvoke("attachment:addFiles", {
+        addFiles: (draftId, files, replaceExisting = false) => ipcInvoke("attachment:addFiles", {
             draftId,
             filePaths: files.map((file) => electron.webUtils.getPathForFile(file)),
+            replaceExisting,
         }),
         getDraft: (draftId) => ipcInvoke("attachment:getDraft", draftId),
         rename: (draftId, attachmentId, baseName) =>
             ipcInvoke("attachment:rename", { draftId, attachmentId, baseName }),
         remove: (draftId, attachmentId) =>
             ipcInvoke("attachment:remove", { draftId, attachmentId }),
+        reorder: (draftId, attachmentIds) =>
+            ipcInvoke("attachment:reorder", { draftId, attachmentIds }),
         discardDraft: (draftId) => ipcInvoke("attachment:discardDraft", draftId),
         commitDraft: (draftId, quotationId, mode) =>
             ipcInvoke("attachment:commitDraft", { draftId, quotationId, mode }),
         list: (quotationId) => ipcInvoke("attachment:list", quotationId),
+        export: (quotationId) => ipcInvoke("attachment:export", quotationId),
+        open: (draftId, attachmentId) =>
+            electron.ipcRenderer.send("attachment:open", { draftId, attachmentId }),
+        onOpenError: (callback) => {
+            const listener = (
+                _event: Electron.IpcRendererEvent,
+                error: { message: string },
+            ) => callback(error);
+            electron.ipcRenderer.on("attachment:openError", listener);
+            return () => electron.ipcRenderer.removeListener("attachment:openError", listener);
+        },
+        showInFolder: (draftId, attachmentId) =>
+            ipcInvoke("attachment:showInFolder", { draftId, attachmentId }),
         onCopyProgress: (callback) => {
             const listener = (
                 _event: Electron.IpcRendererEvent,

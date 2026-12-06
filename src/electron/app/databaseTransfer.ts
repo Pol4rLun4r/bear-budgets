@@ -24,9 +24,26 @@ const TRANSFER_V2_HEADER_LENGTH = TRANSFER_BASE_HEADER_LENGTH + 8;
 const ATTACHMENT_HASH_LENGTH = 32;
 const MAX_MANIFEST_LENGTH = 16 * 1024 * 1024;
 const MAX_ATTACHMENT_COUNT = 100_000;
-const STORAGE_NAME_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?:\.[a-zA-Z0-9]{1,16})?$/i;
+const UUID_STORAGE_NAME_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?:\.[a-zA-Z0-9]{1,16})?$/i;
+const INVALID_STORAGE_NAME_CHARACTERS = /[<>:"/\\|?*]/;
+const RESERVED_STORAGE_NAME = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i;
 const MINIMUM_PASSWORD_LENGTH = 12;
 const MAXIMUM_PASSWORD_LENGTH = 1024;
+
+const isValidStorageName = (storageName: string) => (
+    storageName.length > 0
+    && storageName.length <= 255
+    && storageName !== "."
+    && storageName !== ".."
+    && !storageName.endsWith(".")
+    && !storageName.endsWith(" ")
+    && !INVALID_STORAGE_NAME_CHARACTERS.test(storageName)
+    && !RESERVED_STORAGE_NAME.test(storageName)
+    && !Array.from(storageName).some((character) => character.charCodeAt(0) < 32)
+) || UUID_STORAGE_NAME_PATTERN.test(storageName);
+
+const normalizeStorageName = (storageName: string) =>
+    storageName.normalize("NFC").toLowerCase();
 
 interface TransferAttachmentEntry {
     quotationId: number;
@@ -138,14 +155,20 @@ const listTransferAttachments = async (
     }
 
     const attachments: TransferAttachmentFile[] = [];
+    const seenNames = new Set<string>();
     for (const row of rows) {
         if (
             !Number.isSafeInteger(row.quotation_id)
             || row.quotation_id <= 0
-            || !STORAGE_NAME_PATTERN.test(row.storage_name)
+            || !isValidStorageName(row.storage_name)
         ) {
             throw new Error("O banco contém uma identificação de anexo inválida.");
         }
+        const key = `${row.quotation_id}/${normalizeStorageName(row.storage_name)}`;
+        if (seenNames.has(key)) {
+            throw new Error("O banco contém nomes de anexos repetidos no mesmo orçamento.");
+        }
+        seenNames.add(key);
 
         const quotationDirectory = path.join(quotationRoot, String(row.quotation_id));
         if (!await isSafeDirectory(quotationDirectory)) continue;
@@ -202,14 +225,14 @@ const parseManifest = (contents: Buffer): TransferAttachmentEntry[] => {
             || !Number.isSafeInteger(quotationId)
             || quotationId <= 0
             || typeof storageName !== "string"
-            || !STORAGE_NAME_PATTERN.test(storageName)
+            || !isValidStorageName(storageName)
             || typeof sizeBytes !== "number"
             || !Number.isSafeInteger(sizeBytes)
             || sizeBytes < 0
         ) {
             throw new Error("O manifesto dos anexos da transferência está inválido.");
         }
-        const key = `${quotationId}/${storageName}`;
+        const key = `${quotationId}/${normalizeStorageName(storageName)}`;
         if (seen.has(key)) {
             throw new Error("O manifesto contém anexos duplicados.");
         }

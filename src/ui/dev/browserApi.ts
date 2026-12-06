@@ -224,6 +224,9 @@ export const createBrowserPreviewApi = (): API => {
             async remove() {
                 throw new Error(previewError);
             },
+            async reorder() {
+                throw new Error(previewError);
+            },
             async discardDraft() {
                 return true;
             },
@@ -232,6 +235,18 @@ export const createBrowserPreviewApi = (): API => {
             },
             async list() {
                 return [];
+            },
+            async export() {
+                return null;
+            },
+            async open() {
+                throw new Error(previewError);
+            },
+            onOpenError() {
+                return () => {};
+            },
+            async showInFolder() {
+                throw new Error(previewError);
             },
             onCopyProgress() {
                 return () => {};

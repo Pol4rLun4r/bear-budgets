@@ -3,13 +3,18 @@ import { describe, expect, it } from "vitest";
 import { createEmptyItemData, type ItemFormState } from "@/features/budget/itemForm/store/itemForm.slice";
 import budgetFormReducer from "./@rootReducer";
 import {
+    selectBudgetAttachmentsBusy,
     selectBudgetEditHasChanges,
     selectBudgetSummary,
 } from "./budgetForm.selectors";
 import itemTableReducer, { addItems } from "./itemTable.slice";
 import { createEmptyQuotationData } from "./quotationInfo.slice";
 import { setOriginalBudget } from "./originalBudgetSlice";
-import { setAttachmentItems, setAttachmentSnapshot } from "./attachments.slice";
+import {
+    setAttachmentItems,
+    setAttachmentReordering,
+    setAttachmentSnapshot,
+} from "./attachments.slice";
 
 const scope = "budget_form_create";
 
@@ -135,6 +140,7 @@ describe("budget summary selector", () => {
 describe("budget edit change selector", () => {
     const attachment: QuotationAttachmentDraftItem = {
         id: "11111111-1111-4111-8111-111111111111",
+        position: 0,
         storage_name: "22222222-2222-4222-8222-222222222222.pdf",
         original_name: "original.pdf",
         display_name: "original.pdf",
@@ -168,6 +174,15 @@ describe("budget edit change selector", () => {
             budgetForm,
             setAttachmentItems({
                 scope: "budget_form_edit",
+                items: [{ ...attachment, position: 1 }],
+            }),
+        );
+        expect(selectBudgetEditHasChanges({ budgetForm })).toBe(true);
+
+        budgetForm = budgetFormReducer(
+            budgetForm,
+            setAttachmentItems({
+                scope: "budget_form_edit",
                 items: [{ ...attachment, display_name: "renamed.pdf" }],
             }),
         );
@@ -180,6 +195,21 @@ describe("budget edit change selector", () => {
                 items: [{ ...attachment, removed: true }],
             }),
         );
+        expect(selectBudgetEditHasChanges({ budgetForm })).toBe(true);
+    });
+
+    it("keeps budget submission busy while attachment order is being saved", () => {
+        let budgetForm = budgetFormReducer(undefined, { type: "test" });
+
+        budgetForm = budgetFormReducer(
+            budgetForm,
+            setAttachmentReordering({
+                scope: "budget_form_edit",
+                reordering: true,
+            }),
+        );
+
+        expect(selectBudgetAttachmentsBusy({ budgetForm }, "budget_form_edit")).toBe(true);
         expect(selectBudgetEditHasChanges({ budgetForm })).toBe(true);
     });
 });

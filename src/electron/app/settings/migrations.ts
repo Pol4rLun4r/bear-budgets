@@ -7,7 +7,6 @@ export const migrateSettings = (settings: AppSettings, version: number): AppSett
 
     const withInternalCodeCleanupPreference: AppSettings = {
         ...settings,
-        version: 15,
         interface: {
             ...settings.interface,
             itemForm: {

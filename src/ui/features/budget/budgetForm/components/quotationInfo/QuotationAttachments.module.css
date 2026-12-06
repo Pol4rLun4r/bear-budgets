@@ -75,10 +75,18 @@
 
 .fileRow {
     display: grid;
-    grid-template-columns: 44px minmax(0, 1fr) 80px;
+    grid-template-columns: 32px 44px minmax(0, 1fr) auto;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     padding: 10px 12px;
+}
+
+.fileRowInteractive {
+    cursor: pointer;
+}
+
+.fileRowInteractive:hover {
+    background: var(--mantine-color-default-hover);
 }
 
 .fileIcon {
@@ -97,6 +105,10 @@
 
 .fileActions {
     justify-content: flex-end;
+}
+
+.interactionHint {
+    padding-bottom: var(--mantine-spacing-xs);
 }
 
 @media (max-width: 768px) {
