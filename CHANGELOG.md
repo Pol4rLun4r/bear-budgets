@@ -1,3 +1,27 @@
+# [5.0.0](https://github.com/Pol4rLun4r/bear-budgets/compare/v4.25.1...v5.0.0) (2026-12-07)
+
+
+* feat(database-transfer)!: enable encrypted cross-device migration ([2f3a1f7](https://github.com/Pol4rLun4r/bear-budgets/commit/2f3a1f7d8e340c26298b8a3f3d472948ec545ffd))
+
+
+### Bug Fixes
+
+* **electron:** use default V8 startup snapshot ([306883b](https://github.com/Pol4rLun4r/bear-budgets/commit/306883bc57723f8a1e3f6da94a193c03cf49e2f0))
+
+
+### Features
+
+* **app:** harden electron security and local backups ([ca5b6e1](https://github.com/Pol4rLun4r/bear-budgets/commit/ca5b6e14794a62b94e8714d90bf4a6543d654a4e))
+* **attachments:** add quotation attachment management ([790809f](https://github.com/Pol4rLun4r/bear-budgets/commit/790809fa2baac0af70b19c56bfce8bd9c2042ff9))
+* **attachments:** complete quotation attachment workflows ([c8822c1](https://github.com/Pol4rLun4r/bear-budgets/commit/c8822c1ab53c7d4df376f53e14a1a532169c8216))
+* **database:** encrypt local data at rest ([9d62e9c](https://github.com/Pol4rLun4r/bear-budgets/commit/9d62e9ca0fa40ffb5db15cbcf428196d777f613a))
+* **orders:** add order management and attachments ([353dbcc](https://github.com/Pol4rLun4r/bear-budgets/commit/353dbccfc30247f7dedfc4e5039cb6e9957f25bc))
+
+
+### BREAKING CHANGES
+
+* Cross-device migration now requires a password-protected .bbtransfer archive.
+
 ## [4.25.1](https://github.com/Pol4rLun4r/bear-budgets/compare/v4.25.0...v4.25.1) (2026-12-04)
 
 
