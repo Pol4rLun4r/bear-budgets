@@ -146,6 +146,27 @@ describe("runMigrations", () => {
             "idx_quotations_created_at_id",
             "idx_quotations_status_created_at_id",
         ]);
+        const orderDueDateIndex = db.prepare(`
+            SELECT name FROM sqlite_master
+            WHERE type = 'index' AND name = 'idx_orders_due_date'
+        `).get();
+        expect(orderDueDateIndex).toEqual({ name: "idx_orders_due_date" });
+        const paymentConditionColumn = db.prepare("PRAGMA table_info(orders)").all() as Array<{
+            name: string;
+            type: string;
+            notnull: number;
+        }>;
+        expect(paymentConditionColumn.find((column) => column.name === "payment_condition")).toMatchObject({
+            name: "payment_condition",
+            type: "TEXT",
+            notnull: 0,
+        });
+        const calendarQueryPlan = db.prepare(`
+            EXPLAIN QUERY PLAN
+            SELECT id FROM orders
+            WHERE date(request_date, '+' || deadline_days || ' days') BETWEEN ? AND ?
+        `).all("2026-03-01", "2026-04-11") as Array<{ detail: string }>;
+        expect(calendarQueryPlan.some(({ detail }) => detail.includes("idx_orders_due_date"))).toBe(true);
 
         db.close();
     });
@@ -246,6 +267,17 @@ describe("runMigrations", () => {
         );
 
         db.exec(`
+            DROP TRIGGER IF EXISTS orders_search_ai;
+            DROP TRIGGER IF EXISTS orders_search_ad;
+            DROP TRIGGER IF EXISTS orders_search_au;
+            DROP TABLE IF EXISTS orders_search;
+            DROP INDEX IF EXISTS idx_orders_linked_quotation_id;
+            DROP INDEX IF EXISTS idx_orders_status_position;
+            DROP TABLE IF EXISTS orders;
+            DROP INDEX IF EXISTS idx_order_attachment_drafts_order_id;
+            DROP TABLE IF EXISTS order_attachment_drafts;
+            DROP INDEX IF EXISTS idx_order_statuses_single_default;
+            DROP TABLE IF EXISTS order_statuses;
             DROP INDEX idx_staged_quotation_attachments_draft_position;
             DROP INDEX idx_quotation_attachments_quotation_position;
             ALTER TABLE attachment_draft_changes DROP COLUMN position;

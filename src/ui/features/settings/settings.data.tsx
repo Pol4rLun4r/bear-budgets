@@ -81,6 +81,14 @@ export const settingsCategories: SettingsCategory[] = [
         group: 'PERSONALIZAÇÃO',
     },
     {
+        value: 'payment-conditions',
+        label: 'Condições de pagamento',
+        description: 'Cadastre sugestões de texto para os pedidos.',
+        icon: <IconReceipt size={18} stroke={1.5} />,
+        disabled: false,
+        group: 'PERSONALIZAÇÃO',
+    },
+    {
         value: 'brands',
         label: 'Marcas',
         description: 'Cadastre e gerencie marcas associadas aos itens.',

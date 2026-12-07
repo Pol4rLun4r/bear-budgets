@@ -55,6 +55,14 @@ export const getSettingsPath = (dbPath = getDBPath()) => {
 export const getMarginsPath = (dbPath = getDBPath()) =>
     path.join(path.dirname(getSettingsPath(dbPath)), "bear-budgets-margins.json");
 
+/** função para obter o caminho das condições de pagamento personalizadas */
+export const getPaymentConditionsPath = (dbPath = getDBPath()) =>
+    path.join(path.dirname(getSettingsPath(dbPath)), "bear-budgets-payment-conditions.json");
+
+/** função para obter o caminho das configurações de e-mail dos pedidos */
+export const getOrderEmailSettingsPath = (dbPath = getDBPath()) =>
+    path.join(path.dirname(getSettingsPath(dbPath)), "bear-budgets-order-email.json");
+
 /** função para obter o caminho dos apelidos dos status de orçamento */
 export const getQuotationStatusAliasesPath = (dbPath = getDBPath()) =>
     path.join(path.dirname(getSettingsPath(dbPath)), "bear-budgets-status-aliases.json");

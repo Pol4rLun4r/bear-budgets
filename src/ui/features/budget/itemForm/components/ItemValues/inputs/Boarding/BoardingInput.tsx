@@ -25,9 +25,18 @@ interface BoardingInputProps {
     value: number;
     defaultMode: BoardingInputMode;
     onChange: (value: number) => void;
+    label?: string;
+    size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 }
 
-const BoardingInput = ({ baseDate, value, defaultMode, onChange }: BoardingInputProps) => {
+const BoardingInput = ({
+    baseDate,
+    value,
+    defaultMode,
+    onChange,
+    label = 'Embarque',
+    size,
+}: BoardingInputProps) => {
 
     const [modeState, setModeState] = useState({
         defaultMode,
@@ -59,7 +68,8 @@ const BoardingInput = ({ baseDate, value, defaultMode, onChange }: BoardingInput
         leftSection: <IconCalendar size={18} />,
         flex: 1,
         radius: 'lg',
-        label: 'Embarque',
+        label,
+        size,
         classNames: { ...styleConfig },
     };
 
@@ -190,6 +200,7 @@ const BoardingInput = ({ baseDate, value, defaultMode, onChange }: BoardingInput
                     width: mode === 'date' ? 64 : 72,
                     flexShrink: 0,
                 }}
+                size={size}
                 radius={'lg'}
                 allowDeselect={false}
                 withCheckIcon={false}

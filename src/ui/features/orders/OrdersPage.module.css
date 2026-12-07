@@ -1,0 +1,984 @@
+.page {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow: hidden;
+    padding: 0;
+    color: var(--mantine-color-text);
+    background: transparent;
+}
+
+.page :global(.mantine-Input-input),
+.modalControls :global(.mantine-Input-input) {
+    border-radius: var(--mantine-radius-xl);
+}
+
+.page :global(.mantine-Textarea-input),
+.modalControls :global(.mantine-Textarea-input) {
+    border-radius: var(--mantine-radius-md);
+}
+
+.page :global(.mantine-Button-root),
+.page :global(.mantine-ActionIcon-root),
+.modalControls :global(.mantine-Button-root),
+.modalControls :global(.mantine-ActionIcon-root) {
+    border-radius: 999px;
+}
+
+.page :global(.mantine-SegmentedControl-root),
+.modalControls :global(.mantine-SegmentedControl-root) {
+    padding: 4px;
+    border-radius: 999px;
+}
+
+.page :global(.mantine-SegmentedControl-indicator),
+.modalControls :global(.mantine-SegmentedControl-indicator),
+.page :global(.mantine-SegmentedControl-label),
+.modalControls :global(.mantine-SegmentedControl-label) {
+    border-radius: 999px;
+}
+
+.header,
+.toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.header {
+    flex: 0 0 auto;
+}
+
+.title {
+    font-size: clamp(1.45rem, 2vw, 1.8rem);
+    letter-spacing: -0.035em;
+}
+
+.previewBadge {
+    border: 1px solid light-dark(var(--mantine-primary-color-3), var(--mantine-primary-color-8));
+    color: var(--mantine-primary-color-light-color);
+    letter-spacing: 0.04em;
+}
+
+.toolbar {
+    padding: 10px;
+    border: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-5));
+    border-radius: var(--mantine-radius-xl);
+    background: light-dark(var(--mantine-color-white), var(--mantine-color-dark-7));
+}
+
+.searchInput {
+    flex: 1 1 280px;
+}
+
+.statusFilter {
+    flex: 0 1 180px;
+}
+
+.deliverySort {
+    flex: 0 1 210px;
+}
+
+.viewControl {
+    flex: 0 0 auto;
+}
+
+.viewControl :global(.mantine-SegmentedControl-root),
+.viewControl :global(.mantine-SegmentedControl-control),
+.viewControl :global(.mantine-SegmentedControl-label) {
+    display: flex;
+    align-items: center;
+}
+
+.viewControl :global(.mantine-SegmentedControl-control),
+.viewControl :global(.mantine-SegmentedControl-label) {
+    justify-content: center;
+}
+
+.viewControl :global(.mantine-SegmentedControl-label) {
+    width: 100%;
+    height: 100%;
+    min-height: 32px;
+    line-height: 1;
+}
+
+.viewLabel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.listView,
+.kanbanView,
+.calendarView {
+    min-width: 0;
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow: auto;
+}
+
+.listView {
+    padding: 4px 2px;
+}
+
+.listRows {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.paginationFooter {
+    grid-column: 1 / -1;
+    margin-top: 12px;
+}
+
+.paginationFooter :global(.mantine-Pagination-root) {
+    margin-left: auto;
+}
+
+.listRow {
+    width: 100%;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: 10px minmax(180px, 1fr) minmax(140px, 190px) minmax(100px, 145px) minmax(100px, 140px);
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-5));
+    border-radius: var(--mantine-radius-md);
+    background: light-dark(var(--mantine-color-white), var(--mantine-color-dark-7));
+    text-align: left;
+    transition: border-color 120ms ease, transform 120ms ease;
+}
+
+.listRow:hover {
+    transform: translateY(-1px);
+    border-color: var(--mantine-primary-color-4);
+}
+
+.listStatusDot,
+.statusDot {
+    width: 9px;
+    height: 9px;
+    flex: 0 0 9px;
+    border-radius: 50%;
+}
+
+.listOrderInfo,
+.listDelivery {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.listOrderHeading {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.listOrderInfo .listOrderReference {
+    flex: 0 0 auto;
+    padding: 2px 7px;
+    border-radius: 999px;
+    color: var(--mantine-primary-color-6);
+    background: light-dark(var(--mantine-primary-color-0), color-mix(in srgb, var(--mantine-primary-color-6) 18%, transparent));
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.listOrderExternalReference {
+    min-width: 0;
+    flex: 0 1 auto;
+    overflow: hidden;
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.listOrderInfo strong,
+.listDelivery strong {
+    min-width: 0;
+    color: var(--mantine-color-text);
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.listOrderInfo span,
+.listDelivery small {
+    overflow: hidden;
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.listDeadline {
+    justify-self: start;
+    padding: 5px 9px;
+    border-radius: 999px;
+    font-size: var(--mantine-font-size-xs);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.deadlineBadge {
+    flex: 0 0 auto;
+    padding: 3px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.remaining {
+    color: light-dark(var(--mantine-color-teal-8), var(--mantine-color-teal-3));
+    background: light-dark(var(--mantine-color-teal-0), rgba(18, 184, 134, 0.15));
+}
+
+.dueSoon {
+    color: light-dark(var(--mantine-color-orange-9), var(--mantine-color-orange-3));
+    background: light-dark(var(--mantine-color-orange-0), rgba(245, 159, 0, 0.17));
+}
+
+.overdue {
+    color: light-dark(var(--mantine-color-red-8), var(--mantine-color-red-3));
+    background: light-dark(var(--mantine-color-red-0), rgba(250, 82, 82, 0.17));
+}
+
+.statusBadge {
+    color: var(--status-color);
+    border: 1px solid color-mix(in srgb, var(--status-color) 25%, transparent);
+    background: color-mix(in srgb, var(--status-color) 12%, transparent);
+}
+
+.kanbanView {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 12px;
+}
+
+.kanbanColumn {
+    flex: 1 0 245px;
+    min-width: 245px;
+    max-width: 50%;
+    min-height: 0;
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    border: 1px solid color-mix(in srgb, var(--status-color) 20%, var(--mantine-color-default-border));
+    border-radius: var(--mantine-radius-lg);
+    background: color-mix(in srgb, var(--status-color) 5%, var(--mantine-color-body));
+    transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.kanbanColumnCollapsed {
+    flex: 0 0 58px;
+    min-width: 58px;
+    padding: 10px 8px;
+}
+
+.kanbanHeading {
+    width: 100%;
+    min-width: 0;
+    min-height: 30px;
+    padding-bottom: 10px;
+    color: var(--mantine-color-text);
+    flex-wrap: nowrap;
+}
+
+.kanbanHeadingCollapsed {
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    justify-content: flex-start;
+}
+
+.kanbanHeadingInfo {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-wrap: nowrap;
+}
+
+.kanbanHeadingInfoCollapsed {
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.kanbanHeadingTitle {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.kanbanHeadingCollapsed .kanbanHeadingTitle {
+    max-width: none;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    white-space: nowrap;
+}
+
+.kanbanHeading .statusDot,
+.calendarEvent .statusDot {
+    background: var(--status-color);
+}
+
+.columnCount {
+    flex: 0 0 auto;
+    color: var(--status-color);
+    background: color-mix(in srgb, var(--status-color) 13%, transparent);
+    white-space: nowrap;
+}
+
+.kanbanHeadingInfo > :global(.mantine-ActionIcon-root),
+.kanbanHeading > :global(.mantine-ActionIcon-root),
+.kanbanHeading .statusDot {
+    flex: 0 0 auto;
+}
+
+.kanbanCards {
+    min-height: 0;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    overflow-y: auto;
+    padding: 2px;
+}
+
+.kanbanCardsDropTarget {
+    border-radius: var(--mantine-radius-md);
+    background: color-mix(in srgb, var(--status-color) 8%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-color) 45%, transparent);
+}
+
+.kanbanCards > :global(.mantine-Button-root) {
+    flex: 0 0 auto;
+}
+
+.kanbanSkeletonCard {
+    flex: 0 0 82px;
+}
+
+.kanbanColumnCollapsed .kanbanCards {
+    display: none;
+}
+
+.orderCard {
+    border-color: light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-5));
+    border-left: 3px solid var(--status-color);
+    background: light-dark(var(--mantine-color-white), var(--mantine-color-dark-7));
+    box-shadow: 0 4px 12px light-dark(rgba(30, 41, 59, 0.045), rgba(0, 0, 0, 0.12));
+    cursor: pointer;
+}
+
+.orderDragHandle {
+    flex: 0 0 auto;
+    cursor: grab;
+    touch-action: none;
+}
+
+.orderDragHandle:active {
+    cursor: grabbing;
+}
+
+.orderCardDragging {
+    opacity: 0.55;
+    box-shadow: 0 10px 24px light-dark(rgba(30, 41, 59, 0.16), rgba(0, 0, 0, 0.3));
+}
+
+.orderReference {
+    color: var(--mantine-primary-color-6);
+}
+
+.orderExternalReference {
+    min-width: 0;
+}
+
+.metaIcon {
+    flex: 0 0 auto;
+    color: var(--mantine-color-dimmed);
+}
+
+.dropHint {
+    min-height: 80px;
+    display: grid;
+    place-items: center;
+    border: 1px dashed light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-4));
+    border-radius: var(--mantine-radius-md);
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-xs);
+}
+
+.calendarView {
+    display: flex;
+    flex-direction: column;
+}
+
+.monthTitle {
+    min-width: 170px;
+    text-align: center;
+    text-transform: capitalize;
+}
+
+.calendarGrid {
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+    border: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-5));
+    border-radius: var(--mantine-radius-md);
+}
+
+.calendarGridViewport {
+    height: 100%;
+}
+
+.calendarGridContent {
+    min-height: 100%;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-rows: 30px repeat(6, minmax(72px, 1fr));
+}
+
+.weekday {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    border-right: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-5));
+    border-bottom: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-5));
+    color: var(--mantine-color-dimmed);
+    background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+    font-size: var(--mantine-font-size-xs);
+    font-weight: 600;
+}
+
+.calendarDay {
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    padding: 5px;
+    border-right: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-5));
+    border-bottom: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-5));
+    background: light-dark(var(--mantine-color-white), var(--mantine-color-dark-7));
+}
+
+.calendarDay:nth-child(7n) {
+    border-right: 0;
+}
+
+.calendarDayNumber {
+    width: 23px;
+    height: 23px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    font-size: var(--mantine-font-size-xs);
+}
+
+.today .calendarDayNumber {
+    color: white;
+    background: var(--mantine-primary-color-6);
+}
+
+.otherMonth {
+    color: var(--mantine-color-dimmed);
+    background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-8));
+}
+
+.calendarEvents {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    overflow: hidden;
+}
+
+.calendarEvent {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    overflow: hidden;
+    padding: 3px 4px;
+    border-radius: 4px;
+    color: var(--mantine-color-text);
+    background: color-mix(in srgb, var(--status-color) 13%, transparent);
+    text-align: left;
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.calendarEvent .statusDot {
+    width: 6px;
+    height: 6px;
+    flex-basis: 6px;
+}
+
+.calendarEvent span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.archiveSection {
+    position: relative;
+    z-index: 2;
+    flex: 0 0 auto;
+    overflow: visible;
+    border: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-5));
+    border-radius: var(--mantine-radius-lg);
+    background: light-dark(var(--mantine-color-white), var(--mantine-color-dark-7));
+}
+
+.archiveToggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-radius: calc(var(--mantine-radius-lg) - 1px);
+    text-align: left;
+    transition: background-color 120ms ease;
+}
+
+.archiveToggle:hover {
+    background: color-mix(in srgb, var(--mantine-primary-color-6) 8%, transparent);
+}
+
+.archiveToggle:active {
+    background: color-mix(in srgb, var(--mantine-primary-color-6) 13%, transparent);
+}
+
+.chevron,
+.chevronOpen {
+    color: var(--mantine-color-dimmed);
+    transition: transform 140ms ease;
+}
+
+.chevronOpen {
+    transform: rotate(180deg);
+}
+
+.archiveItems {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 8px);
+    left: 0;
+    z-index: 1;
+    max-height: 245px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 10px;
+    overflow: auto;
+    padding: 12px;
+    border: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-5));
+    border-radius: var(--mantine-radius-lg);
+    background: light-dark(var(--mantine-color-white), var(--mantine-color-dark-7));
+    box-shadow:
+        0 10px 24px light-dark(rgb(30 41 59 / 12%), rgb(0 0 0 / 32%)),
+        0 3px 8px light-dark(rgb(30 41 59 / 8%), rgb(0 0 0 / 22%));
+}
+
+.compactCard {
+    cursor: pointer;
+}
+
+.archiveSkeleton {
+    min-height: 82px;
+}
+
+.emptyState {
+    min-height: 190px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--mantine-color-dimmed);
+}
+
+.formModalBody {
+    max-height: min(76vh, 760px);
+    overflow: auto;
+}
+
+.createOrderModalInner {
+    overflow: visible;
+    padding-right: calc(15rem + var(--mantine-spacing-md));
+}
+
+.createOrderModalContent {
+    position: relative;
+    overflow: visible;
+    max-height: none;
+    background: transparent;
+    box-shadow: none;
+}
+
+.createOrderPane {
+    position: relative;
+    overflow: visible;
+    width: 100%;
+    border-radius: var(--mantine-radius-lg);
+    background: var(--mantine-color-body);
+    box-shadow:
+        0 10px 24px rgb(0 0 0 / 28%),
+        0 3px 8px rgb(0 0 0 / 18%);
+}
+
+.createOrderForm {
+    gap: 10px;
+}
+
+.createOrderPrimaryFields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(150px, 0.38fr);
+    align-items: end;
+    gap: 10px 12px;
+}
+
+.createOrderStatusField {
+    min-width: 0;
+}
+
+.createOrderFields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 12px;
+}
+
+.createOrderFinancialFields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 12px;
+}
+
+.unsavedActions {
+    width: 100%;
+}
+
+.createOrderNotesFields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+}
+
+.deadlineInputs {
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+}
+
+.createOrderAside {
+    position: absolute;
+    top: 0;
+    left: calc(100% + var(--mantine-spacing-md));
+    z-index: 1;
+    width: 18rem;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.createOrderAside .deliveryPreview {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: auto;
+    border-color: var(--mantine-color-default-border) !important;
+    background: var(--mantine-color-body) !important;
+}
+
+.inputWithNote {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.inputWithNote :global(.mantine-Input-input) {
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+}
+
+.noteButton {
+    flex: 0 0 auto;
+    border-top-left-radius: 0 !important;
+    border-bottom-left-radius: 0 !important;
+}
+
+.deliveryPreview {
+    position: absolute;
+    top: 0;
+    left: calc(100% + var(--mantine-spacing-md));
+    z-index: 1;
+    width: 18rem;
+    border-color: light-dark(var(--mantine-color-blue-2), var(--mantine-color-blue-9));
+    background:
+        radial-gradient(circle at 100% 0%, light-dark(rgb(34 139 230 / 12%), rgb(34 139 230 / 20%)), transparent 42%),
+        var(--mantine-color-body);
+}
+
+.selectStatusDot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+}
+
+.detailPanel {
+    border-color: light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-5));
+    background: light-dark(var(--mantine-color-white), var(--mantine-color-dark-7));
+}
+
+.budgetLinkMorph {
+    position: relative;
+    width: 100%;
+    min-height: 36px;
+}
+
+.budgetLinkMorphLayer {
+    position: absolute;
+    inset: 0;
+    min-width: 0;
+}
+
+.quotationOption {
+    height: auto;
+    min-height: 36px;
+    padding-block: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .budgetLinkMorphLayer {
+        transition-duration: 0ms !important;
+    }
+}
+
+.statusSettingsList {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 58vh;
+    overflow: auto;
+    padding: 2px;
+}
+
+.statusSettingCard {
+    background: light-dark(var(--mantine-color-white), var(--mantine-color-dark-7));
+}
+
+.statusOrderControls {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 4px;
+}
+
+.rotateUp {
+    transform: rotate(90deg);
+}
+
+.rotateDown {
+    transform: rotate(90deg);
+}
+
+.statusNameInput {
+    flex: 1 1 auto;
+}
+
+.statusColorInput {
+    flex: 0 0 120px;
+}
+
+.statusFinalizedToggle,
+.statusDefaultToggle {
+    flex: 0 0 auto;
+    padding-bottom: 9px;
+}
+
+@media (max-width: 1000px) {
+    .header,
+    .toolbar {
+        align-items: stretch;
+        flex-wrap: wrap;
+    }
+
+    .statusFilter {
+        flex: 1 1 160px;
+    }
+
+    .deliverySort {
+        flex: 1 1 210px;
+    }
+
+    .viewControl {
+        flex: 1 1 100%;
+    }
+
+    .viewControl :global(.mantine-SegmentedControl-control) {
+        flex: 1;
+    }
+
+    .listRow {
+        grid-template-columns: 10px minmax(130px, 1fr) minmax(110px, 150px) minmax(90px, auto);
+    }
+
+    .listRow > :last-child {
+        display: none;
+    }
+
+    .createOrderAside {
+        position: relative;
+        top: auto;
+        left: auto;
+        width: auto;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin: 0 var(--mantine-spacing-md) var(--mantine-spacing-md);
+    }
+
+    .deliveryPreview {
+        position: relative;
+        top: auto;
+        left: auto;
+        width: auto;
+        margin: 0 var(--mantine-spacing-md) var(--mantine-spacing-md);
+    }
+
+    .createOrderAside .deliveryPreview {
+        margin: 0;
+    }
+
+    .createOrderModalInner {
+        padding-right: max(1rem, 3vw);
+    }
+
+    .formModalBody {
+        max-height: none;
+        overflow: visible;
+    }
+
+    .createOrderPane {
+        max-height: calc(100dvh - 2rem);
+        overflow-y: auto;
+    }
+}
+
+@media (max-width: 650px) {
+    .page {
+        gap: 11px;
+    }
+
+    .header > :last-child {
+        width: 100%;
+    }
+
+    .header > :last-child :global(.mantine-Button-root) {
+        flex: 1;
+    }
+
+    .listRow {
+        grid-template-columns: 9px minmax(0, 1fr) auto;
+        gap: 8px;
+        padding: 10px;
+    }
+
+    .listDelivery,
+    .listRow > :last-child {
+        display: none;
+    }
+
+    .listOrderHeading {
+        flex-wrap: wrap;
+    }
+
+    .listDeadline {
+        grid-column: 2 / -1;
+        justify-self: start;
+    }
+
+    .kanbanView {
+        align-items: stretch;
+    }
+
+    .kanbanColumn {
+        flex-basis: 82vw;
+        min-width: 230px;
+    }
+
+    .kanbanColumnCollapsed {
+        flex-basis: 58px;
+        min-width: 58px;
+    }
+
+    .calendarGridContent {
+        grid-template-rows: 28px repeat(6, minmax(58px, 1fr));
+    }
+
+    .calendarDay {
+        padding: 3px;
+    }
+
+    .calendarEvent {
+        padding: 3px;
+        font-size: 0;
+    }
+
+    .calendarEvent .statusDot {
+        width: 8px;
+        height: 8px;
+        flex-basis: 8px;
+    }
+
+    .createOrderPrimaryFields,
+    .createOrderFields,
+    .createOrderFinancialFields,
+    .deadlineInputs {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .createOrderAside {
+        display: flex;
+    }
+
+    .statusSettingCard > :global(.mantine-Group-root) {
+        flex-wrap: wrap;
+    }
+
+    .statusNameInput {
+        flex-basis: calc(100% - 48px);
+    }
+
+    .statusFinalizedToggle,
+    .statusDefaultToggle {
+        padding: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .listRow,
+    .chevron,
+    .chevronOpen {
+        transition: none;
+    }
+}

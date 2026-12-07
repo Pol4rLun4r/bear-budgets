@@ -15,8 +15,11 @@ Explicações das tabelas, campos e regras de negócios da mesma.
  - [reference_links](reference_links) -> links de referencia do item 
  - [quotation_links](quotation_links) -> conexão entre cotação, item e valores do item
  - [quotation_attachments](quotation_attachments) -> arquivos associados às cotações
+ - [orders](orders) -> pedidos, status, posições Kanban e metadados dos anexos
  - [brands](brands) -> marcas associadas às referências dos itens
 
 ## Índices de listagem
 
 As listagens paginadas usam índices de ordenação por data de criação e identificador. Há índices compostos com marca e status para que os filtros correspondentes mantenham a mesma ordem sem exigir uma ordenação completa da tabela.
+
+Os pedidos usam um índice FTS5 mantido por gatilhos para pesquisa textual, um índice composto por status, posição e identificador para ordenar as colunas Kanban e um índice de expressão para localizar previsões de entrega no calendário.

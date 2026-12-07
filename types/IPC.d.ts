@@ -73,6 +73,77 @@ type QuotationSummaryPageFilter = QuotationSummaryFilter & {
     page: number;
 };
 
+type OrderListFilter = {
+    query?: string;
+    statusId?: string | null;
+    searchFields?: OrderSearchField[];
+};
+
+type OrderSearchField =
+    | "number"
+    | "description"
+    | "brand"
+    | "supplier"
+    | "notes"
+    | "external_reference";
+
+type OrderSearchCriteria = {
+    query?: string;
+    searchFields: OrderSearchField[];
+};
+
+type OrderListPageFilter = OrderSearchCriteria & {
+    page: number;
+    finalized: boolean;
+    statusId?: string | null;
+    deliverySort?: OrderDeliverySort;
+};
+
+type OrderDeliverySort = "nearest" | "farthest";
+
+type OrderStatusPageFilter = OrderSearchCriteria & {
+    page: number;
+    statusId: string;
+};
+
+type OrderCalendarRangeFilter = OrderSearchCriteria & {
+    startDate: string;
+    endDate: string;
+    finalized: boolean;
+    statusId?: string | null;
+};
+
+type OrderInputFields = {
+    description: string;
+    status_id?: string;
+    external_reference?: string | null;
+    brand?: string | null;
+    margin?: string | null;
+    margin_note?: string | null;
+    supplier?: string | null;
+    supplier_note?: string | null;
+    payment_condition?: string | null;
+    attention?: string | null;
+    notes?: string | null;
+    request_date?: string | null;
+    deadline_days?: number | null;
+    linked_quotation_id?: number | null;
+    attachments: OrderAttachmentInput[];
+};
+
+type CreateOrderPayload = OrderInputFields & { attachment_draft_id?: string };
+
+type UpdateOrderPayload = OrderInputFields & {
+    id: number;
+    status_id: string;
+    attachment_draft_id?: string;
+};
+
+type OrderStatusConfigurationInput = {
+    statuses: Omit<OrderStatus, "is_default" | "position">[];
+    defaultStatusId: string;
+};
+
 type QuotationDashboardData = {
     quotationCount: number;
     totalValue: number;
@@ -116,7 +187,10 @@ type ItemReferenceDeleteResult = Result<boolean> | {
 };
 
 // --------------- IPC channels and API ---------------
+type ClipboardWritePayload = { text: string; html?: string };
+
 type EventRequestMapping = {
+    "clipboard:write": ClipboardWritePayload;
     "quotation:create": CreateQuotation;
     "quotation:getAllSummary": string | QuotationSummaryFilter | undefined;
     "quotation:getDashboardMetrics": string;
@@ -126,6 +200,41 @@ type EventRequestMapping = {
     "quotation:duplicate": Quotation["id"];
     "quotation:delete": Quotation["id"];
     "quotation:update": UpdateQuotation;
+    "order:list": OrderListFilter;
+    "order:listPage": OrderListPageFilter;
+    "order:listStatusPage": OrderStatusPageFilter;
+    "order:listCalendarRange": OrderCalendarRangeFilter;
+    "order:getStatuses": undefined;
+    "order:saveStatuses": OrderStatusConfigurationInput;
+    "order:create": CreateOrderPayload;
+    "order:update": UpdateOrderPayload;
+    "order:delete": number;
+    "order:move": {
+        id: number;
+        statusId: string;
+        position: number;
+        targetOrderId?: number;
+        insertAfter?: boolean;
+    };
+    "order:copyQuotationAttachments": {
+        orderId: number;
+        quotationId: number;
+        existingNames: string[];
+    };
+    "orderAttachment:createDraft": { orderId?: number };
+    "orderAttachment:getDraft": string;
+    "orderAttachment:addFiles": { draftId: string; filePaths: string[]; replaceExisting?: boolean };
+    "orderAttachment:rename": { draftId: string; attachmentId: string; displayName: string };
+    "orderAttachment:remove": { draftId: string; attachmentId: string };
+    "orderAttachment:reorder": { draftId: string; attachmentIds: string[] };
+    "orderAttachment:discardDraft": string;
+    "orderAttachment:copyQuotation": { draftId: string; quotationId: number };
+    "orderAttachment:export": string;
+    "orderAttachment:open": { draftId: string; attachmentId: string };
+    "orderAttachment:showInFolder": { draftId: string; attachmentId: string };
+    "order:openAttachment": { orderId: number; attachmentId: string };
+    "order:showAttachmentInFolder": { orderId: number; attachmentId: string };
+    "order:exportAttachments": number;
     "attachment:createDraft": { mode: QuotationAttachmentDraftMode; quotationId?: number };
     "attachment:addFiles": {
         draftId: string;
@@ -172,6 +281,11 @@ type EventRequestMapping = {
     "margins:get": undefined;
     "margins:add": NewCustomMargin;
     "margins:remove": string;
+    "paymentConditions:get": undefined;
+    "paymentConditions:add": string;
+    "paymentConditions:remove": string;
+    "orderEmailSettings:get": undefined;
+    "orderEmailSettings:update": OrderEmailSettings;
     "quotationStatusAliases:get": undefined;
     "quotationStatusAliases:set": { status: QuotationStatus; alias: string | null };
     "promptScripts:get": undefined;
@@ -186,6 +300,7 @@ type EventRequestMapping = {
 };
 
 type EventPayloadMapping = {
+    "clipboard:write": void;
     // quotation
     "quotation:create": Result<QuotationLink[] | undefined> & { warnings?: string[] };
     "quotation:getAllSummary": Result<Quotation[] | undefined>;
@@ -196,6 +311,31 @@ type EventPayloadMapping = {
     "quotation:duplicate": Result<QuotationFull | undefined>;
     "quotation:delete": Result<boolean>;
     "quotation:update": Result<QuotationFull | undefined> & { warnings?: string[] };
+    "order:list": Result<Order[]>;
+    "order:listPage": Result<PaginatedResult<OrderSummary>>;
+    "order:listStatusPage": Result<PaginatedResult<OrderSummary>>;
+    "order:listCalendarRange": Result<OrderSummary[]>;
+    "order:getStatuses": OrderStatusConfiguration;
+    "order:saveStatuses": Result<OrderStatusConfiguration>;
+    "order:create": Result<Order | undefined> & { warnings?: string[] };
+    "order:update": Result<Order | undefined> & { warnings?: string[] };
+    "order:delete": Result<boolean>;
+    "order:move": Result<Order | undefined>;
+    "order:copyQuotationAttachments": Result<OrderQuotationAttachmentCopyResult>;
+    "order:openAttachment": void;
+    "order:showAttachmentInFolder": boolean;
+    "order:exportAttachments": number | null;
+    "orderAttachment:createDraft": { id: string; items: OrderAttachmentDraftItem[] };
+    "orderAttachment:getDraft": OrderAttachmentDraftItem[];
+    "orderAttachment:addFiles": OrderAttachmentDraftItem[];
+    "orderAttachment:rename": OrderAttachmentDraftItem[];
+    "orderAttachment:remove": OrderAttachmentDraftItem[];
+    "orderAttachment:reorder": OrderAttachmentDraftItem[];
+    "orderAttachment:discardDraft": boolean;
+    "orderAttachment:copyQuotation": OrderAttachmentDraftCopyResult;
+    "orderAttachment:export": number | null;
+    "orderAttachment:open": void;
+    "orderAttachment:showInFolder": boolean;
     "attachment:createDraft": { id: string };
     "attachment:addFiles": QuotationAttachmentDraftItem[];
     "attachment:getDraft": QuotationAttachmentDraftItem[];
@@ -248,6 +388,15 @@ type EventPayloadMapping = {
     "margins:get": CustomMargin[];
     "margins:add": CustomMargin[];
     "margins:remove": CustomMargin[];
+
+    // custom payment conditions
+    "paymentConditions:get": string[];
+    "paymentConditions:add": string[];
+    "paymentConditions:remove": string[];
+
+    // order email settings
+    "orderEmailSettings:get": OrderEmailSettings;
+    "orderEmailSettings:update": OrderEmailSettings;
 
     // quotation status aliases
     "quotationStatusAliases:get": QuotationStatusAliases;
@@ -346,6 +495,49 @@ type QuotationSummaryFilter = {
     status?: QuotationStatus;
 };
 
+interface OrdersAPI {
+    list(filter?: OrderListFilter): Promise<Result<Order[]>>;
+    listPage(filter: OrderListPageFilter): Promise<Result<PaginatedResult<OrderSummary>>>;
+    listStatusPage(filter: OrderStatusPageFilter): Promise<Result<PaginatedResult<OrderSummary>>>;
+    listCalendarRange(filter: OrderCalendarRangeFilter): Promise<Result<OrderSummary[]>>;
+    getStatuses(): Promise<OrderStatusConfiguration>;
+    saveStatuses(configuration: OrderStatusConfigurationInput): Promise<Result<OrderStatusConfiguration>>;
+    create(payload: Omit<CreateOrderPayload, "attachments"> & {
+        attachments: OrderAttachmentSaveInput[];
+    }): Promise<Result<Order | undefined> & { warnings?: string[] }>;
+    update(payload: Omit<UpdateOrderPayload, "attachments"> & {
+        attachments: OrderAttachmentSaveInput[];
+    }): Promise<Result<Order | undefined> & { warnings?: string[] }>;
+    delete(orderId: number): Promise<Result<boolean> & { warnings?: string[] }>;
+    move(payload: {
+        id: number;
+        statusId: string;
+        position: number;
+        targetOrderId?: number;
+        insertAfter?: boolean;
+    }): Promise<Result<Order | undefined>>;
+    copyQuotationAttachments(
+        orderId: number,
+        quotationId: number,
+        existingNames: string[],
+    ): Promise<Result<OrderQuotationAttachmentCopyResult>>;
+    openAttachment(orderId: number, attachmentId: string): void;
+    onOpenError(callback: (error: { message: string }) => void): () => void;
+    createAttachmentDraft(orderId?: number): Promise<{ id: string; items: OrderAttachmentDraftItem[] }>;
+    getAttachmentDraft(draftId: string): Promise<OrderAttachmentDraftItem[]>;
+    addAttachmentFiles(draftId: string, files: File[], replaceExisting?: boolean): Promise<OrderAttachmentDraftItem[]>;
+    renameAttachment(draftId: string, attachmentId: string, displayName: string): Promise<OrderAttachmentDraftItem[]>;
+    removeAttachment(draftId: string, attachmentId: string): Promise<OrderAttachmentDraftItem[]>;
+    reorderAttachments(draftId: string, attachmentIds: string[]): Promise<OrderAttachmentDraftItem[]>;
+    discardAttachmentDraft(draftId: string): Promise<boolean>;
+    copyQuotationAttachmentsToDraft(draftId: string, quotationId: number): Promise<OrderAttachmentDraftCopyResult>;
+    exportAttachmentDraft(draftId: string): Promise<number | null>;
+    openDraftAttachment(draftId: string, attachmentId: string): void;
+    showDraftAttachmentInFolder(draftId: string, attachmentId: string): Promise<boolean>;
+    showInFolder(orderId: number, attachmentId: string): Promise<boolean>;
+    exportAttachments(orderId: number): Promise<number | null>;
+}
+
 interface ItemAPI {
     searchDescription(query: SearchItemReferenceQuery): Promise<Result<ItemReference[] | undefined>>;
     findItemReferences(query: SearchItemDescriptionIsOptional | FindItemReferencesPayload): Promise<Result<ItemReference[] | undefined>>;
@@ -394,6 +586,21 @@ interface MarginsAPI {
     remove(id: string): Promise<CustomMargin[]>;
 }
 
+interface PaymentConditionsAPI {
+    get(): Promise<string[]>;
+    add(condition: string): Promise<string[]>;
+    remove(condition: string): Promise<string[]>;
+}
+
+interface OrderEmailSettingsAPI {
+    get(): Promise<OrderEmailSettings>;
+    update(settings: OrderEmailSettings): Promise<OrderEmailSettings>;
+}
+
+interface ClipboardAPI {
+    write(payload: ClipboardWritePayload): Promise<void>;
+}
+
 interface QuotationStatusAliasesAPI {
     get(): Promise<QuotationStatusAliases>;
     set(alias: { status: QuotationStatus; alias: string | null }): Promise<QuotationStatusAliases>;
@@ -417,6 +624,7 @@ interface DataAPI {
 interface API {
     quotation: QuotationAPI;
     attachments: QuotationAttachmentsAPI;
+    orders: OrdersAPI;
     item: ItemAPI;
     brands: BrandAPI;
     window: WindowAPI;
@@ -424,6 +632,9 @@ interface API {
     news: NewsAPI;
     settings: SettingsAPI;
     margins: MarginsAPI;
+    paymentConditions: PaymentConditionsAPI;
+    orderEmailSettings: OrderEmailSettingsAPI;
+    clipboard: ClipboardAPI;
     quotationStatusAliases: QuotationStatusAliasesAPI;
     promptScripts: PromptScriptsAPI;
     data: DataAPI;

@@ -13,8 +13,7 @@ import services from '../../../../services/index';
 // redux
 import { useAppDispatch } from "@/app/reduxHooks";
 import { setOriginalBudget } from "../../budgetForm/store/originalBudgetSlice";
-import { setItemTable } from "../../budgetForm/store/itemTable.slice";
-import { setQuotation } from "../../budgetForm/store/quotationInfo.slice";
+import { loadQuotationIntoEditScope } from "../../budgetForm/store/loadQuotationIntoEditScope";
 import {
     useDeleteQuotationMutation,
     useDuplicateQuotationMutation,
@@ -65,30 +64,6 @@ const MenuBudget = ({ open, children }: MenuBudgetType) => {
         setSelectedQuotationId(quotationId);
     }
 
-    const loadQuotationData = (quotation: QuotationFull) => {
-        const items = quotation.items.map((item) => ({
-            ...item,
-            temp_id: "",
-            toggleStMode: false,
-            is_highlight: false,
-        }));
-
-        dispatch(setItemTable({
-            scope: 'budget_form_edit',
-            data: items
-        }));
-
-        dispatch(setQuotation({
-            scope: 'budget_form_edit',
-            data: quotation.quotation
-        }));
-
-        dispatch(setOriginalBudget({
-            quotation: quotation.quotation,
-            items,
-        }));
-    }
-
     // função para buscar os dados do orçamento e atualizar o estado do redux
     const handleSeeData = async (quotationId: Quotation['id']) => {
         open();
@@ -100,7 +75,7 @@ const MenuBudget = ({ open, children }: MenuBudgetType) => {
 
             if (!result.success || !result.data) return;
 
-            loadQuotationData(result.data);
+            loadQuotationIntoEditScope(dispatch, result.data);
 
         } catch (error) {
             const errorMessage = error instanceof Error ? error.message : 'Ocorreu um erro desconhecido.';
@@ -140,7 +115,7 @@ const MenuBudget = ({ open, children }: MenuBudgetType) => {
 
             open();
             dispatch(setOriginalBudget(null));
-            loadQuotationData(quotation);
+            loadQuotationIntoEditScope(dispatch, quotation);
 
             notifications.update({
                 id: notificationId,

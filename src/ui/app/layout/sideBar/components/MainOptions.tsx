@@ -28,7 +28,9 @@ const MainOptions = () => {
     const [controlsRefs, setControlsRefs] = useState<Partial<Record<PageId, HTMLButtonElement | null>>>({});
 
     const visiblePages = pagesData.filter(
-        (page) => !('preview' in page) || !page.preview || previewFeaturesEnabled,
+        (page) =>
+            ((!('preview' in page) || !page.preview) || previewFeaturesEnabled) &&
+            (!('developmentOnly' in page) || import.meta.env.DEV),
     );
 
     useEffect(() => {

@@ -9,11 +9,11 @@ const releaseContent = import.meta.glob("../content/*.md", {
 export const releases: Release[] = [
     {
         version: "4.25.2",
-        date: "2026-12-05",
-        dateLabel: "5 de dezembro de 2026",
-        title: "Anexos nos orçamentos e mais proteção para seus dados",
+        date: "2026-12-06",
+        dateLabel: "6 de dezembro de 2026",
+        title: "Pedidos, anexos e proteção para seus dados",
         summary:
-            "Adicione, organize e abra anexos no aplicativo associado, ou localize-os no computador; transfira seus dados para outro computador com proteção automática do banco e dos backups locais.",
+            "Acompanhe pedidos em lista, Kanban ou calendário, prepare e-mails personalizados e organize anexos em pedidos e orçamentos; transfira seus dados com proteção automática do banco e dos backups locais.",
         content: releaseContent["../content/4.25.2.md"],
         isDraft: true,
     },

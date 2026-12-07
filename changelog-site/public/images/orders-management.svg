@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="570" viewBox="0 0 1000 570" fill="none">
+  <defs>
+    <linearGradient id="background" x1="86" y1="30" x2="915" y2="542" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#34303F"/>
+      <stop offset="1" stop-color="#1A1B1E"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="123" y1="132" x2="875" y2="474" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9775FA"/>
+      <stop offset="1" stop-color="#63E6BE"/>
+    </linearGradient>
+    <filter id="shadow" x="48" y="35" width="904" height="506" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+  </defs>
+  <rect width="1000" height="570" rx="26" fill="url(#background)"/>
+  <circle cx="912" cy="64" r="151" fill="#9775FA" fill-opacity=".12"/>
+  <circle cx="76" cy="528" r="170" fill="#63E6BE" fill-opacity=".07"/>
+  <rect x="64" y="55" width="872" height="474" rx="22" fill="#000" fill-opacity=".32" filter="url(#shadow)"/>
+  <rect x="64" y="43" width="872" height="474" rx="20" fill="#25262B" stroke="#FFFFFF" stroke-opacity=".16"/>
+
+  <path d="M84 43H916C927.046 43 936 51.9543 936 63V109H64V63C64 51.9543 72.9543 43 84 43Z" fill="#2C2E33"/>
+  <circle cx="91" cy="76" r="5" fill="#9775FA"/>
+  <text x="110" y="82" fill="#F1F3F5" font-family="Arial, sans-serif" font-size="18" font-weight="700">PEDIDOS</text>
+  <rect x="789" y="59" width="123" height="31" rx="15.5" fill="#9775FA" fill-opacity=".2"/>
+  <text x="850.5" y="79" fill="#D0BFFF" font-family="Arial, sans-serif" font-size="12" font-weight="700" text-anchor="middle">+ Novo pedido</text>
+
+  <text x="91" y="145" fill="#F1F3F5" font-family="Arial, sans-serif" font-size="20" font-weight="700">Acompanhe seus pedidos</text>
+  <text x="91" y="166" fill="#909296" font-family="Arial, sans-serif" font-size="12">Pesquise, filtre e escolha como visualizar</text>
+
+  <rect x="91" y="183" width="414" height="35" rx="9" fill="#1A1B1E" stroke="#373A40"/>
+  <circle cx="108" cy="200" r="5" stroke="#909296" stroke-width="1.5"/>
+  <path d="M112 204L116 208" stroke="#909296" stroke-width="1.5" stroke-linecap="round"/>
+  <text x="126" y="204" fill="#909296" font-family="Arial, sans-serif" font-size="11">Pesquisar pedidos...</text>
+  <rect x="514" y="183" width="116" height="35" rx="9" fill="#1A1B1E" stroke="#373A40"/>
+  <text x="530" y="204" fill="#C1C2C5" font-family="Arial, sans-serif" font-size="11">Todos os status</text>
+  <path d="M613 198L617 202L621 198" stroke="#909296" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="641" y="183" width="271" height="35" rx="9" fill="#1A1B1E" stroke="#373A40"/>
+  <rect x="645" y="187" width="88" height="27" rx="7" fill="#9775FA" fill-opacity=".24"/>
+  <text x="689" y="204" fill="#E5DBFF" font-family="Arial, sans-serif" font-size="10" font-weight="700" text-anchor="middle">▦ Kanban</text>
+  <text x="770" y="204" fill="#909296" font-family="Arial, sans-serif" font-size="10" text-anchor="middle">☷ Lista</text>
+  <text x="857" y="204" fill="#909296" font-family="Arial, sans-serif" font-size="10" text-anchor="middle">▦ Calendário</text>
+
+  <rect x="91" y="235" width="260" height="252" rx="14" fill="#202126" stroke="#FFFFFF" stroke-opacity=".1"/>
+  <rect x="369" y="235" width="260" height="252" rx="14" fill="#202126" stroke="#FFFFFF" stroke-opacity=".1"/>
+  <rect x="647" y="235" width="265" height="252" rx="14" fill="#202126" stroke="#FFFFFF" stroke-opacity=".1"/>
+
+  <circle cx="111" cy="258" r="5" fill="#4C6EF5"/>
+  <text x="125" y="262" fill="#E9ECEF" font-family="Arial, sans-serif" font-size="12" font-weight="700">Solicitado</text>
+  <rect x="217" y="248" width="25" height="20" rx="10" fill="#4C6EF5" fill-opacity=".2"/>
+  <text x="229.5" y="262" fill="#91A7FF" font-family="Arial, sans-serif" font-size="10" font-weight="700" text-anchor="middle">2</text>
+  <path d="M308 256L315 263M315 256L308 263" stroke="#909296" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M331 258H341M336 253V263" stroke="#909296" stroke-width="1.5" stroke-linecap="round"/>
+
+  <rect x="104" y="280" width="234" height="81" rx="10" fill="#2C2E33" stroke="#FFFFFF" stroke-opacity=".09"/>
+  <text x="118" y="301" fill="#B197FC" font-family="Arial, sans-serif" font-size="10" font-weight="700">#1048</text>
+  <text x="118" y="321" fill="#F1F3F5" font-family="Arial, sans-serif" font-size="12" font-weight="700">Material elétrico</text>
+  <text x="118" y="340" fill="#909296" font-family="Arial, sans-serif" font-size="10">Entrega em 12 dias</text>
+  <rect x="281" y="293" width="42" height="18" rx="9" fill="#63E6BE" fill-opacity=".14"/>
+  <text x="302" y="305" fill="#63E6BE" font-family="Arial, sans-serif" font-size="9" font-weight="700" text-anchor="middle">3 arq.</text>
+
+  <rect x="104" y="371" width="234" height="81" rx="10" fill="#2C2E33" stroke="#FFFFFF" stroke-opacity=".09"/>
+  <text x="118" y="392" fill="#B197FC" font-family="Arial, sans-serif" font-size="10" font-weight="700">#1049</text>
+  <text x="118" y="412" fill="#F1F3F5" font-family="Arial, sans-serif" font-size="12" font-weight="700">Reposição de estoque</text>
+  <text x="118" y="431" fill="#909296" font-family="Arial, sans-serif" font-size="10">Entrega em 18 dias</text>
+
+  <circle cx="389" cy="258" r="5" fill="#F59F00"/>
+  <text x="403" y="262" fill="#E9ECEF" font-family="Arial, sans-serif" font-size="12" font-weight="700">Em análise</text>
+  <rect x="503" y="248" width="25" height="20" rx="10" fill="#F59F00" fill-opacity=".18"/>
+  <text x="515.5" y="262" fill="#FFD43B" font-family="Arial, sans-serif" font-size="10" font-weight="700" text-anchor="middle">1</text>
+  <path d="M586 256L593 263M593 256L586 263" stroke="#909296" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M609 258H619M614 253V263" stroke="#909296" stroke-width="1.5" stroke-linecap="round"/>
+
+  <rect x="382" y="280" width="234" height="81" rx="10" fill="#2C2E33" stroke="#FFFFFF" stroke-opacity=".09"/>
+  <text x="396" y="301" fill="#B197FC" font-family="Arial, sans-serif" font-size="10" font-weight="700">#1046</text>
+  <text x="396" y="321" fill="#F1F3F5" font-family="Arial, sans-serif" font-size="12" font-weight="700">Componentes industriais</text>
+  <text x="396" y="340" fill="#909296" font-family="Arial, sans-serif" font-size="10">Entrega em 5 dias</text>
+  <rect x="559" y="293" width="42" height="18" rx="9" fill="#63E6BE" fill-opacity=".14"/>
+  <text x="580" y="305" fill="#63E6BE" font-family="Arial, sans-serif" font-size="9" font-weight="700" text-anchor="middle">1 arq.</text>
+  <rect x="382" y="371" width="234" height="47" rx="10" fill="#9775FA" fill-opacity=".07" stroke="#9775FA" stroke-opacity=".22" stroke-dasharray="4 4"/>
+  <text x="499" y="399" fill="#B197FC" font-family="Arial, sans-serif" font-size="10" text-anchor="middle">Arraste para mudar o status</text>
+
+  <circle cx="667" cy="258" r="5" fill="#12B886"/>
+  <text x="681" y="262" fill="#E9ECEF" font-family="Arial, sans-serif" font-size="12" font-weight="700">Em separação</text>
+  <rect x="793" y="248" width="25" height="20" rx="10" fill="#12B886" fill-opacity=".18"/>
+  <text x="805.5" y="262" fill="#63E6BE" font-family="Arial, sans-serif" font-size="10" font-weight="700" text-anchor="middle">1</text>
+  <path d="M869 256L876 263M876 256L869 263" stroke="#909296" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M892 258H902M897 253V263" stroke="#909296" stroke-width="1.5" stroke-linecap="round"/>
+
+  <rect x="660" y="280" width="239" height="81" rx="10" fill="#2C2E33" stroke="#FFFFFF" stroke-opacity=".09"/>
+  <text x="674" y="301" fill="#B197FC" font-family="Arial, sans-serif" font-size="10" font-weight="700">#1042</text>
+  <text x="674" y="321" fill="#F1F3F5" font-family="Arial, sans-serif" font-size="12" font-weight="700">Pedido de equipamentos</text>
+  <text x="674" y="340" fill="#909296" font-family="Arial, sans-serif" font-size="10">Entrega em 2 dias</text>
+  <rect x="842" y="293" width="42" height="18" rx="9" fill="#63E6BE" fill-opacity=".14"/>
+  <text x="863" y="305" fill="#63E6BE" font-family="Arial, sans-serif" font-size="9" font-weight="700" text-anchor="middle">2 arq.</text>
+
+</svg>
