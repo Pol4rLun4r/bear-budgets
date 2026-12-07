@@ -18,7 +18,7 @@ const PageManager = () => {
   const previewFeaturesEnabled = useAppSelector(
     (state) => state.settings.value?.general.previewFeaturesEnabled ?? false,
   );
-  const pageId = activePageId === 'dashboard' && !previewFeaturesEnabled
+  const pageId = (activePageId === 'dashboard' && !previewFeaturesEnabled)
     ? 'create-budget'
     : activePageId;
   const PageContent = pageContentById[pageId];

@@ -11,6 +11,8 @@ import {
     getAppDataDirectoryPath,
     getDBPath,
     getMarginsPath,
+    getOrderEmailSettingsPath,
+    getPaymentConditionsPath,
     getPromptScriptsPath,
     getQuotationStatusAliasesPath,
     getSettingsPath,
@@ -31,6 +33,12 @@ describe("application data paths", () => {
         expect(getDBPath()).toBe(dbPath);
         expect(getSettingsPath(dbPath)).toBe(`${directory}/bear-budgets-settings.json`);
         expect(getMarginsPath(dbPath)).toBe(`${directory}/bear-budgets-margins.json`);
+        expect(getPaymentConditionsPath(dbPath)).toBe(
+            `${directory}/bear-budgets-payment-conditions.json`,
+        );
+        expect(getOrderEmailSettingsPath(dbPath)).toBe(
+            `${directory}/bear-budgets-order-email.json`,
+        );
         expect(getQuotationStatusAliasesPath(dbPath)).toBe(
             `${directory}/bear-budgets-status-aliases.json`,
         );

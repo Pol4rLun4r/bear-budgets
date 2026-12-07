@@ -62,6 +62,7 @@ export const createMainWindow = () => {
         frame: false
     });
 
+    win.maximize();
     applyApplicationScale(win);
     win.on("resize", () => applyApplicationScale(win));
 

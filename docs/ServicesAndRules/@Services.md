@@ -53,6 +53,11 @@ services que envolve os itens
 - [getItemValuesById](ServicesAndRules/services/item/getItemValuesById.md) -> `service` para pegar um registro `item_values` pelo identificador
 - [getItemDetailsByReferenceId](ServicesAndRules/services/item/getItemDetailsByReferenceId.md) -> `service` para pegar os dados da referência, os links, a quantidade de registros de valores e o registro mais recente
 
+### order
+services para pedidos, status de Kanban, pesquisa e anexos.
+
+- [order](services/order.md) -> validação/orquestração do pedido, pesquisa, posições Kanban e staging/anexos
+
 ### brand
 services para gerenciar as marcas associadas às referências dos itens.
 

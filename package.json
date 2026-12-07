@@ -47,7 +47,7 @@
   },
   "dependencies": {
     "@blackglory/better-sqlite3-migrations": "^0.2.2",
-    "@dnd-kit/react": "^0.3.2",
+    "@dnd-kit/react": "^0.5.3",
     "@mantine/carousel": "^9.9.0",
     "@mantine/charts": "^9.9.0",
     "@mantine/core": "^9.9.0",

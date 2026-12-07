@@ -192,6 +192,7 @@ export const quotationApi = api.injectEndpoints({
 
 export const {
     useGetQuotationDashboardMetricsQuery,
+    useGetFullQuotationQuery,
     useGetQuotationSummariesQuery,
     useGetQuotationSummaryPageQuery,
     useLazyGetQuotationByItemValuesIdQuery,

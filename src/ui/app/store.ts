@@ -12,6 +12,7 @@ import budgetsReducer from "@/features/budget/budgets/store/budgets.slice";
 import itemsReducer from "@/features/items/store/@rootReducer";
 import settingsReducer from "@/features/settings/store/settings.slice";
 import quotationStatusAliasesReducer from "@/features/budget/store/quotationStatusAliases.slice";
+import ordersReducer from "@/features/orders/orders.slice";
 
 const rootReducer = combineReducers({
   layout: layoutReducer,
@@ -21,6 +22,7 @@ const rootReducer = combineReducers({
   items: itemsReducer,
   settings: settingsReducer,
   quotationStatusAliases: quotationStatusAliasesReducer,
+  orders: ordersReducer,
   [api.reducerPath]: api.reducer,
 });
 

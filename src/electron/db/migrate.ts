@@ -456,6 +456,181 @@ const QUOTATION_ATTACHMENT_POSITION_DOWN = `
     ALTER TABLE quotation_attachments DROP COLUMN position;
 `;
 
+const ORDERS_UP = `
+    CREATE TABLE order_statuses (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL COLLATE NOCASE UNIQUE,
+        color TEXT NOT NULL CHECK (color GLOB '#[0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f]'),
+        finalized INTEGER NOT NULL DEFAULT 0 CHECK (finalized IN (0, 1)),
+        position INTEGER NOT NULL CHECK (position >= 0),
+        is_default INTEGER NOT NULL DEFAULT 0 CHECK (is_default IN (0, 1)),
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE UNIQUE INDEX idx_order_statuses_single_default
+        ON order_statuses(is_default)
+        WHERE is_default = 1;
+
+    INSERT INTO order_statuses (id, name, color, finalized, position, is_default) VALUES
+        ('requested', 'Solicitado', '#4c6ef5', 0, 0, 1),
+        ('analysis', 'Em análise', '#f59f00', 0, 1, 0),
+        ('separation', 'Em separação', '#12b886', 0, 2, 0),
+        ('transport', 'Em transporte', '#7950f2', 0, 3, 0),
+        ('delivered', 'Finalizado', '#20a779', 1, 4, 0);
+
+    CREATE TABLE orders (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        description TEXT NOT NULL CHECK (length(trim(description)) > 0),
+        status_id TEXT NOT NULL DEFAULT 'requested',
+        position INTEGER NOT NULL DEFAULT 0 CHECK (position >= 0),
+        external_reference TEXT,
+        brand TEXT,
+        margin TEXT,
+        margin_note TEXT,
+        supplier TEXT,
+        supplier_note TEXT,
+        attention TEXT,
+        notes TEXT,
+        request_date TEXT,
+        deadline_days INTEGER,
+        linked_quotation_id INTEGER,
+        attachments_json TEXT NOT NULL DEFAULT '[]',
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (status_id) REFERENCES order_statuses(id) ON DELETE RESTRICT,
+        FOREIGN KEY (linked_quotation_id) REFERENCES quotations(id) ON DELETE SET NULL
+    );
+
+    CREATE INDEX idx_orders_status_position
+        ON orders(status_id, position, id);
+    CREATE INDEX idx_orders_linked_quotation_id
+        ON orders(linked_quotation_id);
+
+    CREATE VIRTUAL TABLE orders_search USING fts5(
+        order_number,
+        external_reference,
+        description,
+        brand,
+        supplier,
+        margin_note,
+        supplier_note,
+        attention,
+        notes,
+        tokenize='unicode61 remove_diacritics 2',
+        prefix='2 3 4'
+    );
+
+    CREATE TRIGGER orders_search_ai AFTER INSERT ON orders BEGIN
+        INSERT INTO orders_search (
+            rowid, order_number, external_reference, description, brand, supplier,
+            margin_note, supplier_note, attention, notes
+        ) VALUES (
+            new.id, CAST(new.id AS TEXT), COALESCE(new.external_reference, ''),
+            new.description, COALESCE(new.brand, ''), COALESCE(new.supplier, ''),
+            COALESCE(new.margin_note, ''), COALESCE(new.supplier_note, ''),
+            COALESCE(new.attention, ''), COALESCE(new.notes, '')
+        );
+    END;
+
+    CREATE TRIGGER orders_search_ad AFTER DELETE ON orders BEGIN
+        DELETE FROM orders_search WHERE rowid = old.id;
+    END;
+
+    CREATE TRIGGER orders_search_au AFTER UPDATE OF
+        external_reference, description, brand, supplier, margin_note, supplier_note, attention, notes
+    ON orders BEGIN
+        DELETE FROM orders_search WHERE rowid = old.id;
+
+        INSERT INTO orders_search (
+            rowid, order_number, external_reference, description, brand, supplier,
+            margin_note, supplier_note, attention, notes
+        ) VALUES (
+            new.id, CAST(new.id AS TEXT), COALESCE(new.external_reference, ''),
+            new.description, COALESCE(new.brand, ''), COALESCE(new.supplier, ''),
+            COALESCE(new.margin_note, ''), COALESCE(new.supplier_note, ''),
+            COALESCE(new.attention, ''), COALESCE(new.notes, '')
+        );
+    END;
+`;
+
+const ORDERS_DOWN = `
+    DROP TRIGGER IF EXISTS orders_search_ai;
+    DROP TRIGGER IF EXISTS orders_search_ad;
+    DROP TRIGGER IF EXISTS orders_search_au;
+    DROP TABLE IF EXISTS orders_search;
+    DROP INDEX IF EXISTS idx_orders_linked_quotation_id;
+    DROP INDEX IF EXISTS idx_orders_status_position;
+    DROP TABLE IF EXISTS orders;
+    DROP INDEX IF EXISTS idx_order_statuses_single_default;
+    DROP TABLE IF EXISTS order_statuses;
+`;
+
+const ORDERS_SEARCH_TRIGGER_REPAIR = `
+    DROP TRIGGER IF EXISTS orders_search_ai;
+    DROP TRIGGER IF EXISTS orders_search_ad;
+    DROP TRIGGER IF EXISTS orders_search_au;
+
+    CREATE TRIGGER orders_search_ai AFTER INSERT ON orders BEGIN
+        INSERT INTO orders_search (
+            rowid, order_number, external_reference, description, brand, supplier,
+            margin_note, supplier_note, attention, notes
+        ) VALUES (
+            new.id, CAST(new.id AS TEXT), COALESCE(new.external_reference, ''),
+            new.description, COALESCE(new.brand, ''), COALESCE(new.supplier, ''),
+            COALESCE(new.margin_note, ''), COALESCE(new.supplier_note, ''),
+            COALESCE(new.attention, ''), COALESCE(new.notes, '')
+        );
+    END;
+
+    CREATE TRIGGER orders_search_ad AFTER DELETE ON orders BEGIN
+        DELETE FROM orders_search WHERE rowid = old.id;
+    END;
+
+    CREATE TRIGGER orders_search_au AFTER UPDATE OF
+        external_reference, description, brand, supplier, margin_note, supplier_note, attention, notes
+    ON orders BEGIN
+        DELETE FROM orders_search WHERE rowid = old.id;
+
+        INSERT INTO orders_search (
+            rowid, order_number, external_reference, description, brand, supplier,
+            margin_note, supplier_note, attention, notes
+        ) VALUES (
+            new.id, CAST(new.id AS TEXT), COALESCE(new.external_reference, ''),
+            new.description, COALESCE(new.brand, ''), COALESCE(new.supplier, ''),
+            COALESCE(new.margin_note, ''), COALESCE(new.supplier_note, ''),
+            COALESCE(new.attention, ''), COALESCE(new.notes, '')
+        );
+    END;
+`;
+
+const ORDER_ATTACHMENT_DRAFTS_UP = `
+    CREATE TABLE order_attachment_drafts (
+        id TEXT PRIMARY KEY,
+        order_id INTEGER,
+        attachments_json TEXT NOT NULL DEFAULT '[]',
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
+    );
+
+    CREATE INDEX idx_order_attachment_drafts_order_id
+        ON order_attachment_drafts(order_id);
+`;
+
+const ORDER_ATTACHMENT_DRAFTS_DOWN = `
+    DROP INDEX IF EXISTS idx_order_attachment_drafts_order_id;
+    DROP TABLE IF EXISTS order_attachment_drafts;
+`;
+
+const ORDERS_DUE_DATE_INDEX_UP = `
+    CREATE INDEX idx_orders_due_date
+        ON orders(date(request_date, '+' || deadline_days || ' days'));
+`;
+
+const ORDERS_DUE_DATE_INDEX_DOWN = `
+    DROP INDEX IF EXISTS idx_orders_due_date;
+`;
+
 const rebuildQuotationStatusConstraint = (
     db: DatabaseType,
     statusConstraint: "0, 1" | "0, 1, 2, 3" | "0, 1, 2, 3, 4, 5",
@@ -543,6 +718,14 @@ const QUOTATION_COLOR_STATUSES_DOWN = (db: DatabaseType) => {
     );
 };
 
+const ORDER_PAYMENT_CONDITION_UP = `
+    ALTER TABLE orders ADD COLUMN payment_condition TEXT;
+`;
+
+const ORDER_PAYMENT_CONDITION_DOWN = `
+    ALTER TABLE orders DROP COLUMN payment_condition;
+`;
+
 const MIGRATIONS = [
     { version: 1, up: INITIAL_UP, down: INITIAL_DOWN },
     { version: 2, up: SEARCH_UP, down: SEARCH_DOWN },
@@ -560,6 +743,11 @@ const MIGRATIONS = [
     { version: 14, up: QUOTATION_ATTACHMENTS_UP, down: QUOTATION_ATTACHMENTS_DOWN },
     { version: 15, up: ATTACHMENT_DRAFT_TARGET_UP, down: ATTACHMENT_DRAFT_TARGET_DOWN },
     { version: 16, up: QUOTATION_ATTACHMENT_POSITION_UP, down: QUOTATION_ATTACHMENT_POSITION_DOWN },
+    { version: 17, up: ORDERS_UP, down: ORDERS_DOWN },
+    { version: 18, up: ORDERS_SEARCH_TRIGGER_REPAIR, down: ORDERS_SEARCH_TRIGGER_REPAIR },
+    { version: 19, up: ORDER_ATTACHMENT_DRAFTS_UP, down: ORDER_ATTACHMENT_DRAFTS_DOWN },
+    { version: 20, up: ORDERS_DUE_DATE_INDEX_UP, down: ORDERS_DUE_DATE_INDEX_DOWN },
+    { version: 21, up: ORDER_PAYMENT_CONDITION_UP, down: ORDER_PAYMENT_CONDITION_DOWN },
 ];
 
 export function runMigrations(db: DatabaseType): void {

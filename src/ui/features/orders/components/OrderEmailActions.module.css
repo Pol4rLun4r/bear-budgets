@@ -1,0 +1,14 @@
+.previewFrame {
+    height: min(75vh, 760px);
+    min-height: 360px;
+    overflow: auto;
+    background: #fff;
+}
+
+.previewIframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    overflow: auto;
+}

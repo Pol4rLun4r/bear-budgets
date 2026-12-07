@@ -16,6 +16,68 @@ const success = <T>(data: T): Result<T> => ({
     data,
 });
 
+const copyWithLegacyClipboard = ({ text, html }: ClipboardWritePayload) => {
+    const clipboardElement = html === undefined
+        ? document.createElement("textarea")
+        : document.createElement("div");
+    clipboardElement.style.position = "fixed";
+    clipboardElement.style.left = "-9999px";
+    clipboardElement.style.top = "0";
+    clipboardElement.style.opacity = "0";
+
+    if (clipboardElement instanceof HTMLTextAreaElement) {
+        clipboardElement.value = text;
+        clipboardElement.readOnly = true;
+    } else {
+        clipboardElement.contentEditable = "true";
+        clipboardElement.innerHTML = html ?? "";
+    }
+
+    document.body.append(clipboardElement);
+    if (clipboardElement instanceof HTMLTextAreaElement) {
+        clipboardElement.focus();
+        clipboardElement.select();
+    } else {
+        const range = document.createRange();
+        range.selectNodeContents(clipboardElement);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+    }
+
+    let copied: boolean;
+    try {
+        copied = document.execCommand("copy");
+    } finally {
+        clipboardElement.remove();
+        window.getSelection()?.removeAllRanges();
+    }
+
+    if (!copied) throw new Error("O navegador não permitiu copiar para a área de transferência.");
+};
+
+const writeBrowserClipboard = async (payload: ClipboardWritePayload) => {
+    try {
+        if (
+            payload.html !== undefined
+            && navigator.clipboard?.write
+            && typeof ClipboardItem !== "undefined"
+        ) {
+            await navigator.clipboard.write([
+                new ClipboardItem({
+                    "text/html": new Blob([payload.html], { type: "text/html" }),
+                    "text/plain": new Blob([payload.text], { type: "text/plain" }),
+                }),
+            ]);
+            return;
+        }
+
+        await navigator.clipboard.writeText(payload.text);
+    } catch {
+        copyWithLegacyClipboard(payload);
+    }
+};
+
 const demoQuotations: Quotation[] = [
     {
         id: 1001,
@@ -160,11 +222,164 @@ export const createBrowserPreviewApi = (): API => {
     let settings = cloneSettings(DEFAULT_APP_SETTINGS);
     let aliases: QuotationStatusAliases = {};
     let margins: CustomMargin[] = [];
+    let paymentConditions: string[] = [];
+    let orderEmailSettings: OrderEmailSettings = {
+        subject: "Pedido de venda",
+        subject_suffix: "description",
+        introduction: "",
+        include_attachments: true,
+    };
     let brands: ItemBrand[] = [];
     let scripts: CustomPromptScript[] = [];
     let newsUnread = false;
+    const orderAttachmentDrafts = new Map<string, OrderAttachmentDraftItem[]>();
+    const getOrderAttachmentDraft = (draftId: string) => {
+        const items = orderAttachmentDrafts.get(draftId);
+        if (!items) throw new Error("O rascunho de anexos não existe mais.");
+        return items;
+    };
 
     return {
+        orders: {
+            async list() {
+                return success<Order[]>([]);
+            },
+            async listPage(filter) {
+                return success({
+                    items: [],
+                    page: filter.page,
+                    pageSize: 20,
+                    totalCount: 0,
+                });
+            },
+            async listStatusPage(filter) {
+                return success({
+                    items: [],
+                    page: filter.page,
+                    pageSize: 10,
+                    totalCount: 0,
+                });
+            },
+            async listCalendarRange() {
+                return success<OrderSummary[]>([]);
+            },
+            async getStatuses() {
+                const statuses: OrderStatus[] = [
+                    { id: "requested", name: "Solicitado", color: "#4c6ef5", finalized: false, position: 0, is_default: true },
+                    { id: "analysis", name: "Em análise", color: "#f59f00", finalized: false, position: 1, is_default: false },
+                    { id: "separation", name: "Em separação", color: "#12b886", finalized: false, position: 2, is_default: false },
+                    { id: "transport", name: "Em transporte", color: "#7950f2", finalized: false, position: 3, is_default: false },
+                    { id: "delivered", name: "Finalizado", color: "#20a779", finalized: true, position: 4, is_default: false },
+                ];
+                return { statuses, defaultStatusId: "requested" };
+            },
+            async saveStatuses() {
+                return failure<OrderStatusConfiguration>();
+            },
+            async create() {
+                return failure<Order | undefined>();
+            },
+            async update() {
+                return failure<Order | undefined>();
+            },
+            async delete() {
+                return failure<boolean>();
+            },
+            async move() {
+                return failure<Order | undefined>();
+            },
+            async copyQuotationAttachments() {
+                return failure<OrderQuotationAttachmentCopyResult>();
+            },
+            async openAttachment() {
+                return;
+            },
+            onOpenError() {
+                return () => undefined;
+            },
+            async createAttachmentDraft() {
+                const id = crypto.randomUUID();
+                orderAttachmentDrafts.set(id, []);
+                return { id, items: [] };
+            },
+            async getAttachmentDraft(draftId) {
+                return getOrderAttachmentDraft(draftId);
+            },
+            async addAttachmentFiles(draftId, files, replaceExisting = false) {
+                const items = getOrderAttachmentDraft(draftId);
+                const names = new Set(files.map((file) => file.name.normalize("NFC").toLowerCase()));
+                const retained = items.filter((item) =>
+                    !names.has(item.display_name.normalize("NFC").toLowerCase()));
+                const additions = files.map((file, index): OrderAttachmentDraftItem => ({
+                    id: crypto.randomUUID(),
+                    storage_name: crypto.randomUUID(),
+                    original_name: file.name,
+                    display_name: file.name,
+                    mime_type: file.type || null,
+                    size_bytes: file.size,
+                    position: retained.length + index,
+                    created_at: new Date().toISOString(),
+                    availability: "available",
+                    staged: true,
+                    removed: false,
+                }));
+                const next = replaceExisting ? [...retained, ...additions] : [...items, ...additions];
+                orderAttachmentDrafts.set(draftId, next);
+                return next;
+            },
+            async renameAttachment(draftId, attachmentId, displayName) {
+                const next = getOrderAttachmentDraft(draftId).map((item) => item.id === attachmentId
+                    ? { ...item, display_name: displayName, removed: false }
+                    : item);
+                orderAttachmentDrafts.set(draftId, next);
+                return next;
+            },
+            async removeAttachment(draftId, attachmentId) {
+                const next = getOrderAttachmentDraft(draftId).filter((item) =>
+                    !(item.id === attachmentId && item.staged)).map((item) =>
+                    item.id === attachmentId ? { ...item, removed: true } : item);
+                orderAttachmentDrafts.set(draftId, next);
+                return next;
+            },
+            async reorderAttachments(draftId, attachmentIds) {
+                const items = getOrderAttachmentDraft(draftId);
+                const order = new Map(attachmentIds.map((id, index) => [id, index]));
+                const next = [...items].sort((a, b) =>
+                    (order.get(a.id) ?? a.position) - (order.get(b.id) ?? b.position))
+                    .map((item, position) => ({ ...item, position }));
+                orderAttachmentDrafts.set(draftId, next);
+                return next;
+            },
+            async discardAttachmentDraft(draftId) {
+                return orderAttachmentDrafts.delete(draftId);
+            },
+            async copyQuotationAttachmentsToDraft(draftId) {
+                return {
+                    items: getOrderAttachmentDraft(draftId),
+                    copied: 0,
+                    skipped: 0,
+                };
+            },
+            async exportAttachmentDraft(draftId) {
+                getOrderAttachmentDraft(draftId);
+                return null;
+            },
+            openDraftAttachment() {
+                return;
+            },
+            async showDraftAttachmentInFolder() {
+                return false;
+            },
+            async showInFolder() {
+                return false;
+            },
+            async exportAttachments() {
+                return null;
+            },
+        },
+        clipboard: {
+            write: writeBrowserClipboard,
+        },
         quotation: {
             async getDashboardMetrics(month) {
                 if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
@@ -187,8 +402,14 @@ export const createBrowserPreviewApi = (): API => {
                     totalCount: quotations.length,
                 });
             },
-            async getFull() {
-                return success(undefined);
+            async getFull(quotationId: Quotation["id"]) {
+                const quotation = demoQuotations.find((item) => item.id === quotationId);
+                if (!quotation) return success(undefined);
+
+                return success({
+                    quotation: { ...quotation },
+                    items: [],
+                });
             },
             async getByItemValuesId() {
                 return failure("Os orçamentos de demonstração não possuem itens detalhados.");
@@ -380,6 +601,41 @@ export const createBrowserPreviewApi = (): API => {
             async remove(id) {
                 margins = margins.filter((margin) => margin.id !== id);
                 return margins;
+            },
+        },
+        paymentConditions: {
+            async get() {
+                return paymentConditions;
+            },
+            async add(condition) {
+                const normalizedCondition = condition.trim();
+                if (!normalizedCondition || paymentConditions.length >= 100) {
+                    throw new Error('Condição de pagamento inválida.');
+                }
+                if (paymentConditions.some((savedCondition) =>
+                    savedCondition.toLowerCase() === normalizedCondition.toLowerCase())) {
+                    throw new Error('Essa condição de pagamento já existe.');
+                }
+                paymentConditions = [...paymentConditions, normalizedCondition];
+                return paymentConditions;
+            },
+            async remove(condition) {
+                paymentConditions = paymentConditions.filter((savedCondition) =>
+                    savedCondition.toLowerCase() !== condition.toLowerCase());
+                return paymentConditions;
+            },
+        },
+        orderEmailSettings: {
+            async get() {
+                return { ...orderEmailSettings };
+            },
+            async update(settings) {
+                orderEmailSettings = {
+                    ...settings,
+                    subject: settings.subject.trim(),
+                    introduction: settings.introduction.trim(),
+                };
+                return { ...orderEmailSettings };
             },
         },
         quotationStatusAliases: {

@@ -123,6 +123,8 @@ const getErrorMessage = (error: unknown) =>
 const normalizeAttachmentName = (fileName: string) =>
     fileName.normalize("NFC").toLowerCase();
 
+const OPENING_INDICATOR_DURATION_MS = 2000;
+
 const toDraftItem = (attachment: QuotationAttachment): AttachmentItem => ({
     ...attachment,
     staged: false,
@@ -187,7 +189,7 @@ interface SortableAttachmentRowProps {
     index: number;
     disabled: boolean;
     removed: boolean;
-    onDoubleClick?: (event: React.MouseEvent<HTMLDivElement>) => void;
+    onClick?: (event: React.MouseEvent<HTMLDivElement>) => void;
     children: ReactNode;
 }
 
@@ -196,7 +198,7 @@ const SortableAttachmentRow = ({
     index,
     disabled,
     removed,
-    onDoubleClick,
+    onClick,
     children,
 }: SortableAttachmentRowProps) => {
     const dragHandleRef = useRef<HTMLButtonElement>(null);
@@ -207,9 +209,9 @@ const SortableAttachmentRow = ({
             ref={ref}
             withBorder
             radius="md"
-            className={`${classes.fileRow} ${onDoubleClick ? classes.fileRowInteractive : ""}`}
+            className={`${classes.fileRow} ${onClick ? classes.fileRowInteractive : ""}`}
             style={{ opacity: removed ? 0.6 : 1 }}
-            onDoubleClick={onDoubleClick}
+            onClick={onClick}
         >
             <ActionIcon
                 ref={dragHandleRef}
@@ -246,9 +248,11 @@ const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
     const ensureDraftPromise = useRef<Promise<string> | null>(null);
     const copyInProgress = useRef(false);
     const reorderInProgress = useRef(false);
+    const openingTimer = useRef<number | null>(null);
     const attachmentsStateRef = useRef(attachmentsState);
     const activeDraftIdRef = useRef(attachmentsState.draftId);
     const [reloadCounter, setReloadCounter] = useState(0);
+    const [openingAttachmentId, setOpeningAttachmentId] = useState<string | null>(null);
 
     const activeAttachmentCount = attachmentsState.items.filter(
         (attachment) => !attachment.removed,
@@ -264,6 +268,10 @@ const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
     useEffect(() => {
         activeDraftIdRef.current = attachmentsState.draftId;
     }, [attachmentsState.draftId]);
+
+    useEffect(() => () => {
+        if (openingTimer.current !== null) window.clearTimeout(openingTimer.current);
+    }, []);
 
     useEffect(() => {
         let active = true;
@@ -433,6 +441,13 @@ const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
     }, [dispatch, quotationId, scope]);
 
     const openAttachment = async (attachment: AttachmentItem) => {
+        setOpeningAttachmentId(attachment.id);
+        if (openingTimer.current !== null) window.clearTimeout(openingTimer.current);
+        openingTimer.current = window.setTimeout(() => {
+            setOpeningAttachmentId(null);
+            openingTimer.current = null;
+        }, OPENING_INDICATOR_DURATION_MS);
+
         try {
             const draftId = await ensureDraft();
             await window.api.attachments.open(draftId, attachment.id);
@@ -999,7 +1014,7 @@ const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
                                 ) : (
                                     <>
                                         <Text size="xs" c="dimmed" className={classes.interactionHint}>
-                                            Dê dois cliques para abrir; use o ícone de pasta para localizar o arquivo no computador.
+                                            Clique no cartão para abrir; use o ícone de pasta para localizar o arquivo no computador.
                                         </Text>
                                         <Stack gap="xs">
                                         {displayedItems.map((attachment, index) => {
@@ -1035,8 +1050,9 @@ const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
                                                     || Object.keys(attachmentsState.progress).length > 0
                                                 }
                                                 removed={attachment.removed}
-                                                onDoubleClick={canOpenAttachment
+                                                onClick={canOpenAttachment
                                                     ? (event) => {
+                                                        if (event.detail > 1) return;
                                                         if (
                                                             event.target instanceof Element
                                                             && event.target.closest(
@@ -1118,6 +1134,12 @@ const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
                                                             aria-label={`Progresso da cópia de ${displayName}`}
                                                         />
                                                     )}
+                                                    {openingAttachmentId === attachment.id && (
+                                                        <Group gap="xs" mt={6} role="status" aria-live="polite">
+                                                            <Loader size={14} />
+                                                            <Text size="xs" c="dimmed">Abrindo…</Text>
+                                                        </Group>
+                                                    )}
                                                 </div>
                                                 <Group gap={4} wrap="nowrap" className={classes.fileActions}>
                                                     {isEditing ? (
@@ -1165,7 +1187,10 @@ const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
                                                                     variant="subtle"
                                                                     aria-label={`Abrir ${displayName}`}
                                                                     disabled={!canOpenAttachment}
-                                                                    onClick={() => void openAttachment(attachment)}
+                                                                    onClick={(event) => {
+                                                                        if (event.detail > 1) return;
+                                                                        void openAttachment(attachment);
+                                                                    }}
                                                                 >
                                                                     <IconEye size={18} />
                                                                 </ActionIcon>

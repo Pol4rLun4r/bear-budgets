@@ -8,6 +8,7 @@ import SettingsGeneralPanel from './SettingsGeneralPanel';
 import SettingsInterfacePanel from './SettingsInterfacePanel';
 import SettingsAppearancePanel from './SettingsAppearancePanel';
 import SettingsMarginsPanel from './SettingsMarginsPanel';
+import SettingsPaymentConditionsPanel from './SettingsPaymentConditionsPanel';
 import SettingsDataPanel from './SettingsDataPanel';
 import BrandManagementPanel from '@/features/brands/components/BrandManagementPanel';
 import SettingsQuotationStatusAliasesPanel from './SettingsQuotationStatusAliasesPanel';
@@ -114,6 +115,8 @@ const SettingsTabs = ({ onDirtyChange }: SettingsTabsProps) => {
                 )
                 : category.value === 'margins'
                 ? <SettingsMarginsPanel key={category.value} />
+                : category.value === 'payment-conditions'
+                ? <SettingsPaymentConditionsPanel key={category.value} />
                 : category.value === 'brands'
                 ? <BrandManagementPanel key={category.value} />
                 : category.value === 'status-aliases'

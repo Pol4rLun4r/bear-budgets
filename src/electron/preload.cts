@@ -9,6 +9,69 @@ export const ipcInvoke = <Key extends keyof EventPayloadMapping>(
 
 // funções que o react irá chamar
 const api: API = {
+    orders: {
+        list: (filter = {}) => ipcInvoke('order:list', filter),
+        listPage: (filter) => ipcInvoke('order:listPage', filter),
+        listStatusPage: (filter) => ipcInvoke('order:listStatusPage', filter),
+        listCalendarRange: (filter) => ipcInvoke('order:listCalendarRange', filter),
+        getStatuses: () => ipcInvoke('order:getStatuses'),
+        saveStatuses: (configuration) => ipcInvoke('order:saveStatuses', configuration),
+        create: ({ attachments, ...order }) => ipcInvoke('order:create', {
+            ...order,
+            attachments: attachments.map(({ file, ...attachment }) => ({
+                ...attachment,
+                ...(file ? { file_path: electron.webUtils.getPathForFile(file) } : {}),
+            })),
+        }),
+        update: ({ attachments, ...order }) => ipcInvoke('order:update', {
+            ...order,
+            attachments: attachments.map(({ file, ...attachment }) => ({
+                ...attachment,
+                ...(file ? { file_path: electron.webUtils.getPathForFile(file) } : {}),
+            })),
+        }),
+        delete: (orderId) => ipcInvoke('order:delete', orderId),
+        move: (payload) => ipcInvoke('order:move', payload),
+        copyQuotationAttachments: (orderId, quotationId, existingNames) =>
+            ipcInvoke('order:copyQuotationAttachments', { orderId, quotationId, existingNames }),
+        openAttachment: (orderId, attachmentId) =>
+            electron.ipcRenderer.send('order:openAttachment', { orderId, attachmentId }),
+        onOpenError: (callback) => {
+            const listener = (
+                _event: Electron.IpcRendererEvent,
+                error: { message: string },
+            ) => callback(error);
+            electron.ipcRenderer.on('order:openAttachmentError', listener);
+            return () => electron.ipcRenderer.removeListener('order:openAttachmentError', listener);
+        },
+        createAttachmentDraft: (orderId) => ipcInvoke('orderAttachment:createDraft', {
+            ...(orderId === undefined ? {} : { orderId }),
+        }),
+        getAttachmentDraft: (draftId) => ipcInvoke('orderAttachment:getDraft', draftId),
+        addAttachmentFiles: (draftId, files, replaceExisting = false) =>
+            ipcInvoke('orderAttachment:addFiles', {
+                draftId,
+                filePaths: files.map((file) => electron.webUtils.getPathForFile(file)),
+                replaceExisting,
+            }),
+        renameAttachment: (draftId, attachmentId, displayName) =>
+            ipcInvoke('orderAttachment:rename', { draftId, attachmentId, displayName }),
+        removeAttachment: (draftId, attachmentId) =>
+            ipcInvoke('orderAttachment:remove', { draftId, attachmentId }),
+        reorderAttachments: (draftId, attachmentIds) =>
+            ipcInvoke('orderAttachment:reorder', { draftId, attachmentIds }),
+        discardAttachmentDraft: (draftId) => ipcInvoke('orderAttachment:discardDraft', draftId),
+        copyQuotationAttachmentsToDraft: (draftId, quotationId) =>
+            ipcInvoke('orderAttachment:copyQuotation', { draftId, quotationId }),
+        exportAttachmentDraft: (draftId) => ipcInvoke('orderAttachment:export', draftId),
+        openDraftAttachment: (draftId, attachmentId) =>
+            electron.ipcRenderer.send('orderAttachment:open', { draftId, attachmentId }),
+        showDraftAttachmentInFolder: (draftId, attachmentId) =>
+            ipcInvoke('orderAttachment:showInFolder', { draftId, attachmentId }),
+        showInFolder: (orderId, attachmentId) =>
+            ipcInvoke('order:showAttachmentInFolder', { orderId, attachmentId }),
+        exportAttachments: (orderId) => ipcInvoke('order:exportAttachments', orderId),
+    },
     quotation: {
         create: (quotation) => ipcInvoke('quotation:create', quotation),
         getAllSummary: (query) => ipcInvoke('quotation:getAllSummary', query),
@@ -107,6 +170,18 @@ const api: API = {
         get: () => ipcInvoke('margins:get'),
         add: (margin) => ipcInvoke('margins:add', margin),
         remove: (id) => ipcInvoke('margins:remove', id),
+    },
+    paymentConditions: {
+        get: () => ipcInvoke('paymentConditions:get'),
+        add: (condition) => ipcInvoke('paymentConditions:add', condition),
+        remove: (condition) => ipcInvoke('paymentConditions:remove', condition),
+    },
+    orderEmailSettings: {
+        get: () => ipcInvoke('orderEmailSettings:get'),
+        update: (settings) => ipcInvoke('orderEmailSettings:update', settings),
+    },
+    clipboard: {
+        write: (payload) => ipcInvoke('clipboard:write', payload),
     },
     quotationStatusAliases: {
         get: () => ipcInvoke('quotationStatusAliases:get'),

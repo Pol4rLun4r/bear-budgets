@@ -6,6 +6,7 @@ import { useGetBrandsQuery } from "../store/brands.api";
 
 interface BrandSelectProps {
     value: number | null | undefined;
+    brandName?: string | null;
     onChange: (brandId: number | null, brandName: string | null) => void;
     disabled?: boolean;
     label?: string;
@@ -15,6 +16,7 @@ interface BrandSelectProps {
 
 const BrandSelect = ({
     value,
+    brandName,
     onChange,
     disabled,
     label = "Marca",
@@ -22,6 +24,21 @@ const BrandSelect = ({
     size,
 }: BrandSelectProps) => {
     const { data: brands = [], error, isLoading } = useGetBrandsQuery();
+    const matchingBrand = brandName
+        ? brands.find((brand) => brand.name.trim().toLocaleLowerCase() === brandName.trim().toLocaleLowerCase())
+        : undefined;
+    const legacyBrandValue = brandName ? `legacy:${brandName}` : null;
+    const selectedValue = value != null
+        ? String(value)
+        : matchingBrand
+            ? String(matchingBrand.id)
+            : legacyBrandValue;
+    const data = [
+        ...brands.map((brand) => ({ value: String(brand.id), label: brand.name })),
+        ...(brandName && !matchingBrand && legacyBrandValue
+            ? [{ value: legacyBrandValue, label: brandName }]
+            : []),
+    ];
 
     useEffect(() => {
         if (!error) return;
@@ -43,12 +60,21 @@ const BrandSelect = ({
             radius={"lg"}
             placeholder={isLoading ? "Carregando marcas..." : placeholder}
             leftSection={<IconBuildingStore size={17} />}
-            data={brands.map((brand) => ({ value: String(brand.id), label: brand.name }))}
-            value={value == null ? null : String(value)}
+            data={data}
+            value={selectedValue}
             onChange={(selected) => {
-                const brandId = selected === null ? null : Number(selected);
-                const brandName = brands.find((brand) => brand.id === brandId)?.name ?? null;
-                onChange(brandId, brandName);
+                if (selected === null) {
+                    onChange(null, null);
+                    return;
+                }
+
+                const selectedBrand = brands.find((brand) => String(brand.id) === selected);
+                if (selectedBrand) {
+                    onChange(selectedBrand.id, selectedBrand.name);
+                    return;
+                }
+
+                onChange(null, selected === legacyBrandValue ? brandName ?? null : null);
             }}
             clearable
             searchable

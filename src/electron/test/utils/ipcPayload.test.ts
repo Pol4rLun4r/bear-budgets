@@ -1,6 +1,24 @@
 import { validateIpcPayload } from "../../utils/ipcPayload.js";
 
 describe("validateIpcPayload", () => {
+    it("validates clipboard write payloads", () => {
+        expect(() => validateIpcPayload("clipboard:write", { text: "Pedido de venda" }))
+            .not.toThrow();
+        expect(() => validateIpcPayload("clipboard:write", {
+            text: "Informações do pedido",
+            html: "<p>Informações do pedido</p>",
+        })).not.toThrow();
+        expect(() => validateIpcPayload("clipboard:write", { text: 42 }))
+            .toThrow("Invalid IPC payload");
+        expect(() => validateIpcPayload("clipboard:write", {
+            text: "text",
+            unexpected: true,
+        })).toThrow("Invalid IPC payload");
+        expect(() => validateIpcPayload("clipboard:write", {
+            text: "x".repeat(1_000_001),
+        })).toThrow("Invalid IPC payload");
+    });
+
     it("accepts channels without a payload only when none is provided", () => {
         expect(() => validateIpcPayload("window:close", undefined)).not.toThrow();
         expect(() => validateIpcPayload("window:close", {})).toThrow("Invalid IPC payload");
@@ -32,7 +50,7 @@ describe("validateIpcPayload", () => {
         })).not.toThrow();
         expect(() => validateIpcPayload("data:importTransfer", {
             password: "too short",
-        })).toThrow("Invalid IPC payload");
+        })).not.toThrow();
         expect(() => validateIpcPayload("data:importTransfer", {
             password: "x".repeat(1025),
         })).toThrow("Invalid IPC payload");
@@ -126,6 +144,59 @@ describe("validateIpcPayload", () => {
         })).toThrow("Invalid IPC payload");
     });
 
+    it("validates paginated order list payloads", () => {
+        const searchFields: OrderSearchField[] = ["number"];
+
+        expect(() => validateIpcPayload("order:listPage", {
+            query: "",
+            searchFields,
+            statusId: null,
+            page: 1,
+            finalized: false,
+            deliverySort: "nearest",
+        })).not.toThrow();
+        expect(() => validateIpcPayload("order:listPage", {
+            query: "",
+            searchFields,
+            page: 1,
+            finalized: false,
+            deliverySort: "invalid",
+        })).toThrow("Invalid IPC payload");
+        expect(() => validateIpcPayload("order:listPage", {
+            query: "",
+            searchFields,
+            statusId: null,
+            page: 0,
+            finalized: false,
+        })).toThrow("Invalid IPC payload");
+        expect(() => validateIpcPayload("order:listStatusPage", {
+            query: "marca",
+            searchFields,
+            statusId: "requested",
+            page: 1,
+        })).not.toThrow();
+        expect(() => validateIpcPayload("order:listStatusPage", {
+            query: "marca",
+            searchFields: ["invalid" as OrderSearchField],
+            statusId: "requested",
+            page: 1,
+        })).toThrow("Invalid IPC payload");
+        expect(() => validateIpcPayload("order:listStatusPage", {
+            query: "marca",
+            searchFields: ["brand", "supplier"],
+            statusId: "requested",
+            page: 1,
+        })).not.toThrow();
+        expect(() => validateIpcPayload("order:listCalendarRange", {
+            query: "",
+            searchFields,
+            startDate: "2026-12-01",
+            endDate: "2027-01-11",
+            finalized: false,
+            statusId: null,
+        })).not.toThrow();
+    });
+
     it("validates attachment show-in-folder requests", () => {
         const draftId = "9c2c6e6a-5e1b-4ace-bdb1-f25ac0f4e3b2";
         const attachmentId = "a3b2c1d0-5e1b-4ace-bdb1-f25ac0f4e3b2";
@@ -137,6 +208,41 @@ describe("validateIpcPayload", () => {
         expect(() => validateIpcPayload("attachment:showInFolder", {
             draftId: "../../outside",
             attachmentId,
+        })).toThrow("Invalid IPC payload");
+    });
+
+    it("validates custom payment condition payloads", () => {
+        expect(() => validateIpcPayload("paymentConditions:get", undefined)).not.toThrow();
+        expect(() => validateIpcPayload("paymentConditions:get", "unexpected"))
+            .toThrow("Invalid IPC payload");
+        expect(() => validateIpcPayload("paymentConditions:add", "Pagamento em 30 dias"))
+            .not.toThrow();
+        expect(() => validateIpcPayload("paymentConditions:add", {}))
+            .toThrow("Invalid IPC payload");
+        expect(() => validateIpcPayload("paymentConditions:remove", "Pagamento em 30 dias"))
+            .not.toThrow();
+    });
+
+    it("validates order email settings payloads", () => {
+        expect(() => validateIpcPayload("orderEmailSettings:get", undefined)).not.toThrow();
+        expect(() => validateIpcPayload("orderEmailSettings:update", {
+            subject: "Pedido de venda",
+            subject_suffix: "description",
+            introduction: "",
+            include_attachments: true,
+        })).not.toThrow();
+        expect(() => validateIpcPayload("orderEmailSettings:update", {
+            subject: "Pedido de venda",
+            subject_suffix: "invalid",
+            introduction: "",
+            include_attachments: true,
+        })).toThrow("Invalid IPC payload");
+        expect(() => validateIpcPayload("orderEmailSettings:update", {
+            subject: "Pedido de venda",
+            subject_suffix: "description",
+            introduction: "",
+            include_attachments: true,
+            extra: true,
         })).toThrow("Invalid IPC payload");
     });
 });

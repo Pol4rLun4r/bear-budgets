@@ -25,3 +25,4 @@ Preferências do aplicativo:
 - As preferências de campos obrigatórios permanecem fixas: descrição no formulário de referência; preço unitário, quantidade e markup no formulário de valores.
 - Os apelidos dos status de orçamento ficam em `bear-budgets-status-aliases.json`, na mesma pasta, separados das configurações gerais e do banco SQLite. Um apelido vazio usa o nome padrão da cor.
 - Os prompts personalizados da importação TXT ficam em `bear-budgets-prompt-scripts.json`, na mesma pasta, separados das configurações gerais e do banco SQLite. O processo principal valida e persiste os prompts em JSON, e a interface acessa as operações por IPC tipado.
+- As configurações de e-mail dos pedidos ficam em `bear-budgets-order-email.json`, na mesma pasta. O processo principal valida e persiste o assunto, o sufixo, a abertura e a opção de citar anexos; a interface acessa o arquivo por IPC tipado.

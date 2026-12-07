@@ -1,6 +1,5 @@
 .main {
     padding: var(--mantine-spacing-lg);
-    /* width:  100%; */
     height: calc(100% - 2.5rem);
 
     display: flex;
@@ -11,4 +10,11 @@
 
     margin-left: 80px;
     margin-top: 2.5rem;
+    background:
+        radial-gradient(
+            ellipse at 92% -20%,
+            light-dark(rgba(121, 80, 242, 0.1), rgba(121, 80, 242, 0.14)),
+            transparent 46%
+        ),
+        var(--mantine-color-body);
 }

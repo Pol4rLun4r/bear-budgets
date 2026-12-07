@@ -82,6 +82,104 @@ type QuotationAttachmentCopyProgress = {
     totalBytes: number;
 };
 
+// --------------- Order ---------------
+
+type OrderStatus = {
+    id: string;
+    name: string;
+    color: string;
+    finalized: boolean;
+    position: number;
+    is_default: boolean;
+};
+
+type OrderStatusConfiguration = {
+    statuses: OrderStatus[];
+    defaultStatusId: string;
+};
+
+type OrderAttachment = {
+    id: string;
+    storage_name: string;
+    original_name: string;
+    display_name: string;
+    mime_type: string | null;
+    size_bytes: number;
+    position: number;
+    created_at: string;
+    availability: "available" | "missing" | "inaccessible";
+};
+
+type OrderAttachmentDraftItem = OrderAttachment & {
+    staged: boolean;
+    removed: boolean;
+};
+
+type Order = {
+    id: number;
+    description: string;
+    status_id: string;
+    position: number;
+    external_reference: string | null;
+    brand: string | null;
+    margin: string | null;
+    margin_note: string | null;
+    supplier: string | null;
+    supplier_note: string | null;
+    payment_condition: string | null;
+    attention: string | null;
+    notes: string | null;
+    request_date: string | null;
+    deadline_days: number | null;
+    linked_quotation_id: number | null;
+    attachments: OrderAttachment[];
+    created_at: string;
+    updated_at: string;
+};
+
+type OrderSummary = Omit<Order, "attachments">;
+
+type OrderEmailSubjectSuffix = "description" | "externalReference" | "orderNumber";
+
+type OrderEmailSettings = {
+    subject: string;
+    subject_suffix: OrderEmailSubjectSuffix;
+    introduction: string;
+    include_attachments: boolean;
+};
+
+type OrderAttachmentInput = {
+    id?: string;
+    display_name: string;
+    mime_type: string | null;
+    original_name?: string;
+    file_path?: string;
+};
+
+type OrderQuotationAttachmentCopyResult = {
+    attachments: OrderAttachment[];
+    copied: number;
+    skipped: number;
+};
+
+type OrderAttachmentDraftCopyResult = {
+    items: OrderAttachmentDraftItem[];
+    copied: number;
+    skipped: number;
+};
+
+type OrderAttachmentSaveInput = Omit<OrderAttachmentInput, "file_path"> & {
+    file?: File;
+};
+
+type OrderData = Omit<
+    Order,
+    "id" | "position" | "attachments" | "created_at" | "updated_at"
+> & {
+    id?: number;
+    attachments: OrderAttachmentInput[];
+};
+
 // --------------- Item ---------------
 
 /** referência do item – dados mestres (descrição, código, NCM). Criada uma vez */

@@ -8,7 +8,7 @@ import { isDev } from "../utils/env.js";
 import { getUIPath } from "../utils/pathResolver.js";
 import { parseSafeExternalUrl } from "../utils/safeExternalUrl.js";
 
-const isAppUrl = (rawUrl: string) => {
+export const isAppUrl = (rawUrl: string) => {
     try {
         const url = new URL(rawUrl);
         if (isDev()) {

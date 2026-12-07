@@ -22,6 +22,8 @@ import validateAddedQuotationItems from "./quotationLink/validateAddedItems.js";
 import validateRemovedQuotationItems from "./quotationLink/validateRemovedItems.js";
 import compareItemsValues from "./quotationLink/compareItemsValues.js";
 import compareItemsReference from "./quotationLink/compareItemsReference.js";
+import validateOrder from "./order/validateOrder.js";
+import validateOrderStatuses from "./order/validateOrderStatuses.js";
 
 export const createRules = () => ({
     quotation: {
@@ -35,6 +37,10 @@ export const createRules = () => ({
         validateRemovedItems: validateRemovedQuotationItems,
         compareItemsValues: compareItemsValues,
         compareItemsReference,
+    },
+    order: {
+        validate: validateOrder,
+        validateStatuses: validateOrderStatuses,
     },
     item: {
         createAndAdd: createAndAddItem,

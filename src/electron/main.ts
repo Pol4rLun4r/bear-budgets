@@ -8,6 +8,8 @@ import {
     getDBPath,
     getAppDataDirectoryPath,
     getMarginsPath,
+    getOrderEmailSettingsPath,
+    getPaymentConditionsPath,
     getPromptScriptsPath,
     getQuotationStatusAliasesPath,
     getSettingsPath,
@@ -22,9 +24,12 @@ import {
 } from "./app/databaseBackups.js";
 import { createDatabaseTransferManager } from "./app/databaseTransfer.js";
 import { createQuotationAttachmentManager } from "./app/quotationAttachments.js";
+import { createOrderAttachmentManager } from "./app/orderAttachments.js";
 import { getDatabaseEncryptionKey } from "./app/databaseEncryption.js";
 import { createSettingsStore } from "./app/settings.js";
 import { createMarginsStore } from "./app/margins.js";
+import { createPaymentConditionsStore } from "./app/paymentConditions.js";
+import { createOrderEmailSettingsStore } from "./app/orderEmailSettings.js";
 import { createQuotationStatusAliasesStore } from "./app/quotationStatusAliases.js";
 import { createPromptScriptsStore } from "./app/promptScripts.js";
 
@@ -38,6 +43,7 @@ import {
     focusOrCreateMainWindow,
     setApplicationScaleSettings,
 } from "./windows/mainWindow.js";
+import { isAppUrl } from "./windows/navigation.js";
 
 // setups
 import { setupSingleInstance } from "./app/singleInstance.js";
@@ -60,9 +66,24 @@ const main = () => {
 
     // quando o app estiver pronto, cria a janela principal, inicializa o banco de dados e registra os handlers do IPC
     app.whenReady().then(async () => {
-        session.defaultSession.setPermissionCheckHandler(() => false);
-        session.defaultSession.setPermissionRequestHandler((_webContents, _permission, callback) => {
-            callback(false);
+        session.defaultSession.setPermissionCheckHandler((_webContents, permission, _origin, details) => (
+            (
+                permission === "clipboard-read"
+                || permission === "clipboard-sanitized-write"
+                || permission === "deprecated-sync-clipboard-read"
+            )
+            && details.isMainFrame
+            && Boolean(details.requestingUrl && isAppUrl(details.requestingUrl))
+        ));
+        session.defaultSession.setPermissionRequestHandler((_webContents, permission, callback, details) => {
+            callback(
+                (
+                    permission === "clipboard-read"
+                    || permission === "clipboard-sanitized-write"
+                )
+                && details.isMainFrame
+                && isAppUrl(details.requestingUrl)
+            );
         });
 
         await mkdir(getAppDataDirectoryPath(), { recursive: true });
@@ -70,6 +91,9 @@ const main = () => {
         const dbPath = getDBPath();
         const backupDirectory = path.join(getAppDataDirectoryPath(), "backups");
         const attachmentsDirectory = path.join(getAppDataDirectoryPath(), "attachments");
+        const attachmentDataDirectory = isDev()
+            ? path.join(getAppDataDirectoryPath(), "development")
+            : getAppDataDirectoryPath();
         const restoreRequestPath = path.join(
             getAppDataDirectoryPath(),
             "database-restore-request.json",
@@ -91,17 +115,25 @@ const main = () => {
 
         const settingsStore = createSettingsStore(getSettingsPath(dbPath));
         const marginsStore = createMarginsStore(getMarginsPath(dbPath));
+        const paymentConditionsStore = createPaymentConditionsStore(getPaymentConditionsPath(dbPath));
+        const orderEmailSettingsStore = createOrderEmailSettingsStore(getOrderEmailSettingsPath(dbPath));
         const quotationStatusAliasesStore = createQuotationStatusAliasesStore(
             getQuotationStatusAliasesPath(dbPath),
         );
         const promptScriptsStore = createPromptScriptsStore(getPromptScriptsPath(dbPath));
 
         db = createDatabase(dbPath, encryptionKey); // cria a conexão com o banco de dados
-        const attachmentManager = createQuotationAttachmentManager(db, getAppDataDirectoryPath());
+        const attachmentManager = createQuotationAttachmentManager(db, attachmentDataDirectory);
+        const orderAttachmentManager = createOrderAttachmentManager(db, attachmentDataDirectory);
         try {
             await attachmentManager.cleanupAbandonedDeletions();
         } catch (error) {
             logError(`Attachment startup recovery failed: ${String(error)}`);
+        }
+        try {
+            await orderAttachmentManager.cleanupAbandonedFiles();
+        } catch (error) {
+            logError(`Order attachment startup recovery failed: ${String(error)}`);
         }
         const transferAvailable = dbPath !== ":memory:" && !isTestDatabase() && !isDev();
         const backupManager = createDatabaseBackupManager({
@@ -132,6 +164,8 @@ const main = () => {
         });
         await settingsStore.initialize();
         await marginsStore.initialize();
+        await paymentConditionsStore.initialize();
+        await orderEmailSettingsStore.initialize();
         await quotationStatusAliasesStore.initialize();
         await promptScriptsStore.initialize();
         setApplicationScaleSettings(
@@ -140,19 +174,22 @@ const main = () => {
         );
 
         // função para dev
-        createFakeData(db); // cria dados fake em modo de desenvolvimento
+        await createFakeData(db, attachmentDataDirectory); // cria dados fake em modo de desenvolvimento
 
         // funções principais do app
         ipcHandlers(
             db,
             settingsStore,
             marginsStore,
+            paymentConditionsStore,
+            orderEmailSettingsStore,
             quotationStatusAliasesStore,
             promptScriptsStore,
             setApplicationScaleSettings,
             backupManager,
             transferManager,
             attachmentManager,
+            orderAttachmentManager,
         ); // registro dos handlers antes de abrir a janela
         windowEvents(focusOrCreateMainWindow); // registro dos eventos da janela
         createMainWindow(); // cria a janela principal do aplicativo
