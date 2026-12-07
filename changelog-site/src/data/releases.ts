@@ -8,14 +8,13 @@ const releaseContent = import.meta.glob("../content/*.md", {
 
 export const releases: Release[] = [
     {
-        version: "4.25.2",
-        date: "2026-12-06",
-        dateLabel: "6 de dezembro de 2026",
+        version: "5.0.0",
+        date: "2026-12-07",
+        dateLabel: "7 de dezembro de 2026",
         title: "Pedidos, anexos e proteção para seus dados",
         summary:
             "Acompanhe pedidos em lista, Kanban ou calendário, prepare e-mails personalizados e organize anexos em pedidos e orçamentos; transfira seus dados com proteção automática do banco e dos backups locais.",
-        content: releaseContent["../content/4.25.2.md"],
-        isDraft: true,
+        content: releaseContent["../content/5.0.0.md"],
     },
     {
         version: "4.25.1",
