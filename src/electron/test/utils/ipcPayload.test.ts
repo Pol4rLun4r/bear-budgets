@@ -49,8 +49,11 @@ describe("validateIpcPayload", () => {
             password: "temporary password",
         })).not.toThrow();
         expect(() => validateIpcPayload("data:importTransfer", {
-            password: "too short",
+            password: "valid password",
         })).not.toThrow();
+        expect(() => validateIpcPayload("data:importTransfer", {
+            password: "too short",
+        })).toThrow("Invalid IPC payload");
         expect(() => validateIpcPayload("data:importTransfer", {
             password: "x".repeat(1025),
         })).toThrow("Invalid IPC payload");
