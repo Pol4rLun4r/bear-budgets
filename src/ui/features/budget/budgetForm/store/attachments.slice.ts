@@ -23,12 +23,14 @@ interface BudgetAttachmentsScopeState {
 
 export type BudgetAttachmentsState = Record<BudgetFormScope, BudgetAttachmentsScopeState>;
 
-const createEmptyScopeState = (): BudgetAttachmentsScopeState => ({
+const createEmptyScopeState = (
+    status: BudgetAttachmentsScopeState["status"] = "idle",
+): BudgetAttachmentsScopeState => ({
     draftId: null,
     quotationId: null,
     items: [],
     originalItems: [],
-    status: "idle",
+    status,
     error: null,
     copying: false,
     mutating: false,
@@ -37,7 +39,7 @@ const createEmptyScopeState = (): BudgetAttachmentsScopeState => ({
 });
 
 const initialState: BudgetAttachmentsState = {
-    budget_form_create: createEmptyScopeState(),
+    budget_form_create: createEmptyScopeState("ready"),
     budget_form_edit: createEmptyScopeState(),
 };
 
@@ -124,7 +126,9 @@ const attachmentsSlice = createSlice({
             });
         },
         resetBudgetAttachments: (state, action: PayloadAction<BudgetFormScope>) => {
-            state[action.payload] = createEmptyScopeState();
+            state[action.payload] = createEmptyScopeState(
+                action.payload === "budget_form_create" ? "ready" : "idle",
+            );
         },
     },
 });

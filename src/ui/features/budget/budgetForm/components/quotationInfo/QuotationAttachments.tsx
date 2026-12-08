@@ -252,6 +252,7 @@ const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
     const ensureDraftPromise = useRef<Promise<string> | null>(null);
     const copyInProgress = useRef(false);
     const reorderInProgress = useRef(false);
+    const fileButtonResetRef = useRef<(() => void) | null>(null);
     const openingTimer = useRef<number | null>(null);
     const attachmentsStateRef = useRef(attachmentsState);
     const activeDraftIdRef = useRef(attachmentsState.draftId);
@@ -912,7 +913,9 @@ const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
                                 </Text>
                             </div>
                             <FileButton
+                                resetRef={fileButtonResetRef}
                                 onChange={(files) => {
+                                    fileButtonResetRef.current?.();
                                     if (files) void addFiles(files);
                                 }}
                                 multiple
