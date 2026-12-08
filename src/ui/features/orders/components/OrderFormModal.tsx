@@ -10,7 +10,14 @@ import BrandSelect from '@/features/brands/components/BrandSelect';
 import OrderAttachments from '../OrderAttachments';
 import type { OrderAttachmentDraftState } from '../orders.slice';
 import type { OrderDraft, OrderStatus, OrderView } from '../ordersData';
-import { orderCustomers, addCalendarDays, differenceInDays, formatOrderDate } from '../ordersData';
+import {
+    orderCustomers,
+    addCalendarDays,
+    differenceInDays,
+    formatOrderDate,
+    normalizeOrderDateInput,
+    parseOrderDateInput,
+} from '../ordersData';
 import { getDeadlineLabel } from '../ordersUtils';
 import { OrderBudgetLink } from './OrderBudgetLink';
 import { ConfirmOrderDeleteModal } from './ConfirmOrderDeleteModal';
@@ -51,8 +58,9 @@ const OrderDeliveryPreview = memo(({
                     size="xs"
                     label="Solicitação do pedido"
                     value={requestDate || null}
-                    onChange={(value) => onRequestDateChange(value ?? '')}
+                    onChange={(value) => onRequestDateChange(normalizeOrderDateInput(value))}
                     valueFormat="DD/MM/YYYY"
+                    dateParser={parseOrderDateInput}
                     clearable
                     popoverProps={{ withinPortal: true }}
                 />

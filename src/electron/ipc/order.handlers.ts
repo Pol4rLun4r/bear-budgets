@@ -123,6 +123,8 @@ const orderHandlers = (
     ipcMainHandle("orderAttachment:createDraft", (payload) =>
         attachmentManager.createDraft(payload.orderId));
     ipcMainHandle("orderAttachment:getDraft", (draftId) => attachmentManager.getDraft(draftId));
+    ipcMainHandle("orderAttachment:addClipboardImages", ({ draftId, images }) =>
+        attachmentManager.addClipboardImages(draftId, images));
     ipcMainHandle("orderAttachment:addFiles", ({ draftId, filePaths, replaceExisting }) =>
         attachmentManager.addDraftFiles(draftId, filePaths, replaceExisting));
     ipcMainHandle("orderAttachment:rename", ({ draftId, attachmentId, displayName }) =>

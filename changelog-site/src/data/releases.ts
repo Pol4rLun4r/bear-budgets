@@ -8,6 +8,16 @@ const releaseContent = import.meta.glob("../content/*.md", {
 
 export const releases: Release[] = [
     {
+        version: "5.0.0",
+        date: "2026-12-07",
+        dateLabel: "7 de dezembro de 2026",
+        title: "Melhorias nos pedidos e orçamentos",
+        summary:
+            "Ajustes no fluxo de pedidos e orçamentos, suporte a datas brasileiras e imagens coladas nos anexos, além de melhorias de responsividade e correções no markup.",
+        content: releaseContent["../content/5.0.0.md"],
+        isDraft: true,
+    },
+    {
         version: "4.25.2",
         date: "2026-12-06",
         dateLabel: "6 de dezembro de 2026",

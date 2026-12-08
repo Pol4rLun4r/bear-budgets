@@ -87,7 +87,7 @@ describe("resetItemValues", () => {
             delivery: 3,
         } as const;
 
-        it("keeps a manually selected markup when the add form is reset and reopened", () => {
+        it("restores the configured markup when the add form is reset and reopened", () => {
             const withDefault = itemFormReducer(undefined, applyDefaultItemValues(defaultValues));
             const withSelectedMarkup = itemFormReducer(
                 withDefault,
@@ -96,10 +96,10 @@ describe("resetItemValues", () => {
             const reset = itemFormReducer(withSelectedMarkup, resetItemForm(scope));
             const reopened = itemFormReducer(reset, applyDefaultItemValues(defaultValues));
 
-            expect(reopened.item_form_add.item_values.markup).toBe("65");
+            expect(reopened.item_form_add.item_values.markup).toBe("30");
         });
 
-        it("uses the selected historical markup when applying defaults again", () => {
+        it("uses the configured default instead of an earlier historical markup", () => {
             const withDefault = itemFormReducer(undefined, applyDefaultItemValues(defaultValues));
             const withHistory = itemFormReducer(
                 withDefault,
@@ -118,7 +118,7 @@ describe("resetItemValues", () => {
 
             expect(reopened.item_form_add.item_values).toMatchObject({
                 unit_price: 25,
-                markup: "55",
+                markup: "30",
             });
         });
 

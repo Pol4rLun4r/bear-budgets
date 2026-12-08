@@ -8,6 +8,8 @@ const quotationAttachmentsHandlers = (manager: QuotationAttachmentManager) => {
     ipcMainHandle("attachment:createDraft", ({ mode, quotationId }) =>
         manager.createDraft(mode, quotationId));
     ipcMainHandle("attachment:getDraft", (draftId) => manager.getDraft(draftId));
+    ipcMainHandle("attachment:addClipboardImages", ({ draftId, images }) =>
+        manager.addClipboardImages(draftId, images));
     ipcMainHandle("attachment:rename", ({ draftId, attachmentId, baseName }) =>
         manager.rename(draftId, attachmentId, baseName));
     ipcMainHandle("attachment:remove", ({ draftId, attachmentId }) =>

@@ -409,12 +409,24 @@
     box-shadow: 0 10px 24px light-dark(rgba(30, 41, 59, 0.16), rgba(0, 0, 0, 0.3));
 }
 
+.orderCardHeading {
+    min-width: 0;
+    max-width: 100%;
+    flex: 1 1 auto;
+    overflow: hidden;
+}
+
 .orderReference {
+    flex: 0 0 auto;
     color: var(--mantine-primary-color-6);
 }
 
 .orderExternalReference {
     min-width: 0;
+    flex: 1 1 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .metaIcon {

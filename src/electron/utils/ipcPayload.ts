@@ -72,6 +72,7 @@ const OBJECT_CHANNELS = new Set<keyof EventRequestMapping>([
     "order:showAttachmentInFolder",
     "orderAttachment:createDraft",
     "orderAttachment:addFiles",
+    "orderAttachment:addClipboardImages",
     "orderAttachment:rename",
     "orderAttachment:remove",
     "orderAttachment:reorder",
@@ -86,6 +87,7 @@ const OBJECT_CHANNELS = new Set<keyof EventRequestMapping>([
     "promptScripts:update",
     "attachment:createDraft",
     "attachment:addFiles",
+    "attachment:addClipboardImages",
     "attachment:rename",
     "attachment:remove",
     "attachment:reorder",
@@ -215,6 +217,35 @@ const isOrderSearchCriteria = (value: Record<string, unknown>) =>
     )
     && new Set(value.searchFields).size === value.searchFields.length;
 
+const isClipboardImagesPayload = (value: Record<string, unknown>) => {
+    if (
+        !isUuid(value.draftId)
+        || !Array.isArray(value.images)
+        || value.images.length === 0
+        || value.images.length > 5
+        || !Object.keys(value).every((key) => ["draftId", "images"].includes(key))
+    ) return false;
+
+    let totalBytes = 0;
+    const validImages = value.images.every((image) => {
+        if (
+            !isRecord(image)
+            || typeof image.mimeType !== "string"
+            || !Object.keys(image).every((key) => ["mimeType", "data"].includes(key))
+            || !["image/png", "image/jpeg", "image/gif", "image/webp", "image/bmp"]
+                .includes(image.mimeType.toLowerCase())
+            || !(image.data instanceof Uint8Array)
+            || image.data.byteLength === 0
+            || image.data.byteLength > 25 * 1024 * 1024
+        ) return false;
+
+        totalBytes += image.data.byteLength;
+        return totalBytes <= 50 * 1024 * 1024;
+    });
+
+    return validImages;
+};
+
 const isAttachmentPayload = (channel: keyof EventRequestMapping, value: unknown) => {
     if (!isRecord(value)) return false;
 
@@ -234,6 +265,9 @@ const isAttachmentPayload = (channel: keyof EventRequestMapping, value: unknown)
                 && value.filePaths.every((filePath) =>
                     typeof filePath === "string" && filePath.length > 0,
                 );
+        case "attachment:addClipboardImages":
+        case "orderAttachment:addClipboardImages":
+            return isClipboardImagesPayload(value);
         case "attachment:rename":
             return isUuid(value.draftId)
                 && typeof value.attachmentId === "string"
@@ -385,6 +419,7 @@ export const validateIpcPayload = <Key extends keyof EventRequestMapping>(
                             || channel === "quotation:update"
                             || channel === "attachment:createDraft"
                             || channel === "attachment:addFiles"
+                            || channel === "attachment:addClipboardImages"
                             || channel === "attachment:rename"
                             || channel === "attachment:remove"
                             || channel === "attachment:reorder"
@@ -404,6 +439,7 @@ export const validateIpcPayload = <Key extends keyof EventRequestMapping>(
                             || channel === "order:showAttachmentInFolder"
                             || channel === "orderAttachment:createDraft"
                             || channel === "orderAttachment:addFiles"
+                            || channel === "orderAttachment:addClipboardImages"
                             || channel === "orderAttachment:rename"
                             || channel === "orderAttachment:remove"
                             || channel === "orderAttachment:reorder"

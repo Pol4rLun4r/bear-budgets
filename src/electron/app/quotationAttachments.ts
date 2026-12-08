@@ -18,6 +18,7 @@ import { pipeline } from "node:stream/promises";
 import path from "node:path";
 import type { Database } from "better-sqlite3";
 import quotationAttachmentsRepository from "../repositories/quotationAttachments.repository.js";
+import { prepareClipboardImages } from "./clipboardImages.js";
 import { logError } from "../utils/logError.js";
 
 const COMPOUND_EXTENSIONS = [".tar.gz", ".tar.xz", ".tar.bz2", ".tar.zst"];
@@ -306,6 +307,42 @@ export const createQuotationAttachmentManager = (db: Database, dataDirectory: st
         }
 
         return staged;
+    };
+
+    const addClipboardImages = async (draftId: unknown, images: unknown) => {
+        const draft = getDraftOrThrow(draftId);
+        ensureDraftEditable(draft);
+        const preparedImages = prepareClipboardImages(images);
+        const created: Array<{ id: string; path: string; persisted: boolean }> = [];
+        await mkdir(stagingDirectory(draft.id), { recursive: true, mode: 0o700 });
+
+        try {
+            for (const image of preparedImages) {
+                const id = randomUUID();
+                const destination = stagedFilePath(draft.id, id);
+                const createdAttachment = { id, path: destination, persisted: false };
+                created.push(createdAttachment);
+                await fsPromises.writeFile(destination, image.bytes, { flag: "wx", mode: 0o600 });
+                repo.createStaged(draft.id, {
+                    id,
+                    storage_name: id,
+                    original_name: image.fileName,
+                    display_name: image.fileName,
+                    mime_type: image.mimeType,
+                    size_bytes: image.bytes.byteLength,
+                    position: repo.getNextDraftPosition(draft.id),
+                });
+                createdAttachment.persisted = true;
+            }
+        } catch (error) {
+            for (const attachment of created) {
+                if (attachment.persisted) repo.removeStaged(draft.id, attachment.id);
+                await rm(attachment.path, { force: true });
+            }
+            throw error;
+        }
+
+        return getDraft(draft.id);
     };
 
     const getDraft = async (draftId: unknown): Promise<QuotationAttachmentDraftItem[]> => {
@@ -946,6 +983,7 @@ export const createQuotationAttachmentManager = (db: Database, dataDirectory: st
     return {
         createDraft,
         addFiles,
+        addClipboardImages,
         getDraft,
         getFileForOpening,
         rename,

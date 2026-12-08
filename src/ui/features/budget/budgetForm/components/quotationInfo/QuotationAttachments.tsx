@@ -71,6 +71,10 @@ import {
     setAttachmentStatus,
     updateAttachmentProgress,
 } from "../../store/attachments.slice";
+import {
+    getClipboardAttachmentFiles,
+    readPastedAttachmentImages,
+} from "@/utils/clipboardAttachments";
 
 // styles
 import classes from "./QuotationAttachments.module.css";
@@ -575,6 +579,39 @@ const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
         }
     }, [dispatch, duplicateImport, ensureDraft, scope]);
 
+    const addClipboardImages = useCallback(async (files: File[]) => {
+        if (
+            files.length === 0
+            || copyInProgress.current
+            || attachmentsStateRef.current.copying
+        ) return;
+
+        copyInProgress.current = true;
+        let copyingStarted = false;
+        try {
+            const draftId = await ensureDraft();
+            const images = await readPastedAttachmentImages(files);
+            dispatch(setAttachmentCopying({ scope, copying: true }));
+            copyingStarted = true;
+            const items = await window.api.attachments.addClipboardImages(draftId, images);
+            attachmentsStateRef.current = {
+                ...attachmentsStateRef.current,
+                items,
+            };
+            dispatch(setAttachmentItems({ scope, items }));
+        } catch (error) {
+            notifications.show({
+                title: "Não foi possível colar as imagens",
+                message: getErrorMessage(error),
+                color: "red",
+                position: "bottom-right",
+            });
+        } finally {
+            if (copyingStarted) dispatch(setAttachmentCopying({ scope, copying: false }));
+            copyInProgress.current = false;
+        }
+    }, [dispatch, ensureDraft, scope]);
+
     const cancelDuplicateImport = () => setDuplicateImport(null);
 
     const replaceDuplicateImport = () => {
@@ -644,16 +681,19 @@ const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
         if (!opened) return undefined;
 
         const handlePaste = (event: ClipboardEvent) => {
-            const pastedFiles = Array.from(event.clipboardData?.files ?? []);
-            if (pastedFiles.length > 0) {
-                event.preventDefault();
-                void addFiles(pastedFiles);
-            }
+            const { files, images } = getClipboardAttachmentFiles(event.clipboardData);
+            if (files.length === 0 && images.length === 0) return;
+
+            event.preventDefault();
+            void (async () => {
+                if (images.length > 0) await addClipboardImages(images);
+                if (files.length > 0) await addFiles(files);
+            })();
         };
 
         window.addEventListener("paste", handlePaste);
         return () => window.removeEventListener("paste", handlePaste);
-    }, [addFiles, opened]);
+    }, [addClipboardImages, addFiles, opened]);
 
     const handleOpen = () => {
         open();

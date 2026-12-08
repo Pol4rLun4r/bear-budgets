@@ -327,6 +327,9 @@ export const createBrowserPreviewApi = (): API => {
                 orderAttachmentDrafts.set(draftId, next);
                 return next;
             },
+            async addClipboardImages() {
+                throw new Error(previewError);
+            },
             async renameAttachment(draftId, attachmentId, displayName) {
                 const next = getOrderAttachmentDraft(draftId).map((item) => item.id === attachmentId
                     ? { ...item, display_name: displayName, removed: false }
@@ -434,6 +437,9 @@ export const createBrowserPreviewApi = (): API => {
                 return { id: crypto.randomUUID() };
             },
             async addFiles() {
+                throw new Error(previewError);
+            },
+            async addClipboardImages() {
                 throw new Error(previewError);
             },
             async getDraft() {

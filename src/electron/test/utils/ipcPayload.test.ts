@@ -101,6 +101,35 @@ describe("validateIpcPayload", () => {
         })).toThrow("Invalid IPC payload");
     });
 
+    it("validates binary images pasted into attachment drafts", () => {
+        const draftId = "9c2c6e6a-5e1b-4ace-bdb1-f25ac0f4e3b2";
+        const images = [{
+            mimeType: "image/png",
+            data: new Uint8Array([1, 2, 3]),
+        }];
+
+        expect(() => validateIpcPayload("attachment:addClipboardImages", {
+            draftId,
+            images,
+        })).not.toThrow();
+        expect(() => validateIpcPayload("orderAttachment:addClipboardImages", {
+            draftId,
+            images,
+        })).not.toThrow();
+        expect(() => validateIpcPayload("attachment:addClipboardImages", {
+            draftId: "../../outside",
+            images,
+        })).toThrow("Invalid IPC payload");
+        expect(() => validateIpcPayload("attachment:addClipboardImages", {
+            draftId,
+            images: [{ mimeType: "text/plain", data: new Uint8Array([1]) }],
+        })).toThrow("Invalid IPC payload");
+        expect(() => validateIpcPayload("attachment:addClipboardImages", {
+            draftId,
+            images: [{ mimeType: "image/png", data: [1, 2, 3] }],
+        })).toThrow("Invalid IPC payload");
+    });
+
     it("validates attachment reorder payloads", () => {
         const draftId = "9c2c6e6a-5e1b-4ace-bdb1-f25ac0f4e3b2";
         const firstAttachmentId = "a3b2c1d0-5e1b-4ace-bdb1-f25ac0f4e3b2";

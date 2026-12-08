@@ -8,11 +8,13 @@ import {
     rename,
     rm,
     stat,
+    writeFile,
 } from "node:fs/promises";
 import path from "node:path";
 import type { Database } from "better-sqlite3";
 import { createRepositories } from "../repositories/index.js";
 import { success } from "../utils/handleSuccess.js";
+import { prepareClipboardImages } from "./clipboardImages.js";
 import { logError } from "../utils/logError.js";
 
 const INVALID_FILE_NAME_CHARACTERS = /[<>:"/\\|?*]/;
@@ -227,6 +229,60 @@ export const createOrderAttachmentManager = (db: Database, dataDirectory: string
         }
         const next = [...baseItems, ...additions].map((item, position) => ({ ...item, position }));
         saveDraftItems(draft.id, next);
+        return getDraft(draft.id);
+    };
+
+    const addClipboardImages = async (draftId: unknown, images: unknown) => {
+        const draft = getDraftOrThrow(draftId);
+        const preparedImages = prepareClipboardImages(images);
+        const currentItems = await getDraft(draft.id);
+        const additions: OrderAttachmentDraftItem[] = [];
+
+        await mkdir(draftDirectory(draft.id), { recursive: true, mode: 0o700 });
+        try {
+            for (const image of preparedImages) {
+                const id = randomUUID();
+                const storageName = `${randomUUID()}${getExtension(image.fileName)}`;
+                const addition: OrderAttachmentDraftItem = {
+                    id,
+                    storage_name: storageName,
+                    original_name: image.fileName,
+                    display_name: image.fileName,
+                    mime_type: image.mimeType,
+                    size_bytes: image.bytes.byteLength,
+                    position: currentItems.length + additions.length,
+                    created_at: new Date().toISOString(),
+                    availability: "available",
+                    staged: true,
+                    removed: false,
+                };
+                additions.push(addition);
+                await writeFile(
+                    draftFilePath(draft.id, storageName),
+                    image.bytes,
+                    { flag: "wx", mode: 0o600 },
+                );
+            }
+        } catch (error) {
+            await Promise.all(additions.map((item) =>
+                rm(draftFilePath(draft.id, item.storage_name), { force: true }),
+            ));
+            throw error;
+        }
+
+        const next = [...currentItems, ...additions].map((item, position) => ({
+            ...item,
+            position,
+        }));
+        try {
+            saveDraftItems(draft.id, next);
+        } catch (error) {
+            await Promise.all(additions.map((item) =>
+                rm(draftFilePath(draft.id, item.storage_name), { force: true }),
+            ));
+            throw error;
+        }
+
         return getDraft(draft.id);
     };
 
@@ -1038,6 +1094,7 @@ export const createOrderAttachmentManager = (db: Database, dataDirectory: string
 
     return {
         addDraftFiles,
+        addClipboardImages,
         cleanupAbandonedFiles,
         copyQuotationAttachmentsToDraft,
         copyQuotationAttachments,

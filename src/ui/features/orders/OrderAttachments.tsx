@@ -52,6 +52,10 @@ import {
 } from '@tabler/icons-react';
 import { useDisclosure } from '@mantine/hooks';
 
+import {
+    getClipboardAttachmentFiles,
+    readPastedAttachmentImages,
+} from '@/utils/clipboardAttachments';
 import classes from './OrderAttachments.module.css';
 
 const OPENING_INDICATOR_DURATION_MS = 2000;
@@ -260,6 +264,25 @@ const OrderAttachments = ({
         }
     }, [disabled, draftId, duplicateImport, onChange, runMutation]);
 
+    const addClipboardImages = useCallback(async (files: File[]) => {
+        if (disabled || !draftId || files.length === 0) return;
+
+        try {
+            const images = await readPastedAttachmentImages(files);
+            const updated = await runMutation(() =>
+                window.api.orders.addClipboardImages(draftId, images));
+            attachmentsRef.current = updated;
+            onChange(updated);
+        } catch (error) {
+            notifications.show({
+                title: 'Não foi possível colar as imagens',
+                message: error instanceof Error ? error.message : String(error),
+                color: 'red',
+                position: 'bottom-right',
+            });
+        }
+    }, [disabled, draftId, onChange, runMutation]);
+
     const confirmEditing = async (attachment: OrderAttachmentDraftItem) => {
         if (!draftId) return;
         const baseName = editingName.trim();
@@ -400,12 +423,15 @@ const OrderAttachments = ({
     };
 
     const handlePaste = useCallback((event: ClipboardEvent) => {
-        const pastedFiles = Array.from(event.clipboardData?.files ?? []);
-        if (pastedFiles.length > 0) {
-            event.preventDefault();
-            addFiles(pastedFiles);
-        }
-    }, [addFiles]);
+        const { files, images } = getClipboardAttachmentFiles(event.clipboardData);
+        if (files.length === 0 && images.length === 0) return;
+
+        event.preventDefault();
+        void (async () => {
+            if (images.length > 0) await addClipboardImages(images);
+            if (files.length > 0) await addFiles(files);
+        })();
+    }, [addClipboardImages, addFiles]);
 
     useEffect(() => {
         if (!opened) return undefined;

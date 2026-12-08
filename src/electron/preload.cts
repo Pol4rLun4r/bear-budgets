@@ -54,6 +54,8 @@ const api: API = {
                 filePaths: files.map((file) => electron.webUtils.getPathForFile(file)),
                 replaceExisting,
             }),
+        addClipboardImages: (draftId, images) =>
+            ipcInvoke('orderAttachment:addClipboardImages', { draftId, images }),
         renameAttachment: (draftId, attachmentId, displayName) =>
             ipcInvoke('orderAttachment:rename', { draftId, attachmentId, displayName }),
         removeAttachment: (draftId, attachmentId) =>
@@ -93,6 +95,8 @@ const api: API = {
             filePaths: files.map((file) => electron.webUtils.getPathForFile(file)),
             replaceExisting,
         }),
+        addClipboardImages: (draftId, images) =>
+            ipcInvoke("attachment:addClipboardImages", { draftId, images }),
         getDraft: (draftId) => ipcInvoke("attachment:getDraft", draftId),
         rename: (draftId, attachmentId, baseName) =>
             ipcInvoke("attachment:rename", { draftId, attachmentId, baseName }),
