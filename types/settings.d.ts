@@ -57,7 +57,7 @@ type AppColorScheme = "auto" | "light" | "dark";
 
 /** configurações completas do aplicativo, com todos os valores definidos. */
 type AppSettings = {
-    version: 15;
+    version: 17;
     general: {
         automaticUpdates: boolean;
         autoOpenNews: boolean;
@@ -65,6 +65,7 @@ type AppSettings = {
     };
     appearance: {
         colorScheme: AppColorScheme;
+        showSidebarItemNames: boolean;
     };
     interface: {
         autoScale: boolean;
@@ -102,6 +103,7 @@ type AppSettingsUpdate = {
     };
     appearance?: {
         colorScheme?: AppColorScheme;
+        showSidebarItemNames?: boolean;
     };
     interface?: {
         autoScale?: boolean;

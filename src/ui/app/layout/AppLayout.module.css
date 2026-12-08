@@ -4,4 +4,7 @@
     min-width: 0;
     min-height: 0;
     overflow: hidden;
+    display: grid;
+    grid-template-rows: var(--frame-bar-height) minmax(0, 1fr);
+    grid-template-columns: var(--sidebar-collapsed-width) minmax(0, 1fr);
 }

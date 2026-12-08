@@ -7,9 +7,7 @@ import { Tooltip, UnstyledButton } from '@mantine/core';
 // styles
 import classes from '../Sidebar.module.css';
 
-// redux
 import { useAppSelector } from '@/app/reduxHooks';
-import { selectIsSidebarCollapsed } from '../../store/layout.selectors';
 
 // icons
 import { IconPencilPlus } from '@tabler/icons-react';
@@ -39,13 +37,14 @@ export const SidebarPage = ({
     success,
     ref
 }: TabsProps) => {
-    const isSidebarCollapsed = useAppSelector(selectIsSidebarCollapsed);
+    const showSidebarItemNames = useAppSelector(
+        (state) => state.settings.value?.appearance.showSidebarItemNames ?? true,
+    );
 
     return (
         <div ref={ref}>
             <Tooltip
                 label={tooltip ?? label}
-                disabled={!isSidebarCollapsed}
                 position='right'
                 transitionProps={{ duration: 0 }}
             >
@@ -55,14 +54,19 @@ export const SidebarPage = ({
                     data-active={active || undefined}
                     data-highlighted={highlighted || undefined}
                     data-success={success || undefined}
-                    data-collapsed={isSidebarCollapsed}
+                    data-collapsed="true"
+                    data-show-labels={showSidebarItemNames}
                     aria-label={label}
                     aria-disabled={disabled || undefined}
                 >
-                    <div className={classes.iconContainer} data-collapsed={isSidebarCollapsed}>
+                    <div className={classes.iconContainer} data-collapsed="true">
                         {iconContent ?? <Icon size={22} stroke={1.5} className={classes.icon} />}
                     </div>
-                    {!isSidebarCollapsed && <span className={classes.label}>{label}</span>}
+                    {showSidebarItemNames && (
+                        <span className={classes.label} data-collapsed="true">
+                            {label}
+                        </span>
+                    )}
                 </UnstyledButton>
             </Tooltip>
         </div>

@@ -27,10 +27,11 @@ describe("applySettingsUpdate", () => {
         const settings = cloneSettings(DEFAULT_APP_SETTINGS);
 
         const result = applySettingsUpdate(settings, {
-            appearance: { colorScheme: "dark" },
+            appearance: { colorScheme: "dark", showSidebarItemNames: false },
         });
 
         expect(result.appearance.colorScheme).toBe("dark");
+        expect(result.appearance.showSidebarItemNames).toBe(false);
         expect(result.interface).toBe(settings.interface);
     });
 });

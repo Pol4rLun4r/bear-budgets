@@ -1,5 +1,5 @@
 // mantine
-import { Box, Modal } from "@mantine/core";
+import { Box, Group, Modal, ScrollArea } from "@mantine/core";
 
 // redux
 import { useAppSelector } from "@/app/reduxHooks";
@@ -15,6 +15,8 @@ import {
 import ItemForm from "./@ItemForm";
 import HiddenContentWarning from "./components/HiddenContentWarning";
 import CalcAside from "./components/ItemValues/CalcAside";
+import StepsButtons from "./components/StepsButtons";
+import SwitchMode from "./components/SwitchMode";
 
 // styles
 import classes from "./ItemFormModal.module.css";
@@ -56,25 +58,44 @@ const ItemFormModal = ({
             size="lg"
             padding={0}
             radius="lg"
-            classNames={{ inner: classes.inner, content: classes.content }}
+            classNames={{
+                inner: `${classes.inner} app-modal-inner`,
+                content: classes.content,
+            }}
         >
             <Modal.Overlay backgroundOpacity={0.55} />
             <Modal.Content radius="lg">
                 <HiddenContentWarning scope={scope} />
                 <Box className={classes.formPane}>
-                    <Modal.Header px="lg" pt="md" pb="sm">
+                    <Modal.Header className={classes.header} px="lg" py="xs">
                         <Modal.Title>{title}</Modal.Title>
-                        <Modal.CloseButton />
+                        <Group gap="sm" wrap="nowrap">
+                            <SwitchMode mode={step === 0 ? "item_reference" : "item_values"} />
+                            <Modal.CloseButton size="sm" />
+                        </Group>
                     </Modal.Header>
-                    <Modal.Body p="lg" pt="sm">
-                        <ItemForm
-                            opened={opened}
-                            scope={scope}
-                            budgetScope={budgetScope}
-                            closeModal={onClose}
-                            showInlineCalc={false}
-                        />
+                    <Modal.Body px="lg" pt={0} pb={0}>
+                        <ScrollArea
+                            className={classes.formScrollArea}
+                            type="auto"
+                            scrollbars="y"
+                            scrollbarSize={6}
+                            classNames={{ thumb: classes.scrollThumb }}
+                        >
+                            <ItemForm
+                                opened={opened}
+                                scope={scope}
+                                showInlineCalc={false}
+                            />
+                        </ScrollArea>
                     </Modal.Body>
+                    <Box className={classes.footer}>
+                        <StepsButtons
+                            scope={scope}
+                            closeModal={onClose}
+                            budgetScope={budgetScope}
+                        />
+                    </Box>
                     <CalcAside
                         scope={scope}
                         mounted={opened && showDetailsCalc}

@@ -338,6 +338,7 @@ export const OrderBudgetLink = memo(({
                 title={`Orçamento ${activeBudgetId === null ? '' : formatQuotationId(activeBudgetId)}`}
                 size="100%"
                 classNames={{
+                    inner: 'app-modal-inner',
                     content: budgetFormClasses.modalContent,
                     body: budgetFormClasses.modalBody,
                 }}

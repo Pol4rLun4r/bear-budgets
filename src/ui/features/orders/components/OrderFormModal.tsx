@@ -237,7 +237,7 @@ export const OrderFormModal = ({
             transitionProps={{ transition: 'pop', duration: 180 }}
             classNames={{
                 root: classes.modalControls,
-                inner: classes.createOrderModalInner,
+                inner: `${classes.createOrderModalInner} app-modal-inner`,
                 content: classes.createOrderModalContent,
             }}
         >

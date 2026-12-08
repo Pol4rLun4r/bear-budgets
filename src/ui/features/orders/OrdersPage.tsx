@@ -1037,7 +1037,7 @@ const OrdersPage = () => {
                 size="min(94vw, 440px)"
                 zIndex={400}
                 withCloseButton={false}
-                classNames={{ root: classes.modalControls }}
+                classNames={{ root: classes.modalControls, inner: 'app-modal-inner' }}
             >
                 <Stack gap="md">
                     <Text size="sm" c="dimmed">

@@ -1,7 +1,11 @@
 .frameBar {
     /* tamanho do frame */
-    width: 100vw;
+    width: 100%;
     height: var(--frame-bar-height);
+    grid-row: 1;
+    grid-column: 1 / -1;
+    position: relative;
+    z-index: var(--mantine-z-index-max);
 
     /* organização do frame */
     display: flex;
@@ -14,19 +18,15 @@
     border-bottom: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
     background-color: var(--mantine-color-body);
     
-    /* posição do framer bar */
-    position: fixed;
-    z-index: var(--mantine-z-index-max);
-    top: 0;
-    
     /* permite mover a janela */
     -webkit-app-region: drag;
 }
 
 .centerTitle {
     position: absolute;
+    top: 50%;
     left: 50%;
-    transform: translateX(-50%);
+    transform: translate(-50%, -50%);
 }
 
 .buttons {

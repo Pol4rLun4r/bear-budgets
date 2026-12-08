@@ -2,18 +2,27 @@
     overflow: visible;
 }
 
+.inner:global(.app-modal-inner) {
+    padding-top: calc(var(--frame-bar-height) + 2dvh) !important;
+    padding-bottom: 2dvh !important;
+    --modal-content-max-height: calc(96dvh - var(--frame-bar-height));
+}
+
 .content {
     position: relative;
     overflow: visible;
-    max-height: none;
+    height: var(--modal-content-max-height);
     background: transparent;
     box-shadow: none;
 }
 
 .formPane {
     position: relative;
+    display: flex;
+    flex-direction: column;
     overflow: visible;
     width: 100%;
+    height: 100%;
     background: var(--mantine-color-body);
     border-radius: var(--mantine-radius-lg);
     box-shadow:
@@ -21,11 +30,50 @@
         0 3px 8px rgb(0 0 0 / 18%);
 }
 
+.formPane > :global(.mantine-Modal-body) {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.formScrollArea {
+    height: 100%;
+}
+
+.scrollThumb {
+    opacity: 0.45;
+    transition: opacity 150ms ease;
+}
+
+.formScrollArea:hover .scrollThumb {
+    opacity: 0.7;
+}
+
+.footer {
+    position: relative;
+    z-index: 2;
+    flex: 0 0 auto;
+    padding: var(--mantine-spacing-xs) var(--mantine-spacing-lg);
+    border-radius: 0 0 var(--mantine-radius-lg) var(--mantine-radius-lg);
+    background: var(--mantine-color-body);
+}
+
+.header {
+    min-height: 2.75rem;
+    padding-block: var(--mantine-spacing-xs) !important;
+}
+
+.header :global(.mantine-Modal-title) {
+    font-size: var(--mantine-font-size-sm);
+}
+
 .aside {
     position: absolute;
     top: 0;
     z-index: 1;
     width: 15rem;
+    max-height: 100%;
+    overflow-y: auto;
     background: var(--mantine-color-body);
     box-shadow:
         0 10px 24px rgb(0 0 0 / 28%),

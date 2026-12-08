@@ -88,7 +88,7 @@ const OrderEmailSettingsModal = ({
             title="Configurações de e-mail"
             centered
             size="min(96vw, 1280px)"
-            classNames={{ root: classes.modalControls }}
+            classNames={{ root: classes.modalControls, inner: 'app-modal-inner' }}
         >
             <div className={classes.panes}>
                 <Paper className={classes.configurationPane} withBorder radius="lg" p="lg">

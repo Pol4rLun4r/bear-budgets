@@ -161,6 +161,7 @@ const Budgets = () => {
         onClose={requestCloseModal}
         title={"Informações do Orçamento"}
         classNames={{
+          inner: "app-modal-inner",
           content: budgetFormClasses.modalContent,
           body: budgetFormClasses.modalBody,
         }}

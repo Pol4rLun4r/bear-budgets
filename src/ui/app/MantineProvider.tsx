@@ -26,7 +26,8 @@ const theme = createTheme({
                 padding: "lg",
                 radius: "lg",
                 centered: true,
-                overlayProps: { backgroundOpacity: 0.55 }
+                overlayProps: { backgroundOpacity: 0.55 },
+                classNames: { inner: "app-modal-inner" }
             }
         }),
         TextInput: TextInput.extend({

@@ -250,6 +250,7 @@ const Table = ({
                 withCloseButton={false}
                 classNames={viewingBudget
                     ? {
+                        inner: 'app-modal-inner',
                         content: budgetFormClasses.modalContent,
                         body: budgetFormClasses.modalBody,
                     }

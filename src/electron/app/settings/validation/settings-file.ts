@@ -74,7 +74,7 @@ const settingsFileSchema = z.strictObject(
             error: fileSchemaError,
         }).int({
             error: fileSchemaError,
-        }).refine((version) => version >= 1 && version <= 16, {
+        }).refine((version) => version >= 1 && version <= 17, {
             error: fileSchemaError,
         }),
         files: z.strictObject(
@@ -104,6 +104,9 @@ const settingsFileSchema = z.strictObject(
                 colorScheme: z.enum(["auto", "light", "dark"], {
                     error: "Invalid settings file: invalid appearance settings.",
                 }),
+                showSidebarItemNames: z.boolean({
+                    error: "Invalid settings file: invalid appearance settings.",
+                }).optional(),
             },
             { error: "Invalid settings file: invalid appearance settings." },
         ).optional(),
@@ -177,7 +180,8 @@ const settingsFileSchema = z.strictObject(
 
     if (
         (version < 16 && files !== undefined) ||
-        (version >= 16 && files === undefined)
+        (version === 16 && files === undefined) ||
+        (version > 16 && files !== undefined)
     ) {
         context.addIssue({
             code: "custom",
@@ -190,6 +194,17 @@ const settingsFileSchema = z.strictObject(
         context.addIssue({
             code: "custom",
             path: ["appearance"],
+            message: "Invalid settings file: invalid appearance settings.",
+        });
+    }
+
+    if (
+        (version < 17 && appearance?.showSidebarItemNames !== undefined) ||
+        (version >= 17 && appearance?.showSidebarItemNames === undefined)
+    ) {
+        context.addIssue({
+            code: "custom",
+            path: ["appearance", "showSidebarItemNames"],
             message: "Invalid settings file: invalid appearance settings.",
         });
     }
@@ -320,7 +335,7 @@ export const validateSettings = (value: unknown): AppSettings => {
 
     // completa campos introduzidos em versões posteriores e padroniza a versão atual
     const validatedSettings: AppSettings = {
-        version: 15,
+        version: 17,
         general: {
             automaticUpdates: general?.automaticUpdates ??
                 DEFAULT_APP_SETTINGS.general.automaticUpdates,
@@ -332,6 +347,8 @@ export const validateSettings = (value: unknown): AppSettings => {
         appearance: {
             colorScheme: appearance?.colorScheme ??
                 DEFAULT_APP_SETTINGS.appearance.colorScheme,
+            showSidebarItemNames: appearance?.showSidebarItemNames ??
+                DEFAULT_APP_SETTINGS.appearance.showSidebarItemNames,
         },
         interface: {
             autoScale: interfaceSettings.autoScale ??

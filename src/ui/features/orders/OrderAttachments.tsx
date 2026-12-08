@@ -555,7 +555,11 @@ const OrderAttachments = ({
                 )}
                 size="90%"
                 centered
-                classNames={{ content: classes.modalContent, body: classes.modalBody }}
+                classNames={{
+                    inner: 'app-modal-inner',
+                    content: classes.modalContent,
+                    body: classes.modalBody,
+                }}
             >
                 <div className={classes.layout}>
                     <div

@@ -25,7 +25,13 @@ export const StatusSettingsModal = ({
     onAdd: () => void;
     onDelete: (statusId: string) => void;
 }) => (
-    <Modal opened={opened} onClose={onClose} title="Configurar status" size="min(94vw, 760px)" classNames={{ root: classes.modalControls }}>
+    <Modal
+        opened={opened}
+        onClose={onClose}
+        title="Configurar status"
+        size="min(94vw, 760px)"
+        classNames={{ root: classes.modalControls, inner: 'app-modal-inner' }}
+    >
         <Stack gap="md">
             <Text size="sm" c="dimmed">Personalize as etapas do quadro e marque quais representam pedidos finalizados.</Text>
             <div className={classes.statusSettingsList}>
