@@ -24,3 +24,27 @@
     background: var(--mantine-color-violet-light);
     color: var(--mantine-color-violet-light-color);
 }
+
+@media (min-width: 1440px) and (min-height: 800px) {
+    .contentStack {
+        gap: 1.25rem;
+    }
+
+    .cardsStack {
+        gap: 0.75rem;
+    }
+
+    .valueSection {
+        padding: 1rem;
+    }
+
+    .sectionHeader {
+        min-height: 2rem;
+        margin-bottom: 0.625rem;
+    }
+
+    .sectionIcon {
+        width: 2rem;
+        height: 2rem;
+    }
+}

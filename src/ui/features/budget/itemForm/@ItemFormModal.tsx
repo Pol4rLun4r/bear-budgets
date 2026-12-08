@@ -71,7 +71,7 @@ const ItemFormModal = ({
                         <Modal.Title>{title}</Modal.Title>
                         <Group gap="sm" wrap="nowrap">
                             <SwitchMode mode={step === 0 ? "item_reference" : "item_values"} />
-                            <Modal.CloseButton size="sm" />
+                            <Modal.CloseButton size="sm" aria-label="Fechar formulário" />
                         </Group>
                     </Modal.Header>
                     <Modal.Body px="lg" pt={0} pb={0}>

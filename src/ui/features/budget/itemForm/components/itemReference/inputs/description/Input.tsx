@@ -3,7 +3,7 @@ import { useEffect, useState, type ChangeEvent } from "react";
 import type { JSX } from "react";
 
 // mantine
-import { Combobox, ScrollArea, Tooltip, UnstyledButton, Text, TextInput, type ComboboxStore, Loader, ActionIcon } from "@mantine/core"
+import { Combobox, ScrollArea, Tooltip, TextInput, type ComboboxStore, Loader, ActionIcon } from "@mantine/core"
 
 // redux
 import { useAppDispatch, useAppSelector } from "@/app/reduxHooks";
@@ -20,7 +20,6 @@ interface InputType {
     options: JSX.Element[];
     combobox: ComboboxStore;
     scope: ItemFormScope;
-    handleClearData: () => void;
     handleChange: (event: ChangeEvent<HTMLInputElement>) => void;
 }
 
@@ -61,16 +60,16 @@ const SearchDropdown = ({ isLoader, hasSearchTerm, options, combobox }: Pick<Inp
     );
 };
 
-const Input = ({ isLoader, hasSearchTerm, searchKey, options, combobox, handleClearData, handleChange, scope }: InputType) => {
+const Input = ({ isLoader, hasSearchTerm, searchKey, options, combobox, handleChange, scope }: InputType) => {
     const dispatch = useAppDispatch();
-
     const { item_reference } = useAppSelector((state) => getItemFormState(state, scope));
 
     const description = item_reference.description;
 
     const handleClear = () => {
         if (item_reference.id) {
-            return dispatch(resetItemReference(scope));
+            dispatch(resetItemReference(scope));
+            return;
         }
 
         dispatch(resetItemDescription(scope));
@@ -79,10 +78,7 @@ const Input = ({ isLoader, hasSearchTerm, searchKey, options, combobox, handleCl
     return (
         <>
             <Combobox.Target>
-                <div style={{ position: 'relative' }}>
-                    <UnstyledButton style={{ position: 'absolute', right: 0, bottom: 40 }} onClick={() => handleClearData()} >
-                        <Text c={'violet'}>Limpar dados</Text>
-                    </UnstyledButton>
+                <div>
                     <Tooltip
                         disabled={description?.length !== 0 ? false : true}
                         label={description}

@@ -116,14 +116,14 @@ const ItemValues = ({
     };
 
     return (
-        <Stack gap="md">
-            <Stack gap={6}>
+        <Stack className={classes.contentStack} gap="md">
+            <Stack className={classes.cardsStack} gap={6}>
                 <ValueSection
                     title="Preço e margem"
                     icon={<IconCoin size={16} />}
                     action={(
                         <UnstyledButton onClick={handleClear}>
-                            <Text size="xs" c="violet" fw={600}>Limpar dados</Text>
+                            <Text size="md" c="violet" fw={600}>Limpar dados</Text>
                         </UnstyledButton>
                     )}
                 >

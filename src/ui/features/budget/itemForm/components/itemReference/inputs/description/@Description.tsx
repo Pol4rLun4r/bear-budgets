@@ -8,7 +8,6 @@ import { notifications } from "@mantine/notifications";
 // redux
 import { useAppDispatch, useAppSelector } from "@/app/reduxHooks";
 import {
-    resetItemReference,
     setItemReference,
     setReferenceField,
     setReferenceLinks,
@@ -44,7 +43,7 @@ const Description = ({ scope = "item_form_add" }: DescriptionProps) => {
 
     const [
         getReferenceLinks,
-        { error: linksError, reset: resetReferenceLinks },
+        { error: linksError },
     ] = useLazyGetReferenceLinksQuery();
 
     const combobox = useCombobox({
@@ -141,13 +140,6 @@ const Description = ({ scope = "item_form_add" }: DescriptionProps) => {
         combobox.openDropdown();
     };
 
-    const handleClearData = () => {
-        dispatch(resetItemReference(scope));
-        resetSearch();
-        resetReferenceLinks();
-        combobox.closeDropdown();
-    };
-
     const handleOptionSubmit = async (optionValue: string) => {
         const item = suggestions.find(
             (suggestion) => String(suggestion.id) === optionValue,
@@ -180,7 +172,6 @@ const Description = ({ scope = "item_form_add" }: DescriptionProps) => {
                 searchKey={JSON.stringify([description, internalCode, manufacturerCode])}
                 combobox={combobox}
                 handleChange={handleChange}
-                handleClearData={handleClearData}
             />
         </Combobox>
     );

@@ -8,6 +8,9 @@ import { useAppDispatch, useAppSelector } from "@/app/reduxHooks";
 import { getStepState } from "./store/itemForm.selectors";
 import { setSwitchModes } from "./store/switch.slice";
 
+// styles
+import classes from "./ItemFormModal.module.css";
+
 // components
 import ItemReference from "./components/itemReference/@ItemReference";
 import ItemValues from "./components/ItemValues/@ItemValues";
@@ -38,7 +41,14 @@ const ItemForm = ({ opened, scope, showInlineCalc = true }: ItemFormProps) => {
   }, [dispatch, opened, referenceDefaultSimpleMode, valuesDefaultSimpleMode]);
 
   return (
-    <Stepper active={step} size="xs" iconSize={28} contentPadding={6} radius="xl">
+    <Stepper
+      className={classes.stepper}
+      active={step}
+      size="xs"
+      iconSize={28}
+      contentPadding={6}
+      radius="xl"
+    >
       <Stepper.Step label="Dados básicos" description="Informações iniciais do item" >
         <ItemReference scope={scope} />
       </Stepper.Step>

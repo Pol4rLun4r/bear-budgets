@@ -15,3 +15,15 @@
 .input :global(input) {
     border-radius: 0 var(--mantine-radius-lg) var(--mantine-radius-lg) 0;
 }
+
+@media (min-width: 1440px) and (min-height: 800px) {
+    .control {
+        height: var(--input-height);
+    }
+
+    .input,
+    .input :global(.mantine-NumberInput-root),
+    .input :global(.mantine-NumberInput-wrapper) {
+        height: 100%;
+    }
+}

@@ -1,5 +1,5 @@
 // mantine
-import { Grid, Group, Paper, Stack, Text } from "@mantine/core"
+import { Grid, Group, Paper, Stack, Text, UnstyledButton } from "@mantine/core"
 
 // icons
 import {
@@ -9,12 +9,12 @@ import {
 } from "@tabler/icons-react"
 
 // redux
-import { useAppSelector } from "@/app/reduxHooks"
+import { useAppDispatch, useAppSelector } from "@/app/reduxHooks"
 import {
   getSimpleModeVisibleReferenceFields,
   getSwitchModeReferenceForm,
 } from "../../store/itemForm.selectors"
-import type { ItemFormScope } from "../../store/itemForm.slice";
+import { resetItemReference, type ItemFormScope } from "../../store/itemForm.slice";
 
 // components
 import Description from "./inputs/description/@Description";
@@ -31,20 +31,25 @@ import classes from "./ItemReference.module.css";
 interface ReferenceSectionProps {
   title: string;
   icon: React.ReactNode;
+  action?: React.ReactNode;
   children: React.ReactNode;
 }
 
-const ReferenceSection = ({ title, icon, children }: ReferenceSectionProps) => (
+const ReferenceSection = ({ title, icon, action, children }: ReferenceSectionProps) => (
   <Paper className={classes.referenceSection} withBorder p="xs" radius="lg">
-    <Group className={classes.sectionHeader} gap="xs">
-      <span className={classes.sectionIcon}>{icon}</span>
-      <Text size="xs" fw={700}>{title}</Text>
+    <Group className={classes.sectionHeader} justify="space-between">
+      <Group gap="xs">
+        <span className={classes.sectionIcon}>{icon}</span>
+        <Text size="xs" fw={700}>{title}</Text>
+      </Group>
+      {action}
     </Group>
     {children}
   </Paper>
 );
 
 const ItemReference = ({ scope }: { scope: ItemFormScope }) => {
+  const dispatch = useAppDispatch();
   const switchMode = useAppSelector(getSwitchModeReferenceForm);
   const simpleModeVisibleFields = useAppSelector(getSimpleModeVisibleReferenceFields);
   const visibleFields = new Set(simpleModeVisibleFields);
@@ -61,10 +66,15 @@ const ItemReference = ({ scope }: { scope: ItemFormScope }) => {
   const hasNcmOrNotes = isVisible("ncm") || isVisible("notes");
 
   return (
-    <Stack gap={6}>
+    <Stack className={classes.contentStack} gap={6}>
       <ReferenceSection
         title="Descrição do item"
         icon={<IconFileDescription size={16} />}
+        action={(
+          <UnstyledButton onClick={() => dispatch(resetItemReference(scope))}>
+            <Text size="md" c="violet" fw={600}>Limpar dados</Text>
+          </UnstyledButton>
+        )}
       >
         <Description scope={scope} />
       </ReferenceSection>

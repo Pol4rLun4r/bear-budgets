@@ -1,6 +1,9 @@
 // mantine
 import { Group, Switch, Text } from "@mantine/core"
 
+// styles
+import classes from "../ItemFormModal.module.css"
+
 // redux
 import { useAppDispatch, useAppSelector } from "@/app/reduxHooks"
 import {
@@ -35,7 +38,7 @@ const SwitchMode = ({ mode }: InterfaceSwitchModeProps) => {
 
     return (
         <Group gap="xs" wrap="nowrap">
-            <Text size="xs">Modo simples</Text>
+            <Text className={classes.switchText} size="xs">Modo simples</Text>
             <Switch
                 size="sm"
                 onLabel="On"
