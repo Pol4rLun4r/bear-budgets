@@ -728,7 +728,7 @@ const ORDER_PAYMENT_CONDITION_DOWN = `
 
 const SUPPLIERS_UP = (db: DatabaseType) => {
     db.exec(`
-        CREATE TABLE suppliers (
+        CREATE TABLE IF NOT EXISTS suppliers (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             name TEXT NOT NULL COLLATE NOCASE,
             name_key TEXT NOT NULL,
@@ -737,10 +737,10 @@ const SUPPLIERS_UP = (db: DatabaseType) => {
             updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
         );
 
-        CREATE UNIQUE INDEX idx_suppliers_name_key
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_suppliers_name_key
         ON suppliers(name_key);
 
-        CREATE TABLE supplier_fields (
+        CREATE TABLE IF NOT EXISTS supplier_fields (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             supplier_id INTEGER NOT NULL,
             name TEXT NOT NULL,
@@ -752,13 +752,21 @@ const SUPPLIERS_UP = (db: DatabaseType) => {
             UNIQUE (supplier_id, position)
         );
 
-        CREATE INDEX idx_supplier_fields_supplier_position
+        CREATE INDEX IF NOT EXISTS idx_supplier_fields_supplier_position
         ON supplier_fields(supplier_id, position, id);
 
-        ALTER TABLE orders
-        ADD COLUMN supplier_id INTEGER REFERENCES suppliers(id) ON DELETE SET NULL;
+    `);
 
-        CREATE INDEX idx_orders_supplier_id
+    const orderColumns = db.prepare("PRAGMA table_info(orders)").all() as Array<{ name: string }>;
+    if (!orderColumns.some((column) => column.name === "supplier_id")) {
+        db.exec(`
+            ALTER TABLE orders
+            ADD COLUMN supplier_id INTEGER REFERENCES suppliers(id) ON DELETE SET NULL;
+        `);
+    }
+
+    db.exec(`
+        CREATE INDEX IF NOT EXISTS idx_orders_supplier_id
         ON orders(supplier_id);
     `);
 
@@ -793,11 +801,21 @@ const SUPPLIERS_UP = (db: DatabaseType) => {
     }
 };
 
-const ORDER_FREIGHT_FIELDS_UP = `
-    ALTER TABLE orders ADD COLUMN carrier TEXT;
-    ALTER TABLE orders ADD COLUMN freight_type TEXT CHECK (freight_type IS NULL OR freight_type IN ('FOB', 'CIF'));
-    ALTER TABLE orders ADD COLUMN freight_note TEXT;
-`;
+const ORDER_FREIGHT_FIELDS_UP = (db: DatabaseType) => {
+    const orderColumns = db.prepare("PRAGMA table_info(orders)").all() as Array<{ name: string }>;
+    if (!orderColumns.some((column) => column.name === "carrier")) {
+        db.exec("ALTER TABLE orders ADD COLUMN carrier TEXT;");
+    }
+    if (!orderColumns.some((column) => column.name === "freight_type")) {
+        db.exec(`
+            ALTER TABLE orders ADD COLUMN freight_type TEXT
+            CHECK (freight_type IS NULL OR freight_type IN ('FOB', 'CIF'));
+        `);
+    }
+    if (!orderColumns.some((column) => column.name === "freight_note")) {
+        db.exec("ALTER TABLE orders ADD COLUMN freight_note TEXT;");
+    }
+};
 
 const ORDER_FREIGHT_FIELDS_DOWN = `
     ALTER TABLE orders DROP COLUMN freight_note;

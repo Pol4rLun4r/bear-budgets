@@ -1,3 +1,20 @@
+# [5.1.0](https://github.com/Pol4rLun4r/bear-budgets/compare/v5.0.0...v5.1.0) (2026-12-09)
+
+
+### Bug Fixes
+
+* **attachments:** reset drafts between creation flows ([2c4886d](https://github.com/Pol4rLun4r/bear-budgets/commit/2c4886d88fa22f375d3f79b1005cffaa536376a9))
+* **db:** make supplier migrations idempotent ([82ada87](https://github.com/Pol4rLun4r/bear-budgets/commit/82ada87b7c31a0a89686beb9e725565332427a62))
+* **workflows:** improve order and budget editing flows ([211d562](https://github.com/Pol4rLun4r/bear-budgets/commit/211d56256db5b8a55a03200e1dfecb2720ef9f7a))
+
+
+### Features
+
+* **app:** improve budget and order workflows ([a63878b](https://github.com/Pol4rLun4r/bear-budgets/commit/a63878b76d019641986c73c3937a55590e7b21be))
+* **item-form:** refine responsive modal layout ([0da2277](https://github.com/Pol4rLun4r/bear-budgets/commit/0da22773467d1c0a692b36947d697fc0f27fe29f))
+* **layout:** refine app shell and item form modal ([179b998](https://github.com/Pol4rLun4r/bear-budgets/commit/179b998ab00f55169bde331a1de31970e9dcf9eb))
+* **orders:** add suppliers freight and email details ([f9ca0db](https://github.com/Pol4rLun4r/bear-budgets/commit/f9ca0db01e228dcf4ca92351c97b54395b2bc472))
+
 # [5.0.0](https://github.com/Pol4rLun4r/bear-budgets/compare/v4.25.1...v5.0.0) (2026-12-07)
 
 
