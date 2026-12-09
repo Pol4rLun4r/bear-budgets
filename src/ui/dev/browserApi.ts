@@ -228,8 +228,13 @@ export const createBrowserPreviewApi = (): API => {
         subject_suffix: "description",
         introduction: "",
         include_attachments: true,
+        include_external_reference: true,
+        include_notes: true,
+        include_supplier_note: true,
     };
     let brands: ItemBrand[] = [];
+    let suppliers: Supplier[] = [];
+    let demoOrders: Order[] = [];
     let scripts: CustomPromptScript[] = [];
     let newsUnread = false;
     const orderAttachmentDrafts = new Map<string, OrderAttachmentDraftItem[]>();
@@ -242,26 +247,32 @@ export const createBrowserPreviewApi = (): API => {
     return {
         orders: {
             async list() {
-                return success<Order[]>([]);
+                return success<Order[]>(demoOrders);
             },
             async listPage(filter) {
+                const items = demoOrders.map((order) => ({ ...order })) as OrderSummary[];
+                const start = (filter.page - 1) * 20;
                 return success({
-                    items: [],
+                    items: items.slice(start, start + 20),
                     page: filter.page,
                     pageSize: 20,
-                    totalCount: 0,
+                    totalCount: items.length,
                 });
             },
             async listStatusPage(filter) {
+                const items = demoOrders
+                    .filter((order) => !filter.statusId || order.status_id === filter.statusId)
+                    .map((order) => ({ ...order })) as OrderSummary[];
+                const start = (filter.page - 1) * 10;
                 return success({
-                    items: [],
+                    items: items.slice(start, start + 10),
                     page: filter.page,
                     pageSize: 10,
-                    totalCount: 0,
+                    totalCount: items.length,
                 });
             },
             async listCalendarRange() {
-                return success<OrderSummary[]>([]);
+                return success<OrderSummary[]>(demoOrders as OrderSummary[]);
             },
             async getStatuses() {
                 const statuses: OrderStatus[] = [
@@ -276,11 +287,74 @@ export const createBrowserPreviewApi = (): API => {
             async saveStatuses() {
                 return failure<OrderStatusConfiguration>();
             },
-            async create() {
-                return failure<Order | undefined>();
+            async create(payload) {
+                const now = new Date().toISOString();
+                const selectedSupplier = payload.supplier_id
+                    ? suppliers.find((supplier) => supplier.id === payload.supplier_id)
+                    : undefined;
+                const order: Order = {
+                    id: demoOrders.length + 1,
+                    description: payload.description,
+                    status_id: payload.status_id ?? "requested",
+                    position: demoOrders.filter((item) => item.status_id === (payload.status_id ?? "requested")).length,
+                    external_reference: payload.external_reference ?? null,
+                    brand: payload.brand ?? null,
+                    margin: payload.margin ?? null,
+                    margin_note: payload.margin_note ?? null,
+                    supplier: selectedSupplier?.name ?? payload.supplier ?? null,
+                    supplier_id: payload.supplier_id ?? null,
+                    supplier_note: payload.supplier_note ?? null,
+                    carrier: payload.carrier ?? null,
+                    freight_type: payload.freight_type ?? null,
+                    freight_note: payload.freight_note ?? null,
+                    payment_condition: payload.payment_condition ?? null,
+                    attention: payload.attention ?? null,
+                    notes: payload.notes ?? null,
+                    request_date: payload.request_date ?? null,
+                    deadline_days: payload.deadline_days ?? null,
+                    linked_quotation_id: payload.linked_quotation_id ?? null,
+                    attachments: [],
+                    created_at: now,
+                    updated_at: now,
+                };
+                demoOrders = [...demoOrders, order];
+                if (payload.supplier_id) {
+                    suppliers = suppliers.map((supplier) => supplier.id === payload.supplier_id
+                        ? { ...supplier, order_count: supplier.order_count + 1, orders: [...supplier.orders, { id: order.id, description: order.description }] }
+                        : supplier);
+                }
+                return success(order);
             },
-            async update() {
-                return failure<Order | undefined>();
+            async update(payload) {
+                const existing = demoOrders.find((order) => order.id === payload.id);
+                if (!existing) return failure<Order | undefined>("O pedido não foi encontrado.");
+                const selectedSupplier = payload.supplier_id
+                    ? suppliers.find((supplier) => supplier.id === payload.supplier_id)
+                    : undefined;
+                const updated: Order = {
+                    ...existing,
+                    description: payload.description,
+                    status_id: payload.status_id ?? existing.status_id,
+                    external_reference: payload.external_reference ?? null,
+                    brand: payload.brand ?? null,
+                    margin: payload.margin ?? null,
+                    margin_note: payload.margin_note ?? null,
+                    supplier: selectedSupplier?.name ?? payload.supplier ?? null,
+                    supplier_id: payload.supplier_id ?? null,
+                    supplier_note: payload.supplier_note ?? null,
+                    carrier: payload.carrier ?? null,
+                    freight_type: payload.freight_type ?? null,
+                    freight_note: payload.freight_note ?? null,
+                    payment_condition: payload.payment_condition ?? null,
+                    attention: payload.attention ?? null,
+                    notes: payload.notes ?? null,
+                    request_date: payload.request_date ?? null,
+                    deadline_days: payload.deadline_days ?? null,
+                    linked_quotation_id: payload.linked_quotation_id ?? null,
+                    updated_at: new Date().toISOString(),
+                };
+                demoOrders = demoOrders.map((order) => order.id === payload.id ? updated : order);
+                return success(updated);
             },
             async delete() {
                 return failure<boolean>();
@@ -326,6 +400,12 @@ export const createBrowserPreviewApi = (): API => {
                 const next = replaceExisting ? [...retained, ...additions] : [...items, ...additions];
                 orderAttachmentDrafts.set(draftId, next);
                 return next;
+            },
+            async addClipboardImages() {
+                throw new Error(previewError);
+            },
+            async pasteClipboardImage() {
+                throw new Error(previewError);
             },
             async renameAttachment(draftId, attachmentId, displayName) {
                 const next = getOrderAttachmentDraft(draftId).map((item) => item.id === attachmentId
@@ -436,6 +516,12 @@ export const createBrowserPreviewApi = (): API => {
             async addFiles() {
                 throw new Error(previewError);
             },
+            async addClipboardImages() {
+                throw new Error(previewError);
+            },
+            async pasteClipboardImage() {
+                throw new Error(previewError);
+            },
             async getDraft() {
                 return [];
             },
@@ -505,6 +591,81 @@ export const createBrowserPreviewApi = (): API => {
             },
             async deleteReference() {
                 throw new Error(previewError);
+            },
+        },
+        suppliers: {
+            async getAll() {
+                return success(suppliers);
+            },
+            async getById(id) {
+                return success(suppliers.find((supplier) => supplier.id === id));
+            },
+            async search(query) {
+                const normalized = query.trim().normalize("NFKC").toLocaleLowerCase();
+                return success(normalized
+                    ? suppliers.filter((supplier) => supplier.name.normalize("NFKC").toLocaleLowerCase().includes(normalized))
+                    : suppliers);
+            },
+            async create(payload) {
+                const duplicate = suppliers.find((supplier) =>
+                    supplier.name.normalize("NFKC").toLocaleLowerCase()
+                    === payload.name.normalize("NFKC").toLocaleLowerCase()
+                );
+                if (duplicate) return failure("Já existe um fornecedor com esse nome.");
+
+                const id = Date.now();
+                const now = new Date().toISOString();
+                const supplier: Supplier = {
+                    id,
+                    name: payload.name.trim(),
+                    notes: payload.notes?.trim() || null,
+                    fields: (payload.fields ?? []).map((field, position) => ({
+                        id: id * 100 + position,
+                        supplier_id: id,
+                        name: field.name.trim(),
+                        value: field.value.trim(),
+                        position,
+                        created_at: now,
+                        updated_at: now,
+                    })),
+                    order_count: 0,
+                    orders: [],
+                    created_at: now,
+                    updated_at: now,
+                };
+                suppliers = [...suppliers, supplier];
+                return success(supplier);
+            },
+            async update(payload) {
+                const existing = suppliers.find((supplier) => supplier.id === payload.id);
+                if (!existing) return failure("O fornecedor não foi encontrado.");
+                const now = new Date().toISOString();
+                const updated: Supplier = {
+                    ...existing,
+                    name: payload.name.trim(),
+                    notes: payload.notes?.trim() || null,
+                    fields: (payload.fields ?? []).map((field, position) => ({
+                        id: existing.id * 100 + position,
+                        supplier_id: existing.id,
+                        name: field.name.trim(),
+                        value: field.value.trim(),
+                        position,
+                        created_at: now,
+                        updated_at: now,
+                    })),
+                    updated_at: now,
+                };
+                suppliers = suppliers.map((supplier) => supplier.id === payload.id ? updated : supplier);
+                return success(updated);
+            },
+            async delete(payload) {
+                const supplier = suppliers.find((entry) => entry.id === payload.id);
+                if (!supplier) return failure("O fornecedor não foi encontrado.");
+                if (supplier.order_count > 0) {
+                    return failure("Não é possível excluir este fornecedor enquanto houver pedidos associados.");
+                }
+                suppliers = suppliers.filter((entry) => entry.id !== payload.id);
+                return success({ deleted: true, order_count: 0 });
             },
         },
         brands: {

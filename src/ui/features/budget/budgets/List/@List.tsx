@@ -7,7 +7,6 @@ import {
     Group,
     Pagination,
     Paper,
-    Select,
     Skeleton,
     Stack,
     Table,
@@ -29,8 +28,7 @@ import {
 import Rows from "./Rows.tsx";
 import MenuBudget from "./MenuBudget.tsx";
 import { quotationStatusOptions } from "../../quotationStatus";
-import { useAppDispatch, useAppSelector } from "@/app/reduxHooks";
-import { setStatusFilter } from "../store/budgets.slice";
+import { useAppSelector } from "@/app/reduxHooks";
 
 // style
 import classes from "./Items.module.css"
@@ -58,7 +56,6 @@ const List = ({
     searchQuery,
     loading,
 }: ListType) => {
-    const dispatch = useAppDispatch();
     const statusFilter = useAppSelector((state) => state.budgets.statusFilter);
     const aliases = useAppSelector((state) => state.quotationStatusAliases.value);
     const statusOptions = Object.values(quotationStatusOptions).map((status) => ({
@@ -68,12 +65,6 @@ const List = ({
     const selectedStatus = statusFilter === null
         ? undefined
         : statusOptions.find((status) => status.value === statusFilter);
-    const statusFilterOptions = statusOptions.map(({ value, label }) => ({
-        value: String(value),
-        label: value === statusFilter && label.length > 6
-            ? `${label.slice(0, 5)}…`
-            : label,
-    }));
     const totalPages = Math.ceil(totalCount / pageSize);
     const firstBudget = totalCount === 0 ? 0 : (page - 1) * pageSize + 1;
     const lastBudget = Math.min(page * pageSize, totalCount);
@@ -104,54 +95,10 @@ const List = ({
                                             <Table.Th w={48}><VisuallyHidden /></Table.Th>
                                             <Table.Th w={96}><Group gap="xs" wrap="nowrap"><IconTag size={iconSize} />ID</Group></Table.Th>
                                             <Table.Th w={190}>
-                                                <Select
-                                                    aria-label="Filtrar orçamentos por status"
-                                                    placeholder="Status"
-                                                    data={statusFilterOptions}
-                                                    value={statusFilter === null ? null : String(statusFilter)}
-                                                    onChange={(value) => {
-                                                        dispatch(setStatusFilter(
-                                                            statusOptions.find((status) => String(status.value) === value)?.value ?? null,
-                                                        ));
-                                                    }}
-                                                    clearable
-                                                    allowDeselect={false}
-                                                    size="md"
-                                                    w={170}
-                                                    title={selectedStatus?.label ?? "Filtrar por status"}
-                                                    leftSection={selectedStatus ? (
-                                                        <Box
-                                                            w={10}
-                                                            h={10}
-                                                            style={{
-                                                                borderRadius: "50%",
-                                                                backgroundColor: `var(--mantine-color-${selectedStatus.color}-4)`,
-                                                            }}
-                                                        />
-                                                    ) : <IconFilter size={16} />}
-                                                    renderOption={({ option }) => {
-                                                        const status = statusOptions.find(
-                                                            (item) => String(item.value) === option.value,
-                                                        );
-
-                                                        if (!status) return option.label;
-
-                                                        return (
-                                                            <Group gap="xs" wrap="nowrap">
-                                                                <Box
-                                                                    w={10}
-                                                                    h={10}
-                                                                    style={{
-                                                                        flexShrink: 0,
-                                                                        borderRadius: "50%",
-                                                                        backgroundColor: `var(--mantine-color-${status.color}-4)`,
-                                                                    }}
-                                                                />
-                                                                {status.label}
-                                                            </Group>
-                                                        );
-                                                    }}
-                                                />
+                                                <Group gap="xs" wrap="nowrap">
+                                                    <IconFilter size={iconSize} />
+                                                    Status
+                                                </Group>
                                             </Table.Th>
                                             <Table.Th w={220}><Group gap="xs" wrap="nowrap"><IconNotes size={iconSize} />Anotações</Group></Table.Th>
                                             <Table.Th w={150}><Group gap="xs" wrap="nowrap"><IconCurrencyReal size={iconSize} />Valor Total</Group></Table.Th>

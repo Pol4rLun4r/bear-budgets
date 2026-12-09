@@ -11,7 +11,11 @@ Armazena os pedidos e os metadados dos respectivos anexos. Os arquivos ficam em 
 * `external_reference`: referência externa opcional.
 * `brand`: nome opcional de uma marca cadastrada; o pedido mantém esse valor como texto.
 * `margin` e `margin_note`: margem e sua justificativa.
-* `supplier` e `supplier_note`: fornecedor e observação do fornecedor.
+* `supplier` e `supplier_note`: texto legado do fornecedor e observação do fornecedor.
+* `supplier_id`: vínculo opcional ao fornecedor cadastrado em `suppliers`. Ao excluir um fornecedor, o sistema bloqueia a operação enquanto houver pedidos associados.
+* `carrier`: nome opcional da transportadora responsável pelo frete.
+* `freight_type`: tipo opcional do frete. Os únicos valores persistidos são `FOB` e `CIF`.
+* `freight_note`: observação opcional sobre o frete, com até 10.000 caracteres.
 * `payment_condition`: condição de pagamento em texto livre; sugestões configuradas no aplicativo não são uma dependência do pedido.
 * `attention`: informação de atenção.
 * `notes`: observações do pedido.

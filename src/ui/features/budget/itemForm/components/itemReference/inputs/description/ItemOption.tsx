@@ -1,36 +1,42 @@
-import { Combobox, Group, Stack, Text } from "@mantine/core";
+import { Combobox, Stack, Text } from "@mantine/core";
 import { IconBarcode, IconHash } from "@tabler/icons-react";
+
+import classes from "./ItemOption.module.css";
 
 interface ItemOptionProps {
     item: ItemReference & { id: number };
 }
 
 const ItemOption = ({ item }: ItemOptionProps) => (
-    <Combobox.Option value={String(item.id)}>
-        <Stack gap={4} style={{ minWidth: 0 }}>
-            <Text size="sm" fw={600} truncate="end">
+    <Combobox.Option value={String(item.id)} className={classes.option}>
+        <Stack gap={4} className={classes.content}>
+            <Text size="sm" fw={600} truncate="end" className={classes.description}>
                 {item.description}
             </Text>
-            <Group justify="space-between" gap="md" wrap="nowrap">
-                <Group gap={4} wrap="nowrap" style={{ minWidth: 0 }}>
-                    <IconHash size={14} />
-                    <Stack gap={0} style={{ minWidth: 0 }}>
-                        <Text size="xs" fw={500} c="inherit">Código interno</Text>
-                        <Text size="xs" truncate>
+            <div className={classes.details}>
+                <div className={classes.codeGroup}>
+                    <IconHash size={14} className={classes.icon} />
+                    <Stack gap={0} className={classes.codeText}>
+                        <Text size="xs" fw={500} c="inherit" truncate="end">
+                            Código interno
+                        </Text>
+                        <Text size="xs" truncate="end">
                             {item.internal_code || "Não informado"}
                         </Text>
                     </Stack>
-                </Group>
-                <Group gap={4} wrap="nowrap" justify="flex-end" style={{ minWidth: 0 }}>
-                    <IconBarcode size={14} />
-                    <Stack gap={0} align="flex-end" style={{ minWidth: 0 }}>
-                        <Text size="xs" fw={500} c="inherit">Código do fabricante</Text>
-                        <Text size="xs" truncate>
+                </div>
+                <div className={classes.codeGroup}>
+                    <IconBarcode size={14} className={classes.icon} />
+                    <Stack gap={0} className={classes.codeText}>
+                        <Text size="xs" fw={500} c="inherit" truncate="end">
+                            Código do fabricante
+                        </Text>
+                        <Text size="xs" truncate="end">
                             {item.manufacturer_code || "Não informado"}
                         </Text>
                     </Stack>
-                </Group>
-            </Group>
+                </div>
+            </div>
         </Stack>
     </Combobox.Option>
 );

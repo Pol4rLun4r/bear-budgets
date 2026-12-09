@@ -88,6 +88,37 @@ describe("quotation attachment manager", () => {
         ]);
     });
 
+    it("stages pasted images while a new quotation is still a draft", async () => {
+        const draft = manager.createDraft("create");
+
+        const items = await manager.addClipboardImages(draft.id, [{
+            mimeType: "image/png",
+            data: new Uint8Array([137, 80, 78, 71]),
+        }]);
+        const image = items[0];
+
+        expect(items).toHaveLength(1);
+        expect(image).toMatchObject({
+            original_name: expect.stringMatching(/^Imagem colada .+\.png$/),
+            display_name: expect.stringMatching(/^Imagem colada .+\.png$/),
+            mime_type: "image/png",
+            size_bytes: 4,
+            staged: true,
+            removed: false,
+        });
+        await expect(readFile(path.join(
+            manager.attachmentRoot,
+            "staging",
+            draft.id,
+            image!.storage_name,
+        ))).resolves.toEqual(Buffer.from([137, 80, 78, 71]));
+
+        await manager.commitDraft(draft.id, quotationId, "create");
+        await expect(manager.list(quotationId)).resolves.toMatchObject([
+            { id: image?.id, display_name: image?.display_name, mime_type: "image/png" },
+        ]);
+    });
+
     it("resolves attachment files for opening from staging and saved quotations", async () => {
         const source = path.join(directory, "open-me.pdf");
         await writeFile(source, "%PDF-1.7");

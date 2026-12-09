@@ -11,6 +11,10 @@ const legacyBudgetTableSettings = () => ({
     simpleModeVisibleColumns: [...DEFAULT_APP_SETTINGS.interface.budgetTable.simpleModeVisibleColumns],
 });
 
+const legacyAppearanceSettings = () => ({
+    colorScheme: DEFAULT_APP_SETTINGS.appearance.colorScheme,
+});
+
 const legacyItemReferenceSettings = () => ({
     defaultSimpleMode: DEFAULT_APP_SETTINGS.interface.itemForm.itemReference.defaultSimpleMode,
     simpleModeVisibleFields: [
@@ -59,6 +63,7 @@ describe("settings store", () => {
         expect(store.get().general.automaticUpdates).toBe(true);
         expect(store.get().general.autoOpenNews).toBe(true);
         expect(store.get().general.previewFeaturesEnabled).toBe(false);
+        expect(store.get().appearance.showSidebarItemNames).toBe(true);
         expect(store.get().interface.itemForm).toEqual({
             itemReference: {
                 defaultSimpleMode: false,
@@ -113,13 +118,13 @@ describe("settings store", () => {
         await writeFile(settingsPath, JSON.stringify({
             ...legacySettings(11),
             version: 11,
-            appearance: DEFAULT_APP_SETTINGS.appearance,
+            appearance: legacyAppearanceSettings(),
         }));
 
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(15);
+        expect(store.get().version).toBe(17);
         expect(store.get().general.autoOpenNews).toBe(true);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -133,7 +138,7 @@ describe("settings store", () => {
                 ...settings.general,
                 autoOpenNews: true,
             },
-            appearance: DEFAULT_APP_SETTINGS.appearance,
+            appearance: legacyAppearanceSettings(),
             interface: {
                 ...settings.interface,
                 itemForm: {
@@ -150,7 +155,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(15);
+        expect(store.get().version).toBe(17);
         expect(store.get().interface.itemForm.itemValues.simpleModeVisibleFields)
             .toContain("customerShipping");
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
@@ -160,6 +165,7 @@ describe("settings store", () => {
         await writeFile(settingsPath, JSON.stringify({
             ...DEFAULT_APP_SETTINGS,
             version: 13,
+            appearance: legacyAppearanceSettings(),
             general: {
                 automaticUpdates: true,
                 autoOpenNews: true,
@@ -179,7 +185,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(15);
+        expect(store.get().version).toBe(17);
         expect(store.get().interface.itemForm.itemReference).toEqual({
             defaultSimpleMode: true,
             simpleModeVisibleFields: ["ncm"],
@@ -202,6 +208,7 @@ describe("settings store", () => {
         await writeFile(settingsPath, JSON.stringify({
             ...DEFAULT_APP_SETTINGS,
             version: 14,
+            appearance: legacyAppearanceSettings(),
             general: {
                 automaticUpdates: true,
                 autoOpenNews: true,
@@ -211,7 +218,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(15);
+        expect(store.get().version).toBe(17);
         expect(store.get().general.previewFeaturesEnabled).toBe(false);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -221,12 +228,14 @@ describe("settings store", () => {
             ...DEFAULT_APP_SETTINGS,
             version: 16,
             files: { openAttachmentsInternally: true },
+            appearance: legacyAppearanceSettings(),
         }));
 
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(15);
+        expect(store.get().version).toBe(17);
+        expect(store.get().appearance.showSidebarItemNames).toBe(true);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
 
@@ -281,7 +290,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(15);
+        expect(store.get().version).toBe(17);
         expect(store.get().interface.budgetTable.defaultTagEditingEnabled).toBe(true);
         expect(store.get().interface.itemForm).toEqual({
             itemReference: {
@@ -336,7 +345,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(15);
+        expect(store.get().version).toBe(17);
         expect(store.get().interface.itemForm.itemValues).toEqual({
             defaultSimpleMode: true,
             simpleModeVisibleFields: ["ipi", "customerShipping", "discount"],
@@ -364,7 +373,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(15);
+        expect(store.get().version).toBe(17);
         expect(store.get().interface.budgetTable.defaultTagEditingEnabled).toBe(true);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -381,7 +390,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(15);
+        expect(store.get().version).toBe(17);
         expect(store.get().general.automaticUpdates).toBe(true);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -407,7 +416,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(15);
+        expect(store.get().version).toBe(17);
         expect(store.get().interface.itemForm.itemValues.defaultBoardingMode).toBe("calendarDays");
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -425,7 +434,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(15);
+        expect(store.get().version).toBe(17);
         expect(store.get().interface.budgetTable.defaultQuotationStatus).toBe(0);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -452,7 +461,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(15);
+        expect(store.get().version).toBe(17);
         expect(store.get().interface.itemForm.itemValues.simpleModeVisibleFields).toContain("discount");
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -470,7 +479,7 @@ describe("settings store", () => {
     it("migrates version 9 settings with the default application scale", async () => {
         await writeFile(settingsPath, JSON.stringify({
             ...legacySettings(9),
-            appearance: DEFAULT_APP_SETTINGS.appearance,
+            appearance: legacyAppearanceSettings(),
         }));
 
         const store = createSettingsStore(settingsPath);
@@ -478,14 +487,14 @@ describe("settings store", () => {
 
         expect(store.get().interface.scalePercent).toBe(100);
         expect(store.get().interface.autoScale).toBe(true);
-        expect(store.get().version).toBe(15);
+        expect(store.get().version).toBe(17);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
 
     it("migrates version 10 settings with automatic scaling enabled", async () => {
         await writeFile(settingsPath, JSON.stringify({
             ...legacySettings(10),
-            appearance: DEFAULT_APP_SETTINGS.appearance,
+            appearance: legacyAppearanceSettings(),
         }));
 
         const store = createSettingsStore(settingsPath);
@@ -493,7 +502,7 @@ describe("settings store", () => {
 
         expect(store.get().interface.scalePercent).toBe(100);
         expect(store.get().interface.autoScale).toBe(true);
-        expect(store.get().version).toBe(15);
+        expect(store.get().version).toBe(17);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
 
@@ -608,6 +617,36 @@ describe("settings store", () => {
         const restartedStore = createSettingsStore(settingsPath);
         await restartedStore.initialize();
         expect(restartedStore.get().appearance.colorScheme).toBe("dark");
+    });
+
+    it("persists the sidebar item names preference", async () => {
+        const store = createSettingsStore(settingsPath);
+        await store.initialize();
+
+        const settings = await store.update({
+            appearance: { showSidebarItemNames: false },
+        });
+
+        expect(settings.appearance.showSidebarItemNames).toBe(false);
+
+        const restartedStore = createSettingsStore(settingsPath);
+        await restartedStore.initialize();
+        expect(restartedStore.get().appearance.showSidebarItemNames).toBe(false);
+    });
+
+    it("rejects a non-boolean sidebar item names preference", async () => {
+        const store = createSettingsStore(settingsPath);
+        await store.initialize();
+        const initialSettings = store.get();
+
+        await expect(
+            store.update({
+                appearance: {
+                    showSidebarItemNames: "false" as unknown as boolean,
+                },
+            }),
+        ).rejects.toThrow("invalid appearance settings");
+        expect(store.get()).toEqual(initialSettings);
     });
 
     it("rejects unsupported color schemes without changing settings", async () => {

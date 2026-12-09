@@ -40,6 +40,34 @@ describe("order attachment manager", () => {
         await rm(directory, { recursive: true, force: true });
     });
 
+    it("stages pasted images on an unsaved order", async () => {
+        const draft = await manager.createDraft();
+
+        const items = await manager.addClipboardImages(draft.id, [{
+            mimeType: "image/png",
+            data: new Uint8Array([137, 80, 78, 71]),
+        }]);
+        const image = items[0];
+
+        expect(items).toHaveLength(1);
+        expect(image).toMatchObject({
+            original_name: expect.stringMatching(/^Imagem colada .+\.png$/),
+            display_name: expect.stringMatching(/^Imagem colada .+\.png$/),
+            mime_type: "image/png",
+            size_bytes: 4,
+            staged: true,
+            removed: false,
+        });
+        await expect(readFile(path.join(
+            directory,
+            "attachments",
+            "orders",
+            "staging",
+            draft.id,
+            image!.storage_name,
+        ))).resolves.toEqual(Buffer.from([137, 80, 78, 71]));
+    });
+
     it("deletes saved and staged order attachments with the order", async () => {
         const orderDirectory = path.join(directory, "attachments", "orders", String(order.id));
         const draft = await manager.createDraft(order.id);

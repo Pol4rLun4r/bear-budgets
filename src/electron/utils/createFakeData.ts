@@ -18,7 +18,53 @@ const FAKE_ORDER_COUNT = 120;
 const FAKE_QUOTATION_ATTACHMENT_COUNT = 20;
 
 const fakeBrands = ["Aurora", "Bravox", "Delta", "Evolut", "Fênix", "Horizonte"];
-const fakeSuppliers = ["Alfa Distribuição", "Comercial Brasil", "Delta Supply", "Norte Atacado"];
+const fakeSuppliers: Array<SupplierCreatePayload> = [
+    {
+        name: "Alfa Distribuição",
+        notes: "Atende pedidos em até 2 dias úteis e mantém estoque local de componentes.",
+        fields: [
+            { name: "E-mail", value: "compras@alfadistribuicao.com.br" },
+            { name: "Telefone", value: "(11) 4002-8922" },
+            { name: "CNPJ", value: "12.345.678/0001-90" },
+        ],
+    },
+    {
+        name: "Comercial Brasil",
+        notes: "Fornecedor nacional de materiais operacionais.",
+        fields: [
+            { name: "E-mail", value: "vendas@comercialbrasil.com.br" },
+            { name: "WhatsApp", value: "(21) 98888-1122" },
+            { name: "Prazo padrão", value: "5 dias úteis" },
+        ],
+    },
+    {
+        name: "Delta Supply",
+        notes: "Especialista em componentes elétricos e reposição técnica.",
+        fields: [
+            { name: "E-mail", value: "atendimento@deltasupply.com.br" },
+            { name: "Telefone", value: "(31) 3322-4477" },
+            { name: "Contato técnico", value: "Marcos Andrade" },
+        ],
+    },
+    {
+        name: "Norte Atacado",
+        notes: "Atendimento regional e entrega consolidada.",
+        fields: [
+            { name: "E-mail", value: "pedidos@norteatacado.com.br" },
+            { name: "Telefone", value: "(92) 3612-8000" },
+            { name: "Regiões", value: "Norte e Nordeste" },
+        ],
+    },
+    {
+        name: "Horizonte Industrial",
+        notes: "Fornecedor de equipamentos e peças industriais.",
+        fields: [
+            { name: "E-mail", value: "comercial@horizonteindustrial.com.br" },
+            { name: "Representante", value: "Ana Ribeiro" },
+            { name: "Código cliente", value: "CLI-HI-2048" },
+        ],
+    },
+];
 const fakeOrderDescriptions = [
     "Reposição de materiais de escritório",
     "Compra de equipamentos para equipe",
@@ -115,6 +161,21 @@ export const createFakeData = async (db: Database, dataDirectory: string) => {
         }
     }
 
+    const seededSuppliers: Supplier[] = [];
+    for (const supplierPayload of fakeSuppliers) {
+        const existing = repo.supplier.getByName(supplierPayload.name);
+        if (existing) {
+            seededSuppliers.push(existing);
+            continue;
+        }
+
+        const result = services.supplier.create(supplierPayload);
+        if (!result.success) {
+            throw new Error(`Falha ao criar fornecedor falso: ${result.data}`);
+        }
+        seededSuppliers.push(result.data);
+    }
+
     const orderStatuses = services.order.getStatuses().statuses;
     if (orderStatuses.length === 0) throw new Error("Não há status disponíveis para criar pedidos falsos.");
     const seededStatuses = shuffle(orderStatuses);
@@ -124,6 +185,9 @@ export const createFakeData = async (db: Database, dataDirectory: string) => {
         const linkedQuotationId = index === 0 || Math.random() < 0.7
             ? randomItem(quotationIds)
             : null;
+        const selectedSupplier = Math.random() < 0.8
+            ? randomItem(seededSuppliers)
+            : null;
         const result = services.order.create({
             description: `${randomItem(fakeOrderDescriptions)} (${index + 1})`,
             status_id: seededStatuses[index]?.id ?? randomItem(orderStatuses).id,
@@ -131,8 +195,21 @@ export const createFakeData = async (db: Database, dataDirectory: string) => {
             brand: Math.random() < 0.75 ? randomItem(fakeBrands) : null,
             margin: Math.random() < 0.5 ? `${randomInteger(5, 45)}%` : null,
             margin_note: Math.random() < 0.25 ? "Margem definida para teste de pedidos." : null,
-            supplier: Math.random() < 0.8 ? randomItem(fakeSuppliers) : null,
+            supplier: selectedSupplier?.name ?? null,
+            supplier_id: selectedSupplier?.id ?? null,
             supplier_note: Math.random() < 0.2 ? "Solicitar confirmação de prazo." : null,
+            carrier: Math.random() < 0.75
+                ? randomItem(["Transportadora Aurora", "TransSul", "Logística Horizonte", "Rota Norte"])
+                : null,
+            freight_type: Math.random() < 0.5 ? "FOB" : "CIF",
+            freight_note: Math.random() < 0.3
+                ? randomItem([
+                    "Entrega agendada no período da manhã.",
+                    "Confirmar acesso da transportadora no endereço.",
+                    "Cliente retira o pedido na filial.",
+                    "Conferir volumes antes da liberação.",
+                ])
+                : null,
             attention: Math.random() < 0.25 ? randomItem(fakeAttentionNotes) : null,
             notes: Math.random() < 0.45 ? `Observação de teste do pedido ${index + 1}.` : null,
             request_date: requestDate,

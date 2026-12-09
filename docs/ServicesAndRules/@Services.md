@@ -58,6 +58,15 @@ services para pedidos, status de Kanban, pesquisa e anexos.
 
 - [order](services/order.md) -> validação/orquestração do pedido, pesquisa, posições Kanban e staging/anexos
 
+### supplier
+services para criar, consultar, editar e excluir fornecedores com campos extras.
+
+- `getAll` lista fornecedores, campos, contagem e pedidos associados;
+- `getById` retorna um fornecedor pelo identificador;
+- `create` valida nome, observação e até 100 campos extras;
+- `update` substitui os campos extras de forma transacional;
+- `delete` exige a contagem confirmada de pedidos e informa os pedidos associados caso a exclusão seja bloqueada ou a contagem tenha mudado.
+
 ### brand
 services para gerenciar as marcas associadas às referências dos itens.
 

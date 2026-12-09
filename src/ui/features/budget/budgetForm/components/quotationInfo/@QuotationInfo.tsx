@@ -13,9 +13,16 @@ import { Group } from "@mantine/core";
 interface QuotationInfoProps {
     close?: () => void;
     scope: BudgetFormScope;
+    readOnly?: boolean;
+    showSubmitButton?: boolean;
 }
 
-const QuotationInfo = ({ scope, close }: QuotationInfoProps) => {
+const QuotationInfo = ({
+    scope,
+    close,
+    readOnly = false,
+    showSubmitButton = true,
+}: QuotationInfoProps) => {
     return (
         <Group
             w="100%"
@@ -28,7 +35,7 @@ const QuotationInfo = ({ scope, close }: QuotationInfoProps) => {
             <QuotationNotes scope={scope} />
             <QuotationStatus scope={scope} />
             <QuotationFreight scope={scope} />
-            <ButtonHandleBudget scope={scope} close={close} />
+            {!readOnly && showSubmitButton && <ButtonHandleBudget scope={scope} close={close} />}
         </Group>
     )
 }

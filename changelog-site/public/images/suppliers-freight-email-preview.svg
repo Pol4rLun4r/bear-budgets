@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="570" viewBox="0 0 1000 570" fill="none">
+  <defs>
+    <linearGradient id="background" x1="70" y1="20" x2="930" y2="548" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#34303F"/>
+      <stop offset="1" stop-color="#1A1B1E"/>
+    </linearGradient>
+    <linearGradient id="green" x1="110" y1="120" x2="870" y2="490" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#63E6BE"/>
+      <stop offset="1" stop-color="#20A779"/>
+    </linearGradient>
+    <filter id="shadow" x="35" y="30" width="930" height="510" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+  </defs>
+
+  <rect width="1000" height="570" rx="26" fill="url(#background)"/>
+  <circle cx="920" cy="58" r="150" fill="#9775FA" fill-opacity=".12"/>
+  <circle cx="72" cy="530" r="170" fill="#63E6BE" fill-opacity=".07"/>
+
+  <rect x="55" y="52" width="890" height="470" rx="20" fill="#000" fill-opacity=".28" filter="url(#shadow)"/>
+  <rect x="55" y="42" width="890" height="480" rx="18" fill="#25262B" stroke="#FFFFFF" stroke-opacity=".14"/>
+
+  <rect x="55" y="42" width="890" height="58" rx="18" fill="#2C2E33"/>
+  <rect x="55" y="82" width="890" height="18" fill="#2C2E33"/>
+  <circle cx="82" cy="71" r="5" fill="#9775FA"/>
+  <text x="98" y="77" fill="#F1F3F5" font-family="Arial, sans-serif" font-size="17" font-weight="700">PEDIDO #1048</text>
+  <rect x="800" y="55" width="122" height="32" rx="16" fill="#9775FA" fill-opacity=".20"/>
+  <text x="861" y="76" fill="#D0BFFF" font-family="Arial, sans-serif" font-size="12" font-weight="700" text-anchor="middle">E-mail</text>
+
+  <rect x="78" y="122" width="280" height="370" rx="14" fill="#1A1B1E" stroke="#FFFFFF" stroke-opacity=".10"/>
+  <text x="98" y="151" fill="#F1F3F5" font-family="Arial, sans-serif" font-size="14" font-weight="700">Fornecedor</text>
+  <rect x="98" y="170" width="240" height="44" rx="8" fill="#25262B" stroke="#373A40"/>
+  <circle cx="118" cy="192" r="9" fill="#9775FA" fill-opacity=".22"/>
+  <path d="M113 192H123M118 187V197" stroke="#D0BFFF" stroke-width="1.5" stroke-linecap="round"/>
+  <text x="136" y="196" fill="#E9ECEF" font-family="Arial, sans-serif" font-size="12" font-weight="700">Alfa Distribuição</text>
+
+  <text x="98" y="244" fill="#909296" font-family="Arial, sans-serif" font-size="10">Informações extras</text>
+  <circle cx="104" cy="264" r="3" fill="#63E6BE"/>
+  <text x="114" y="268" fill="#C1C2C5" font-family="Arial, sans-serif" font-size="11">E-mail: compras@alfa.com.br</text>
+  <circle cx="104" cy="288" r="3" fill="#63E6BE"/>
+  <text x="114" y="292" fill="#C1C2C5" font-family="Arial, sans-serif" font-size="11">Telefone: (11) 4002-8922</text>
+  <rect x="98" y="344" width="240" height="48" rx="8" fill="#25262B" stroke="#373A40"/>
+  <text x="112" y="362" fill="#909296" font-family="Arial, sans-serif" font-size="9">Transportadora</text>
+  <text x="112" y="381" fill="#E9ECEF" font-family="Arial, sans-serif" font-size="12" font-weight="700">TransSul</text>
+  <rect x="98" y="408" width="240" height="34" rx="17" fill="#1A1B1E" stroke="#373A40"/>
+  <rect x="101" y="411" width="117" height="28" rx="14" fill="#9775FA" fill-opacity=".28"/>
+  <text x="159.5" y="429" fill="#E5DBFF" font-family="Arial, sans-serif" font-size="11" font-weight="700" text-anchor="middle">FOB</text>
+  <text x="276" y="429" fill="#909296" font-family="Arial, sans-serif" font-size="11" text-anchor="middle">CIF</text>
+
+  <rect x="378" y="122" width="544" height="370" rx="14" fill="#202126" stroke="#FFFFFF" stroke-opacity=".10"/>
+  <text x="398" y="151" fill="#F1F3F5" font-family="Arial, sans-serif" font-size="14" font-weight="700">Prévia do e-mail</text>
+
+  <rect x="398" y="170" width="504" height="302" rx="10" fill="#FFFFFF"/>
+  <rect x="398" y="170" width="504" height="38" rx="10" fill="#F8F9FA"/>
+  <rect x="398" y="198" width="504" height="10" fill="#F8F9FA"/>
+  <text x="414" y="194" fill="#495057" font-family="Arial, sans-serif" font-size="10" font-weight="700">Pedido de venda #1048</text>
+
+  <rect x="414" y="222" width="144" height="64" rx="6" fill="#FAFAFA" stroke="#DCDCDC"/>
+  <text x="426" y="242" fill="#666666" font-family="Arial, sans-serif" font-size="9">📅 Solicitação</text>
+  <text x="426" y="266" fill="#222222" font-family="Arial, sans-serif" font-size="11" font-weight="700">09 de dez.</text>
+  <rect x="578" y="222" width="144" height="64" rx="6" fill="#FAFAFA" stroke="#DCDCDC"/>
+  <text x="590" y="242" fill="#666666" font-family="Arial, sans-serif" font-size="9">🚚 Entrega</text>
+  <text x="590" y="266" fill="#222222" font-family="Arial, sans-serif" font-size="11" font-weight="700">21 de dez.</text>
+  <rect x="742" y="222" width="144" height="64" rx="6" fill="#F2F9F6" stroke="#007A53"/>
+  <text x="754" y="242" fill="#005A3C" font-family="Arial, sans-serif" font-size="9">🛻 Prazo total</text>
+  <text x="754" y="266" fill="#005A3C" font-family="Arial, sans-serif" font-size="11" font-weight="700">12 dias</text>
+
+  <rect x="414" y="300" width="472" height="58" rx="6" fill="#F4F6F8"/>
+  <rect x="414" y="300" width="4" height="58" rx="2" fill="#007A53"/>
+  <text x="430" y="321" fill="#666666" font-family="Arial, sans-serif" font-size="9">Margem / Pagamento</text>
+  <text x="430" y="343" fill="#005A3C" font-family="Arial, sans-serif" font-size="12" font-weight="700">40%  ·  28 dias</text>
+
+  <rect x="414" y="372" width="472" height="82" rx="6" fill="#FFFFFF" stroke="#DCDCDC"/>
+  <text x="430" y="394" fill="#222222" font-family="Arial, sans-serif" font-size="10" font-weight="700">Dados de Cotação e Transporte</text>
+  <line x1="430" y1="402" x2="870" y2="402" stroke="#EEEEEE"/>
+  <text x="430" y="422" fill="#666666" font-family="Arial, sans-serif" font-size="9">Fornecedor: Alfa Distribuição</text>
+  <text x="430" y="439" fill="#666666" font-family="Arial, sans-serif" font-size="9">Transportadora: TransSul · Tipo: FOB</text>
+
+  <rect x="378" y="122" width="544" height="370" rx="14" stroke="url(#green)" stroke-opacity=".42"/>
+</svg>

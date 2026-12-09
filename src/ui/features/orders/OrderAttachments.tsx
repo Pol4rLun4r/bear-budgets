@@ -52,6 +52,11 @@ import {
 } from '@tabler/icons-react';
 import { useDisclosure } from '@mantine/hooks';
 
+import {
+    clipboardHasImageMimeType,
+    getClipboardAttachmentFiles,
+    readPastedAttachmentImages,
+} from '@/utils/clipboardAttachments';
 import classes from './OrderAttachments.module.css';
 
 const OPENING_INDICATOR_DURATION_MS = 2000;
@@ -175,6 +180,7 @@ const OrderAttachments = ({
     const [openingAttachmentId, setOpeningAttachmentId] = useState<string | null>(null);
     const openingTimer = useRef<number | null>(null);
     const reorderInProgress = useRef(false);
+    const fileButtonResetRef = useRef<(() => void) | null>(null);
     const attachmentsRef = useRef(attachments);
     const pendingMutations = useRef(0);
     const activeAttachments = attachments.filter((attachment) => !attachment.removed);
@@ -259,6 +265,30 @@ const OrderAttachments = ({
             });
         }
     }, [disabled, draftId, duplicateImport, onChange, runMutation]);
+
+    const addClipboardImages = useCallback(async (
+        files: File[],
+        useSystemClipboard = false,
+    ) => {
+        if (disabled || !draftId || (files.length === 0 && !useSystemClipboard)) return;
+
+        try {
+            const updated = await runMutation(() => useSystemClipboard
+                ? window.api.orders.pasteClipboardImage(draftId)
+                : readPastedAttachmentImages(files).then((images) =>
+                    window.api.orders.addClipboardImages(draftId, images)));
+            if (!updated) return;
+            attachmentsRef.current = updated;
+            onChange(updated);
+        } catch (error) {
+            notifications.show({
+                title: 'Não foi possível colar as imagens',
+                message: error instanceof Error ? error.message : String(error),
+                color: 'red',
+                position: 'bottom-right',
+            });
+        }
+    }, [disabled, draftId, onChange, runMutation]);
 
     const confirmEditing = async (attachment: OrderAttachmentDraftItem) => {
         if (!draftId) return;
@@ -400,12 +430,19 @@ const OrderAttachments = ({
     };
 
     const handlePaste = useCallback((event: ClipboardEvent) => {
-        const pastedFiles = Array.from(event.clipboardData?.files ?? []);
-        if (pastedFiles.length > 0) {
-            event.preventDefault();
-            addFiles(pastedFiles);
-        }
-    }, [addFiles]);
+        const { files, images } = getClipboardAttachmentFiles(event.clipboardData);
+        const useSystemClipboard = files.length === 0
+            && images.length === 0
+            && clipboardHasImageMimeType(event.clipboardData);
+        if (files.length === 0 && images.length === 0 && !useSystemClipboard) return;
+
+        event.preventDefault();
+        void (async () => {
+            if (images.length > 0) await addClipboardImages(images);
+            else if (useSystemClipboard) await addClipboardImages([], true);
+            if (files.length > 0) await addFiles(files);
+        })();
+    }, [addClipboardImages, addFiles]);
 
     useEffect(() => {
         if (!opened) return undefined;
@@ -555,7 +592,11 @@ const OrderAttachments = ({
                 )}
                 size="90%"
                 centered
-                classNames={{ content: classes.modalContent, body: classes.modalBody }}
+                classNames={{
+                    inner: 'app-modal-inner',
+                    content: classes.modalContent,
+                    body: classes.modalBody,
+                }}
             >
                 <div className={classes.layout}>
                     <div
@@ -580,9 +621,14 @@ const OrderAttachments = ({
                                 </Text>
                                 <Text c="dimmed" size="sm">Arraste e solte ou use um dos métodos abaixo</Text>
                             </div>
-                            <FileButton onChange={(files) => {
-                                if (files) addFiles(files);
-                            }} multiple>
+                            <FileButton
+                                resetRef={fileButtonResetRef}
+                                onChange={(files) => {
+                                    fileButtonResetRef.current?.();
+                                    if (files) addFiles(files);
+                                }}
+                                multiple
+                            >
                                 {(props) => (
                                     <Button {...props} radius="lg" leftSection={<IconUpload size={18} />}>
                                         Selecionar arquivos

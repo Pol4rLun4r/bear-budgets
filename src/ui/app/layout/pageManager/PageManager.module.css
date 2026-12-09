@@ -1,6 +1,9 @@
 .main {
     padding: var(--mantine-spacing-lg);
-    height: calc(100% - 2.5rem);
+    min-width: 0;
+    min-height: 0;
+    grid-row: 2;
+    grid-column: 2;
 
     display: flex;
     justify-content: center;
@@ -8,8 +11,6 @@
 
     overflow: hidden;
 
-    margin-left: 80px;
-    margin-top: 2.5rem;
     background:
         radial-gradient(
             ellipse at 92% -20%,

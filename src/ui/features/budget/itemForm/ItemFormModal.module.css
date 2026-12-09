@@ -2,18 +2,36 @@
     overflow: visible;
 }
 
+.inner:global(.app-modal-inner) {
+    padding-top: calc(var(--frame-bar-height) + 2dvh) !important;
+    padding-bottom: 2dvh !important;
+    --modal-content-max-height: calc(96dvh - var(--frame-bar-height));
+    --modal-size: clamp(34.875rem, calc(64.8vw - 23.94rem), 56.16rem);
+    --mantine-font-size-xs: clamp(0.75rem, calc(8.3px + 0.29vw), 0.875rem);
+    --mantine-font-size-sm: clamp(0.875rem, calc(10.3px + 0.29vw), 1rem);
+    --mantine-font-size-md: clamp(1rem, calc(12.3px + 0.29vw), 1.125rem);
+    --mantine-spacing-xs: clamp(0.625rem, calc(6.29px + 0.29vw), 0.75rem);
+    --mantine-spacing-sm: clamp(0.75rem, calc(8.29px + 0.29vw), 0.875rem);
+    --mantine-spacing-md: clamp(1rem, calc(12.29px + 0.29vw), 1.125rem);
+    --mantine-spacing-lg: clamp(1.5rem, calc(16.58px + 0.58vw), 1.75rem);
+    --input-height: clamp(2.25rem, calc(27px + 0.7vw), 2.6rem);
+}
+
 .content {
     position: relative;
     overflow: visible;
-    max-height: none;
+    height: var(--modal-content-max-height);
     background: transparent;
     box-shadow: none;
 }
 
 .formPane {
     position: relative;
+    display: flex;
+    flex-direction: column;
     overflow: visible;
     width: 100%;
+    height: 100%;
     background: var(--mantine-color-body);
     border-radius: var(--mantine-radius-lg);
     box-shadow:
@@ -21,11 +39,91 @@
         0 3px 8px rgb(0 0 0 / 18%);
 }
 
+.formPane > :global(.mantine-Modal-body) {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.formScrollArea {
+    height: 100%;
+}
+
+.scrollThumb {
+    opacity: 0.45;
+    transition: opacity 150ms ease;
+}
+
+.formScrollArea:hover .scrollThumb {
+    opacity: 0.7;
+}
+
+.proportionalActionIcon {
+    width: var(--input-height) !important;
+    height: var(--input-height) !important;
+    min-width: var(--input-height) !important;
+    min-height: var(--input-height) !important;
+    aspect-ratio: 1;
+    padding: 0 !important;
+    align-self: flex-end;
+    box-sizing: border-box;
+}
+
+.proportionalActionIcon :global(svg) {
+    width: clamp(17px, calc(14.5px + 0.17vw), 20px);
+    height: clamp(17px, calc(14.5px + 0.17vw), 20px);
+}
+
+.footer {
+    position: relative;
+    z-index: 2;
+    flex: 0 0 auto;
+    padding: var(--mantine-spacing-xs) var(--mantine-spacing-lg);
+    border-radius: 0 0 var(--mantine-radius-lg) var(--mantine-radius-lg);
+    background: var(--mantine-color-body);
+}
+
+.header {
+    min-height: 2.75rem;
+    padding-block: var(--mantine-spacing-xs) !important;
+}
+
+.header :global(.mantine-Modal-title) {
+    font-size: var(--mantine-font-size-sm);
+}
+
+.stepper {
+    --stepper-icon-size: clamp(28px, calc(16.87px + 0.87vw), 36px) !important;
+}
+
+.inner :global(.mantine-Input-input) {
+    --input-height: clamp(2.25rem, calc(27px + 0.7vw), 2.6rem) !important;
+    --input-size: clamp(2.25rem, calc(27px + 0.7vw), 2.6rem) !important;
+}
+
+.inner :global(.mantine-Switch-root) {
+    --switch-height: clamp(1.25rem, calc(14.43px + 0.435vw), 1.4375rem) !important;
+    --switch-width: clamp(2.375rem, calc(26.86px + 0.87vw), 2.75rem) !important;
+    --switch-thumb-size: clamp(0.875rem, calc(10.29px + 0.29vw), 1rem) !important;
+}
+
+.inner :global(.mantine-Button-root) {
+    --button-height-xs: clamp(1.875rem, calc(22.58px + 0.58vw), 2.125rem);
+    --button-height-sm: clamp(2.25rem, calc(27px + 0.7vw), 2.6rem);
+    --button-height-md: clamp(2.625rem, calc(30.87px + 0.87vw), 3rem);
+    --button-height-lg: clamp(3.125rem, calc(37.02px + 1.01vw), 3.5625rem);
+    --button-height-xl: clamp(3.75rem, calc(45.16px + 1.16vw), 4.25rem);
+    --button-padding-x-sm: clamp(1.125rem, calc(14.29px + 0.29vw), 1.25rem);
+    --button-padding-x-md: clamp(1.375rem, calc(18.29px + 0.29vw), 1.5rem);
+}
+
 .aside {
     position: absolute;
     top: 0;
     z-index: 1;
     width: 15rem;
+    max-height: 100%;
+    overflow-y: auto;
     background: var(--mantine-color-body);
     box-shadow:
         0 10px 24px rgb(0 0 0 / 28%),
@@ -38,4 +136,126 @@
 
 .asideDetails {
     left: calc(100% + var(--mantine-spacing-md));
+}
+
+.searchAside {
+    display: flex;
+    flex-direction: column;
+    width: min(26rem, calc(50vw - var(--modal-size) / 2 - 2rem));
+    max-height: min(80dvh, 40rem);
+    overflow: hidden;
+}
+
+.searchIcon {
+    display: grid;
+    width: 1.75rem;
+    height: 1.75rem;
+    place-items: center;
+    flex: 0 0 auto;
+    border-radius: var(--mantine-radius-md);
+    background: var(--mantine-color-violet-light);
+    color: var(--mantine-color-violet-light-color);
+}
+
+.searchResults {
+    min-height: 0;
+    overflow: hidden;
+}
+
+@media (max-width: 1100px) {
+    .searchAside {
+        position: fixed;
+        top: calc(var(--frame-bar-height) + 2dvh);
+        right: 1rem;
+        left: auto;
+        width: min(26rem, calc(100vw - 2rem));
+        max-height: calc(96dvh - var(--frame-bar-height));
+    }
+}
+
+@media (min-width: 1440px) {
+    .aside {
+        width: 18rem;
+    }
+
+    .searchAside {
+        width: min(26rem, calc(50vw - var(--modal-size) / 2 - 2rem));
+    }
+}
+
+@media (min-width: 1440px) and (min-height: 800px) {
+    .inner:global(.app-modal-inner) {
+        --modal-size: clamp(50.544rem, 52.65vw, 55.08rem);
+        --mantine-spacing-xs: 0.875rem;
+        --mantine-spacing-sm: 1rem;
+        --mantine-spacing-md: 1.25rem;
+        --mantine-spacing-lg: 2rem;
+        --mantine-font-size-xs: 0.875rem;
+        --mantine-font-size-sm: 1rem;
+        --mantine-font-size-md: 1.125rem;
+        --input-height: clamp(2.25rem, calc(27px + 0.7vw), 2.6rem);
+    }
+
+    .content {
+        height: fit-content;
+        min-height: clamp(34rem, 58dvh, 44rem);
+        max-height: var(--modal-content-max-height);
+    }
+
+    .formPane {
+        height: fit-content;
+        min-height: clamp(34rem, 58dvh, 44rem);
+        max-height: var(--modal-content-max-height);
+    }
+
+    .formScrollArea {
+        height: fit-content;
+        max-height: calc(var(--modal-content-max-height) - 8rem);
+    }
+
+    .header {
+        min-height: 4.25rem;
+        padding-block: 1rem !important;
+    }
+
+    .header :global(.mantine-Modal-title) {
+        font-size: 1.125rem;
+    }
+
+    .header :global(.mantine-CloseButton-root),
+    .header :global(.mantine-ActionIcon-root) {
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+
+    .header :global(.mantine-CloseButton-icon) {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+
+    .header :global(.mantine-Switch-root) {
+        --switch-height: 1.75rem !important;
+        --switch-width: 3.25rem !important;
+        --switch-thumb-size: 1.125rem !important;
+    }
+
+    .switchText {
+        font-size: 1rem;
+    }
+
+    .stepper {
+        --stepper-icon-size: clamp(40px, calc(32px + 0.5vw), 48px) !important;
+    }
+
+    .stepper :global(.mantine-Stepper-stepLabel) {
+        font-size: 1rem;
+    }
+
+    .stepper :global(.mantine-Stepper-stepDescription) {
+        font-size: 0.875rem;
+    }
+
+    .stepper :global(.mantine-Stepper-content) {
+        padding-top: clamp(0.875rem, 0.8vw, 1.25rem) !important;
+    }
 }

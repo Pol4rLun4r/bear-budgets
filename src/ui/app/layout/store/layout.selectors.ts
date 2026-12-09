@@ -2,9 +2,6 @@ import type { RootState } from "@/app/store";
 
 import { pagesData } from "../pages";
 
-export const selectIsSidebarCollapsed = (state: RootState) =>
-    state.layout.isSidebarCollapsed;
-
 export const activePage = (state: RootState) =>
     state.layout.activePage;
 

@@ -1,6 +1,7 @@
 // mantine
 import { Button } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { IconFilePlus } from "@tabler/icons-react";
 
 // redux
 import { useAppDispatch, useAppSelector } from "@/app/reduxHooks";
@@ -53,7 +54,8 @@ const ButtonHandleBudget = ({
             variant="gradient"
             radius="lg"
             size="md"
-            w={250}
+            w={scope === "budget_form_create" ? 190 : undefined}
+            leftSection={scope === "budget_form_create" ? <IconFilePlus size={17} /> : undefined}
             disabled={!canSubmit}
             onClick={handleBudget}
         >

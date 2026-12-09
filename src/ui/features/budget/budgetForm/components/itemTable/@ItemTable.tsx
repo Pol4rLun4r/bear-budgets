@@ -18,7 +18,15 @@ import {
     setTagEditingEnabled,
 } from "../../store/itemTable.slice";
 
-const ItemTable = ({ scope }: { scope: BudgetFormScope }) => {
+const ItemTable = ({
+    scope,
+    readOnly = false,
+    attachmentsReadOnly = readOnly,
+}: {
+    scope: BudgetFormScope;
+    readOnly?: boolean;
+    attachmentsReadOnly?: boolean;
+}) => {
     const dispatch = useAppDispatch();
     const listItems = useAppSelector((state) => state.budgetForm.itemTable[scope]);
     const tagEditingEnabled = useAppSelector(
@@ -35,6 +43,7 @@ const ItemTable = ({ scope }: { scope: BudgetFormScope }) => {
                             scope,
                             enabled,
                         }))}
+                        readOnly={attachmentsReadOnly}
                     />
                 </div>
                 <div className={classes.content}>
@@ -44,6 +53,7 @@ const ItemTable = ({ scope }: { scope: BudgetFormScope }) => {
                             <Table
                                 scope={scope}
                                 tagEditingEnabled={tagEditingEnabled}
+                                readOnly={readOnly}
                                 onTagChange={(itemId, tag) => dispatch(setItemTag({
                                     scope,
                                     itemId,

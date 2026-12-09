@@ -12,6 +12,7 @@ import paymentConditionsHandlers from "./paymentConditions.handlers.js";
 import quotationStatusAliasesHandlers from "./quotationStatusAliases.handlers.js";
 import promptScriptsHandlers from "./promptScripts.handlers.js";
 import brandHandlers from "./brand.handlers.js";
+import supplierHandlers from "./supplier.handlers.js";
 import dataHandlers from "./data.handlers.js";
 import quotationAttachmentsHandlers from "./quotationAttachments.handlers.js";
 import orderHandlers from "./order.handlers.js";
@@ -58,6 +59,7 @@ const ipcHandlers = (
     clipboardHandlers();
     itemHandlers(db);
     brandHandlers(db);
+    supplierHandlers(db);
     dataHandlers(backupManager, transferManager);
 };
 

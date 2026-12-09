@@ -1,5 +1,16 @@
 // mantine
-import { Divider, Group, Stack, Text, UnstyledButton } from "@mantine/core";
+import { Divider, Group, Paper, Stack, Text, UnstyledButton } from "@mantine/core";
+
+// icons
+import {
+    IconAdjustmentsDollar,
+    IconCoin,
+    IconReceiptTax,
+    IconTruckDelivery,
+} from "@tabler/icons-react";
+
+// types
+import type { ReactNode } from "react";
 
 // components
 import UnitPrice from "./inputs/UnitPrice";
@@ -26,7 +37,30 @@ import {
     getSwitchModeValuesForm,
 } from "../../store/itemForm.selectors";
 
+// styles
+import classes from "./ItemValues.module.css";
+
 import hasVisibleCalculationSummary from "../../utils/hasVisibleCalculationSummary";
+
+interface ValueSectionProps {
+    title: string;
+    icon: ReactNode;
+    action?: ReactNode;
+    children: ReactNode;
+}
+
+const ValueSection = ({ title, icon, action, children }: ValueSectionProps) => (
+    <Paper className={classes.valueSection} withBorder p="xs" radius="lg">
+        <Group className={classes.sectionHeader} justify="space-between">
+            <Group gap="xs">
+                <span className={classes.sectionIcon}>{icon}</span>
+                <Text size="xs" fw={700}>{title}</Text>
+            </Group>
+            {action}
+        </Group>
+        {children}
+    </Paper>
+);
 
 const ItemValues = ({
     scope,
@@ -82,45 +116,58 @@ const ItemValues = ({
     };
 
     return (
-        <Stack gap="md">
-            <Stack gap="xs">
-                <Group align="flex-end" style={{ position: "relative" }}>
-                    <UnstyledButton style={{ position: "absolute", right: 0, top: 0 }} onClick={handleClear}>
-                        <Text c="violet">Limpar dados</Text>
-                    </UnstyledButton>
-                    {isVisible("historyPrice") && <HistoryPrice scope={scope} />}
-                    <UnitPrice scope={scope} />
-                    <Quantity scope={scope} />
-                    <Markup scope={scope} />
-                </Group>
+        <Stack className={classes.contentStack} gap="md">
+            <Stack className={classes.cardsStack} gap={6}>
+                <ValueSection
+                    title="Preço e margem"
+                    icon={<IconCoin size={16} />}
+                    action={(
+                        <UnstyledButton onClick={handleClear}>
+                            <Text size="md" c="violet" fw={600}>Limpar dados</Text>
+                        </UnstyledButton>
+                    )}
+                >
+                    <Group align="flex-end" gap="sm">
+                        {isVisible("historyPrice") && <HistoryPrice scope={scope} />}
+                        <UnitPrice scope={scope} />
+                        <Quantity scope={scope} />
+                        <Markup scope={scope} />
+                    </Group>
+                </ValueSection>
                 {hasOptionalInputFields && (
-                    <>
-                        <Divider my={0} />
+                    <ValueSection
+                        title="Tributos e frete"
+                        icon={<IconReceiptTax size={16} />}
+                    >
                         <Group grow justify="center" align="flex-end">
                             {isVisible("ipi") && <IPI scope={scope} />}
                             {isVisible("st") && <ST scope={scope} />}
                             {isVisible("purchaseShipping") && <PurchaseShipping scope={scope} />}
                             {isVisible("customerShipping") && <ShippingFee scope={scope} />}
                         </Group>
-                    </>
+                    </ValueSection>
                 )}
                 {hasDeliveryFields && (
-                    <>
-                        <Divider my={0} />
+                    <ValueSection
+                        title="Prazos e logística"
+                        icon={<IconTruckDelivery size={16} />}
+                    >
                         <Group grow justify="center" align="flex-end">
                             {isVisible("boarding") && <Boarding scope={scope} />}
                             {isVisible("delivery") && <Delivery scope={scope} />}
                         </Group>
-                    </>
+                    </ValueSection>
                 )}
                 {hasAdditionalFields && (
-                    <>
-                        <Divider my={0} />
+                    <ValueSection
+                        title="Valores adicionais"
+                        icon={<IconAdjustmentsDollar size={16} />}
+                    >
                         <Group grow justify="center" align="flex-end">
                             {isVisible("extraValue") && <ExtraValue scope={scope} />}
                             {isVisible("discount") && <Discount scope={scope} />}
                         </Group>
-                    </>
+                    </ValueSection>
                 )}
             </Stack>
             {showInlineCalc && hasVisibleCalculations && (

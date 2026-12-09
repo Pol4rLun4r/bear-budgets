@@ -38,7 +38,7 @@ export const OrderSearchFilter = ({
             <Popover.Target>
                 <ActionIcon
                     variant={selectedFields.length > 0 ? 'light' : 'default'}
-                    size="lg"
+                    size={42}
                     aria-label="Filtrar campos da pesquisa"
                     aria-expanded={opened}
                     onClick={() => setOpened((current) => !current)}

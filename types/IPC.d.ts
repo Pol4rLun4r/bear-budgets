@@ -121,7 +121,11 @@ type OrderInputFields = {
     margin?: string | null;
     margin_note?: string | null;
     supplier?: string | null;
+    supplier_id?: number | null;
     supplier_note?: string | null;
+    carrier?: string | null;
+    freight_type?: "FOB" | "CIF" | null;
+    freight_note?: string | null;
     payment_condition?: string | null;
     attention?: string | null;
     notes?: string | null;
@@ -188,6 +192,7 @@ type ItemReferenceDeleteResult = Result<boolean> | {
 
 // --------------- IPC channels and API ---------------
 type ClipboardWritePayload = { text: string; html?: string };
+type ClipboardPastedImage = { mimeType: string; data: Uint8Array };
 
 type EventRequestMapping = {
     "clipboard:write": ClipboardWritePayload;
@@ -224,6 +229,8 @@ type EventRequestMapping = {
     "orderAttachment:createDraft": { orderId?: number };
     "orderAttachment:getDraft": string;
     "orderAttachment:addFiles": { draftId: string; filePaths: string[]; replaceExisting?: boolean };
+    "orderAttachment:addClipboardImages": { draftId: string; images: ClipboardPastedImage[] };
+    "orderAttachment:pasteClipboardImage": { draftId: string };
     "orderAttachment:rename": { draftId: string; attachmentId: string; displayName: string };
     "orderAttachment:remove": { draftId: string; attachmentId: string };
     "orderAttachment:reorder": { draftId: string; attachmentIds: string[] };
@@ -241,6 +248,8 @@ type EventRequestMapping = {
         filePaths: string[];
         replaceExisting?: boolean;
     };
+    "attachment:addClipboardImages": { draftId: string; images: ClipboardPastedImage[] };
+    "attachment:pasteClipboardImage": { draftId: string };
     "attachment:getDraft": string;
     "attachment:rename": { draftId: string; attachmentId: string; baseName: string };
     "attachment:remove": { draftId: string; attachmentId: string };
@@ -268,6 +277,12 @@ type EventRequestMapping = {
     "brand:create": string;
     "brand:rename": { id: ItemBrand["id"]; name: string };
     "brand:delete": { id: ItemBrand["id"]; expectedItemCount: number };
+    "supplier:getAll": undefined;
+    "supplier:getById": number;
+    "supplier:search": string;
+    "supplier:create": SupplierCreatePayload;
+    "supplier:update": SupplierUpdatePayload;
+    "supplier:delete": SupplierDeletePayload;
     "window:minimize": undefined;
     "window:maximizeToggle": undefined;
     "window:close": undefined;
@@ -328,6 +343,8 @@ type EventPayloadMapping = {
     "orderAttachment:createDraft": { id: string; items: OrderAttachmentDraftItem[] };
     "orderAttachment:getDraft": OrderAttachmentDraftItem[];
     "orderAttachment:addFiles": OrderAttachmentDraftItem[];
+    "orderAttachment:addClipboardImages": OrderAttachmentDraftItem[];
+    "orderAttachment:pasteClipboardImage": OrderAttachmentDraftItem[] | null;
     "orderAttachment:rename": OrderAttachmentDraftItem[];
     "orderAttachment:remove": OrderAttachmentDraftItem[];
     "orderAttachment:reorder": OrderAttachmentDraftItem[];
@@ -338,6 +355,8 @@ type EventPayloadMapping = {
     "orderAttachment:showInFolder": boolean;
     "attachment:createDraft": { id: string };
     "attachment:addFiles": QuotationAttachmentDraftItem[];
+    "attachment:addClipboardImages": QuotationAttachmentDraftItem[];
+    "attachment:pasteClipboardImage": QuotationAttachmentDraftItem[] | null;
     "attachment:getDraft": QuotationAttachmentDraftItem[];
     "attachment:rename": { id: string; display_name: string };
     "attachment:remove": boolean;
@@ -365,6 +384,12 @@ type EventPayloadMapping = {
     "brand:create": Result<ItemBrand>;
     "brand:rename": Result<ItemBrand>;
     "brand:delete": Result<{ deleted: boolean; item_count: number }>;
+    "supplier:getAll": Result<Supplier[]>;
+    "supplier:getById": Result<Supplier | undefined>;
+    "supplier:search": Result<Supplier[]>;
+    "supplier:create": Result<Supplier>;
+    "supplier:update": Result<Supplier>;
+    "supplier:delete": Result<{ deleted: boolean; order_count: number }>;
 
     // janela (frame personalizado)
     "window:minimize": void;
@@ -465,6 +490,11 @@ interface QuotationAttachmentsAPI {
         files: File[],
         replaceExisting?: boolean,
     ): Promise<QuotationAttachmentDraftItem[]>;
+    addClipboardImages(
+        draftId: string,
+        images: ClipboardPastedImage[],
+    ): Promise<QuotationAttachmentDraftItem[]>;
+    pasteClipboardImage(draftId: string): Promise<QuotationAttachmentDraftItem[] | null>;
     getDraft(draftId: string): Promise<QuotationAttachmentDraftItem[]>;
     rename(draftId: string, attachmentId: string, baseName: string): Promise<{
         id: string;
@@ -526,6 +556,11 @@ interface OrdersAPI {
     createAttachmentDraft(orderId?: number): Promise<{ id: string; items: OrderAttachmentDraftItem[] }>;
     getAttachmentDraft(draftId: string): Promise<OrderAttachmentDraftItem[]>;
     addAttachmentFiles(draftId: string, files: File[], replaceExisting?: boolean): Promise<OrderAttachmentDraftItem[]>;
+    addClipboardImages(
+        draftId: string,
+        images: ClipboardPastedImage[],
+    ): Promise<OrderAttachmentDraftItem[]>;
+    pasteClipboardImage(draftId: string): Promise<OrderAttachmentDraftItem[] | null>;
     renameAttachment(draftId: string, attachmentId: string, displayName: string): Promise<OrderAttachmentDraftItem[]>;
     removeAttachment(draftId: string, attachmentId: string): Promise<OrderAttachmentDraftItem[]>;
     reorderAttachments(draftId: string, attachmentIds: string[]): Promise<OrderAttachmentDraftItem[]>;
@@ -621,12 +656,22 @@ interface DataAPI {
     importTransfer(password: string): Promise<boolean>;
 }
 
+interface SupplierAPI {
+    getAll(): Promise<Result<Supplier[]>>;
+    getById(id: number): Promise<Result<Supplier | undefined>>;
+    search(query: string): Promise<Result<Supplier[]>>;
+    create(payload: SupplierCreatePayload): Promise<Result<Supplier>>;
+    update(payload: SupplierUpdatePayload): Promise<Result<Supplier>>;
+    delete(payload: SupplierDeletePayload): Promise<Result<{ deleted: boolean; order_count: number }>>;
+}
+
 interface API {
     quotation: QuotationAPI;
     attachments: QuotationAttachmentsAPI;
     orders: OrdersAPI;
     item: ItemAPI;
     brands: BrandAPI;
+    suppliers: SupplierAPI;
     window: WindowAPI;
     updates: AppUpdateAPI;
     news: NewsAPI;

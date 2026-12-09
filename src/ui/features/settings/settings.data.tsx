@@ -12,6 +12,7 @@ import {
     IconRobot,
     IconReceipt,
     IconTag,
+    IconTruckDelivery,
 } from '@tabler/icons-react';
 
 export interface SettingsCategory {
@@ -22,6 +23,15 @@ export interface SettingsCategory {
     disabled: boolean;
     group: string;
 }
+
+export const quotationStatusSettingsCategory: SettingsCategory = {
+    value: 'status-aliases',
+    label: 'Status',
+    description: 'Personalize os nomes dos status coloridos dos orçamentos.',
+    icon: <IconTag size={18} stroke={1.5} />,
+    disabled: false,
+    group: 'ORÇAMENTOS',
+};
 
 export const settingsCategories: SettingsCategory[] = [
     {
@@ -97,10 +107,10 @@ export const settingsCategories: SettingsCategory[] = [
         group: 'PERSONALIZAÇÃO',
     },
     {
-        value: 'status-aliases',
-        label: 'Status',
-        description: 'Personalize os nomes dos status coloridos dos orçamentos.',
-        icon: <IconTag size={18} stroke={1.5} />,
+        value: 'suppliers',
+        label: 'Fornecedores',
+        description: 'Cadastre fornecedores e campos extras para os pedidos.',
+        icon: <IconTruckDelivery size={18} stroke={1.5} />,
         disabled: false,
         group: 'PERSONALIZAÇÃO',
     },
@@ -131,7 +141,9 @@ export const settingsCategories: SettingsCategory[] = [
 ];
 
 export const getSettingsCategory = (value: string): SettingsCategory => {
-    const category = settingsCategories.find((item) => item.value === value);
+    const category = value === quotationStatusSettingsCategory.value
+        ? quotationStatusSettingsCategory
+        : settingsCategories.find((item) => item.value === value);
     if (!category) throw new Error(`Categoria de configuração desconhecida: ${value}`);
     return category;
 };

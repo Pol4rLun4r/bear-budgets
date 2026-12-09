@@ -12,9 +12,10 @@ interface HeaderProps {
     scope: BudgetFormScope;
     tagEditingEnabled: boolean;
     onTagEditingChange: (enabled: boolean) => void;
+    readOnly?: boolean;
 }
 
-const Header = ({ scope, tagEditingEnabled, onTagEditingChange }: HeaderProps) => {
+const Header = ({ scope, tagEditingEnabled, onTagEditingChange, readOnly = false }: HeaderProps) => {
     return (
         <Group
             justify="space-between"
@@ -28,6 +29,7 @@ const Header = ({ scope, tagEditingEnabled, onTagEditingChange }: HeaderProps) =
                 scope={scope}
                 tagEditingEnabled={tagEditingEnabled}
                 onTagEditingChange={onTagEditingChange}
+                readOnly={readOnly}
             />
         </Group>
     )

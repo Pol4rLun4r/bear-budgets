@@ -3,7 +3,7 @@ import { useEffect } from "react";
 // mantine
 import { useDebouncedValue, useDisclosure } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
-import { Button, Group, Modal, Stack, TextInput } from "@mantine/core";
+import { Button, Group, Modal, Select, Text, TextInput, Title } from "@mantine/core";
 import { IconEraser, IconSearch } from "@tabler/icons-react";
 
 // components
@@ -14,11 +14,13 @@ import List from "./List/@List.tsx";
 import { useAppDispatch, useAppSelector } from "@/app/reduxHooks.ts";
 import { useGetQuotationSummaryPageQuery } from "../budgetForm/store/quotation.api.ts";
 import { selectBudgetEditHasChanges } from "../budgetForm/store/budgetForm.selectors.ts";
-import { clearFilters, setPage, setSearch } from "./store/budgets.slice.ts";
+import { clearFilters, setPage, setSearch, setStatusFilter } from "./store/budgets.slice.ts";
 import { resetBudgetAttachments } from "../budgetForm/store/attachments.slice.ts";
+import { quotationStatusOptions } from "../quotationStatus";
 
 // styles
 import budgetFormClasses from "../budgetForm/budgetForm.module.css";
+import classes from "./Budgets.module.css";
 
 const Budgets = () => {
   const [formOpened, { open: formOpen, close: formClose }] = useDisclosure(false);
@@ -27,6 +29,11 @@ const Budgets = () => {
   const search = useAppSelector((state) => state.budgets.search);
   const statusFilter = useAppSelector((state) => state.budgets.statusFilter);
   const page = useAppSelector((state) => state.budgets.page);
+  const aliases = useAppSelector((state) => state.quotationStatusAliases.value);
+  const statusOptions = Object.values(quotationStatusOptions).map((status) => ({
+    ...status,
+    label: aliases[status.value] ?? status.label,
+  }));
   const [debouncedSearch] = useDebouncedValue(search, 250);
   const normalizedSearch = debouncedSearch.trim();
 
@@ -116,32 +123,81 @@ const Budgets = () => {
   }
 
   const budgetList = currentData?.items ?? [];
+  const selectedStatus = statusOptions.find((status) => status.value === statusFilter);
 
   return (
-    <Stack w="100%" h="100%" gap="md" style={{ minWidth: 0 }}>
-      <Group wrap="nowrap" gap="sm">
+    <div className={classes.page}>
+      <header className={classes.header}>
+        <div>
+          <Title order={1} className={classes.title}>Orçamentos</Title>
+          <Text c="dimmed" size="sm" mt={4}>Consulte, organize e gerencie seus orçamentos.</Text>
+        </div>
+      </header>
+
+      <section className={classes.toolbar} aria-label="Pesquisa e filtros dos orçamentos">
         <TextInput
+          className={classes.searchInput}
           size="md"
-          radius="lg"
           placeholder="Buscar por ID ou anotações"
           aria-label="Buscar orçamentos por ID ou anotações"
-          leftSection={<IconSearch />}
+          leftSection={<IconSearch size={17} />}
           value={search}
           onChange={(event) => dispatch(setSearch(event.currentTarget.value))}
-          style={{ flex: 1, minWidth: 0 }}
+        />
+        <Select
+          className={classes.statusFilter}
+          size="md"
+          aria-label="Filtrar orçamentos por status"
+          placeholder="Todos os status"
+          data={statusOptions.map(({ value, label }) => ({
+            value: String(value),
+            label,
+          }))}
+          renderOption={({ option }) => {
+            const optionStatus = statusOptions.find(
+              (status) => String(status.value) === option.value,
+            );
+            if (!optionStatus) return option.label;
+
+            return (
+              <Group
+                gap="xs"
+                wrap="nowrap"
+                style={{ minWidth: 0, width: "100%" }}
+              >
+                <span
+                  className={classes.statusIndicator}
+                  style={{
+                    backgroundColor: `var(--mantine-color-${optionStatus.color}-4)`,
+                  }}
+                />
+                <span className={classes.statusOptionLabel}>{option.label}</span>
+              </Group>
+            );
+          }}
+          value={statusFilter === null ? null : String(statusFilter)}
+          onChange={(value) => dispatch(setStatusFilter(
+            statusOptions.find((status) => String(status.value) === value)?.value ?? null,
+          ))}
+          clearable
+          leftSection={selectedStatus ? (
+            <span
+              className={classes.statusIndicator}
+              style={{ backgroundColor: `var(--mantine-color-${selectedStatus.color}-4)` }}
+            />
+          ) : undefined}
+          styles={{ input: { textOverflow: "ellipsis" } }}
         />
         <Button
+          variant="default"
           size="md"
-          radius="lg"
-          color="violet"
-          variant="light"
-          leftSection={<IconEraser size={18} />}
+          leftSection={<IconEraser size={17} />}
           disabled={!search && statusFilter === null}
           onClick={() => dispatch(clearFilters())}
         >
           Limpar filtros
         </Button>
-      </Group>
+      </section>
 
       <List
         budgets={budgetList}
@@ -153,14 +209,14 @@ const Budgets = () => {
         searchQuery={normalizedSearch}
         loading={isFetching || search.trim() !== normalizedSearch}
       />
-
       {/* modal que mostra o formulário do orçamento */}
       <Modal
         size="100%"
         opened={formOpened}
         onClose={requestCloseModal}
-        title={"Informações do Orçamento"}
+        title="Informações do Orçamento"
         classNames={{
+          inner: "app-modal-inner",
           content: budgetFormClasses.modalContent,
           body: budgetFormClasses.modalBody,
         }}
@@ -181,10 +237,15 @@ const Budgets = () => {
               </Button>
             </Group>
           </Modal>
-          {formOpened && <BudgetForm scope="budget_form_edit" close={requestCloseModal} />}
+          {formOpened && (
+            <BudgetForm
+              scope="budget_form_edit"
+              close={requestCloseModal}
+            />
+          )}
         </>
       </Modal>
-    </Stack>
+    </div>
   )
 }
 

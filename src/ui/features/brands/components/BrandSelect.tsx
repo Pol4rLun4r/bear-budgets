@@ -10,6 +10,7 @@ interface BrandSelectProps {
     onChange: (brandId: number | null, brandName: string | null) => void;
     disabled?: boolean;
     label?: string;
+    "aria-label"?: string;
     placeholder?: string;
     size?: SelectProps["size"];
 }
@@ -20,6 +21,7 @@ const BrandSelect = ({
     onChange,
     disabled,
     label = "Marca",
+    "aria-label": ariaLabel,
     placeholder = "(opcional)",
     size,
 }: BrandSelectProps) => {
@@ -56,6 +58,7 @@ const BrandSelect = ({
     return (
         <Select
             label={label}
+            aria-label={ariaLabel}
             size={size}
             radius={"lg"}
             placeholder={isLoading ? "Carregando marcas..." : placeholder}

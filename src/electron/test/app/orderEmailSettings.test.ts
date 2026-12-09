@@ -26,6 +26,9 @@ describe("order email settings store", () => {
             subject_suffix: "description",
             introduction: "",
             include_attachments: true,
+            include_external_reference: true,
+            include_notes: true,
+            include_supplier_note: true,
         };
         expect(store.get()).toEqual(defaults);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(defaults);
@@ -39,6 +42,9 @@ describe("order email settings store", () => {
             subject_suffix: "orderNumber",
             introduction: "  Olá, fornecedor! ",
             include_attachments: false,
+            include_external_reference: false,
+            include_notes: false,
+            include_supplier_note: false,
         };
 
         expect(await store.update(updatedSettings)).toEqual({
@@ -66,12 +72,18 @@ describe("order email settings store", () => {
             subject_suffix: "invalid",
             introduction: "",
             include_attachments: true,
+            include_external_reference: true,
+            include_notes: true,
+            include_supplier_note: true,
         })).rejects.toThrow("Invalid order email settings");
         await expect(store.update({
             subject: "Pedido",
             subject_suffix: "description",
             introduction: "x".repeat(10_001),
             include_attachments: true,
+            include_external_reference: true,
+            include_notes: true,
+            include_supplier_note: true,
         })).rejects.toThrow("Invalid order email settings");
         expect(await readFile(settingsPath, "utf8")).toBe(initialContents);
     });

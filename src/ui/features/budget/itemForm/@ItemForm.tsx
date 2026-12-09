@@ -1,5 +1,5 @@
 // mantine
-import { Divider, Stack, Stepper } from "@mantine/core";
+import { Stepper } from "@mantine/core";
 import { useEffect } from "react";
 
 // redux
@@ -7,23 +7,27 @@ import type { ItemFormScope } from "./store/itemForm.slice";
 import { useAppDispatch, useAppSelector } from "@/app/reduxHooks";
 import { getStepState } from "./store/itemForm.selectors";
 import { setSwitchModes } from "./store/switch.slice";
-import { BudgetFormScope } from "../budgetForm/store/@rootReducer";
+
+// styles
+import classes from "./ItemFormModal.module.css";
 
 // components
 import ItemReference from "./components/itemReference/@ItemReference";
-import SwitchMode from "./components/SwitchMode";
 import ItemValues from "./components/ItemValues/@ItemValues";
-import StepsButtons from "./components/StepsButtons";
 
 interface ItemFormProps {
   opened: boolean,
-  closeModal: () => void,
   scope: ItemFormScope,
-  budgetScope: BudgetFormScope,
   showInlineCalc?: boolean,
+  searchResultsTarget?: HTMLElement | null,
 }
 
-const ItemForm = ({ opened, scope, closeModal, budgetScope, showInlineCalc = true }: ItemFormProps) => {
+const ItemForm = ({
+  opened,
+  scope,
+  showInlineCalc = true,
+  searchResultsTarget,
+}: ItemFormProps) => {
   const dispatch = useAppDispatch();
   const step = useAppSelector((state) => getStepState(state, scope));
   const referenceDefaultSimpleMode = useAppSelector(
@@ -43,19 +47,21 @@ const ItemForm = ({ opened, scope, closeModal, budgetScope, showInlineCalc = tru
   }, [dispatch, opened, referenceDefaultSimpleMode, valuesDefaultSimpleMode]);
 
   return (
-    <Stack gap={"xl"}>
-      <SwitchMode mode={step === 0 ? "item_reference" : "item_values"} />
-      <Stepper active={step} size="sm" radius="xl">
-        <Stepper.Step label="Dados básicos" description="Informações iniciais do item" >
-          <ItemReference scope={scope} />
-        </Stepper.Step>
-        <Stepper.Step label="Valores" description="Defina os valores do item">
-          <ItemValues scope={scope} showInlineCalc={showInlineCalc} />
-        </Stepper.Step>
-      </Stepper>
-      <Divider />
-      <StepsButtons scope={scope} closeModal={closeModal} budgetScope={budgetScope} />
-    </Stack>
+    <Stepper
+      className={classes.stepper}
+      active={step}
+      size="xs"
+      iconSize={28}
+      contentPadding={6}
+      radius="xl"
+    >
+      <Stepper.Step label="Dados básicos" description="Informações iniciais do item" >
+        <ItemReference scope={scope} searchResultsTarget={searchResultsTarget} />
+      </Stepper.Step>
+      <Stepper.Step label="Valores" description="Defina os valores do item">
+        <ItemValues scope={scope} showInlineCalc={showInlineCalc} />
+      </Stepper.Step>
+    </Stepper>
   )
 }
 

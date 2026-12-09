@@ -1,5 +1,6 @@
 import { ActionIcon, Tooltip } from "@mantine/core";
 import { IconCurrencyReal, IconPercentage } from "@tabler/icons-react";
+import modalClasses from "../../../../ItemFormModal.module.css";
 
 type ValueMode = "currency" | "percentage";
 
@@ -26,6 +27,7 @@ const ValueModeToggle = ({
                 color="violet"
                 radius="lg"
                 size="input-sm"
+                className={modalClasses.proportionalActionIcon}
                 onClick={() => onChange(nextValue)}
                 style={{
                     borderTopRightRadius: 0,

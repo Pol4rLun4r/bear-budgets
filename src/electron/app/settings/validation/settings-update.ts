@@ -122,9 +122,15 @@ const settingsUpdateSchema = z.strictObject(
             {
                 colorScheme: z.enum(["auto", "light", "dark"], {
                     error: "Invalid settings update: invalid appearance settings.",
-                }),
+                }).optional(),
+                showSidebarItemNames: z.boolean({
+                    error: "Invalid settings update: invalid appearance settings.",
+                }).optional(),
             },
             { error: "Invalid settings update: invalid appearance settings." },
+        ).refine(
+            (settings) => Object.keys(settings).length > 0,
+            { error: "Invalid settings update: appearance settings are empty." },
         ).optional(),
         interface: z.strictObject(
             {

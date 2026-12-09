@@ -2,12 +2,19 @@ import electron, { dialog, shell } from "electron";
 import { ipcMainHandle, validateIpcSender } from "../utils/electron.js";
 import { validateIpcPayload } from "../utils/ipcPayload.js";
 import type { QuotationAttachmentManager } from "../app/quotationAttachments.js";
+import { getNativeClipboardImages } from "../app/clipboardImages.js";
 import { logError } from "../utils/logError.js";
 
 const quotationAttachmentsHandlers = (manager: QuotationAttachmentManager) => {
     ipcMainHandle("attachment:createDraft", ({ mode, quotationId }) =>
         manager.createDraft(mode, quotationId));
     ipcMainHandle("attachment:getDraft", (draftId) => manager.getDraft(draftId));
+    ipcMainHandle("attachment:addClipboardImages", ({ draftId, images }) =>
+        manager.addClipboardImages(draftId, images));
+    ipcMainHandle("attachment:pasteClipboardImage", ({ draftId }) => {
+        const images = getNativeClipboardImages(electron.clipboard.readImage());
+        return images ? manager.addClipboardImages(draftId, images) : null;
+    });
     ipcMainHandle("attachment:rename", ({ draftId, attachmentId, baseName }) =>
         manager.rename(draftId, attachmentId, baseName));
     ipcMainHandle("attachment:remove", ({ draftId, attachmentId }) =>

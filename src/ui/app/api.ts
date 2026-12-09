@@ -11,6 +11,6 @@ export type IpcError = {
 export const api = createApi({
     reducerPath: "api",
     baseQuery: fakeBaseQuery<IpcError>(),
-    tagTypes: ["QuotationSummary", "QuotationFull", "Items", "Brands"],
+    tagTypes: ["QuotationSummary", "QuotationFull", "Items", "Brands", "Suppliers", "Orders"],
     endpoints: () => ({}),
 });

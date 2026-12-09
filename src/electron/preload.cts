@@ -54,6 +54,10 @@ const api: API = {
                 filePaths: files.map((file) => electron.webUtils.getPathForFile(file)),
                 replaceExisting,
             }),
+        addClipboardImages: (draftId, images) =>
+            ipcInvoke('orderAttachment:addClipboardImages', { draftId, images }),
+        pasteClipboardImage: (draftId) =>
+            ipcInvoke('orderAttachment:pasteClipboardImage', { draftId }),
         renameAttachment: (draftId, attachmentId, displayName) =>
             ipcInvoke('orderAttachment:rename', { draftId, attachmentId, displayName }),
         removeAttachment: (draftId, attachmentId) =>
@@ -93,6 +97,10 @@ const api: API = {
             filePaths: files.map((file) => electron.webUtils.getPathForFile(file)),
             replaceExisting,
         }),
+        addClipboardImages: (draftId, images) =>
+            ipcInvoke("attachment:addClipboardImages", { draftId, images }),
+        pasteClipboardImage: (draftId) =>
+            ipcInvoke("attachment:pasteClipboardImage", { draftId }),
         getDraft: (draftId) => ipcInvoke("attachment:getDraft", draftId),
         rename: (draftId, attachmentId, baseName) =>
             ipcInvoke("attachment:rename", { draftId, attachmentId, baseName }),
@@ -142,6 +150,14 @@ const api: API = {
         create: (name) => ipcInvoke('brand:create', name),
         rename: (payload) => ipcInvoke('brand:rename', payload),
         delete: (payload) => ipcInvoke('brand:delete', payload),
+    },
+    suppliers: {
+        getAll: () => ipcInvoke('supplier:getAll'),
+        getById: (id) => ipcInvoke('supplier:getById', id),
+        search: (query) => ipcInvoke('supplier:search', query),
+        create: (payload) => ipcInvoke('supplier:create', payload),
+        update: (payload) => ipcInvoke('supplier:update', payload),
+        delete: (payload) => ipcInvoke('supplier:delete', payload),
     },
     window: {
         minimize: () => ipcInvoke('window:minimize'),

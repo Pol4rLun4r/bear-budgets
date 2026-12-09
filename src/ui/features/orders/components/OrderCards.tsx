@@ -98,7 +98,15 @@ export const OrderViewCard = memo(({
             <Group justify="space-between" gap="xs" mt="sm" wrap="nowrap">
                 <Text size="xs" c="dimmed" truncate>{order.customer || 'Sem cliente'}</Text>
                 {showStatus && status && (
-                    <Badge className={classes.statusBadge} variant="light" style={statusColorStyle(status.color)}>{status.name}</Badge>
+                    <Badge
+                        className={classes.statusBadge}
+                        variant="light"
+                        style={statusColorStyle(status.color)}
+                        title={status.name}
+                        maw={160}
+                    >
+                        <span className={classes.statusBadgeLabel}>{status.name}</span>
+                    </Badge>
                 )}
             </Group>
             <Divider my="xs" />

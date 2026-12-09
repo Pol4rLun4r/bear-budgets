@@ -14,6 +14,7 @@ import { type ItemFormScope, setReferenceField } from "../../../store/itemForm.s
 
 // utils
 import { cleanInternalCode } from "../../../utils/cleanInternalCode";
+import modalClasses from "../../../ItemFormModal.module.css";
 
 const InternalCode = ({ scope }: { scope: ItemFormScope }) => {
     const { item_reference } = useAppSelector((state) => getItemFormState(state, scope));
@@ -40,7 +41,7 @@ const InternalCode = ({ scope }: { scope: ItemFormScope }) => {
     };
 
     return (
-        <Group align="flex-end" gap={0} wrap="nowrap" style={{ width: "100%" }}>
+        <Group className={modalClasses.internalCodeControl} align="flex-end" gap={0} wrap="nowrap" style={{ width: "100%" }}>
             <TextInput
                 label="Código interno"
                 placeholder="(opcional)"
@@ -72,7 +73,7 @@ const InternalCode = ({ scope }: { scope: ItemFormScope }) => {
                 <ActionIcon
                     type="button"
                     variant="light"
-                    size="input-sm"
+                    className={modalClasses.proportionalActionIcon}
                     aria-label="Remover pontuação do código interno"
                     aria-disabled={isReadOnly}
                     data-disabled={isReadOnly || undefined}

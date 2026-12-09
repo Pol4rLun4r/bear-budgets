@@ -1,5 +1,6 @@
 const NO_PAYLOAD_CHANNELS = new Set<keyof EventRequestMapping>([
     "brand:getAll",
+    "supplier:getAll",
     "order:getStatuses",
     "window:minimize",
     "window:maximizeToggle",
@@ -22,6 +23,7 @@ const NO_PAYLOAD_CHANNELS = new Set<keyof EventRequestMapping>([
 const STRING_CHANNELS = new Set<keyof EventRequestMapping>([
     "quotation:getDashboardMetrics",
     "brand:create",
+    "supplier:search",
     "margins:remove",
     "paymentConditions:add",
     "paymentConditions:remove",
@@ -45,6 +47,7 @@ const ID_CHANNELS = new Set<keyof EventRequestMapping>([
     "item:getValuesById",
     "item:getDetailsByReferenceId",
     "item:deleteReference",
+    "supplier:getById",
     "attachment:list",
     "order:delete",
     "order:exportAttachments",
@@ -59,6 +62,9 @@ const OBJECT_CHANNELS = new Set<keyof EventRequestMapping>([
     "item:updateReference",
     "brand:rename",
     "brand:delete",
+    "supplier:create",
+    "supplier:update",
+    "supplier:delete",
     "order:list",
     "order:listPage",
     "order:listStatusPage",
@@ -72,6 +78,8 @@ const OBJECT_CHANNELS = new Set<keyof EventRequestMapping>([
     "order:showAttachmentInFolder",
     "orderAttachment:createDraft",
     "orderAttachment:addFiles",
+    "orderAttachment:addClipboardImages",
+    "orderAttachment:pasteClipboardImage",
     "orderAttachment:rename",
     "orderAttachment:remove",
     "orderAttachment:reorder",
@@ -86,6 +94,8 @@ const OBJECT_CHANNELS = new Set<keyof EventRequestMapping>([
     "promptScripts:update",
     "attachment:createDraft",
     "attachment:addFiles",
+    "attachment:addClipboardImages",
+    "attachment:pasteClipboardImage",
     "attachment:rename",
     "attachment:remove",
     "attachment:reorder",
@@ -120,8 +130,11 @@ const isOrderEmailSettingsPayload = (value: Record<string, unknown>) =>
     && typeof value.introduction === "string"
     && value.introduction.length <= 10_000
     && typeof value.include_attachments === "boolean"
+    && (value.include_external_reference === undefined || typeof value.include_external_reference === "boolean")
+    && (value.include_notes === undefined || typeof value.include_notes === "boolean")
+    && (value.include_supplier_note === undefined || typeof value.include_supplier_note === "boolean")
     && Object.keys(value).every((key) =>
-        ["subject", "subject_suffix", "introduction", "include_attachments"].includes(key));
+        ["subject", "subject_suffix", "introduction", "include_attachments", "include_external_reference", "include_notes", "include_supplier_note"].includes(key));
 
 const isClipboardWritePayload = (value: Record<string, unknown>) =>
     typeof value.text === "string"
@@ -166,7 +179,12 @@ const isOrderFieldsPayload = (value: Record<string, unknown>) =>
     && isOptionalString(value.margin)
     && isOptionalString(value.margin_note)
     && isOptionalString(value.supplier)
+    && (value.supplier_id === undefined || value.supplier_id === null || isPositiveSafeInteger(value.supplier_id))
     && isOptionalString(value.supplier_note)
+    && isOptionalString(value.carrier)
+    && (value.freight_type === undefined || value.freight_type === null
+        || value.freight_type === "FOB" || value.freight_type === "CIF")
+    && isOptionalString(value.freight_note)
     && isOptionalString(value.payment_condition)
     && isOptionalString(value.attention)
     && isOptionalString(value.notes)
@@ -180,6 +198,37 @@ const isOrderFieldsPayload = (value: Record<string, unknown>) =>
     && Array.isArray(value.attachments)
     && value.attachments.length <= 100
     && value.attachments.every(isOrderAttachmentInput);
+
+const isSupplierFieldPayload = (value: unknown) =>
+    isRecord(value)
+    && typeof value.name === "string"
+    && value.name.trim().length > 0
+    && value.name.length <= 80
+    && typeof value.value === "string"
+    && value.value.length <= 10_000;
+
+const isSupplierCreatePayload = (value: Record<string, unknown>) =>
+    typeof value.name === "string"
+    && value.name.trim().length > 0
+    && value.name.length <= 255
+    && (value.notes === undefined || value.notes === null || (
+        typeof value.notes === "string" && value.notes.length <= 10_000
+    ))
+    && (value.fields === undefined || (
+        Array.isArray(value.fields)
+        && value.fields.length <= 100
+        && value.fields.every(isSupplierFieldPayload)
+    ));
+
+const isSupplierUpdatePayload = (value: Record<string, unknown>) =>
+    isPositiveSafeInteger(value.id)
+    && isSupplierCreatePayload(value);
+
+const isSupplierDeletePayload = (value: Record<string, unknown>) =>
+    isPositiveSafeInteger(value.id)
+    && typeof value.expectedOrderCount === "number"
+    && Number.isSafeInteger(value.expectedOrderCount)
+    && value.expectedOrderCount >= 0;
 
 const isOrderStatusConfiguration = (value: unknown) =>
     isRecord(value)
@@ -215,6 +264,35 @@ const isOrderSearchCriteria = (value: Record<string, unknown>) =>
     )
     && new Set(value.searchFields).size === value.searchFields.length;
 
+const isClipboardImagesPayload = (value: Record<string, unknown>) => {
+    if (
+        !isUuid(value.draftId)
+        || !Array.isArray(value.images)
+        || value.images.length === 0
+        || value.images.length > 5
+        || !Object.keys(value).every((key) => ["draftId", "images"].includes(key))
+    ) return false;
+
+    let totalBytes = 0;
+    const validImages = value.images.every((image) => {
+        if (
+            !isRecord(image)
+            || typeof image.mimeType !== "string"
+            || !Object.keys(image).every((key) => ["mimeType", "data"].includes(key))
+            || !["image/png", "image/jpeg", "image/gif", "image/webp", "image/bmp"]
+                .includes(image.mimeType.toLowerCase())
+            || !(image.data instanceof Uint8Array)
+            || image.data.byteLength === 0
+            || image.data.byteLength > 25 * 1024 * 1024
+        ) return false;
+
+        totalBytes += image.data.byteLength;
+        return totalBytes <= 50 * 1024 * 1024;
+    });
+
+    return validImages;
+};
+
 const isAttachmentPayload = (channel: keyof EventRequestMapping, value: unknown) => {
     if (!isRecord(value)) return false;
 
@@ -234,6 +312,13 @@ const isAttachmentPayload = (channel: keyof EventRequestMapping, value: unknown)
                 && value.filePaths.every((filePath) =>
                     typeof filePath === "string" && filePath.length > 0,
                 );
+        case "attachment:addClipboardImages":
+        case "orderAttachment:addClipboardImages":
+            return isClipboardImagesPayload(value);
+        case "attachment:pasteClipboardImage":
+        case "orderAttachment:pasteClipboardImage":
+            return isUuid(value.draftId)
+                && Object.keys(value).every((key) => key === "draftId");
         case "attachment:rename":
             return isUuid(value.draftId)
                 && typeof value.attachmentId === "string"
@@ -381,10 +466,18 @@ export const validateIpcPayload = <Key extends keyof EventRequestMapping>(
                                 ? isClipboardWritePayload(payload)
                                 : channel === "orderEmailSettings:update"
                                     ? isOrderEmailSettingsPayload(payload)
+                                : channel === "supplier:create"
+                                    ? isSupplierCreatePayload(payload)
+                                : channel === "supplier:update"
+                                    ? isSupplierUpdatePayload(payload)
+                                : channel === "supplier:delete"
+                                    ? isSupplierDeletePayload(payload)
                                 : channel === "quotation:create"
                             || channel === "quotation:update"
                             || channel === "attachment:createDraft"
                             || channel === "attachment:addFiles"
+                            || channel === "attachment:addClipboardImages"
+                            || channel === "attachment:pasteClipboardImage"
                             || channel === "attachment:rename"
                             || channel === "attachment:remove"
                             || channel === "attachment:reorder"
@@ -404,6 +497,8 @@ export const validateIpcPayload = <Key extends keyof EventRequestMapping>(
                             || channel === "order:showAttachmentInFolder"
                             || channel === "orderAttachment:createDraft"
                             || channel === "orderAttachment:addFiles"
+                            || channel === "orderAttachment:addClipboardImages"
+                            || channel === "orderAttachment:pasteClipboardImage"
                             || channel === "orderAttachment:rename"
                             || channel === "orderAttachment:remove"
                             || channel === "orderAttachment:reorder"

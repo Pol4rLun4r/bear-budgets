@@ -37,6 +37,7 @@ interface RowProps {
     index: number;
     visibleColumns: ReadonlySet<BudgetTableColumn>;
     tagEditingEnabled: boolean;
+    readOnly: boolean;
     tag: ItemValueTag;
     onTagChange: (tag: ItemValueTag) => void;
 }
@@ -46,11 +47,12 @@ const Row = ({
     index,
     visibleColumns,
     tagEditingEnabled,
+    readOnly,
     tag,
     onTagChange,
 }: RowProps) => {
     const dragHandleRef = useRef<HTMLButtonElement>(null)
-    const { ref } = useSortable({ id: item.temp_id, index, handle: dragHandleRef })
+    const { ref } = useSortable({ id: item.temp_id, index, handle: dragHandleRef, disabled: readOnly })
     const tagColorClass: Record<ItemValueTag, string> = {
         0: "",
         1: classes.tagGreen,

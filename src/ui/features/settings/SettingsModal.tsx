@@ -2,13 +2,27 @@ import { useState } from 'react';
 import { Button, Group, Modal } from '@mantine/core';
 import { useAppSelector } from '@/app/reduxHooks';
 import SettingsTabs from './components/SettingsTabs';
+import type { SettingsCategory } from './settings.data';
 
 interface SettingsModalProps {
     opened: boolean;
     onClose: () => void;
+    title?: string;
+    categories?: SettingsCategory[];
+    initialCategory?: string;
+    focused?: boolean;
+    growToContent?: boolean;
 }
 
-const SettingsModal = ({ opened, onClose }: SettingsModalProps) => {
+const SettingsModal = ({
+    opened,
+    onClose,
+    title = 'Configurações',
+    categories,
+    initialCategory,
+    focused = false,
+    growToContent = false,
+}: SettingsModalProps) => {
     const [hasChanges, setHasChanges] = useState(false);
     const [discardConfirmationOpened, setDiscardConfirmationOpened] = useState(false);
     const saving = useAppSelector((state) => state.settings.pendingWrites > 0);
@@ -35,21 +49,26 @@ const SettingsModal = ({ opened, onClose }: SettingsModalProps) => {
                 onClose={requestClose}
                 closeOnEscape={!saving}
                 closeOnClickOutside={!saving}
-                title="Configurações"
+                title={title}
                 closeButtonProps={{
                     "aria-label": "Fechar configurações",
                     disabled: saving,
                 }}
-                size="90vw"
+                centered={focused}
+                size={focused ? 'min(94vw, 760px)' : '90vw'}
                 styles={{
                     content: {
-                        height: '90vh',
-                        maxHeight: '90vh',
+                        height: growToContent
+                            ? 'auto'
+                            : focused ? 'min(74vh, 680px)' : '90vh',
+                        maxHeight: growToContent
+                            ? 'var(--modal-content-max-height)'
+                            : focused ? '84vh' : '90vh',
                         display: 'flex',
                         flexDirection: 'column',
                     },
                     body: {
-                        flex: '1 1 auto',
+                        flex: growToContent ? '0 1 auto' : '1 1 auto',
                         minHeight: 0,
                         overflow: 'hidden',
                     },
@@ -58,6 +77,10 @@ const SettingsModal = ({ opened, onClose }: SettingsModalProps) => {
                 {opened && (
                     <SettingsTabs
                         onDirtyChange={setHasChanges}
+                        categories={categories}
+                        initialCategory={initialCategory}
+                        focused={focused}
+                        growToContent={growToContent}
                     />
                 )}
             </Modal>

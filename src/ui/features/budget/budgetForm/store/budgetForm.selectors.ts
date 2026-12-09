@@ -10,7 +10,7 @@ import { getDeliveryTime } from "@/utils/deliveryTime";
 import dayjs from "dayjs";
 
 export const selectBudgetItems = (
-    state: RootState,
+    state: Pick<RootState, "budgetForm">,
     scope: BudgetFormScope,
 ) => state.budgetForm.itemTable[scope];
 
@@ -109,7 +109,7 @@ export const selectBudgetAttachmentsBusy = (
     || state.budgetForm.attachments[scope].status === "loading";
 
 export const selectCanSubmitBudget = (
-    state: RootState,
+    state: Pick<RootState, "budgetForm">,
     scope: BudgetFormScope,
 ) => {
     if (selectBudgetAttachmentsBusy(state, scope)) return false;

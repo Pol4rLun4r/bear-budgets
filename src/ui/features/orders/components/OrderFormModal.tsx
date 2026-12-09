@@ -1,22 +1,32 @@
 import { memo, useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { ActionIcon, Alert, Autocomplete, Badge, Button, Divider, Group, Modal, Paper, Popover, Select, Stack, Text, Textarea, TextInput, ThemeIcon, Transition } from '@mantine/core';
+import { ActionIcon, Alert, Autocomplete, Badge, Button, Divider, Group, Modal, Paper, Popover, SegmentedControl, Select, Stack, Text, Textarea, TextInput, ThemeIcon, Transition } from '@mantine/core';
 import { DateInput } from '@mantine/dates';
-import { IconCalendarStats, IconNotes, IconTrash } from '@tabler/icons-react';
+import { IconCalendarStats, IconEye, IconNotes, IconPlus, IconTrash } from '@tabler/icons-react';
 import { notifications } from '@mantine/notifications';
 
 import BoardingInput from '@/features/budget/itemForm/components/ItemValues/inputs/Boarding/BoardingInput';
 import BrandSelect from '@/features/brands/components/BrandSelect';
+import ExpandableTextarea from '@/shared/inputs/ExpandableTextarea';
 
 import OrderAttachments from '../OrderAttachments';
 import type { OrderAttachmentDraftState } from '../orders.slice';
 import type { OrderDraft, OrderStatus, OrderView } from '../ordersData';
-import { orderCustomers, addCalendarDays, differenceInDays, formatOrderDate } from '../ordersData';
+import {
+    orderCustomers,
+    addCalendarDays,
+    differenceInDays,
+    formatOrderDate,
+    normalizeOrderDateInput,
+    parseOrderDateInput,
+} from '../ordersData';
 import { getDeadlineLabel } from '../ordersUtils';
 import { OrderBudgetLink } from './OrderBudgetLink';
 import { ConfirmOrderDeleteModal } from './ConfirmOrderDeleteModal';
 import OrderEmailActions from './OrderEmailActions';
 import classes from '../OrdersPage.module.css';
 import { OrderAttachmentsSkeleton } from './OrderSkeletons';
+import SupplierFormModal from '@/features/suppliers/components/SupplierFormModal';
+import { useGetSuppliersQuery } from '@/features/suppliers/store/suppliers.api';
 
 const getErrorMessage = (error: unknown) =>
     error instanceof Error ? error.message : 'Tente novamente.';
@@ -51,8 +61,9 @@ const OrderDeliveryPreview = memo(({
                     size="xs"
                     label="Solicitação do pedido"
                     value={requestDate || null}
-                    onChange={(value) => onRequestDateChange(value ?? '')}
+                    onChange={(value) => onRequestDateChange(normalizeOrderDateInput(value))}
                     valueFormat="DD/MM/YYYY"
+                    dateParser={parseOrderDateInput}
                     clearable
                     popoverProps={{ withinPortal: true }}
                 />
@@ -98,7 +109,6 @@ export const OrderFormModal = ({
     canSubmit,
     statuses,
     title,
-    description,
     submitLabel,
     onDraftChange,
     onAttachmentsChange,
@@ -125,7 +135,6 @@ export const OrderFormModal = ({
     canSubmit: (draft: OrderDraft) => boolean;
     statuses: OrderStatus[];
     title: string;
-    description: string;
     submitLabel: string;
     onDraftChange: (draft: OrderDraft) => void;
     onAttachmentsChange: (attachments: OrderAttachmentDraftItem[]) => void;
@@ -143,7 +152,10 @@ export const OrderFormModal = ({
         draft: sourceDraft,
     }));
     const [deleteConfirmOpened, setDeleteConfirmOpened] = useState(false);
+    const [supplierModalOpened, setSupplierModalOpened] = useState(false);
+    const [supplierDetailsOpened, setSupplierDetailsOpened] = useState(false);
     const [paymentConditions, setPaymentConditions] = useState<string[]>([]);
+    const { data: suppliers = [] } = useGetSuppliersQuery();
     if (formState.sourceDraft !== sourceDraft) {
         setFormState({ sourceDraft, draft: sourceDraft });
     }
@@ -184,6 +196,12 @@ export const OrderFormModal = ({
     }, [attachmentOrderId, onPrepareAttachments, opened]);
 
     const draft = formState.draft ?? sourceDraft;
+    const supplierQuery = draft?.supplier.trim().toLocaleLowerCase() ?? "";
+    const supplierOptions = supplierQuery
+        ? suppliers.filter((supplier) =>
+            supplier.name.toLocaleLowerCase().includes(supplierQuery)
+        )
+        : suppliers;
     const update = useCallback((changes: Partial<OrderDraft>) =>
         setFormState((current) => ({
             ...current,
@@ -203,6 +221,8 @@ export const OrderFormModal = ({
     }, [update]);
     const emailActionOrder = useMemo(() => emailOrder ? ({
         ...emailOrder,
+        supplierFields: suppliers.find((supplier) => supplier.id === draft?.supplierId)?.fields.map(({ name, value }) => ({ name, value }))
+            ?? emailOrder.supplierFields,
         attachments: attachments
             .filter((attachment) => !attachment.removed)
             .map((attachment) => ({
@@ -212,7 +232,7 @@ export const OrderFormModal = ({
                 mimeType: attachment.mime_type,
                 availability: attachment.availability,
             })),
-    }) : null, [attachments, emailOrder]);
+    }) : null, [attachments, draft?.supplierId, emailOrder, suppliers]);
 
     if (!sourceDraft || !draft) return null;
     const syncDraft = () => onDraftChange(draft);
@@ -231,13 +251,13 @@ export const OrderFormModal = ({
             opened={opened}
             onClose={close}
             centered
-            size="min(94vw, 680px)"
+            size="lg"
             padding={0}
             radius="lg"
             transitionProps={{ transition: 'pop', duration: 180 }}
             classNames={{
                 root: classes.modalControls,
-                inner: classes.createOrderModalInner,
+                inner: `${classes.createOrderModalInner} app-modal-inner`,
                 content: classes.createOrderModalContent,
             }}
         >
@@ -248,16 +268,17 @@ export const OrderFormModal = ({
                         <Modal.Title>{title}</Modal.Title>
                         <Modal.CloseButton />
                     </Modal.Header>
-                    <Modal.Body p="lg" pt="sm" className={classes.formModalBody}>
-                        <form
-                            onSubmit={(event) => {
-                                event.preventDefault();
-                                syncDraft();
-                                onSubmit(event, draft);
-                            }}
-                        >
+                    <form
+                        className={classes.createOrderFormShell}
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            syncDraft();
+                            onSubmit(event, draft);
+                        }}
+                    >
+                        <div className={classes.createOrderScrollableContent}>
+                            <Modal.Body p="lg" pt={0} className={classes.formModalBody}>
                             <Stack gap="sm" className={classes.createOrderForm}>
-                                <Text size="sm" c="dimmed">{description}</Text>
                                 <div className={classes.createOrderPrimaryFields}>
                                     <TextInput
                                         label="Descrição do pedido"
@@ -269,6 +290,7 @@ export const OrderFormModal = ({
                                     />
                                     <Select
                                         className={classes.createOrderStatusField}
+                                        title={statuses.find((status) => status.id === draft.statusId)?.name}
                                         label="Status"
                                         data={statuses.map((status) => ({ value: status.id, label: status.name }))}
                                         value={draft.statusId}
@@ -281,7 +303,12 @@ export const OrderFormModal = ({
                                         )}
                                         renderOption={({ option }) => {
                                             const status = statuses.find((item) => item.id === option.value);
-                                            return <Group gap="xs"><span className={classes.selectStatusDot} style={{ backgroundColor: status?.color }} />{option.label}</Group>;
+                                            return (
+                                                <Group gap="xs" wrap="nowrap" className={classes.statusSelectOption} title={option.label}>
+                                                    <span className={classes.selectStatusDot} style={{ backgroundColor: status?.color }} />
+                                                    <span className={classes.statusSelectLabel}>{option.label}</span>
+                                                </Group>
+                                            );
                                         }}
                                     />
                                 </div>
@@ -323,7 +350,6 @@ export const OrderFormModal = ({
                                                 <ActionIcon
                                                     className={classes.noteButton}
                                                     type="button"
-                                                    size={36}
                                                     variant="light"
                                                     color={draft.marginNote.trim() ? 'teal' : 'violet'}
                                                     aria-label="Adicionar justificativa da margem"
@@ -346,40 +372,86 @@ export const OrderFormModal = ({
                                         </Popover>
                                     </Group>
                                     <Group gap={0} align="flex-end" wrap="nowrap">
-                                        <TextInput
-                                            className={classes.inputWithNote}
-                                            label="Fornecedor"
-                                            placeholder="Opcional"
-                                            value={draft.supplier}
-                                            onChange={(event) => update({ supplier: event.currentTarget.value })}
-                                        />
-                                        <Popover position="bottom-end" withinPortal>
+                                        <Popover
+                                            opened={Boolean(
+                                                draft.supplier.trim()
+                                                && draft.supplierId === null
+                                                && supplierOptions.length === 0
+                                            )}
+                                            position="bottom-start"
+                                            withinPortal
+                                            withArrow
+                                        >
                                             <Popover.Target>
-                                                <ActionIcon
-                                                    className={classes.noteButton}
-                                                    type="button"
-                                                    size={36}
-                                                    variant="light"
-                                                    color={draft.supplierNote.trim() ? 'teal' : 'violet'}
-                                                    aria-label="Adicionar observação do fornecedor"
-                                                    title="Observação do fornecedor"
-                                                >
-                                                    <IconNotes size={17} />
-                                                </ActionIcon>
-                                            </Popover.Target>
-                                            <Popover.Dropdown p="sm" w={280}>
-                                                <Textarea
-                                                    label="Observação do fornecedor"
-                                                    placeholder="Adicione uma observação sobre o fornecedor..."
-                                                    minRows={3}
-                                                    maxRows={3}
-                                                    autosize
-                                                    value={draft.supplierNote}
-                                                    onChange={(event) => update({ supplierNote: event.currentTarget.value })}
+                                                <Autocomplete
+                                                    className={classes.inputWithNote}
+                                                    label="Fornecedor"
+                                                    placeholder="Opcional"
+                                                    data={supplierOptions.map((supplier) => supplier.name)}
+                                                    value={draft.supplier}
+                                                    onChange={(value) => {
+                                                        const selected = suppliers.find((supplier) => supplier.name === value);
+                                                        update({
+                                                            supplier: value,
+                                                            supplierId: selected?.id ?? null,
+                                                            supplierFields: selected?.fields.map(({ name, value: fieldValue }) => ({
+                                                                name,
+                                                                value: fieldValue,
+                                                            })) ?? [],
+                                                        });
+                                                    }}
                                                 />
+                                            </Popover.Target>
+                                            <Popover.Dropdown>
+                                                <Text size="sm" c="red">Fornecedor não encontrado.</Text>
                                             </Popover.Dropdown>
                                         </Popover>
+                                        {draft.supplierId !== null ? (
+                                            <ActionIcon
+                                                className={classes.noteButton}
+                                                type="button"
+                                                variant="light"
+                                                color="green"
+                                                aria-label="Editar fornecedor"
+                                                title="Editar fornecedor"
+                                                onClick={() => setSupplierDetailsOpened(true)}
+                                            >
+                                                <IconEye size={17} />
+                                            </ActionIcon>
+                                        ) : (
+                                            <ActionIcon
+                                                className={classes.noteButton}
+                                                type="button"
+                                                variant="light"
+                                                color="violet"
+                                                aria-label="Adicionar fornecedor"
+                                                title="Adicionar fornecedor"
+                                                onClick={() => setSupplierModalOpened(true)}
+                                            >
+                                                <IconPlus size={17} />
+                                            </ActionIcon>
+                                        )}
                                     </Group>
+
+                                    <SupplierFormModal
+                                        opened={supplierDetailsOpened}
+                                        supplier={suppliers.find((supplier) => supplier.id === draft.supplierId) ?? null}
+                                        onSaved={(supplier) => update({
+                                            supplier: supplier.name,
+                                            supplierId: supplier.id,
+                                            supplierFields: supplier.fields.map(({ name, value }) => ({ name, value })),
+                                        })}
+                                        onClose={() => setSupplierDetailsOpened(false)}
+                                    />
+                                    <SupplierFormModal
+                                        opened={supplierModalOpened}
+                                        onClose={() => setSupplierModalOpened(false)}
+                                        onSaved={(supplier) => update({
+                                            supplier: supplier.name,
+                                            supplierId: supplier.id,
+                                            supplierFields: supplier.fields.map(({ name, value }) => ({ name, value })),
+                                        })}
+                                    />
                                     <Autocomplete
                                         label="Condição de pagamento"
                                         placeholder="Opcional"
@@ -390,134 +462,193 @@ export const OrderFormModal = ({
                                     />
                                 </div>
                                 <Divider />
-                                <div className={classes.createOrderNotesFields}>
-                                    <Textarea
+                                <div className={classes.createOrderFreightLayout}>
+                                    <ExpandableTextarea
                                         label="Atenção"
                                         placeholder="Pontos importantes para este pedido..."
-                                        minRows={2}
-                                        maxRows={2}
-                                        autosize
+                                        minRows={3}
+                                        compactRows={3}
+                                        overflowLabel="Ver mais"
+                                        radius="lg"
                                         value={draft.attention}
                                         onChange={(event) => update({ attention: event.currentTarget.value })}
                                     />
-                                    <Textarea
-                                        label="Observações"
-                                        placeholder="Anotações adicionais..."
-                                        minRows={2}
-                                        maxRows={2}
-                                        autosize
-                                        value={draft.notes}
-                                        onChange={(event) => update({ notes: event.currentTarget.value })}
-                                    />
-                                </div>
-                                <Group justify="space-between" mt="sm">
-                                    <Group gap="xs">
-                                        {emailActionOrder && (
-                                            <OrderEmailActions
-                                                order={emailActionOrder}
-                                                settings={emailSettings}
-                                                disabled={
-                                                    !emailSettingsReady
-                                                    || attachmentStatus !== 'ready'
-                                                    || deleteLoading
-                                                    || submitLoading
-                                                }
+                                    <div className={classes.createOrderFreightFields}>
+                                        <Group gap={0} align="flex-end" wrap="nowrap">
+                                            <TextInput
+                                                className={classes.inputWithNote}
+                                                label="Nome da transportadora"
+                                                placeholder="Opcional"
+                                                value={draft.carrier}
+                                                maxLength={255}
+                                                onChange={(event) => update({ carrier: event.currentTarget.value })}
                                             />
-                                        )}
-                                        {onDelete ? (
-                                            <Button
-                                                type="button"
-                                                color="red"
-                                                variant="light"
-                                                leftSection={<IconTrash size={16} />}
-                                                disabled={attachmentsBusy || deleteLoading || submitLoading}
-                                                onClick={() => setDeleteConfirmOpened(true)}
-                                            >
-                                                Excluir
-                                            </Button>
-                                        ) : null}
-                                    </Group>
-                                    <Group gap="sm">
-                                        {title === 'Novo pedido' && (
-                                            <Button type="button" variant="default" onClick={cancel} disabled={submitLoading}>
-                                                Cancelar
-                                            </Button>
-                                        )}
-                                        {onSubmitContinue && (
-                                            <Button
-                                                type="button"
-                                                variant="light"
-                                                disabled={!canSubmit(draft) || !draft.description.trim() || deleteLoading || submitLoading}
-                                                loading={submitLoading}
-                                                onClick={() => {
-                                                    syncDraft();
-                                                    onSubmitContinue(draft);
-                                                }}
-                                            >
-                                                Salvar e continuar
-                                            </Button>
-                                        )}
-                                        <Button
-                                            type="submit"
-                                            variant="gradient"
-                                            disabled={!canSubmit(draft) || !draft.description.trim() || deleteLoading || submitLoading}
-                                            loading={submitLoading && !onSubmitContinue}
-                                        >
-                                            {submitLabel}
-                                        </Button>
-                                    </Group>
-                                </Group>
-                            </Stack>
-                        </form>
-                    </Modal.Body>
-                    <aside className={classes.createOrderAside}>
-                        <Transition mounted={opened} transition="fade-left" duration={220} timingFunction="ease">
-                            {(transitionStyles) => (
-                                <div style={transitionStyles}>
-                                    <OrderDeliveryPreview
-                                        requestDate={draft.requestDate}
-                                        deadlineDays={draft.deadlineDays}
-                                        onRequestDateChange={handleRequestDateChange}
-                                        onDeadlineDaysChange={handleDeadlineDaysChange}
-                                    />
+                                            <Popover position="bottom-end" withinPortal>
+                                                <Popover.Target>
+                                                    <ActionIcon
+                                                        className={classes.noteButton}
+                                                        type="button"
+                                                        variant="light"
+                                                        color={draft.freightNote.trim() ? 'teal' : 'violet'}
+                                                        aria-label="Adicionar observação do frete"
+                                                        title="Observação do frete"
+                                                    >
+                                                        <IconNotes size={17} />
+                                                    </ActionIcon>
+                                                </Popover.Target>
+                                                <Popover.Dropdown p="sm" w={560}>
+                                                    <Textarea
+                                                        label="Observação do frete"
+                                                        placeholder="Adicione uma observação sobre o frete..."
+                                                        minRows={6}
+                                                        maxRows={6}
+                                                        autosize
+                                                        maxLength={10_000}
+                                                        value={draft.freightNote}
+                                                        onChange={(event) => update({ freightNote: event.currentTarget.value })}
+                                                    />
+                                                </Popover.Dropdown>
+                                            </Popover>
+                                        </Group>
+                                        <SegmentedControl
+                                            fullWidth
+                                            value={draft.freightType ?? ''}
+                                            onChange={(value) => update({
+                                                freightType: value === 'FOB' || value === 'CIF'
+                                                    ? value
+                                                    : null,
+                                            })}
+                                            data={[
+                                                { value: 'FOB', label: 'FOB' },
+                                                { value: 'CIF', label: 'CIF' },
+                                            ]}
+                                        />
+                                    </div>
+                                    <div className={classes.createOrderNotesFullWidth}>
+                                        <ExpandableTextarea
+                                            label="Observações"
+                                            placeholder="Anotações adicionais..."
+                                            minRows={4}
+                                            compactRows={4}
+                                            expandToAvailableSpace
+                                            overflowLabel="Ver mais"
+                                            radius="lg"
+                                            value={draft.notes}
+                                            onChange={(event) => update({ notes: event.currentTarget.value })}
+                                        />
+                                    </div>
                                 </div>
-                            )}
-                        </Transition>
-                        <Paper className={classes.detailPanel} radius="lg" p="md" withBorder>
-                            <OrderBudgetLink
-                                quotationId={draft.linkedQuotationId}
-                                onLink={handleBudgetLink}
-                            />
-                            <Divider my="sm" />
-                            {attachmentStatus === 'error' ? (
-                                <Alert color="red" title="Não foi possível carregar os anexos">
-                                    <Stack gap="xs">
-                                        <Text size="sm">{attachmentError || 'Ocorreu um erro desconhecido.'}</Text>
+                            </Stack>
+                            </Modal.Body>
+                            <aside className={classes.createOrderAside}>
+                                <Transition mounted={opened} transition="fade-left" duration={220} timingFunction="ease">
+                                    {(transitionStyles) => (
+                                        <div style={transitionStyles}>
+                                            <OrderDeliveryPreview
+                                                requestDate={draft.requestDate}
+                                                deadlineDays={draft.deadlineDays}
+                                                onRequestDateChange={handleRequestDateChange}
+                                                onDeadlineDaysChange={handleDeadlineDaysChange}
+                                            />
+                                        </div>
+                                    )}
+                                </Transition>
+                                <Paper className={classes.detailPanel} radius="lg" p="md" withBorder>
+                                    <OrderBudgetLink
+                                        quotationId={draft.linkedQuotationId}
+                                        onLink={handleBudgetLink}
+                                    />
+                                    <Divider my="sm" />
+                                    {attachmentStatus === 'error' ? (
+                                        <Alert color="red" title="Não foi possível carregar os anexos">
+                                            <Stack gap="xs">
+                                                <Text size="sm">{attachmentError || 'Ocorreu um erro desconhecido.'}</Text>
+                                                <Button
+                                                    size="xs"
+                                                    variant="light"
+                                                    onClick={() => onPrepareAttachments(
+                                                        sourceDraft.id ? Number(sourceDraft.id) : undefined,
+                                                    )}
+                                                >
+                                                    Tentar novamente
+                                                </Button>
+                                            </Stack>
+                                        </Alert>
+                                    ) : attachmentStatus !== 'ready' ? (
+                                        <OrderAttachmentsSkeleton />
+                                    ) : (
+                                        <OrderAttachments
+                                            attachments={attachments}
+                                            draftId={attachmentDraftId}
+                                            linkedQuotationId={draft.linkedQuotationId}
+                                            onChange={onAttachmentsChange}
+                                            onMutatingChange={onAttachmentMutatingChange}
+                                            disabled={attachmentsBusy || !attachmentDraftId}
+                                        />
+                                    )}
+                                </Paper>
+                            </aside>
+                        </div>
+                        <div className={classes.createOrderFooter}>
+                            <Group justify="space-between">
+                                <Group gap="xs">
+                                    {emailActionOrder && (
+                                        <OrderEmailActions
+                                            order={emailActionOrder}
+                                            settings={emailSettings}
+                                            disabled={
+                                                !emailSettingsReady
+                                                || attachmentStatus !== 'ready'
+                                                || deleteLoading
+                                                || submitLoading
+                                            }
+                                        />
+                                    )}
+                                    {onDelete ? (
                                         <Button
-                                            size="xs"
+                                            type="button"
+                                            color="red"
                                             variant="light"
-                                            onClick={() => onPrepareAttachments(
-                                                sourceDraft.id ? Number(sourceDraft.id) : undefined,
-                                            )}
+                                            leftSection={<IconTrash size={16} />}
+                                            disabled={attachmentsBusy || deleteLoading || submitLoading}
+                                            onClick={() => setDeleteConfirmOpened(true)}
                                         >
-                                            Tentar novamente
+                                            Excluir
                                         </Button>
-                                    </Stack>
-                                </Alert>
-                            ) : attachmentStatus !== 'ready' ? (
-                                <OrderAttachmentsSkeleton />
-                            ) : (
-                                <OrderAttachments
-                                    attachments={attachments}
-                                    draftId={attachmentDraftId}
-                                    linkedQuotationId={draft.linkedQuotationId}
-                                    onChange={onAttachmentsChange}
-                                    onMutatingChange={onAttachmentMutatingChange}
-                                    disabled={attachmentsBusy || !attachmentDraftId}
-                                />
-                            )}
-                        </Paper>
-                    </aside>
+                                    ) : null}
+                                </Group>
+                                <Group gap="sm">
+                                    {title === 'Novo pedido' && (
+                                        <Button type="button" variant="default" onClick={cancel} disabled={submitLoading}>
+                                            Cancelar
+                                        </Button>
+                                    )}
+                                    {onSubmitContinue && (
+                                        <Button
+                                            type="button"
+                                            variant="light"
+                                            disabled={!canSubmit(draft) || !draft.description.trim() || deleteLoading || submitLoading}
+                                            loading={submitLoading}
+                                            onClick={() => {
+                                                syncDraft();
+                                                onSubmitContinue(draft);
+                                            }}
+                                        >
+                                            Salvar e continuar
+                                        </Button>
+                                    )}
+                                    <Button
+                                        type="submit"
+                                        variant="gradient"
+                                        disabled={!canSubmit(draft) || !draft.description.trim() || deleteLoading || submitLoading}
+                                        loading={submitLoading && !onSubmitContinue}
+                                    >
+                                        {submitLabel}
+                                    </Button>
+                                </Group>
+                            </Group>
+                        </div>
+                    </form>
                 </div>
             </Modal.Content>
         </Modal.Root>

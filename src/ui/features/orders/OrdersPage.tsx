@@ -66,11 +66,16 @@ import { hasOrderDraftContent, orderToDraft, toOrderPayload, toOrderView, type O
 
 type ViewMode = 'list' | 'kanban' | 'calendar';
 
+const KANBAN_COLLAPSED_COLUMNS_STORAGE_KEY = 'bear-budgets.orders.kanban.collapsed-columns';
+
 const DEFAULT_ORDER_EMAIL_SETTINGS: OrderEmailSettings = {
     subject: 'Pedido de venda',
     subject_suffix: 'description',
     introduction: '',
     include_attachments: true,
+    include_external_reference: true,
+    include_notes: true,
+    include_supplier_note: true,
 };
 
 const OrdersPage = () => {
@@ -105,7 +110,15 @@ const OrdersPage = () => {
     const [ordersError, setOrdersError] = useState<string | null>(null);
     const [refreshVersion, setRefreshVersion] = useState(0);
     const [view, setView] = useState<ViewMode>('kanban');
-    const [collapsedColumns, setCollapsedColumns] = useState<Set<string>>(() => new Set());
+    const [collapsedColumns, setCollapsedColumns] = useState<Set<string>>(() => {
+        const storedColumns = window.localStorage.getItem(KANBAN_COLLAPSED_COLUMNS_STORAGE_KEY);
+        if (!storedColumns) return new Set();
+
+        const parsedColumns: unknown = JSON.parse(storedColumns);
+        return Array.isArray(parsedColumns)
+            ? new Set(parsedColumns.filter((statusId): statusId is string => typeof statusId === 'string'))
+            : new Set();
+    });
     const [query, setQuery] = useState('');
     const [filterStatusId, setFilterStatusId] = useState<string | null>(null);
     const [deliverySort, setDeliverySort] = useState<OrderDeliverySort>('nearest');
@@ -165,6 +178,13 @@ const OrdersPage = () => {
         query: debouncedQuery.trim(),
         searchFields,
     }), [debouncedQuery, searchFields]);
+
+    useEffect(() => {
+        window.localStorage.setItem(
+            KANBAN_COLLAPSED_COLUMNS_STORAGE_KEY,
+            JSON.stringify([...collapsedColumns]),
+        );
+    }, [collapsedColumns]);
 
     useEffect(() => {
         let isMounted = true;
@@ -855,9 +875,11 @@ const OrdersPage = () => {
                     </Group>
                     <Text c="dimmed" size="sm" mt={4}>Acompanhe seus pedidos em um só lugar.</Text>
                 </div>
-                <Group gap="xs">
+                <Group gap="xs" className={classes.headerActions}>
                     <Button
                         variant="default"
+                        size="md"
+                        radius="lg"
                         leftSection={<IconSettings size={17} />}
                         onClick={() => setEmailSettingsOpened(true)}
                     >
@@ -865,6 +887,8 @@ const OrdersPage = () => {
                     </Button>
                     <Button
                         variant="default"
+                        size="md"
+                        radius="lg"
                         leftSection={<IconSettings size={17} />}
                         onClick={() => setSettingsOpened(true)}
                     >
@@ -872,6 +896,8 @@ const OrdersPage = () => {
                     </Button>
                     <Button
                         variant="gradient"
+                        size="md"
+                        radius="lg"
                         leftSection={<IconPlus size={17} />}
                         onClick={() => void openCreate()}
                     >
@@ -978,11 +1004,11 @@ const OrdersPage = () => {
                 attachmentsBusy={createAttachmentsBusy}
                 canSubmit={(draft) =>
                     Boolean(draft.description.trim())
+                    && (!draft.supplier.trim() || draft.supplierId !== null)
                     && !createAttachmentsBusy
                     && Boolean(createAttachmentDraftId)}
                 statuses={statuses}
                 title="Novo pedido"
-                description="Preencha as informações para cadastrar um pedido."
                 submitLabel="Criar pedido"
                 onDraftChange={updateCreateDraft}
                 onAttachmentsChange={updateCreateAttachments}
@@ -1010,12 +1036,12 @@ const OrdersPage = () => {
                 attachmentsBusy={editAttachmentsBusy}
                 canSubmit={(draft) =>
                     editOriginal !== null
+                    && (!draft.supplier.trim() || draft.supplierId !== null)
                     && hasOrderDraftChanges(draft, editOriginal, editAttachmentDraft)
                     && !editAttachmentsBusy
                     && Boolean(editAttachmentDraftId)}
                 statuses={statuses}
                 title={editOriginal ? `Pedido #${editOriginal.id}` : ''}
-                description="Edite as informações do pedido. A descrição é obrigatória."
                 submitLabel="Salvar alterações"
                 onDraftChange={updateEditDraftFromModal}
                 onAttachmentsChange={updateEditAttachments}
@@ -1037,7 +1063,7 @@ const OrdersPage = () => {
                 size="min(94vw, 440px)"
                 zIndex={400}
                 withCloseButton={false}
-                classNames={{ root: classes.modalControls }}
+                classNames={{ root: classes.modalControls, inner: 'app-modal-inner' }}
             >
                 <Stack gap="md">
                     <Text size="sm" c="dimmed">
@@ -1074,6 +1100,9 @@ const OrdersPage = () => {
                 subjectSuffix={emailSettings.subject_suffix}
                 introduction={emailSettings.introduction}
                 includeAttachments={emailSettings.include_attachments}
+                includeExternalReference={emailSettings.include_external_reference}
+                includeNotes={emailSettings.include_notes}
+                includeSupplierNote={emailSettings.include_supplier_note}
                 onSubjectChange={(subject) =>
                     setEmailSettings((current) => ({ ...current, subject }))}
                 onSubjectSuffixChange={(subject_suffix: OrderEmailSubjectSuffix) =>
@@ -1082,6 +1111,12 @@ const OrdersPage = () => {
                     setEmailSettings((current) => ({ ...current, introduction }))}
                 onIncludeAttachmentsChange={(include_attachments) =>
                     setEmailSettings((current) => ({ ...current, include_attachments }))}
+                onIncludeExternalReferenceChange={(include_external_reference) =>
+                    setEmailSettings((current) => ({ ...current, include_external_reference }))}
+                onIncludeNotesChange={(include_notes) =>
+                    setEmailSettings((current) => ({ ...current, include_notes }))}
+                onIncludeSupplierNoteChange={(include_supplier_note) =>
+                    setEmailSettings((current) => ({ ...current, include_supplier_note }))}
                 saving={savingEmailSettings}
                 settingsReady={emailSettingsReady}
                 onSave={() => void saveEmailSettings()}

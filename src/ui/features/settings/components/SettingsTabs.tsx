@@ -11,18 +11,30 @@ import SettingsMarginsPanel from './SettingsMarginsPanel';
 import SettingsPaymentConditionsPanel from './SettingsPaymentConditionsPanel';
 import SettingsDataPanel from './SettingsDataPanel';
 import BrandManagementPanel from '@/features/brands/components/BrandManagementPanel';
+import SupplierManagementPanel from '@/features/suppliers/components/SupplierManagementPanel';
 import SettingsQuotationStatusAliasesPanel from './SettingsQuotationStatusAliasesPanel';
 import SettingsPromptScriptsPanel from './SettingsPromptScriptsPanel';
 import { settingsCategories } from '../settings.data';
+import type { SettingsCategory } from '../settings.data';
 import { updateSettings } from '../store/settings.slice';
 import applySettingsUpdate from '../utils/applySettingsUpdate';
 import classes from '../Settings.module.css';
 
 interface SettingsTabsProps {
     onDirtyChange: (dirty: boolean) => void;
+    categories?: SettingsCategory[];
+    initialCategory?: string;
+    focused?: boolean;
+    growToContent?: boolean;
 }
 
-const SettingsTabs = ({ onDirtyChange }: SettingsTabsProps) => {
+const SettingsTabs = ({
+    onDirtyChange,
+    categories = settingsCategories,
+    initialCategory,
+    focused = false,
+    growToContent = false,
+}: SettingsTabsProps) => {
     const dispatch = useAppDispatch();
     const settings = useAppSelector((state) => state.settings.value);
     const pendingWrites = useAppSelector((state) => state.settings.pendingWrites);
@@ -60,14 +72,16 @@ const SettingsTabs = ({ onDirtyChange }: SettingsTabsProps) => {
 
     return (
         <Tabs
-            defaultValue="general"
+            defaultValue={initialCategory ?? categories[0]?.value}
             orientation="vertical"
             variant="pills"
             keepMounted={false}
-            className={classes.tabs}
+            className={focused
+                ? `${classes.tabs} ${classes.focusedTabs}${growToContent ? ` ${classes.growToContentTabs}` : ''}`
+                : classes.tabs}
         >
-            <SettingsNavigation categories={settingsCategories} />
-            {settingsCategories.map((category) => category.value === 'general'
+            {!focused && <SettingsNavigation categories={categories} />}
+            {categories.map((category) => category.value === 'general'
                 ? (
                     <SettingsGeneralPanel
                         key={category.value}
@@ -99,6 +113,7 @@ const SettingsTabs = ({ onDirtyChange }: SettingsTabsProps) => {
                         saving={pendingWrites > 0}
                         onChange={updateDraft}
                         onSave={() => void saveDraft()}
+                        focused={focused}
                     />
                 )
                 : category.value === 'appearance'
@@ -119,8 +134,16 @@ const SettingsTabs = ({ onDirtyChange }: SettingsTabsProps) => {
                 ? <SettingsPaymentConditionsPanel key={category.value} />
                 : category.value === 'brands'
                 ? <BrandManagementPanel key={category.value} />
+                : category.value === 'suppliers'
+                ? <SupplierManagementPanel key={category.value} />
                 : category.value === 'status-aliases'
-                ? <SettingsQuotationStatusAliasesPanel key={category.value} />
+                ? (
+                    <SettingsQuotationStatusAliasesPanel
+                        key={category.value}
+                        focused={focused}
+                        growToContent={growToContent}
+                    />
+                )
                 : category.value === 'prompts'
                 ? <SettingsPromptScriptsPanel key={category.value} />
                 : <SettingsPanel key={category.value} category={category} />

@@ -1,0 +1,69 @@
+.page {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow: hidden;
+    color: var(--mantine-color-text);
+}
+
+.page :global(.mantine-Input-input) {
+    border-radius: var(--mantine-radius-xl);
+}
+
+.page :global(.mantine-Button-root) {
+    border-radius: 999px;
+}
+
+.header {
+    flex: 0 0 auto;
+}
+
+.title {
+    font-size: clamp(1.45rem, 2vw, 1.8rem);
+    letter-spacing: -0.035em;
+}
+
+.toolbar {
+    flex: 0 0 auto;
+    padding: 10px;
+    border: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-5));
+    border-radius: var(--mantine-radius-xl);
+    background: light-dark(var(--mantine-color-white), var(--mantine-color-dark-7));
+}
+
+.filterControls {
+    width: 100%;
+    align-items: flex-end;
+}
+
+.searchInput {
+    flex: 1 1 280px;
+    min-width: 0;
+}
+
+.brandFilter {
+    flex: 0 1 180px;
+    min-width: 160px;
+}
+
+.results {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+@media (max-width: 48em) {
+    .filterControls {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .searchInput,
+    .brandFilter {
+        width: 100%;
+        flex: 1 1 auto;
+    }
+}

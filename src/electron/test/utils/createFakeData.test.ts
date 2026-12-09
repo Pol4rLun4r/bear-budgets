@@ -35,6 +35,24 @@ describe("createFakeData", () => {
                 SELECT COUNT(*) AS count, COUNT(DISTINCT orders.id) AS order_count
                 FROM orders, json_each(orders.attachments_json)
             `).get() as { count: number; order_count: number };
+            const suppliers = db.prepare(`
+                SELECT COUNT(*) AS count,
+                    (SELECT COUNT(*) FROM supplier_fields) AS field_count
+                FROM suppliers
+            `).get() as { count: number; field_count: number };
+            const freightData = db.prepare(`
+                SELECT
+                    SUM(carrier IS NOT NULL) AS carrier_count,
+                    SUM(freight_type IN ('FOB', 'CIF')) AS freight_type_count
+                FROM orders
+            `).get() as { carrier_count: number; freight_type_count: number };
+            const supplierConsistency = db.prepare(`
+                SELECT COUNT(*) AS mismatched_count
+                FROM orders o
+                LEFT JOIN suppliers s ON s.id = o.supplier_id
+                WHERE o.supplier_id IS NOT NULL
+                    AND (o.supplier IS NULL OR o.supplier != s.name)
+            `).get() as { mismatched_count: number };
             const dateDistribution = db.prepare(`
                 SELECT
                     COUNT(DISTINCT strftime('%Y-%m', created_at)) AS month_count,
@@ -55,6 +73,11 @@ describe("createFakeData", () => {
             expect(orders.count).toBeGreaterThanOrEqual(100);
             expect(orders.status_count).toBeGreaterThanOrEqual(3);
             expect(orders.linked_count).toBeGreaterThan(0);
+            expect(suppliers.count).toBe(5);
+            expect(suppliers.field_count).toBeGreaterThanOrEqual(15);
+            expect(freightData.carrier_count).toBeGreaterThan(0);
+            expect(freightData.freight_type_count).toBe(orders.count);
+            expect(supplierConsistency.mismatched_count).toBe(0);
             expect(orderAttachments.count).toBeGreaterThanOrEqual(orders.count);
             expect(orderAttachments.order_count).toBe(orders.count);
             expect(dateDistribution.month_count).toBeGreaterThanOrEqual(10);

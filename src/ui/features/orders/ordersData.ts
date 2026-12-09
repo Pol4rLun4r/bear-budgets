@@ -27,7 +27,12 @@ export interface OrderView {
     margin: string;
     marginNote: string;
     supplier: string;
+    supplierId: number | null;
     supplierNote: string;
+    supplierFields: SupplierFieldInput[];
+    carrier: string;
+    freightType: "FOB" | "CIF" | null;
+    freightNote: string;
     paymentCondition: string;
     attention: string;
     notes: string;
@@ -61,6 +66,37 @@ const formatDateInput = (date: Date) => {
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
     return `${year}-${month}-${day}`;
+};
+
+export const parseOrderDateInput = (value: string) => {
+    const trimmedValue = value.trim();
+    const brazilianDate = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(trimmedValue);
+    const isoDate = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(trimmedValue);
+
+    if (!brazilianDate && !isoDate) return null;
+
+    const year = Number(brazilianDate?.[3] ?? isoDate?.[1]);
+    const month = Number(brazilianDate?.[2] ?? isoDate?.[2]);
+    const day = Number(brazilianDate?.[1] ?? isoDate?.[3]);
+    const parsedDate = new Date(year, month - 1, day);
+
+    if (
+        parsedDate.getFullYear() !== year
+        || parsedDate.getMonth() !== month - 1
+        || parsedDate.getDate() !== day
+    ) return null;
+
+    return parsedDate;
+};
+
+export const normalizeOrderDateInput = (value: unknown) => {
+    const date = value instanceof Date
+        ? value
+        : typeof value === 'string'
+            ? parseOrderDateInput(value)
+            : null;
+
+    return date ? formatDateInput(date) : '';
 };
 
 export const addCalendarDays = (date: string, days: number) => {

@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 
+// mantine
+import { Text } from "@mantine/core";
+
 // components
 import Items from "./components/itemTable/@ItemTable";
 import QuotationInfo from './components/quotationInfo/@QuotationInfo';
@@ -12,9 +15,21 @@ import { setTagEditingEnabled } from "./store/itemTable.slice";
 import { initializeStatus } from "./store/quotationInfo.slice";
 
 // styles
-import classes from './budgetForm.module.css'
+import classes from './budgetForm.module.css';
 
-const BudgetForm = ({ scope, close }: { close?: () => void, scope: BudgetFormScope }) => {
+interface BudgetFormProps {
+  close?: () => void;
+  scope: BudgetFormScope;
+  readOnly?: boolean;
+  submitPlacement?: "inline" | "external";
+}
+
+const BudgetForm = ({
+  scope,
+  close,
+  readOnly = false,
+  submitPlacement = "inline",
+}: BudgetFormProps) => {
   const dispatch = useAppDispatch();
   const defaultSimpleMode = useAppSelector(
     (state) => state.settings.value?.interface.budgetTable.defaultSimpleMode ?? true,
@@ -52,8 +67,18 @@ const BudgetForm = ({ scope, close }: { close?: () => void, scope: BudgetFormSco
 
   return (
     <div className={classes.container}>
-      <QuotationInfo scope={scope} close={close} />
-      <Items scope={scope} />
+      {readOnly && (
+        <Text w="100%" ta="left" c="blue" size="sm" mb="sm">
+          Alterações feitas nesta tela não serão salvas. Para editar o orçamento, acesse a tela de orçamentos.
+        </Text>
+      )}
+      <QuotationInfo
+        scope={scope}
+        close={close}
+        readOnly={readOnly}
+        showSubmitButton={submitPlacement === "inline"}
+      />
+      <Items scope={scope} attachmentsReadOnly={readOnly} />
     </div>
   )
 }

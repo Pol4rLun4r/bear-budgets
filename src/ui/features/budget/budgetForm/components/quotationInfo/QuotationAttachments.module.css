@@ -18,6 +18,10 @@
     height: 100%;
 }
 
+.layoutReadOnly .attachmentsPanel {
+    grid-column: 1 / -1;
+}
+
 .dropzone {
     min-height: 420px;
     height: 100%;

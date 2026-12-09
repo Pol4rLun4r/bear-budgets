@@ -8,6 +8,7 @@
 :root {
     --frame-bar-height: 2.5rem;
     --frame-bar-safe-gap: 5px;
+    --sidebar-collapsed-width: 67px;
     user-select: none;
 }
 
@@ -87,4 +88,16 @@ body {
     overflow-x: hidden; 
     
     font-family: 'primary_font', sans-serif;
+}
+
+.app-modal-inner {
+    padding-top: calc(var(--frame-bar-height) + var(--mantine-spacing-lg)) !important;
+    padding-bottom: var(--mantine-spacing-lg) !important;
+    --modal-content-max-height: calc(
+        100dvh - var(--frame-bar-height) - var(--mantine-spacing-lg) - var(--mantine-spacing-lg)
+    );
+}
+
+.app-modal-inner > * {
+    max-height: var(--modal-content-max-height) !important;
 }

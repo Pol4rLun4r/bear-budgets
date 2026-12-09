@@ -726,6 +726,94 @@ const ORDER_PAYMENT_CONDITION_DOWN = `
     ALTER TABLE orders DROP COLUMN payment_condition;
 `;
 
+const SUPPLIERS_UP = (db: DatabaseType) => {
+    db.exec(`
+        CREATE TABLE suppliers (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL COLLATE NOCASE,
+            name_key TEXT NOT NULL,
+            notes TEXT,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+
+        CREATE UNIQUE INDEX idx_suppliers_name_key
+        ON suppliers(name_key);
+
+        CREATE TABLE supplier_fields (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            supplier_id INTEGER NOT NULL,
+            name TEXT NOT NULL,
+            value TEXT NOT NULL DEFAULT '',
+            position INTEGER NOT NULL CHECK (position >= 0),
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (supplier_id) REFERENCES suppliers(id) ON DELETE CASCADE,
+            UNIQUE (supplier_id, position)
+        );
+
+        CREATE INDEX idx_supplier_fields_supplier_position
+        ON supplier_fields(supplier_id, position, id);
+
+        ALTER TABLE orders
+        ADD COLUMN supplier_id INTEGER REFERENCES suppliers(id) ON DELETE SET NULL;
+
+        CREATE INDEX idx_orders_supplier_id
+        ON orders(supplier_id);
+    `);
+
+    const suppliers = db.prepare("SELECT id, supplier AS name FROM orders WHERE trim(COALESCE(supplier, '')) <> '' GROUP BY supplier COLLATE NOCASE").all() as Array<{
+        id: number;
+        name: string;
+    }>;
+    const supplierIdsByKey = new Map<string, number>();
+    const insertSupplier = db.prepare(`
+        INSERT INTO suppliers (name, name_key)
+        VALUES (?, ?)
+    `);
+    const findSupplierByKey = db.prepare("SELECT id FROM suppliers WHERE name_key = ?");
+    const updateOrderSupplier = db.prepare("UPDATE orders SET supplier_id = ? WHERE supplier = ? COLLATE NOCASE");
+
+    for (const row of suppliers) {
+        const displayName = row.name.trim();
+        const nameKey = normalizeBrandName(displayName);
+        let supplierId = supplierIdsByKey.get(nameKey);
+
+        if (supplierId === undefined) {
+            const existing = findSupplierByKey.get(nameKey) as { id: number } | undefined;
+            if (existing) {
+                supplierId = existing.id;
+            } else {
+                supplierId = Number(insertSupplier.run(displayName, nameKey).lastInsertRowid);
+            }
+            supplierIdsByKey.set(nameKey, supplierId);
+        }
+
+        updateOrderSupplier.run(supplierId, displayName);
+    }
+};
+
+const ORDER_FREIGHT_FIELDS_UP = `
+    ALTER TABLE orders ADD COLUMN carrier TEXT;
+    ALTER TABLE orders ADD COLUMN freight_type TEXT CHECK (freight_type IS NULL OR freight_type IN ('FOB', 'CIF'));
+    ALTER TABLE orders ADD COLUMN freight_note TEXT;
+`;
+
+const ORDER_FREIGHT_FIELDS_DOWN = `
+    ALTER TABLE orders DROP COLUMN freight_note;
+    ALTER TABLE orders DROP COLUMN freight_type;
+    ALTER TABLE orders DROP COLUMN carrier;
+`;
+
+const SUPPLIERS_DOWN = `
+    DROP INDEX IF EXISTS idx_orders_supplier_id;
+    ALTER TABLE orders DROP COLUMN supplier_id;
+    DROP INDEX IF EXISTS idx_supplier_fields_supplier_position;
+    DROP TABLE IF EXISTS supplier_fields;
+    DROP INDEX IF EXISTS idx_suppliers_name_key;
+    DROP TABLE IF EXISTS suppliers;
+`;
+
 const MIGRATIONS = [
     { version: 1, up: INITIAL_UP, down: INITIAL_DOWN },
     { version: 2, up: SEARCH_UP, down: SEARCH_DOWN },
@@ -748,6 +836,8 @@ const MIGRATIONS = [
     { version: 19, up: ORDER_ATTACHMENT_DRAFTS_UP, down: ORDER_ATTACHMENT_DRAFTS_DOWN },
     { version: 20, up: ORDERS_DUE_DATE_INDEX_UP, down: ORDERS_DUE_DATE_INDEX_DOWN },
     { version: 21, up: ORDER_PAYMENT_CONDITION_UP, down: ORDER_PAYMENT_CONDITION_DOWN },
+    { version: 22, up: SUPPLIERS_UP, down: SUPPLIERS_DOWN },
+    { version: 23, up: ORDER_FREIGHT_FIELDS_UP, down: ORDER_FREIGHT_FIELDS_DOWN },
 ];
 
 export function runMigrations(db: DatabaseType): void {

@@ -15,6 +15,7 @@ import {
 import SettingsSaveStatus from './SettingsSaveStatus';
 import SettingsSectionHeader from './SettingsSectionHeader';
 import SettingsGroup from './SettingsGroup';
+import SettingsOption from './SettingsOption';
 import SettingsScalePanel from './interface/SettingsScalePanel';
 import { getSettingsCategory } from '../settings.data';
 import classes from '../Settings.module.css';
@@ -37,7 +38,10 @@ const SettingsAppearancePanel = ({
     onSave,
 }: SettingsAppearancePanelProps) => {
     const restoreDefaults = () => onChange({
-        appearance: { colorScheme: 'auto' },
+        appearance: {
+            colorScheme: 'auto',
+            showSidebarItemNames: true,
+        },
     });
 
     return (
@@ -61,7 +65,11 @@ const SettingsAppearancePanel = ({
                         color="red"
                         variant="light"
                         leftSection={<IconTrash size={16} />}
-                        disabled={saving || settings?.colorScheme === 'auto'}
+                        disabled={
+                            saving ||
+                            (settings?.colorScheme === 'auto' &&
+                                (settings.showSidebarItemNames ?? true))
+                        }
                         onClick={restoreDefaults}
                     >
                         Restaurar padrão
@@ -111,6 +119,21 @@ const SettingsAppearancePanel = ({
                                     />
                                 </Stack>
                             </Radio.Group>
+                    </SettingsGroup>
+                    <SettingsGroup
+                        title="Sidebar"
+                        description="Personalize as identificações dos itens na navegação lateral."
+                        icon={<IconColorSwatch size={18} stroke={1.6} />}
+                    >
+                        <SettingsOption
+                            label="Exibir nomes dos itens da Sidebar"
+                            description="Mostra o nome de cada item abaixo do ícone. Os nomes completos continuam disponíveis nos tooltips."
+                            checked={settings?.showSidebarItemNames ?? true}
+                            disabled={saving}
+                            onChange={(showSidebarItemNames) => onChange({
+                                appearance: { showSidebarItemNames },
+                            })}
+                        />
                     </SettingsGroup>
                 </Stack>
             </div>

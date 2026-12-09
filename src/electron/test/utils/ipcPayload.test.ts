@@ -24,6 +24,46 @@ describe("validateIpcPayload", () => {
         expect(() => validateIpcPayload("window:close", {})).toThrow("Invalid IPC payload");
     });
 
+    it("validates supplier channels and supplier IDs", () => {
+        expect(() => validateIpcPayload("supplier:getAll", undefined)).not.toThrow();
+        expect(() => validateIpcPayload("supplier:getById", 7)).not.toThrow();
+        expect(() => validateIpcPayload("supplier:search", "Horizonte")).not.toThrow();
+        expect(() => validateIpcPayload("supplier:create", {
+            name: "Fornecedor Horizonte",
+            notes: "Observação",
+            fields: [{ name: "E-mail", value: "compras@horizonte.com" }],
+        })).not.toThrow();
+        expect(() => validateIpcPayload("supplier:update", {
+            id: 7,
+            name: "Fornecedor Horizonte",
+            notes: null,
+            fields: [],
+        })).not.toThrow();
+        expect(() => validateIpcPayload("supplier:delete", {
+            id: 7,
+            expectedOrderCount: 0,
+        })).not.toThrow();
+        expect(() => validateIpcPayload("supplier:getAll", {}))
+            .toThrow("Invalid IPC payload");
+        expect(() => validateIpcPayload("order:create", {
+            description: "Pedido teste",
+            supplier: "Fornecedor Horizonte",
+            supplier_id: 7,
+            attachments: [],
+        })).not.toThrow();
+        expect(() => validateIpcPayload("order:create", {
+            description: "Pedido teste",
+            supplier: "Fornecedor inexistente",
+            supplier_id: null,
+            attachments: [],
+        })).not.toThrow();
+        expect(() => validateIpcPayload("order:create", {
+            description: "Pedido teste",
+            supplier_id: -1,
+            attachments: [],
+        })).toThrow("Invalid IPC payload");
+    });
+
     it("accepts positive safe integer identifiers", () => {
         expect(() => validateIpcPayload("quotation:getFull", 1)).not.toThrow();
         expect(() => validateIpcPayload("quotation:getFull", -1)).toThrow("Invalid IPC payload");
@@ -98,6 +138,44 @@ describe("validateIpcPayload", () => {
             draftId,
             quotationId: 7,
             mode: "other",
+        })).toThrow("Invalid IPC payload");
+    });
+
+    it("validates binary images pasted into attachment drafts", () => {
+        const draftId = "9c2c6e6a-5e1b-4ace-bdb1-f25ac0f4e3b2";
+        const images = [{
+            mimeType: "image/png",
+            data: new Uint8Array([1, 2, 3]),
+        }];
+
+        expect(() => validateIpcPayload("attachment:addClipboardImages", {
+            draftId,
+            images,
+        })).not.toThrow();
+        expect(() => validateIpcPayload("orderAttachment:addClipboardImages", {
+            draftId,
+            images,
+        })).not.toThrow();
+        expect(() => validateIpcPayload("attachment:pasteClipboardImage", {
+            draftId,
+        })).not.toThrow();
+        expect(() => validateIpcPayload("orderAttachment:pasteClipboardImage", {
+            draftId,
+        })).not.toThrow();
+        expect(() => validateIpcPayload("attachment:pasteClipboardImage", {
+            draftId: "../../outside",
+        })).toThrow("Invalid IPC payload");
+        expect(() => validateIpcPayload("attachment:addClipboardImages", {
+            draftId: "../../outside",
+            images,
+        })).toThrow("Invalid IPC payload");
+        expect(() => validateIpcPayload("attachment:addClipboardImages", {
+            draftId,
+            images: [{ mimeType: "text/plain", data: new Uint8Array([1]) }],
+        })).toThrow("Invalid IPC payload");
+        expect(() => validateIpcPayload("attachment:addClipboardImages", {
+            draftId,
+            images: [{ mimeType: "image/png", data: [1, 2, 3] }],
         })).toThrow("Invalid IPC payload");
     });
 

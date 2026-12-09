@@ -34,7 +34,7 @@ export const defaultItemValueModeOptions = {
 
 /** configuração inicial completa usada na primeira execução do aplicativo */
 export const DEFAULT_APP_SETTINGS: AppSettings = {
-    version: 15,
+    version: 17,
     general: {
         automaticUpdates: true,
         autoOpenNews: true,
@@ -42,6 +42,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
     },
     appearance: {
         colorScheme: "auto",
+        showSidebarItemNames: true,
     },
     interface: {
         autoScale: true,
@@ -87,6 +88,7 @@ export const cloneSettings = (settings: AppSettings): AppSettings => ({
     },
     appearance: {
         colorScheme: settings.appearance.colorScheme,
+        showSidebarItemNames: settings.appearance.showSidebarItemNames,
     },
     interface: {
         autoScale: settings.interface.autoScale,

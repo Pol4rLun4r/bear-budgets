@@ -6,9 +6,14 @@ import {
     selectBudgetAttachmentsBusy,
     selectBudgetEditHasChanges,
     selectBudgetSummary,
+    selectCanSubmitBudget,
 } from "./budgetForm.selectors";
 import itemTableReducer, { addItems } from "./itemTable.slice";
-import { createEmptyQuotationData } from "./quotationInfo.slice";
+import {
+    createEmptyQuotationData,
+    setNotes,
+    setQuotation,
+} from "./quotationInfo.slice";
 import { setOriginalBudget } from "./originalBudgetSlice";
 import {
     setAttachmentItems,
@@ -211,5 +216,41 @@ describe("budget edit change selector", () => {
 
         expect(selectBudgetAttachmentsBusy({ budgetForm }, "budget_form_edit")).toBe(true);
         expect(selectBudgetEditHasChanges({ budgetForm })).toBe(true);
+    });
+
+    it("enables saving a linked budget after its details change", () => {
+        const editScope = "budget_form_edit";
+        const quotation = {
+            ...createEmptyQuotationData(),
+            id: 10,
+            notes: "Anotações originais",
+        };
+        let budgetForm = budgetFormReducer(
+            undefined,
+            setQuotation({ scope: editScope, data: quotation }),
+        );
+        budgetForm = budgetFormReducer(
+            budgetForm,
+            setOriginalBudget({ quotation, items: [] }),
+        );
+        budgetForm = budgetFormReducer(
+            budgetForm,
+            setAttachmentSnapshot({
+                scope: editScope,
+                draftId: null,
+                quotationId: quotation.id ?? null,
+                items: [],
+                originalItems: [],
+            }),
+        );
+
+        expect(selectCanSubmitBudget({ budgetForm }, editScope)).toBe(false);
+
+        budgetForm = budgetFormReducer(
+            budgetForm,
+            setNotes({ scope: editScope, data: "Anotações atualizadas" }),
+        );
+
+        expect(selectCanSubmitBudget({ budgetForm }, editScope)).toBe(true);
     });
 });
