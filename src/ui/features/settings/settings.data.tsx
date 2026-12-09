@@ -140,6 +140,11 @@ export const settingsCategories: SettingsCategory[] = [
     },
 ];
 
+export const appSettingsCategories = settingsCategories.filter((category) =>
+    category.value !== 'budget-settings'
+    && category.value !== 'budget-columns'
+);
+
 export const getSettingsCategory = (value: string): SettingsCategory => {
     const category = value === quotationStatusSettingsCategory.value
         ? quotationStatusSettingsCategory
