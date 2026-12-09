@@ -14,7 +14,7 @@ import BrandManagementPanel from '@/features/brands/components/BrandManagementPa
 import SupplierManagementPanel from '@/features/suppliers/components/SupplierManagementPanel';
 import SettingsQuotationStatusAliasesPanel from './SettingsQuotationStatusAliasesPanel';
 import SettingsPromptScriptsPanel from './SettingsPromptScriptsPanel';
-import { settingsCategories } from '../settings.data';
+import { appSettingsCategories } from '../settings.data';
 import type { SettingsCategory } from '../settings.data';
 import { updateSettings } from '../store/settings.slice';
 import applySettingsUpdate from '../utils/applySettingsUpdate';
@@ -30,7 +30,7 @@ interface SettingsTabsProps {
 
 const SettingsTabs = ({
     onDirtyChange,
-    categories = settingsCategories,
+    categories = appSettingsCategories,
     initialCategory,
     focused = false,
     growToContent = false,

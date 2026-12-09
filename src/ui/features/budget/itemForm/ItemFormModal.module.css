@@ -1,5 +1,6 @@
 .inner {
     overflow: visible;
+    align-items: center;
 }
 
 .inner:global(.app-modal-inner) {
@@ -20,7 +21,8 @@
 .content {
     position: relative;
     overflow: visible;
-    height: var(--modal-content-max-height);
+    height: auto;
+    max-height: var(--modal-content-max-height);
     background: transparent;
     box-shadow: none;
 }
@@ -31,7 +33,8 @@
     flex-direction: column;
     overflow: visible;
     width: 100%;
-    height: 100%;
+    height: auto;
+    max-height: var(--modal-content-max-height);
     background: var(--mantine-color-body);
     border-radius: var(--mantine-radius-lg);
     box-shadow:
@@ -46,7 +49,8 @@
 }
 
 .formScrollArea {
-    height: 100%;
+    height: auto;
+    max-height: calc(var(--modal-content-max-height) - 7.25rem);
 }
 
 .scrollThumb {
@@ -119,11 +123,12 @@
 
 .aside {
     position: absolute;
-    top: 0;
+    top: 50%;
     z-index: 1;
     width: 15rem;
-    max-height: 100%;
+    max-height: min(100%, var(--modal-content-max-height));
     overflow-y: auto;
+    translate: 0 -50%;
     background: var(--mantine-color-body);
     box-shadow:
         0 10px 24px rgb(0 0 0 / 28%),
@@ -144,6 +149,7 @@
     width: min(26rem, calc(50vw - var(--modal-size) / 2 - 2rem));
     max-height: min(80dvh, 40rem);
     overflow: hidden;
+    translate: none;
 }
 
 .searchIcon {
@@ -197,20 +203,20 @@
     }
 
     .content {
-        height: fit-content;
-        min-height: clamp(34rem, 58dvh, 44rem);
+        height: auto;
+        min-height: 0;
         max-height: var(--modal-content-max-height);
     }
 
     .formPane {
-        height: fit-content;
-        min-height: clamp(34rem, 58dvh, 44rem);
+        height: auto;
+        min-height: 0;
         max-height: var(--modal-content-max-height);
     }
 
     .formScrollArea {
-        height: fit-content;
-        max-height: calc(var(--modal-content-max-height) - 8rem);
+        height: auto;
+        max-height: calc(var(--modal-content-max-height) - 8.25rem);
     }
 
     .header {

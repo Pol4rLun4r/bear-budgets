@@ -68,7 +68,6 @@ const ItemFormModal = ({
         <Modal.Root
             opened={opened}
             onClose={onClose}
-            centered
             size="lg"
             padding={0}
             radius="lg"
