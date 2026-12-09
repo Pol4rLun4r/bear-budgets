@@ -6,6 +6,7 @@ import { notifications } from '@mantine/notifications';
 
 import BoardingInput from '@/features/budget/itemForm/components/ItemValues/inputs/Boarding/BoardingInput';
 import BrandSelect from '@/features/brands/components/BrandSelect';
+import ExpandableTextarea from '@/shared/inputs/ExpandableTextarea';
 
 import OrderAttachments from '../OrderAttachments';
 import type { OrderAttachmentDraftState } from '../orders.slice';
@@ -106,7 +107,6 @@ export const OrderFormModal = ({
     canSubmit,
     statuses,
     title,
-    description,
     submitLabel,
     onDraftChange,
     onAttachmentsChange,
@@ -133,7 +133,6 @@ export const OrderFormModal = ({
     canSubmit: (draft: OrderDraft) => boolean;
     statuses: OrderStatus[];
     title: string;
-    description: string;
     submitLabel: string;
     onDraftChange: (draft: OrderDraft) => void;
     onAttachmentsChange: (attachments: OrderAttachmentDraftItem[]) => void;
@@ -239,7 +238,7 @@ export const OrderFormModal = ({
             opened={opened}
             onClose={close}
             centered
-            size="min(94vw, 680px)"
+            size="lg"
             padding={0}
             radius="lg"
             transitionProps={{ transition: 'pop', duration: 180 }}
@@ -256,16 +255,17 @@ export const OrderFormModal = ({
                         <Modal.Title>{title}</Modal.Title>
                         <Modal.CloseButton />
                     </Modal.Header>
-                    <Modal.Body p="lg" pt="sm" className={classes.formModalBody}>
-                        <form
-                            onSubmit={(event) => {
-                                event.preventDefault();
-                                syncDraft();
-                                onSubmit(event, draft);
-                            }}
-                        >
+                    <form
+                        className={classes.createOrderFormShell}
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            syncDraft();
+                            onSubmit(event, draft);
+                        }}
+                    >
+                        <div className={classes.createOrderScrollableContent}>
+                            <Modal.Body p="lg" pt={0} className={classes.formModalBody}>
                             <Stack gap="sm" className={classes.createOrderForm}>
-                                <Text size="sm" c="dimmed">{description}</Text>
                                 <div className={classes.createOrderPrimaryFields}>
                                     <TextInput
                                         label="Descrição do pedido"
@@ -331,7 +331,6 @@ export const OrderFormModal = ({
                                                 <ActionIcon
                                                     className={classes.noteButton}
                                                     type="button"
-                                                    size={36}
                                                     variant="light"
                                                     color={draft.marginNote.trim() ? 'teal' : 'violet'}
                                                     aria-label="Adicionar justificativa da margem"
@@ -366,7 +365,6 @@ export const OrderFormModal = ({
                                                 <ActionIcon
                                                     className={classes.noteButton}
                                                     type="button"
-                                                    size={36}
                                                     variant="light"
                                                     color={draft.supplierNote.trim() ? 'teal' : 'violet'}
                                                     aria-label="Adicionar observação do fornecedor"
@@ -399,133 +397,138 @@ export const OrderFormModal = ({
                                 </div>
                                 <Divider />
                                 <div className={classes.createOrderNotesFields}>
-                                    <Textarea
+                                    <ExpandableTextarea
                                         label="Atenção"
                                         placeholder="Pontos importantes para este pedido..."
                                         minRows={2}
-                                        maxRows={2}
-                                        autosize
+                                        compactRows={2}
+                                        overflowLabel="Ver mais"
+                                        radius="lg"
                                         value={draft.attention}
                                         onChange={(event) => update({ attention: event.currentTarget.value })}
                                     />
-                                    <Textarea
+                                    <ExpandableTextarea
                                         label="Observações"
                                         placeholder="Anotações adicionais..."
                                         minRows={2}
-                                        maxRows={2}
-                                        autosize
+                                        compactRows={2}
+                                        overflowLabel="Ver mais"
+                                        radius="lg"
                                         value={draft.notes}
                                         onChange={(event) => update({ notes: event.currentTarget.value })}
                                     />
                                 </div>
-                                <Group justify="space-between" mt="sm">
-                                    <Group gap="xs">
-                                        {emailActionOrder && (
-                                            <OrderEmailActions
-                                                order={emailActionOrder}
-                                                settings={emailSettings}
-                                                disabled={
-                                                    !emailSettingsReady
-                                                    || attachmentStatus !== 'ready'
-                                                    || deleteLoading
-                                                    || submitLoading
-                                                }
-                                            />
-                                        )}
-                                        {onDelete ? (
-                                            <Button
-                                                type="button"
-                                                color="red"
-                                                variant="light"
-                                                leftSection={<IconTrash size={16} />}
-                                                disabled={attachmentsBusy || deleteLoading || submitLoading}
-                                                onClick={() => setDeleteConfirmOpened(true)}
-                                            >
-                                                Excluir
-                                            </Button>
-                                        ) : null}
-                                    </Group>
-                                    <Group gap="sm">
-                                        {title === 'Novo pedido' && (
-                                            <Button type="button" variant="default" onClick={cancel} disabled={submitLoading}>
-                                                Cancelar
-                                            </Button>
-                                        )}
-                                        {onSubmitContinue && (
-                                            <Button
-                                                type="button"
-                                                variant="light"
-                                                disabled={!canSubmit(draft) || !draft.description.trim() || deleteLoading || submitLoading}
-                                                loading={submitLoading}
-                                                onClick={() => {
-                                                    syncDraft();
-                                                    onSubmitContinue(draft);
-                                                }}
-                                            >
-                                                Salvar e continuar
-                                            </Button>
-                                        )}
-                                        <Button
-                                            type="submit"
-                                            variant="gradient"
-                                            disabled={!canSubmit(draft) || !draft.description.trim() || deleteLoading || submitLoading}
-                                            loading={submitLoading && !onSubmitContinue}
-                                        >
-                                            {submitLabel}
-                                        </Button>
-                                    </Group>
-                                </Group>
                             </Stack>
-                        </form>
-                    </Modal.Body>
-                    <aside className={classes.createOrderAside}>
-                        <Transition mounted={opened} transition="fade-left" duration={220} timingFunction="ease">
-                            {(transitionStyles) => (
-                                <div style={transitionStyles}>
-                                    <OrderDeliveryPreview
-                                        requestDate={draft.requestDate}
-                                        deadlineDays={draft.deadlineDays}
-                                        onRequestDateChange={handleRequestDateChange}
-                                        onDeadlineDaysChange={handleDeadlineDaysChange}
+                            </Modal.Body>
+                            <aside className={classes.createOrderAside}>
+                                <Transition mounted={opened} transition="fade-left" duration={220} timingFunction="ease">
+                                    {(transitionStyles) => (
+                                        <div style={transitionStyles}>
+                                            <OrderDeliveryPreview
+                                                requestDate={draft.requestDate}
+                                                deadlineDays={draft.deadlineDays}
+                                                onRequestDateChange={handleRequestDateChange}
+                                                onDeadlineDaysChange={handleDeadlineDaysChange}
+                                            />
+                                        </div>
+                                    )}
+                                </Transition>
+                                <Paper className={classes.detailPanel} radius="lg" p="md" withBorder>
+                                    <OrderBudgetLink
+                                        quotationId={draft.linkedQuotationId}
+                                        onLink={handleBudgetLink}
                                     />
-                                </div>
-                            )}
-                        </Transition>
-                        <Paper className={classes.detailPanel} radius="lg" p="md" withBorder>
-                            <OrderBudgetLink
-                                quotationId={draft.linkedQuotationId}
-                                onLink={handleBudgetLink}
-                            />
-                            <Divider my="sm" />
-                            {attachmentStatus === 'error' ? (
-                                <Alert color="red" title="Não foi possível carregar os anexos">
-                                    <Stack gap="xs">
-                                        <Text size="sm">{attachmentError || 'Ocorreu um erro desconhecido.'}</Text>
+                                    <Divider my="sm" />
+                                    {attachmentStatus === 'error' ? (
+                                        <Alert color="red" title="Não foi possível carregar os anexos">
+                                            <Stack gap="xs">
+                                                <Text size="sm">{attachmentError || 'Ocorreu um erro desconhecido.'}</Text>
+                                                <Button
+                                                    size="xs"
+                                                    variant="light"
+                                                    onClick={() => onPrepareAttachments(
+                                                        sourceDraft.id ? Number(sourceDraft.id) : undefined,
+                                                    )}
+                                                >
+                                                    Tentar novamente
+                                                </Button>
+                                            </Stack>
+                                        </Alert>
+                                    ) : attachmentStatus !== 'ready' ? (
+                                        <OrderAttachmentsSkeleton />
+                                    ) : (
+                                        <OrderAttachments
+                                            attachments={attachments}
+                                            draftId={attachmentDraftId}
+                                            linkedQuotationId={draft.linkedQuotationId}
+                                            onChange={onAttachmentsChange}
+                                            onMutatingChange={onAttachmentMutatingChange}
+                                            disabled={attachmentsBusy || !attachmentDraftId}
+                                        />
+                                    )}
+                                </Paper>
+                            </aside>
+                        </div>
+                        <div className={classes.createOrderFooter}>
+                            <Group justify="space-between">
+                                <Group gap="xs">
+                                    {emailActionOrder && (
+                                        <OrderEmailActions
+                                            order={emailActionOrder}
+                                            settings={emailSettings}
+                                            disabled={
+                                                !emailSettingsReady
+                                                || attachmentStatus !== 'ready'
+                                                || deleteLoading
+                                                || submitLoading
+                                            }
+                                        />
+                                    )}
+                                    {onDelete ? (
                                         <Button
-                                            size="xs"
+                                            type="button"
+                                            color="red"
                                             variant="light"
-                                            onClick={() => onPrepareAttachments(
-                                                sourceDraft.id ? Number(sourceDraft.id) : undefined,
-                                            )}
+                                            leftSection={<IconTrash size={16} />}
+                                            disabled={attachmentsBusy || deleteLoading || submitLoading}
+                                            onClick={() => setDeleteConfirmOpened(true)}
                                         >
-                                            Tentar novamente
+                                            Excluir
                                         </Button>
-                                    </Stack>
-                                </Alert>
-                            ) : attachmentStatus !== 'ready' ? (
-                                <OrderAttachmentsSkeleton />
-                            ) : (
-                                <OrderAttachments
-                                    attachments={attachments}
-                                    draftId={attachmentDraftId}
-                                    linkedQuotationId={draft.linkedQuotationId}
-                                    onChange={onAttachmentsChange}
-                                    onMutatingChange={onAttachmentMutatingChange}
-                                    disabled={attachmentsBusy || !attachmentDraftId}
-                                />
-                            )}
-                        </Paper>
-                    </aside>
+                                    ) : null}
+                                </Group>
+                                <Group gap="sm">
+                                    {title === 'Novo pedido' && (
+                                        <Button type="button" variant="default" onClick={cancel} disabled={submitLoading}>
+                                            Cancelar
+                                        </Button>
+                                    )}
+                                    {onSubmitContinue && (
+                                        <Button
+                                            type="button"
+                                            variant="light"
+                                            disabled={!canSubmit(draft) || !draft.description.trim() || deleteLoading || submitLoading}
+                                            loading={submitLoading}
+                                            onClick={() => {
+                                                syncDraft();
+                                                onSubmitContinue(draft);
+                                            }}
+                                        >
+                                            Salvar e continuar
+                                        </Button>
+                                    )}
+                                    <Button
+                                        type="submit"
+                                        variant="gradient"
+                                        disabled={!canSubmit(draft) || !draft.description.trim() || deleteLoading || submitLoading}
+                                        loading={submitLoading && !onSubmitContinue}
+                                    >
+                                        {submitLabel}
+                                    </Button>
+                                </Group>
+                            </Group>
+                        </div>
+                    </form>
                 </div>
             </Modal.Content>
         </Modal.Root>

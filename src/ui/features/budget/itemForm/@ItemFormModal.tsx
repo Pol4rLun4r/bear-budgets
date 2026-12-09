@@ -1,5 +1,7 @@
 // mantine
-import { Box, Group, Modal, ScrollArea } from "@mantine/core";
+import { Box, Group, Modal, Paper, ScrollArea, Text } from "@mantine/core";
+import { useCallback, useState } from "react";
+import { IconSearch } from "@tabler/icons-react";
 
 // redux
 import { useAppSelector } from "@/app/reduxHooks";
@@ -7,6 +9,7 @@ import type { ItemFormScope } from "./store/itemForm.slice";
 import { BudgetFormScope } from "../budgetForm/store/@rootReducer";
 import {
     getSimpleModeVisibleValuesFields,
+    getItemFormState,
     getStepState,
     getSwitchModeValuesForm,
 } from "./store/itemForm.selectors";
@@ -42,6 +45,7 @@ const ItemFormModal = ({
     budgetScope,
 }: ItemFormModalProps) => {
     const step = useAppSelector((state) => getStepState(state, scope));
+    const { item_reference } = useAppSelector((state) => getItemFormState(state, scope));
     const simpleMode = useAppSelector(getSwitchModeValuesForm);
     const simpleModeVisibleFields = useAppSelector(getSimpleModeVisibleValuesFields);
     const showAsideCalc =
@@ -49,6 +53,16 @@ const ItemFormModal = ({
         hasVisibleCalculationSummary(simpleMode, simpleModeVisibleFields);
     const showDetailsCalc =
         showAsideCalc && hasVisibleCalculationDetails(simpleMode, simpleModeVisibleFields);
+    const hasSearchTerm = Boolean(
+        item_reference.description?.trim() ||
+        item_reference.internal_code?.trim() ||
+        item_reference.manufacturer_code?.trim(),
+    );
+    const showSearchResults = step === 0 && !item_reference.id && hasSearchTerm;
+    const [searchResultsTarget, setSearchResultsTarget] = useState<HTMLDivElement | null>(null);
+    const setSearchResultsRef = useCallback((element: HTMLDivElement | null) => {
+        setSearchResultsTarget(element);
+    }, []);
 
     return (
         <Modal.Root
@@ -86,6 +100,7 @@ const ItemFormModal = ({
                                 opened={opened}
                                 scope={scope}
                                 showInlineCalc={false}
+                                searchResultsTarget={searchResultsTarget}
                             />
                         </ScrollArea>
                     </Modal.Body>
@@ -108,6 +123,22 @@ const ItemFormModal = ({
                         variant="primary"
                         placement="right"
                     />
+                    {opened && showSearchResults && (
+                        <Paper
+                            className={`${classes.aside} ${classes.asideDetails} ${classes.searchAside}`}
+                            radius="lg"
+                            p="md"
+                            withBorder
+                        >
+                            <Group gap="xs" mb="sm">
+                                <span className={classes.searchIcon}>
+                                    <IconSearch size={16} />
+                                </span>
+                                <Text size="sm" fw={700}>Resultados da busca</Text>
+                            </Group>
+                            <div ref={setSearchResultsRef} className={classes.searchResults} />
+                        </Paper>
+                    )}
                 </Box>
             </Modal.Content>
         </Modal.Root>

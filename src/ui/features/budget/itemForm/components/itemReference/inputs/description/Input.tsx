@@ -1,6 +1,6 @@
 // type
-import { useEffect, useState, type ChangeEvent } from "react";
-import type { JSX } from "react";
+import type { ChangeEvent, JSX } from "react";
+import { createPortal } from "react-dom";
 
 // mantine
 import { Combobox, ScrollArea, Tooltip, TextInput, type ComboboxStore, Loader, ActionIcon } from "@mantine/core"
@@ -16,51 +16,51 @@ import { IconFileText, IconX } from "@tabler/icons-react";
 interface InputType {
     isLoader: boolean;
     hasSearchTerm: boolean;
-    searchKey: string;
     options: JSX.Element[];
+    searchResultsTarget?: HTMLElement | null;
     combobox: ComboboxStore;
     scope: ItemFormScope;
     handleChange: (event: ChangeEvent<HTMLInputElement>) => void;
 }
 
-const SearchDropdown = ({ isLoader, hasSearchTerm, options, combobox }: Pick<InputType, "isLoader" | "hasSearchTerm" | "options" | "combobox">) => {
-    const [showNoResults, setShowNoResults] = useState(true);
+const SearchResults = ({
+    isLoader,
+    hasSearchTerm,
+    options,
+    searchResultsTarget,
+}: Pick<InputType, "isLoader" | "hasSearchTerm" | "options" | "searchResultsTarget">) => {
+    if (!searchResultsTarget || !hasSearchTerm) return null;
 
-    useEffect(() => {
-        if (!hasSearchTerm || isLoader || options.length > 0) return;
-
-        const timeoutId = window.setTimeout(() => {
-            setShowNoResults(false);
-            combobox.closeDropdown();
-        }, 1500);
-
-        return () => window.clearTimeout(timeoutId);
-    }, [combobox, hasSearchTerm, isLoader, options.length]);
-
-    if (hasSearchTerm && !isLoader && options.length === 0 && !showNoResults) return null;
-
-    return (
-        <Combobox.Dropdown>
-            <ScrollArea.Autosize
-                mah="min(24rem, max(0px, calc(var(--combobox-floating-options-max-height) - var(--frame-bar-height) - var(--frame-bar-safe-gap))))"
-                scrollbarSize={6}
-                scrollbars="y"
-                type="auto"
-                offsetScrollbars="y"
-            >
-                <Combobox.Options>
-                    {options.length === 0 && !isLoader ? (
-                        <Combobox.Empty>Nenhum resultado</Combobox.Empty>
-                    ) : isLoader ? (
-                        <Combobox.Empty><Loader /></Combobox.Empty>
-                    ) : options}
-                </Combobox.Options>
-            </ScrollArea.Autosize>
-        </Combobox.Dropdown>
+    return createPortal(
+        <ScrollArea.Autosize
+            mah="min(24rem, 65dvh)"
+            scrollbarSize={6}
+            scrollbars="y"
+            type="auto"
+            offsetScrollbars="y"
+            styles={{ content: { minWidth: 0, width: "100%" } }}
+        >
+            <Combobox.Options>
+                {options.length === 0 && !isLoader ? (
+                    <Combobox.Empty>Nenhum resultado</Combobox.Empty>
+                ) : isLoader ? (
+                    <Combobox.Empty><Loader /></Combobox.Empty>
+                ) : options}
+            </Combobox.Options>
+        </ScrollArea.Autosize>,
+        searchResultsTarget,
     );
 };
 
-const Input = ({ isLoader, hasSearchTerm, searchKey, options, combobox, handleChange, scope }: InputType) => {
+const Input = ({
+    isLoader,
+    hasSearchTerm,
+    options,
+    searchResultsTarget,
+    combobox,
+    handleChange,
+    scope,
+}: InputType) => {
     const dispatch = useAppDispatch();
     const { item_reference } = useAppSelector((state) => getItemFormState(state, scope));
 
@@ -117,13 +117,11 @@ const Input = ({ isLoader, hasSearchTerm, searchKey, options, combobox, handleCh
                 </div>
             </Combobox.Target>
 
-            {/* menu de opções */}
-            <SearchDropdown
-                key={searchKey}
+            <SearchResults
                 isLoader={isLoader}
                 hasSearchTerm={hasSearchTerm}
                 options={options}
-                combobox={combobox}
+                searchResultsTarget={searchResultsTarget}
             />
         </>
     )

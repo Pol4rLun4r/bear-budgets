@@ -23,6 +23,15 @@ export interface SettingsCategory {
     group: string;
 }
 
+export const quotationStatusSettingsCategory: SettingsCategory = {
+    value: 'status-aliases',
+    label: 'Status',
+    description: 'Personalize os nomes dos status coloridos dos orçamentos.',
+    icon: <IconTag size={18} stroke={1.5} />,
+    disabled: false,
+    group: 'ORÇAMENTOS',
+};
+
 export const settingsCategories: SettingsCategory[] = [
     {
         value: 'general',
@@ -97,14 +106,6 @@ export const settingsCategories: SettingsCategory[] = [
         group: 'PERSONALIZAÇÃO',
     },
     {
-        value: 'status-aliases',
-        label: 'Status',
-        description: 'Personalize os nomes dos status coloridos dos orçamentos.',
-        icon: <IconTag size={18} stroke={1.5} />,
-        disabled: false,
-        group: 'PERSONALIZAÇÃO',
-    },
-    {
         value: 'prompts',
         label: 'Prompts',
         description: 'Crie prompts personalizados para a importação de itens por texto.',
@@ -131,7 +132,9 @@ export const settingsCategories: SettingsCategory[] = [
 ];
 
 export const getSettingsCategory = (value: string): SettingsCategory => {
-    const category = settingsCategories.find((item) => item.value === value);
+    const category = value === quotationStatusSettingsCategory.value
+        ? quotationStatusSettingsCategory
+        : settingsCategories.find((item) => item.value === value);
     if (!category) throw new Error(`Categoria de configuração desconhecida: ${value}`);
     return category;
 };

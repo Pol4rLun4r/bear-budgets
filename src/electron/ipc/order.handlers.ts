@@ -5,6 +5,7 @@ import { createServices } from "../services/index.js";
 import { ipcMainHandle, validateIpcSender } from "../utils/electron.js";
 import { validateIpcPayload } from "../utils/ipcPayload.js";
 import { failure, success } from "../utils/handleSuccess.js";
+import { getNativeClipboardImages } from "../app/clipboardImages.js";
 import { logError } from "../utils/logError.js";
 
 const orderHandlers = (
@@ -125,6 +126,10 @@ const orderHandlers = (
     ipcMainHandle("orderAttachment:getDraft", (draftId) => attachmentManager.getDraft(draftId));
     ipcMainHandle("orderAttachment:addClipboardImages", ({ draftId, images }) =>
         attachmentManager.addClipboardImages(draftId, images));
+    ipcMainHandle("orderAttachment:pasteClipboardImage", ({ draftId }) => {
+        const images = getNativeClipboardImages(electron.clipboard.readImage());
+        return images ? attachmentManager.addClipboardImages(draftId, images) : null;
+    });
     ipcMainHandle("orderAttachment:addFiles", ({ draftId, filePaths, replaceExisting }) =>
         attachmentManager.addDraftFiles(draftId, filePaths, replaceExisting));
     ipcMainHandle("orderAttachment:rename", ({ draftId, attachmentId, displayName }) =>

@@ -53,6 +53,7 @@ import {
 import { useDisclosure } from '@mantine/hooks';
 
 import {
+    clipboardHasImageMimeType,
     getClipboardAttachmentFiles,
     readPastedAttachmentImages,
 } from '@/utils/clipboardAttachments';
@@ -265,13 +266,18 @@ const OrderAttachments = ({
         }
     }, [disabled, draftId, duplicateImport, onChange, runMutation]);
 
-    const addClipboardImages = useCallback(async (files: File[]) => {
-        if (disabled || !draftId || files.length === 0) return;
+    const addClipboardImages = useCallback(async (
+        files: File[],
+        useSystemClipboard = false,
+    ) => {
+        if (disabled || !draftId || (files.length === 0 && !useSystemClipboard)) return;
 
         try {
-            const images = await readPastedAttachmentImages(files);
-            const updated = await runMutation(() =>
-                window.api.orders.addClipboardImages(draftId, images));
+            const updated = await runMutation(() => useSystemClipboard
+                ? window.api.orders.pasteClipboardImage(draftId)
+                : readPastedAttachmentImages(files).then((images) =>
+                    window.api.orders.addClipboardImages(draftId, images)));
+            if (!updated) return;
             attachmentsRef.current = updated;
             onChange(updated);
         } catch (error) {
@@ -425,11 +431,15 @@ const OrderAttachments = ({
 
     const handlePaste = useCallback((event: ClipboardEvent) => {
         const { files, images } = getClipboardAttachmentFiles(event.clipboardData);
-        if (files.length === 0 && images.length === 0) return;
+        const useSystemClipboard = files.length === 0
+            && images.length === 0
+            && clipboardHasImageMimeType(event.clipboardData);
+        if (files.length === 0 && images.length === 0 && !useSystemClipboard) return;
 
         event.preventDefault();
         void (async () => {
             if (images.length > 0) await addClipboardImages(images);
+            else if (useSystemClipboard) await addClipboardImages([], true);
             if (files.length > 0) await addFiles(files);
         })();
     }, [addClipboardImages, addFiles]);

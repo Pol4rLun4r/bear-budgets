@@ -1,5 +1,5 @@
 // mantine
-import { ActionIcon, Group, TextInput, Tooltip } from "@mantine/core";
+import { Button, Group, TextInput } from "@mantine/core";
 
 // icons
 import { IconEraser, IconSearch } from "@tabler/icons-react";
@@ -8,6 +8,10 @@ import BrandSelect from "@/features/brands/components/BrandSelect";
 // redux
 import { useAppDispatch, useAppSelector } from "@/app/reduxHooks";
 import { resetSearch, setSearch } from "@/features/items/store/search.slice";
+import { setBrandId } from "../store/list.slice";
+
+// styles
+import classes from "../ItemsPage.module.css";
 
 interface SearchFormProps {
     brandId: number | null;
@@ -20,43 +24,43 @@ const SearchForm = ({ brandId, onBrandChange, onFilterChange }: SearchFormProps)
     const dispatch = useAppDispatch();
 
     return (
-        <Group style={{ width: "100%" }} align="flex-end">
+        <Group className={classes.filterControls} wrap="wrap" gap="xs">
             <TextInput
+                className={classes.searchInput}
                 size="md"
                 radius="lg"
                 placeholder="Buscar por itens já cadastrados"
                 leftSection={<IconSearch />}
-                flex={1}
-
-                // configurações do valor do input
+                aria-label="Buscar itens cadastrados"
                 value={search || ''}
                 onChange={(e) => {
                     onFilterChange();
                     dispatch(setSearch(e.currentTarget.value));
                 }}
             />
-            <div style={{ flex: "0 1 16rem" }}>
+            <div className={classes.brandFilter}>
                 <BrandSelect
                     value={brandId}
                     onChange={onBrandChange}
-                    label="Filtrar por marca"
+                    label=""
+                    aria-label="Filtrar por marca"
                     placeholder="Todas as marcas"
                     size="md"
                 />
             </div>
-            <Tooltip label="Limpar busca" position="bottom">
-                <ActionIcon
-                    size="xl"
-                    radius="lg"
-                    variant="light"
-                    onClick={() => {
-                        onFilterChange();
-                        dispatch(resetSearch());
-                    }}
-                >
-                    <IconEraser />
-                </ActionIcon>
-            </Tooltip>
+            <Button
+                variant="default"
+                size="md"
+                leftSection={<IconEraser size={17} />}
+                disabled={!search && brandId === null}
+                onClick={() => {
+                    onFilterChange();
+                    dispatch(setBrandId(null));
+                    dispatch(resetSearch());
+                }}
+            >
+                Limpar filtros
+            </Button>
         </Group>
     )
 }

@@ -27,9 +27,13 @@ import ItemOption from "./ItemOption";
 
 interface DescriptionProps {
     scope?: ItemFormScope;
+    searchResultsTarget?: HTMLElement | null;
 }
 
-const Description = ({ scope = "item_form_add" }: DescriptionProps) => {
+const Description = ({
+    scope = "item_form_add",
+    searchResultsTarget,
+}: DescriptionProps) => {
     const dispatch = useAppDispatch();
     const { item_reference } = useAppSelector((state) => getItemFormState(state, scope));
     const description = item_reference.description ?? "";
@@ -161,6 +165,7 @@ const Description = ({ scope = "item_form_add" }: DescriptionProps) => {
         <Combobox
             store={combobox}
             onOptionSubmit={handleOptionSubmit}
+            resetSelectionOnOptionHover
             position="top-start"
             floatingHeight="viewport"
         >
@@ -169,7 +174,7 @@ const Description = ({ scope = "item_form_add" }: DescriptionProps) => {
                 isLoader={isFetching}
                 hasSearchTerm={Boolean(description.trim() || internalCode.trim() || manufacturerCode.trim())}
                 options={options}
-                searchKey={JSON.stringify([description, internalCode, manufacturerCode])}
+                searchResultsTarget={searchResultsTarget}
                 combobox={combobox}
                 handleChange={handleChange}
             />

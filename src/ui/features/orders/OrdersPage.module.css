@@ -30,6 +30,10 @@
     border-radius: 999px;
 }
 
+.headerActions :global(.mantine-Button-root) {
+    border-radius: var(--mantine-radius-lg);
+}
+
 .page :global(.mantine-SegmentedControl-root),
 .modalControls :global(.mantine-SegmentedControl-root) {
     padding: 4px;
@@ -96,6 +100,10 @@
     align-items: center;
 }
 
+.viewControl :global(.mantine-SegmentedControl-root) {
+    min-height: 42px;
+}
+
 .viewControl :global(.mantine-SegmentedControl-control),
 .viewControl :global(.mantine-SegmentedControl-label) {
     justify-content: center;
@@ -104,7 +112,7 @@
 .viewControl :global(.mantine-SegmentedControl-label) {
     width: 100%;
     height: 100%;
-    min-height: 32px;
+    min-height: 34px;
     line-height: 1;
 }
 
@@ -632,8 +640,10 @@
 }
 
 .formModalBody {
-    max-height: min(76vh, 760px);
-    overflow: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: calc(var(--modal-content-max-height) - 5.5rem);
+    overflow-y: auto;
 }
 
 .createOrderModalInner {
@@ -641,23 +651,70 @@
     padding-right: calc(15rem + var(--mantine-spacing-md));
 }
 
+.createOrderModalInner:global(.app-modal-inner) {
+    padding-top: calc(var(--frame-bar-height) + 2dvh) !important;
+    padding-bottom: 2dvh !important;
+    --modal-content-max-height: calc(96dvh - var(--frame-bar-height));
+    --modal-size: clamp(38.75rem, calc(72vw - 26.6rem), 58rem);
+    --mantine-font-size-xs: clamp(0.75rem, calc(8.3px + 0.29vw), 0.875rem);
+    --mantine-font-size-sm: clamp(0.875rem, calc(10.3px + 0.29vw), 1rem);
+    --mantine-font-size-md: clamp(1rem, calc(12.3px + 0.29vw), 1.125rem);
+    --mantine-spacing-xs: clamp(0.625rem, calc(6.29px + 0.29vw), 0.75rem);
+    --mantine-spacing-sm: clamp(0.75rem, calc(8.29px + 0.29vw), 0.875rem);
+    --mantine-spacing-md: clamp(1rem, calc(12.29px + 0.29vw), 1.125rem);
+    --mantine-spacing-lg: clamp(1.5rem, calc(16.58px + 0.58vw), 1.75rem);
+    --input-height: clamp(2.25rem, calc(27px + 0.7vw), 2.6rem);
+}
+
+.createOrderModalInner :global(.mantine-Input-input) {
+    --input-height: clamp(2.25rem, calc(27px + 0.7vw), 2.6rem) !important;
+    --input-size: clamp(2.25rem, calc(27px + 0.7vw), 2.6rem) !important;
+}
+
 .createOrderModalContent {
     position: relative;
     overflow: visible;
-    max-height: none;
+    max-height: var(--modal-content-max-height);
     background: transparent;
     box-shadow: none;
 }
 
 .createOrderPane {
     position: relative;
+    display: flex;
+    flex-direction: column;
     overflow: visible;
     width: 100%;
+    max-height: var(--modal-content-max-height);
     border-radius: var(--mantine-radius-lg);
     background: var(--mantine-color-body);
     box-shadow:
         0 10px 24px rgb(0 0 0 / 28%),
         0 3px 8px rgb(0 0 0 / 18%);
+}
+
+.createOrderFormShell {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.createOrderScrollableContent {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    overflow: visible;
+}
+
+.createOrderFooter {
+    position: relative;
+    z-index: 2;
+    flex: 0 0 auto;
+    padding: var(--mantine-spacing-xs) var(--mantine-spacing-lg);
+    border-radius: 0 0 var(--mantine-radius-lg) var(--mantine-radius-lg);
+    background: var(--mantine-color-body);
 }
 
 .createOrderForm {
@@ -710,8 +767,10 @@
     left: calc(100% + var(--mantine-spacing-md));
     z-index: 1;
     width: 18rem;
+    max-height: var(--modal-content-max-height);
     display: flex;
     flex-direction: column;
+    overflow-y: auto;
     gap: 12px;
 }
 
@@ -722,6 +781,40 @@
     width: auto;
     border-color: var(--mantine-color-default-border) !important;
     background: var(--mantine-color-body) !important;
+}
+
+@media (min-width: 1001px) and (max-width: 1439px) and (min-height: 650px) {
+    .createOrderModalContent,
+    .createOrderPane {
+        height: var(--modal-content-max-height);
+    }
+}
+
+@media (min-width: 1440px) and (min-height: 800px) {
+    .createOrderModalInner:global(.app-modal-inner) {
+        --modal-size: clamp(56.16rem, 58.5vw, 62.4rem);
+        --mantine-spacing-xs: 0.875rem;
+        --mantine-spacing-sm: 1rem;
+        --mantine-spacing-md: 1.25rem;
+        --mantine-spacing-lg: 2rem;
+        --mantine-font-size-xs: 0.875rem;
+        --mantine-font-size-sm: 1rem;
+        --mantine-font-size-md: 1.125rem;
+    }
+
+    .createOrderModalContent,
+    .createOrderPane {
+        min-height: clamp(34rem, 58dvh, 44rem);
+    }
+
+    .createOrderPane > :global(.mantine-Modal-header) {
+        min-height: 4.25rem;
+        padding-block: 1rem;
+    }
+
+    .createOrderPane :global(.mantine-Modal-title) {
+        font-size: 1.125rem;
+    }
 }
 
 .inputWithNote {
@@ -736,8 +829,21 @@
 
 .noteButton {
     flex: 0 0 auto;
+    width: var(--input-height) !important;
+    height: var(--input-height) !important;
+    min-width: var(--input-height) !important;
+    min-height: var(--input-height) !important;
+    aspect-ratio: 1;
+    padding: 0 !important;
+    align-self: flex-end;
+    box-sizing: border-box;
     border-top-left-radius: 0 !important;
     border-bottom-left-radius: 0 !important;
+}
+
+.noteButton :global(svg) {
+    width: clamp(17px, calc(14.5px + 0.17vw), 20px);
+    height: clamp(17px, calc(14.5px + 0.17vw), 20px);
 }
 
 .deliveryPreview {
@@ -885,14 +991,34 @@
         padding-right: max(1rem, 3vw);
     }
 
+    .createOrderModalInner:global(.app-modal-inner) {
+        --modal-size: 94vw;
+        --modal-content-max-height: calc(96dvh - var(--frame-bar-height));
+    }
+
+    .createOrderModalContent {
+        max-height: var(--modal-content-max-height);
+    }
+
+    .createOrderScrollableContent {
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
     .formModalBody {
+        flex: 0 0 auto;
         max-height: none;
         overflow: visible;
     }
 
     .createOrderPane {
-        max-height: calc(100dvh - 2rem);
-        overflow-y: auto;
+        max-height: var(--modal-content-max-height);
+        overflow: hidden;
+    }
+
+    .createOrderAside {
+        max-height: none;
+        overflow: visible;
     }
 }
 

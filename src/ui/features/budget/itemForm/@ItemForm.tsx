@@ -19,9 +19,15 @@ interface ItemFormProps {
   opened: boolean,
   scope: ItemFormScope,
   showInlineCalc?: boolean,
+  searchResultsTarget?: HTMLElement | null,
 }
 
-const ItemForm = ({ opened, scope, showInlineCalc = true }: ItemFormProps) => {
+const ItemForm = ({
+  opened,
+  scope,
+  showInlineCalc = true,
+  searchResultsTarget,
+}: ItemFormProps) => {
   const dispatch = useAppDispatch();
   const step = useAppSelector((state) => getStepState(state, scope));
   const referenceDefaultSimpleMode = useAppSelector(
@@ -50,7 +56,7 @@ const ItemForm = ({ opened, scope, showInlineCalc = true }: ItemFormProps) => {
       radius="xl"
     >
       <Stepper.Step label="Dados básicos" description="Informações iniciais do item" >
-        <ItemReference scope={scope} />
+        <ItemReference scope={scope} searchResultsTarget={searchResultsTarget} />
       </Stepper.Step>
       <Stepper.Step label="Valores" description="Defina os valores do item">
         <ItemValues scope={scope} showInlineCalc={showInlineCalc} />

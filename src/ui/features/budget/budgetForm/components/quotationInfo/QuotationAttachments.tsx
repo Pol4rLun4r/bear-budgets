@@ -72,6 +72,7 @@ import {
     updateAttachmentProgress,
 } from "../../store/attachments.slice";
 import {
+    clipboardHasImageMimeType,
     getClipboardAttachmentFiles,
     readPastedAttachmentImages,
 } from "@/utils/clipboardAttachments";
@@ -81,6 +82,7 @@ import classes from "./QuotationAttachments.module.css";
 
 interface QuotationAttachmentsProps {
     scope: BudgetFormScope;
+    readOnly?: boolean;
 }
 
 type AttachmentItem = QuotationAttachmentDraftItem;
@@ -233,7 +235,7 @@ const SortableAttachmentRow = ({
     );
 };
 
-const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
+const QuotationAttachments = ({ scope, readOnly = false }: QuotationAttachmentsProps) => {
     const [opened, { open, close }] = useDisclosure(false);
     const [dragging, setDragging] = useState(false);
     const [duplicateImport, setDuplicateImport] = useState<{
@@ -501,7 +503,7 @@ const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
     }, [dispatch, scope]);
 
     const addFiles = useCallback(async (files: File[], replaceExisting = false) => {
-        if (files.length === 0) return;
+        if (readOnly || files.length === 0) return;
         if (duplicateImport && !replaceExisting) return;
         if (copyInProgress.current || attachmentsStateRef.current.copying) return;
         copyInProgress.current = true;
@@ -578,11 +580,16 @@ const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
             if (copyingStarted) dispatch(setAttachmentCopying({ scope, copying: false }));
             copyInProgress.current = false;
         }
-    }, [dispatch, duplicateImport, ensureDraft, scope]);
+    }, [dispatch, duplicateImport, ensureDraft, readOnly, scope]);
 
-    const addClipboardImages = useCallback(async (files: File[]) => {
+    const addClipboardImages = useCallback(async (
+        files: File[],
+        useSystemClipboard = false,
+    ) => {
         if (
-            files.length === 0
+            readOnly
+            ||
+            (files.length === 0 && !useSystemClipboard)
             || copyInProgress.current
             || attachmentsStateRef.current.copying
         ) return;
@@ -591,10 +598,15 @@ const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
         let copyingStarted = false;
         try {
             const draftId = await ensureDraft();
-            const images = await readPastedAttachmentImages(files);
+            const items = useSystemClipboard
+                ? await window.api.attachments.pasteClipboardImage(draftId)
+                : await window.api.attachments.addClipboardImages(
+                    draftId,
+                    await readPastedAttachmentImages(files),
+                );
+            if (!items) return;
             dispatch(setAttachmentCopying({ scope, copying: true }));
             copyingStarted = true;
-            const items = await window.api.attachments.addClipboardImages(draftId, images);
             attachmentsStateRef.current = {
                 ...attachmentsStateRef.current,
                 items,
@@ -611,7 +623,7 @@ const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
             if (copyingStarted) dispatch(setAttachmentCopying({ scope, copying: false }));
             copyInProgress.current = false;
         }
-    }, [dispatch, ensureDraft, scope]);
+    }, [dispatch, ensureDraft, readOnly, scope]);
 
     const cancelDuplicateImport = () => setDuplicateImport(null);
 
@@ -623,7 +635,7 @@ const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
     };
 
     const handleAttachmentDragEnd: React.ComponentProps<typeof DragDropProvider>["onDragEnd"] = (event) => {
-        if (event.canceled || reorderInProgress.current) return;
+        if (readOnly || event.canceled || reorderInProgress.current) return;
 
         const { source } = event.operation;
         if (!source) return;
@@ -679,22 +691,26 @@ const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
     };
 
     useEffect(() => {
-        if (!opened) return undefined;
+        if (!opened || readOnly) return undefined;
 
         const handlePaste = (event: ClipboardEvent) => {
             const { files, images } = getClipboardAttachmentFiles(event.clipboardData);
-            if (files.length === 0 && images.length === 0) return;
+            const useSystemClipboard = files.length === 0
+                && images.length === 0
+                && clipboardHasImageMimeType(event.clipboardData);
+            if (files.length === 0 && images.length === 0 && !useSystemClipboard) return;
 
             event.preventDefault();
             void (async () => {
                 if (images.length > 0) await addClipboardImages(images);
+                else if (useSystemClipboard) await addClipboardImages([], true);
                 if (files.length > 0) await addFiles(files);
             })();
         };
 
         window.addEventListener("paste", handlePaste);
         return () => window.removeEventListener("paste", handlePaste);
-    }, [addClipboardImages, addFiles, opened]);
+    }, [addClipboardImages, addFiles, opened, readOnly]);
 
     const handleOpen = () => {
         open();
@@ -822,6 +838,7 @@ const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
     const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
         event.preventDefault();
         setDragging(false);
+        if (readOnly) return;
         void addFiles(Array.from(event.dataTransfer.files));
     };
 
@@ -885,66 +902,69 @@ const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
                     body: classes.modalBody,
                 }}
             >
-                <div className={classes.layout}>
-                    <div
-                        className={`${classes.dropzone} ${dragging ? classes.dragging : ""}`}
-                        onDragEnter={(event) => {
-                            event.preventDefault();
-                            setDragging(true);
-                        }}
-                        onDragOver={(event) => event.preventDefault()}
-                        onDragLeave={(event) => {
-                            if (!event.currentTarget.contains(event.relatedTarget as Node)) {
-                                setDragging(false);
-                            }
-                        }}
-                        onDrop={handleDrop}
-                    >
-                        <Stack align="center" gap="md">
-                            <Box className={classes.uploadIcon}>
-                                <IconUpload size={44} stroke={1.7} />
-                            </Box>
-                            <div className={classes.dropzoneText}>
-                                <Text fw={700} size="lg">
-                                    {dragging ? "Solte os arquivos aqui" : "Adicionar arquivos"}
-                                </Text>
-                                <Text c="dimmed" size="sm">
-                                    Arraste e solte ou use um dos métodos abaixo
-                                </Text>
-                            </div>
-                            <FileButton
-                                resetRef={fileButtonResetRef}
-                                onChange={(files) => {
-                                    fileButtonResetRef.current?.();
-                                    if (files) void addFiles(files);
-                                }}
-                                multiple
-                                disabled={
-                                    attachmentsState.status !== "ready"
-                                    || attachmentsState.copying
-                                    || attachmentsState.mutating
+                <div className={`${classes.layout} ${readOnly ? classes.layoutReadOnly : ""}`}>
+                    {!readOnly && (
+                        <div
+                            className={`${classes.dropzone} ${dragging ? classes.dragging : ""}`}
+                            onDragEnter={(event) => {
+                                event.preventDefault();
+                                setDragging(true);
+                            }}
+                            onDragOver={(event) => event.preventDefault()}
+                            onDragLeave={(event) => {
+                                if (!event.currentTarget.contains(event.relatedTarget as Node)) {
+                                    setDragging(false);
                                 }
-                            >
-                                {(props) => (
-                                    <Button
-                                        {...props}
-                                        radius="lg"
-                                        leftSection={<IconUpload size={18} />}
-                                        disabled={
-                                            attachmentsState.status !== "ready"
-                                            || attachmentsState.copying
-                                            || attachmentsState.mutating
-                                        }
-                                    >
-                                        Selecionar arquivos
-                                    </Button>
-                                )}
-                            </FileButton>
-                            <Text c="dimmed" size="xs">
-                                Também é possível colar arquivos com Ctrl+V
-                            </Text>
-                        </Stack>
-                    </div>
+                            }}
+                            onDrop={handleDrop}
+                        >
+                            <Stack align="center" gap="md">
+                                <Box className={classes.uploadIcon}>
+                                    <IconUpload size={44} stroke={1.7} />
+                                </Box>
+                                <div className={classes.dropzoneText}>
+                                    <Text fw={700} size="lg">
+                                        {dragging ? "Solte os arquivos aqui" : "Adicionar arquivos"}
+                                    </Text>
+                                    <Text c="dimmed" size="sm">
+                                        Arraste e solte ou use um dos métodos abaixo
+                                    </Text>
+                                </div>
+                                <FileButton
+                                    resetRef={fileButtonResetRef}
+                                    onChange={(files) => {
+                                        fileButtonResetRef.current?.();
+                                        if (files) void addFiles(files);
+                                    }}
+                                    multiple
+                                    disabled={
+                                        readOnly
+                                        || attachmentsState.status !== "ready"
+                                        || attachmentsState.copying
+                                        || attachmentsState.mutating
+                                    }
+                                >
+                                    {(props) => (
+                                        <Button
+                                            {...props}
+                                            radius="lg"
+                                            leftSection={<IconUpload size={18} />}
+                                            disabled={
+                                                attachmentsState.status !== "ready"
+                                                || attachmentsState.copying
+                                                || attachmentsState.mutating
+                                            }
+                                        >
+                                            Selecionar arquivos
+                                        </Button>
+                                    )}
+                                </FileButton>
+                                <Text c="dimmed" size="xs">
+                                    Também é possível colar arquivos com Ctrl+V
+                                </Text>
+                            </Stack>
+                        </div>
+                    )}
 
                     <div className={classes.attachmentsPanel}>
                         <Group justify="space-between" mb="sm">
@@ -1066,7 +1086,7 @@ const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
                                         <Stack gap="xs">
                                         {displayedItems.map((attachment, index) => {
                                         const { id, display_name: displayName } = attachment;
-                                        const isEditing = editingId === id;
+                                        const isEditing = !readOnly && editingId === id;
                                         const canOpenAttachment =
                                             !attachment.removed
                                             && attachment.availability === "available"
@@ -1189,7 +1209,7 @@ const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
                                                     )}
                                                 </div>
                                                 <Group gap={4} wrap="nowrap" className={classes.fileActions}>
-                                                    {isEditing ? (
+                                                    {!readOnly && isEditing ? (
                                                         <>
                                                             <Tooltip label="Confirmar nome">
                                                                 <ActionIcon
@@ -1217,16 +1237,18 @@ const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
                                                             </Tooltip>
                                                         </>
                                                     ) : attachment.removed ? (
-                                                        <Tooltip label="Manter anexo">
-                                                            <ActionIcon
-                                                                variant="light"
-                                                                color="teal"
-                                                                aria-label={`Manter ${displayName}`}
-                                                                onClick={() => void restoreAttachment(attachment)}
-                                                            >
-                                                                <IconCheck size={18} />
-                                                            </ActionIcon>
-                                                        </Tooltip>
+                                                        !readOnly && (
+                                                            <Tooltip label="Manter anexo">
+                                                                <ActionIcon
+                                                                    variant="light"
+                                                                    color="teal"
+                                                                    aria-label={`Manter ${displayName}`}
+                                                                    onClick={() => void restoreAttachment(attachment)}
+                                                                >
+                                                                    <IconCheck size={18} />
+                                                                </ActionIcon>
+                                                            </Tooltip>
+                                                        )
                                                     ) : (
                                                         <>
                                                             <Tooltip label="Abrir anexo">
@@ -1252,35 +1274,39 @@ const QuotationAttachments = ({ scope }: QuotationAttachmentsProps) => {
                                                                     <IconFolder size={18} />
                                                                 </ActionIcon>
                                                             </Tooltip>
-                                                            <Tooltip label="Editar nome">
-                                                                <ActionIcon
-                                                                    variant="subtle"
-                                                                    aria-label={`Editar nome de ${displayName}`}
-                                                                    disabled={
-                                                                        attachmentsState.status !== "ready"
-                                                                        || attachmentsState.copying
-                                                                        || attachmentsState.mutating
-                                                                    }
-                                                                    onClick={() => startEditing(attachment)}
-                                                                >
-                                                                    <IconPencil size={18} />
-                                                                </ActionIcon>
-                                                            </Tooltip>
-                                                            <Tooltip label="Remover anexo">
-                                                                <ActionIcon
-                                                                    variant="subtle"
-                                                                    color="red"
-                                                                    aria-label={`Remover ${displayName}`}
-                                                                    disabled={
-                                                                        attachmentsState.status !== "ready"
-                                                                        || attachmentsState.copying
-                                                                        || attachmentsState.mutating
-                                                                    }
-                                                                    onClick={() => void removeAttachment(attachment)}
-                                                                >
-                                                                    <IconTrash size={18} />
-                                                                </ActionIcon>
-                                                            </Tooltip>
+                                                            {!readOnly && (
+                                                                <>
+                                                                    <Tooltip label="Editar nome">
+                                                                        <ActionIcon
+                                                                            variant="subtle"
+                                                                            aria-label={`Editar nome de ${displayName}`}
+                                                                            disabled={
+                                                                                attachmentsState.status !== "ready"
+                                                                                || attachmentsState.copying
+                                                                                || attachmentsState.mutating
+                                                                            }
+                                                                            onClick={() => startEditing(attachment)}
+                                                                        >
+                                                                            <IconPencil size={18} />
+                                                                        </ActionIcon>
+                                                                    </Tooltip>
+                                                                    <Tooltip label="Remover anexo">
+                                                                        <ActionIcon
+                                                                            variant="subtle"
+                                                                            color="red"
+                                                                            aria-label={`Remover ${displayName}`}
+                                                                            disabled={
+                                                                                attachmentsState.status !== "ready"
+                                                                                || attachmentsState.copying
+                                                                                || attachmentsState.mutating
+                                                                            }
+                                                                            onClick={() => void removeAttachment(attachment)}
+                                                                        >
+                                                                            <IconTrash size={18} />
+                                                                        </ActionIcon>
+                                                                    </Tooltip>
+                                                                </>
+                                                            )}
                                                         </>
                                                     )}
                                                 </Group>

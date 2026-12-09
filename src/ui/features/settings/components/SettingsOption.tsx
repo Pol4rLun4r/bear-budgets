@@ -6,6 +6,7 @@ interface SettingsOptionProps {
     description: string;
     checked: boolean;
     disabled?: boolean;
+    focused?: boolean;
     onChange: (checked: boolean) => void;
 }
 
@@ -33,6 +34,7 @@ const SettingsOption = ({
     description,
     checked,
     disabled,
+    focused = false,
     onChange,
 }: SettingsOptionProps) => {
     const onChangeRef = useRef(onChange);
@@ -45,10 +47,10 @@ const SettingsOption = ({
     );
 
     return (
-        <Group justify="space-between" wrap="nowrap" mih="3.5rem">
+        <Group justify="space-between" wrap="nowrap" mih={focused ? '4rem' : '3.5rem'}>
             <Stack gap={4}>
-                <Text size="sm" fw={500}>{label}</Text>
-                <Text size="xs" c="dimmed">{description}</Text>
+                <Text size={focused ? 'md' : 'sm'} fw={500}>{label}</Text>
+                <Text size={focused ? 'sm' : 'xs'} c="dimmed">{description}</Text>
             </Stack>
             <SettingsSwitch
                 label={label}

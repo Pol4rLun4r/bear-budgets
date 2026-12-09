@@ -66,6 +66,8 @@ import { hasOrderDraftContent, orderToDraft, toOrderPayload, toOrderView, type O
 
 type ViewMode = 'list' | 'kanban' | 'calendar';
 
+const KANBAN_COLLAPSED_COLUMNS_STORAGE_KEY = 'bear-budgets.orders.kanban.collapsed-columns';
+
 const DEFAULT_ORDER_EMAIL_SETTINGS: OrderEmailSettings = {
     subject: 'Pedido de venda',
     subject_suffix: 'description',
@@ -105,7 +107,15 @@ const OrdersPage = () => {
     const [ordersError, setOrdersError] = useState<string | null>(null);
     const [refreshVersion, setRefreshVersion] = useState(0);
     const [view, setView] = useState<ViewMode>('kanban');
-    const [collapsedColumns, setCollapsedColumns] = useState<Set<string>>(() => new Set());
+    const [collapsedColumns, setCollapsedColumns] = useState<Set<string>>(() => {
+        const storedColumns = window.localStorage.getItem(KANBAN_COLLAPSED_COLUMNS_STORAGE_KEY);
+        if (!storedColumns) return new Set();
+
+        const parsedColumns: unknown = JSON.parse(storedColumns);
+        return Array.isArray(parsedColumns)
+            ? new Set(parsedColumns.filter((statusId): statusId is string => typeof statusId === 'string'))
+            : new Set();
+    });
     const [query, setQuery] = useState('');
     const [filterStatusId, setFilterStatusId] = useState<string | null>(null);
     const [deliverySort, setDeliverySort] = useState<OrderDeliverySort>('nearest');
@@ -165,6 +175,13 @@ const OrdersPage = () => {
         query: debouncedQuery.trim(),
         searchFields,
     }), [debouncedQuery, searchFields]);
+
+    useEffect(() => {
+        window.localStorage.setItem(
+            KANBAN_COLLAPSED_COLUMNS_STORAGE_KEY,
+            JSON.stringify([...collapsedColumns]),
+        );
+    }, [collapsedColumns]);
 
     useEffect(() => {
         let isMounted = true;
@@ -855,9 +872,11 @@ const OrdersPage = () => {
                     </Group>
                     <Text c="dimmed" size="sm" mt={4}>Acompanhe seus pedidos em um só lugar.</Text>
                 </div>
-                <Group gap="xs">
+                <Group gap="xs" className={classes.headerActions}>
                     <Button
                         variant="default"
+                        size="md"
+                        radius="lg"
                         leftSection={<IconSettings size={17} />}
                         onClick={() => setEmailSettingsOpened(true)}
                     >
@@ -865,6 +884,8 @@ const OrdersPage = () => {
                     </Button>
                     <Button
                         variant="default"
+                        size="md"
+                        radius="lg"
                         leftSection={<IconSettings size={17} />}
                         onClick={() => setSettingsOpened(true)}
                     >
@@ -872,6 +893,8 @@ const OrdersPage = () => {
                     </Button>
                     <Button
                         variant="gradient"
+                        size="md"
+                        radius="lg"
                         leftSection={<IconPlus size={17} />}
                         onClick={() => void openCreate()}
                     >
@@ -982,7 +1005,6 @@ const OrdersPage = () => {
                     && Boolean(createAttachmentDraftId)}
                 statuses={statuses}
                 title="Novo pedido"
-                description="Preencha as informações para cadastrar um pedido."
                 submitLabel="Criar pedido"
                 onDraftChange={updateCreateDraft}
                 onAttachmentsChange={updateCreateAttachments}
@@ -1015,7 +1037,6 @@ const OrdersPage = () => {
                     && Boolean(editAttachmentDraftId)}
                 statuses={statuses}
                 title={editOriginal ? `Pedido #${editOriginal.id}` : ''}
-                description="Edite as informações do pedido. A descrição é obrigatória."
                 submitLabel="Salvar alterações"
                 onDraftChange={updateEditDraftFromModal}
                 onAttachmentsChange={updateEditAttachments}

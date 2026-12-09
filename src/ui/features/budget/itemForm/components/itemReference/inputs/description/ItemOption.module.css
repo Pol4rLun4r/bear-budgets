@@ -1,0 +1,58 @@
+.option {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    cursor: pointer;
+    transition: background-color 120ms ease;
+}
+
+.option:hover:not([data-combobox-disabled]) {
+    background-color: light-dark(var(--mantine-color-violet-0), rgb(121 80 242 / 16%));
+}
+
+.content {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.description {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.details {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--mantine-spacing-md);
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.codeGroup {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.icon {
+    flex: 0 0 auto;
+}
+
+.codeText {
+    flex: 1 1 0;
+    width: 0;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}

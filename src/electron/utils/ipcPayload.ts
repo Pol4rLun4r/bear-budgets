@@ -73,6 +73,7 @@ const OBJECT_CHANNELS = new Set<keyof EventRequestMapping>([
     "orderAttachment:createDraft",
     "orderAttachment:addFiles",
     "orderAttachment:addClipboardImages",
+    "orderAttachment:pasteClipboardImage",
     "orderAttachment:rename",
     "orderAttachment:remove",
     "orderAttachment:reorder",
@@ -88,6 +89,7 @@ const OBJECT_CHANNELS = new Set<keyof EventRequestMapping>([
     "attachment:createDraft",
     "attachment:addFiles",
     "attachment:addClipboardImages",
+    "attachment:pasteClipboardImage",
     "attachment:rename",
     "attachment:remove",
     "attachment:reorder",
@@ -268,6 +270,10 @@ const isAttachmentPayload = (channel: keyof EventRequestMapping, value: unknown)
         case "attachment:addClipboardImages":
         case "orderAttachment:addClipboardImages":
             return isClipboardImagesPayload(value);
+        case "attachment:pasteClipboardImage":
+        case "orderAttachment:pasteClipboardImage":
+            return isUuid(value.draftId)
+                && Object.keys(value).every((key) => key === "draftId");
         case "attachment:rename":
             return isUuid(value.draftId)
                 && typeof value.attachmentId === "string"
@@ -420,6 +426,7 @@ export const validateIpcPayload = <Key extends keyof EventRequestMapping>(
                             || channel === "attachment:createDraft"
                             || channel === "attachment:addFiles"
                             || channel === "attachment:addClipboardImages"
+                            || channel === "attachment:pasteClipboardImage"
                             || channel === "attachment:rename"
                             || channel === "attachment:remove"
                             || channel === "attachment:reorder"
@@ -440,6 +447,7 @@ export const validateIpcPayload = <Key extends keyof EventRequestMapping>(
                             || channel === "orderAttachment:createDraft"
                             || channel === "orderAttachment:addFiles"
                             || channel === "orderAttachment:addClipboardImages"
+                            || channel === "orderAttachment:pasteClipboardImage"
                             || channel === "orderAttachment:rename"
                             || channel === "orderAttachment:remove"
                             || channel === "orderAttachment:reorder"

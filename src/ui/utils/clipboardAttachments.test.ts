@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { getClipboardAttachmentFiles, readPastedAttachmentImages } from "./clipboardAttachments";
+import {
+    clipboardHasImageMimeType,
+    getClipboardAttachmentFiles,
+    readPastedAttachmentImages,
+} from "./clipboardAttachments";
 
 describe("clipboard attachment helpers", () => {
     it("separates pasted images from files that can be resolved to local paths", () => {
@@ -30,5 +34,14 @@ describe("clipboard attachment helpers", () => {
         expect(images[0]?.data).toEqual(new Uint8Array([
             ...new TextEncoder().encode("image data"),
         ]));
+    });
+
+    it("detects image clipboard formats even when the browser exposes no file", () => {
+        const clipboardData = {
+            types: ["image/png"],
+        } as unknown as DataTransfer;
+
+        expect(clipboardHasImageMimeType(clipboardData)).toBe(true);
+        expect(clipboardHasImageMimeType(null)).toBe(false);
     });
 });

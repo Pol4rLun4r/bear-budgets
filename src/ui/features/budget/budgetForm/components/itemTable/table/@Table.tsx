@@ -19,6 +19,7 @@ import { DragDropProvider } from "@dnd-kit/react";
 interface TableProps {
     scope: BudgetFormScope;
     tagEditingEnabled: boolean;
+    readOnly?: boolean;
     onTagChange: (itemId: string, tag: ItemValueTag) => void;
     onCycleAllTags: () => void;
 }
@@ -26,6 +27,7 @@ interface TableProps {
 const List = ({
     scope,
     tagEditingEnabled,
+    readOnly = false,
     onTagChange,
     onCycleAllTags,
 }: TableProps) => {
@@ -54,12 +56,14 @@ const List = ({
             index={index}
             visibleColumns={visibleColumns}
             tagEditingEnabled={tagEditingEnabled}
+            readOnly={readOnly}
             tag={item.item_values.tag ?? 0}
             onTagChange={(tag) => onTagChange(item.temp_id, tag)}
         />
     ));
 
     const handleDragEnd: React.ComponentProps<typeof DragDropProvider>["onDragEnd"] = (event) => {
+        if (readOnly) return;
         if (event.canceled) return console.log('canceled'); // cancela a operação se cancelado
 
         const { source } = event.operation;
@@ -80,7 +84,7 @@ const List = ({
 
     return (
         <DragDropProvider onDragEnd={handleDragEnd}>
-            <MenuItem scope={scope} items={listItems}>
+            <MenuItem scope={scope} items={listItems} readOnly={readOnly}>
                 {(handlers) => (
                     <MantineTable.ScrollContainer
                         minWidth={switchMode ? 800 : 2000}

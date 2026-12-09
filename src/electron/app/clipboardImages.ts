@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { NativeImage } from "electron";
 
 const IMAGE_EXTENSIONS = new Map([
     ["image/png", ".png"],
@@ -17,6 +18,17 @@ export interface PreparedClipboardImage {
     mimeType: string;
     bytes: Buffer;
 }
+
+export const getNativeClipboardImages = (
+    image: Pick<NativeImage, "isEmpty" | "toPNG">,
+) => {
+    if (image.isEmpty()) return null;
+
+    return [{
+        mimeType: "image/png",
+        data: new Uint8Array(image.toPNG()),
+    }];
+};
 
 export const prepareClipboardImages = (value: unknown): PreparedClipboardImage[] => {
     if (!Array.isArray(value) || value.length === 0 || value.length > MAX_IMAGE_COUNT) {

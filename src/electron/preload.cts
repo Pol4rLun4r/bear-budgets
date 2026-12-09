@@ -56,6 +56,8 @@ const api: API = {
             }),
         addClipboardImages: (draftId, images) =>
             ipcInvoke('orderAttachment:addClipboardImages', { draftId, images }),
+        pasteClipboardImage: (draftId) =>
+            ipcInvoke('orderAttachment:pasteClipboardImage', { draftId }),
         renameAttachment: (draftId, attachmentId, displayName) =>
             ipcInvoke('orderAttachment:rename', { draftId, attachmentId, displayName }),
         removeAttachment: (draftId, attachmentId) =>
@@ -97,6 +99,8 @@ const api: API = {
         }),
         addClipboardImages: (draftId, images) =>
             ipcInvoke("attachment:addClipboardImages", { draftId, images }),
+        pasteClipboardImage: (draftId) =>
+            ipcInvoke("attachment:pasteClipboardImage", { draftId }),
         getDraft: (draftId) => ipcInvoke("attachment:getDraft", draftId),
         rename: (draftId, attachmentId, baseName) =>
             ipcInvoke("attachment:rename", { draftId, attachmentId, baseName }),

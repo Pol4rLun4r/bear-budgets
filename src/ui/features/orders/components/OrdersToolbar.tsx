@@ -46,6 +46,7 @@ export const OrdersToolbar = ({
 <section className={classes.toolbar} aria-label="Pesquisa e visualização dos pedidos">
                 <TextInput
                     className={classes.searchInput}
+                    size="md"
                     placeholder="Pesquisar por pedido, marca, fornecedor, descrição ou observações..."
                     aria-label="Pesquisar pedidos"
                     leftSection={<IconSearch size={17} />}
@@ -63,6 +64,7 @@ export const OrdersToolbar = ({
                 />
                 <Select
                     className={classes.statusFilter}
+                    size="md"
                     aria-label="Filtrar por status"
                     placeholder="Todos os status"
                     data={statuses.map((status) => ({ value: status.id, label: status.name }))}
@@ -75,6 +77,7 @@ export const OrdersToolbar = ({
                 {view === 'list' && (
                     <Select
                         className={classes.deliverySort}
+                        size="md"
                         aria-label="Ordenar por previsão de entrega"
                         data={[
                             { value: 'nearest', label: 'Previsão mais próxima' },

@@ -335,7 +335,14 @@ export const OrderBudgetLink = memo(({
             <Modal
                 opened={activeBudgetId !== null}
                 onClose={requestCloseBudget}
-                title={`Orçamento ${activeBudgetId === null ? '' : formatQuotationId(activeBudgetId)}`}
+                title={(
+                    <>
+                        Orçamento {activeBudgetId === null ? '' : formatQuotationId(activeBudgetId)}
+                        <Text span inherit fw={600} c="blue">
+                            {' · disponível apenas para consulta'}
+                        </Text>
+                    </>
+                )}
                 size="100%"
                 classNames={{
                     inner: 'app-modal-inner',
@@ -358,7 +365,7 @@ export const OrderBudgetLink = memo(({
                 {activeBudgetId !== null
                     && currentEditQuotationId === activeBudgetId
                     && fullQuotation?.quotation.id === activeBudgetId && (
-                    <BudgetForm scope="budget_form_edit" close={requestCloseBudget} />
+                    <BudgetForm scope="budget_form_edit" close={requestCloseBudget} readOnly />
                 )}
                 <Modal
                     opened={confirmCloseOpened}

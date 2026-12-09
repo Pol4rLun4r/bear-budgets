@@ -116,6 +116,15 @@ describe("validateIpcPayload", () => {
             draftId,
             images,
         })).not.toThrow();
+        expect(() => validateIpcPayload("attachment:pasteClipboardImage", {
+            draftId,
+        })).not.toThrow();
+        expect(() => validateIpcPayload("orderAttachment:pasteClipboardImage", {
+            draftId,
+        })).not.toThrow();
+        expect(() => validateIpcPayload("attachment:pasteClipboardImage", {
+            draftId: "../../outside",
+        })).toThrow("Invalid IPC payload");
         expect(() => validateIpcPayload("attachment:addClipboardImages", {
             draftId: "../../outside",
             images,

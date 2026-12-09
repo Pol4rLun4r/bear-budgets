@@ -21,6 +21,9 @@ export const getClipboardAttachmentFiles = (clipboardData: DataTransfer | null) 
     };
 };
 
+export const clipboardHasImageMimeType = (clipboardData: DataTransfer | null) =>
+    Array.from(clipboardData?.types ?? []).some((type) => type.toLowerCase().startsWith("image/"));
+
 export const readPastedAttachmentImages = async (
     files: File[],
 ): Promise<PastedAttachmentImage[]> => Promise.all(

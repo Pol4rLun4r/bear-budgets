@@ -5,6 +5,16 @@
     min-height: 24rem;
 }
 
+.focusedTabs {
+    height: 100%;
+    min-height: 0;
+}
+
+.growToContentTabs {
+    height: auto;
+    width: 100%;
+}
+
 .navigationContainer {
     display: flex;
     width: 14rem;
@@ -89,11 +99,31 @@
     padding: var(--mantine-spacing-xl) clamp(var(--mantine-spacing-lg), 3vw, 3rem);
 }
 
+.focusedInterfacePanel {
+    padding: 0;
+}
+
+.growToContentInterfacePanel {
+    flex: 1 1 100%;
+    width: 100%;
+    min-height: auto;
+    overflow: visible;
+}
+
 .interfaceScrollArea {
     flex: 1;
     min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
+}
+
+.focusedScrollArea {
+    padding-block: var(--mantine-spacing-sm);
+}
+
+.focusedActions {
+    width: 100%;
+    flex: 0 0 auto;
+    padding-top: var(--mantine-spacing-md);
+    border-top: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
 }
 
 .sectionHeading {

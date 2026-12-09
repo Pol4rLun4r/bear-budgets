@@ -226,6 +226,7 @@ type EventRequestMapping = {
     "orderAttachment:getDraft": string;
     "orderAttachment:addFiles": { draftId: string; filePaths: string[]; replaceExisting?: boolean };
     "orderAttachment:addClipboardImages": { draftId: string; images: ClipboardPastedImage[] };
+    "orderAttachment:pasteClipboardImage": { draftId: string };
     "orderAttachment:rename": { draftId: string; attachmentId: string; displayName: string };
     "orderAttachment:remove": { draftId: string; attachmentId: string };
     "orderAttachment:reorder": { draftId: string; attachmentIds: string[] };
@@ -244,6 +245,7 @@ type EventRequestMapping = {
         replaceExisting?: boolean;
     };
     "attachment:addClipboardImages": { draftId: string; images: ClipboardPastedImage[] };
+    "attachment:pasteClipboardImage": { draftId: string };
     "attachment:getDraft": string;
     "attachment:rename": { draftId: string; attachmentId: string; baseName: string };
     "attachment:remove": { draftId: string; attachmentId: string };
@@ -332,6 +334,7 @@ type EventPayloadMapping = {
     "orderAttachment:getDraft": OrderAttachmentDraftItem[];
     "orderAttachment:addFiles": OrderAttachmentDraftItem[];
     "orderAttachment:addClipboardImages": OrderAttachmentDraftItem[];
+    "orderAttachment:pasteClipboardImage": OrderAttachmentDraftItem[] | null;
     "orderAttachment:rename": OrderAttachmentDraftItem[];
     "orderAttachment:remove": OrderAttachmentDraftItem[];
     "orderAttachment:reorder": OrderAttachmentDraftItem[];
@@ -343,6 +346,7 @@ type EventPayloadMapping = {
     "attachment:createDraft": { id: string };
     "attachment:addFiles": QuotationAttachmentDraftItem[];
     "attachment:addClipboardImages": QuotationAttachmentDraftItem[];
+    "attachment:pasteClipboardImage": QuotationAttachmentDraftItem[] | null;
     "attachment:getDraft": QuotationAttachmentDraftItem[];
     "attachment:rename": { id: string; display_name: string };
     "attachment:remove": boolean;
@@ -474,6 +478,7 @@ interface QuotationAttachmentsAPI {
         draftId: string,
         images: ClipboardPastedImage[],
     ): Promise<QuotationAttachmentDraftItem[]>;
+    pasteClipboardImage(draftId: string): Promise<QuotationAttachmentDraftItem[] | null>;
     getDraft(draftId: string): Promise<QuotationAttachmentDraftItem[]>;
     rename(draftId: string, attachmentId: string, baseName: string): Promise<{
         id: string;
@@ -539,6 +544,7 @@ interface OrdersAPI {
         draftId: string,
         images: ClipboardPastedImage[],
     ): Promise<OrderAttachmentDraftItem[]>;
+    pasteClipboardImage(draftId: string): Promise<OrderAttachmentDraftItem[] | null>;
     renameAttachment(draftId: string, attachmentId: string, displayName: string): Promise<OrderAttachmentDraftItem[]>;
     removeAttachment(draftId: string, attachmentId: string): Promise<OrderAttachmentDraftItem[]>;
     reorderAttachments(draftId: string, attachmentIds: string[]): Promise<OrderAttachmentDraftItem[]>;

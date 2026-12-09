@@ -48,7 +48,13 @@ const ReferenceSection = ({ title, icon, action, children }: ReferenceSectionPro
   </Paper>
 );
 
-const ItemReference = ({ scope }: { scope: ItemFormScope }) => {
+const ItemReference = ({
+  scope,
+  searchResultsTarget,
+}: {
+  scope: ItemFormScope;
+  searchResultsTarget?: HTMLElement | null;
+}) => {
   const dispatch = useAppDispatch();
   const switchMode = useAppSelector(getSwitchModeReferenceForm);
   const simpleModeVisibleFields = useAppSelector(getSimpleModeVisibleReferenceFields);
@@ -76,7 +82,7 @@ const ItemReference = ({ scope }: { scope: ItemFormScope }) => {
           </UnstyledButton>
         )}
       >
-        <Description scope={scope} />
+        <Description scope={scope} searchResultsTarget={searchResultsTarget} />
       </ReferenceSection>
       <ReferenceSection
         title="Identificação"

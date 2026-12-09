@@ -24,9 +24,10 @@ interface ButtonsProps {
     scope: BudgetFormScope;
     tagEditingEnabled: boolean;
     onTagEditingChange: (enabled: boolean) => void;
+    readOnly?: boolean;
 }
 
-const Buttons = ({ scope, tagEditingEnabled, onTagEditingChange }: ButtonsProps) => {
+const Buttons = ({ scope, tagEditingEnabled, onTagEditingChange, readOnly = false }: ButtonsProps) => {
     const [itemOpened, { open: itemOpen, close: itemClose }] = useDisclosure(false)
     const [importOpened, { open: importOpen, close: importClose }] = useDisclosure(false)
     const [deleteOpened, { open: deleteOpen, close: deleteClose }] = useDisclosure(false)
@@ -81,7 +82,7 @@ const Buttons = ({ scope, tagEditingEnabled, onTagEditingChange }: ButtonsProps)
                 </Stack>
                 <Divider orientation="vertical" />
                 <Stack gap="xs" w={160}>
-                    <QuotationAttachments scope={scope} />
+                    <QuotationAttachments scope={scope} readOnly={readOnly} />
                     <Tooltip label="Adicionar Item">
                         <Button
                             w="100%"

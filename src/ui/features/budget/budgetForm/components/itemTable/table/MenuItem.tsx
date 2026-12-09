@@ -32,10 +32,11 @@ interface ContextMenuTargetHandlers {
 interface MenuItemType {
   items: ItemFormState[]; // array de itens do tipo ItemDataState
   scope: BudgetFormScope; // escopo do formulário de orçamento
+  readOnly?: boolean;
   children: (handlers: ContextMenuTargetHandlers) => React.ReactElement; // função que recebe os handlers e retorna um elemento React
 }
 
-const MenuItem = ({ items, scope, children }: MenuItemType) => {
+const MenuItem = ({ items, scope, readOnly = false, children }: MenuItemType) => {
   const dispatch = useAppDispatch();
 
   // estado para armazenar o item ativo (selecionado) no menu de contexto
@@ -56,6 +57,11 @@ const MenuItem = ({ items, scope, children }: MenuItemType) => {
 
   // função para lidar com o evento de clique com o botão direito do mouse
   const handleContextMenu = (event: React.MouseEvent<HTMLElement>) => {
+    if (readOnly) {
+      event.preventDefault();
+      return;
+    }
+
     const item = getItemFromTarget(event.target);
     if (!item) {
       event.preventDefault();

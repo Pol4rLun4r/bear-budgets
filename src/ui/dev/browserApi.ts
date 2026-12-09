@@ -330,6 +330,9 @@ export const createBrowserPreviewApi = (): API => {
             async addClipboardImages() {
                 throw new Error(previewError);
             },
+            async pasteClipboardImage() {
+                throw new Error(previewError);
+            },
             async renameAttachment(draftId, attachmentId, displayName) {
                 const next = getOrderAttachmentDraft(draftId).map((item) => item.id === attachmentId
                     ? { ...item, display_name: displayName, removed: false }
@@ -440,6 +443,9 @@ export const createBrowserPreviewApi = (): API => {
                 throw new Error(previewError);
             },
             async addClipboardImages() {
+                throw new Error(previewError);
+            },
+            async pasteClipboardImage() {
                 throw new Error(previewError);
             },
             async getDraft() {

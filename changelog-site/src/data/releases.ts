@@ -8,24 +8,23 @@ const releaseContent = import.meta.glob("../content/*.md", {
 
 export const releases: Release[] = [
     {
-        version: "5.0.0",
+        version: "5.1.0",
         date: "2026-12-07",
         dateLabel: "7 de dezembro de 2026",
         title: "Melhorias nos pedidos e orçamentos",
         summary:
-            "Ajustes no fluxo de pedidos e orçamentos, suporte a datas brasileiras e imagens coladas nos anexos, além de melhorias de responsividade e correções no markup.",
-        content: releaseContent["../content/5.0.0.md"],
+            "Pedidos e orçamentos mais organizados, configurações rápidas, anexos com imagens coladas e correções em datas e formulários.",
+        content: releaseContent["../content/5.1.0.md"],
         isDraft: true,
     },
     {
-        version: "4.25.2",
+        version: "5.0.0",
         date: "2026-12-06",
         dateLabel: "6 de dezembro de 2026",
         title: "Pedidos, anexos e proteção para seus dados",
         summary:
             "Acompanhe pedidos em lista, Kanban ou calendário, prepare e-mails personalizados e organize anexos em pedidos e orçamentos; transfira seus dados com proteção automática do banco e dos backups locais.",
-        content: releaseContent["../content/4.25.2.md"],
-        isDraft: true,
+        content: releaseContent["../content/5.0.0.md"],
     },
     {
         version: "4.25.1",
