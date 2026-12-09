@@ -1,3 +1,10 @@
+## [5.1.1](https://github.com/Pol4rLun4r/bear-budgets/compare/v5.1.0...v5.1.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **budget:** correct item form modal layout and settings categories ([1dcb8cb](https://github.com/Pol4rLun4r/bear-budgets/commit/1dcb8cb8ca9b4bf210e3db2d7d6e6a3071a0c02f))
+
 # [5.1.0](https://github.com/Pol4rLun4r/bear-budgets/compare/v5.0.0...v5.1.0) (2026-12-09)
 
 
