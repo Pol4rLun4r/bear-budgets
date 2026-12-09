@@ -5,11 +5,13 @@ import classes from "./ExpandableTextarea.module.css";
 type ExpandableTextareaProps = Omit<TextareaProps, "autosize" | "maxRows"> & {
     compactRows?: number;
     overflowLabel?: string;
+    expandToAvailableSpace?: boolean;
 };
 
 const ExpandableTextarea = ({
     compactRows = 1,
     overflowLabel,
+    expandToAvailableSpace = false,
     minRows = 2,
     readOnly,
     value,
@@ -26,6 +28,7 @@ const ExpandableTextarea = ({
     const [expanded, setExpanded] = useState(false);
     const [compactHeight, setCompactHeight] = useState<number>();
     const [hasOverflow, setHasOverflow] = useState(false);
+    const [availableHeight, setAvailableHeight] = useState<number>();
 
     const updateOverflow = useCallback(() => {
         const textarea = textareaRef.current;
@@ -57,8 +60,14 @@ const ExpandableTextarea = ({
             ref={containerRef}
             className={classes.container}
             data-expanded={expanded}
+            data-expand-to-available={expandToAvailableSpace}
             flex={flex}
-            style={{ height: expanded ? compactHeight : undefined }}
+            style={{
+                height: expanded ? compactHeight : undefined,
+                ...(expanded && availableHeight
+                    ? { "--expandable-max-height": `${availableHeight}px` }
+                    : {}),
+            }}
         >
             <Textarea
                 {...props}
@@ -72,6 +81,15 @@ const ExpandableTextarea = ({
                 defaultValue={defaultValue}
                 onFocus={(event) => {
                     setCompactHeight(containerRef.current?.getBoundingClientRect().height);
+                    if (expandToAvailableSpace) {
+                        const dialog = containerRef.current?.closest('[role="dialog"]');
+                        const textarea = textareaRef.current;
+                        if (dialog && textarea) {
+                            const dialogRect = dialog.getBoundingClientRect();
+                            const textareaRect = textarea.getBoundingClientRect();
+                            setAvailableHeight(Math.max(120, dialogRect.bottom - textareaRect.top - 16));
+                        }
+                    }
                     setExpanded(true);
                     onFocus?.(event);
                 }}

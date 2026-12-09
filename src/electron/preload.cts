@@ -151,6 +151,14 @@ const api: API = {
         rename: (payload) => ipcInvoke('brand:rename', payload),
         delete: (payload) => ipcInvoke('brand:delete', payload),
     },
+    suppliers: {
+        getAll: () => ipcInvoke('supplier:getAll'),
+        getById: (id) => ipcInvoke('supplier:getById', id),
+        search: (query) => ipcInvoke('supplier:search', query),
+        create: (payload) => ipcInvoke('supplier:create', payload),
+        update: (payload) => ipcInvoke('supplier:update', payload),
+        delete: (payload) => ipcInvoke('supplier:delete', payload),
+    },
     window: {
         minimize: () => ipcInvoke('window:minimize'),
         maximizeToggle: () => ipcInvoke('window:maximizeToggle'),

@@ -23,12 +23,18 @@ interface OrderEmailSettingsModalProps {
     subjectSuffix: OrderEmailSubjectSuffix;
     introduction: string;
     includeAttachments: boolean;
+    includeExternalReference: boolean;
+    includeNotes: boolean;
+    includeSupplierNote: boolean;
     saving: boolean;
     settingsReady: boolean;
     onSubjectChange: (subject: string) => void;
     onSubjectSuffixChange: (suffix: OrderEmailSubjectSuffix) => void;
     onIntroductionChange: (introduction: string) => void;
     onIncludeAttachmentsChange: (includeAttachments: boolean) => void;
+    onIncludeExternalReferenceChange: (includeExternalReference: boolean) => void;
+    onIncludeNotesChange: (includeNotes: boolean) => void;
+    onIncludeSupplierNoteChange: (includeSupplierNote: boolean) => void;
     onSave: () => void;
     onClose: () => void;
 }
@@ -46,10 +52,18 @@ const previewOrder: OrderView = {
     margin: '40%',
     marginNote: 'Margem aplicada para esta compra',
     supplier: 'Fornecedor Exemplo',
+    supplierId: null,
     supplierNote: 'Confirmar disponibilidade antes do envio',
+    supplierFields: [
+        { name: 'E-mail', value: 'compras@fornecedor.com.br' },
+        { name: 'Telefone', value: '(11) 4002-8922' },
+    ],
+    carrier: 'Transportadora Exemplo',
+    freightType: 'CIF',
+    freightNote: 'Entrega pela manhã',
     paymentCondition: 'Pagamento em 30 dias',
     attention: 'Responsável pelo pedido',
-    notes: '',
+    notes: 'Confirmar prazo de entrega antes do faturamento.',
     linkedQuotationId: null,
     attachments: [
         { id: 'preview-attachment-1', name: 'pedido_compra.pdf', sizeBytes: 0, mimeType: null },
@@ -63,12 +77,18 @@ const OrderEmailSettingsModal = ({
     subjectSuffix,
     introduction,
     includeAttachments,
+    includeExternalReference,
+    includeNotes,
+    includeSupplierNote,
     saving,
     settingsReady,
     onSubjectChange,
     onSubjectSuffixChange,
     onIntroductionChange,
     onIncludeAttachmentsChange,
+    onIncludeExternalReferenceChange,
+    onIncludeNotesChange,
+    onIncludeSupplierNoteChange,
     onSave,
     onClose,
 }: OrderEmailSettingsModalProps) => {
@@ -77,6 +97,9 @@ const OrderEmailSettingsModal = ({
         subject_suffix: subjectSuffix,
         introduction,
         include_attachments: includeAttachments,
+        include_external_reference: includeExternalReference,
+        include_notes: includeNotes,
+        include_supplier_note: includeSupplierNote,
     };
     const previewSubject = getOrderEmailSubject(previewOrder, previewSettings);
     const previewBody = buildOrderEmailBody(previewOrder, previewSettings);
@@ -144,6 +167,24 @@ const OrderEmailSettingsModal = ({
                             checked={includeAttachments}
                             onChange={(event) =>
                                 onIncludeAttachmentsChange(event.currentTarget.checked)}
+                        />
+                        <Switch
+                            label="Mostrar referência externa"
+                            description="Inclui a referência externa do pedido no e-mail."
+                            checked={includeExternalReference}
+                            onChange={(event) => onIncludeExternalReferenceChange(event.currentTarget.checked)}
+                        />
+                        <Switch
+                            label="Mostrar observações"
+                            description="Inclui as observações gerais do pedido no e-mail."
+                            checked={includeNotes}
+                            onChange={(event) => onIncludeNotesChange(event.currentTarget.checked)}
+                        />
+                        <Switch
+                            label="Mostrar observação do fornecedor"
+                            description="Inclui a observação cadastrada no fornecedor."
+                            checked={includeSupplierNote}
+                            onChange={(event) => onIncludeSupplierNoteChange(event.currentTarget.checked)}
                         />
                         {!settingsReady && (
                             <Text size="xs" c="dimmed">

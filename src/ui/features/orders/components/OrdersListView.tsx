@@ -74,7 +74,17 @@ export const OrdersListView = ({
                                         <span className={`${classes.listDeadline} ${days === null ? '' : days < 0 ? classes.overdue : days <= 2 ? classes.dueSoon : classes.remaining}`}>
                                             {getDeadlineLabel(days)}
                                         </span>
-                                        {status && <Badge variant="light" className={classes.statusBadge} style={statusColorStyle(status.color)}>{status.name}</Badge>}
+                                        {status && (
+                                            <Badge
+                                                variant="light"
+                                                className={classes.statusBadge}
+                                                style={statusColorStyle(status.color)}
+                                                title={status.name}
+                                                maw={160}
+                                            >
+                                                <span className={classes.statusBadgeLabel}>{status.name}</span>
+                                            </Badge>
+                                        )}
                                     </UnstyledButton>
                                 );
                             })}

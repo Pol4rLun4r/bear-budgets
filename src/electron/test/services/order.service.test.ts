@@ -43,6 +43,44 @@ describe("order service", () => {
         });
     });
 
+    it("stores and updates carrier and freight details", () => {
+        const created = service.create({
+            description: "Pedido com transporte",
+            carrier: "Transportadora Aurora",
+            freight_type: "CIF",
+            freight_note: "Entrega agendada no período da manhã.",
+            attachments: [],
+        });
+        if (!created.success || !created.data) {
+            throw new Error("O pedido de transporte não foi criado.");
+        }
+
+        expect(created.data).toMatchObject({
+            carrier: "Transportadora Aurora",
+            freight_type: "CIF",
+            freight_note: "Entrega agendada no período da manhã.",
+        });
+
+        const updated = service.update({
+            id: created.data.id,
+            description: created.data.description,
+            status_id: created.data.status_id,
+            carrier: "Transportadora Horizonte",
+            freight_type: "FOB",
+            freight_note: "Cliente retira na filial.",
+            attachments: [],
+        });
+
+        expect(updated).toMatchObject({
+            success: true,
+            data: {
+                carrier: "Transportadora Horizonte",
+                freight_type: "FOB",
+                freight_note: "Cliente retira na filial.",
+            },
+        });
+    });
+
     it("stores and updates a free-text payment condition", () => {
         const created = service.create({
             description: "Reposição de material",

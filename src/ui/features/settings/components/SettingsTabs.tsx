@@ -11,6 +11,7 @@ import SettingsMarginsPanel from './SettingsMarginsPanel';
 import SettingsPaymentConditionsPanel from './SettingsPaymentConditionsPanel';
 import SettingsDataPanel from './SettingsDataPanel';
 import BrandManagementPanel from '@/features/brands/components/BrandManagementPanel';
+import SupplierManagementPanel from '@/features/suppliers/components/SupplierManagementPanel';
 import SettingsQuotationStatusAliasesPanel from './SettingsQuotationStatusAliasesPanel';
 import SettingsPromptScriptsPanel from './SettingsPromptScriptsPanel';
 import { settingsCategories } from '../settings.data';
@@ -133,6 +134,8 @@ const SettingsTabs = ({
                 ? <SettingsPaymentConditionsPanel key={category.value} />
                 : category.value === 'brands'
                 ? <BrandManagementPanel key={category.value} />
+                : category.value === 'suppliers'
+                ? <SupplierManagementPanel key={category.value} />
                 : category.value === 'status-aliases'
                 ? (
                     <SettingsQuotationStatusAliasesPanel

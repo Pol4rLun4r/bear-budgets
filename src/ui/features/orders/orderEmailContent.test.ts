@@ -19,7 +19,15 @@ const order: OrderView = {
     margin: '40%',
     marginNote: 'Margem definida para reposição',
     supplier: 'Fornecedor Norte',
+    supplierId: null,
     supplierNote: 'Confirmar estoque',
+    supplierFields: [
+        { name: 'E-mail', value: 'compras@fornecedor.com.br' },
+        { name: 'Telefone', value: '(11) 4002-8922' },
+    ],
+    carrier: 'Transportadora Norte',
+    freightType: 'FOB',
+    freightNote: 'Retirada na filial',
     paymentCondition: 'Pagamento em 30 dias',
     attention: 'Entregar pela entrada lateral',
     notes: '',
@@ -35,6 +43,9 @@ const settings: OrderEmailSettings = {
     subject_suffix: 'description',
     introduction: 'Olá, fornecedor!',
     include_attachments: true,
+    include_external_reference: true,
+    include_notes: true,
+    include_supplier_note: true,
 };
 
 describe('order email content', () => {
@@ -70,22 +81,31 @@ describe('order email content', () => {
         expect(body.htmlBody).toContain('Pagamento em 30 dias');
         expect(body.htmlBody).toContain('Margem definida para reposição');
         expect(body.htmlBody).toContain('Fornecedor Norte');
+        expect(body.htmlBody).toContain('Transportadora Norte');
+        expect(body.htmlBody).toContain('FOB');
+        expect(body.htmlBody).toContain('Retirada na filial');
         expect(body.htmlBody).toContain('proposta.pdf');
         expect(body.htmlBody).not.toContain('Compra de &lt;materiais&gt;');
         expect(body.htmlBody).not.toContain('Informações do pedido');
         expect(body.htmlBody).not.toContain('Pedido <strong>#42</strong>');
         expect(body.htmlBody).toContain('border-radius:4px');
-        expect(body.htmlBody).toContain('📅 Data da solicitação');
-        expect(body.htmlBody).toContain('🚚 Previsão de entrega');
-        expect(body.htmlBody).toContain('⏱️ Prazo (dias corridos)');
+        expect(body.htmlBody).toContain('📅 Solicitação do Pedido');
+        expect(body.htmlBody).toContain('🚚 Entrega Prevista');
+        expect(body.htmlBody).toContain('🛻 Prazo Total');
         expect(body.htmlBody).toContain('Observação');
         expect(body.htmlBody).not.toContain('<th');
-        expect(body.plainText).toContain('Atenção: Entregar pela entrada lateral');
-        expect(body.plainText).toContain('📎 Anexos');
+        expect(body.plainText).toContain('Atenção especial neste pedido');
+        expect(body.plainText).toContain('Transportadora: Transportadora Norte');
+        expect(body.plainText).toContain('Tipo de frete: FOB');
+        expect(body.plainText).toContain('Observação do frete: Retirada na filial');
+        expect(body.plainText).toContain('📎 Documentos em anexo');
 
         const bodyWithoutAttachments = buildOrderEmailBody(order, {
             ...settings,
             include_attachments: false,
+            include_external_reference: true,
+            include_notes: true,
+            include_supplier_note: true,
         });
         expect(bodyWithoutAttachments.htmlBody).not.toContain('proposta.pdf');
         expect(bodyWithoutAttachments.plainText).not.toContain('especificacao.xlsx');
@@ -100,6 +120,9 @@ describe('order email content', () => {
             ...settings,
             introduction: '  ',
             include_attachments: true,
+            include_external_reference: true,
+            include_notes: true,
+            include_supplier_note: true,
         });
 
         expect(body.htmlBody).not.toContain('<strong>Atenção:</strong>');

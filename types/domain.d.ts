@@ -125,7 +125,11 @@ type Order = {
     margin: string | null;
     margin_note: string | null;
     supplier: string | null;
+    supplier_id: number | null;
     supplier_note: string | null;
+    carrier: string | null;
+    freight_type: "FOB" | "CIF" | null;
+    freight_note: string | null;
     payment_condition: string | null;
     attention: string | null;
     notes: string | null;
@@ -146,6 +150,9 @@ type OrderEmailSettings = {
     subject_suffix: OrderEmailSubjectSuffix;
     introduction: string;
     include_attachments: boolean;
+    include_external_reference: boolean;
+    include_notes: boolean;
+    include_supplier_note: boolean;
 };
 
 type OrderAttachmentInput = {
@@ -202,6 +209,50 @@ type ItemBrand = {
     item_count: number;
     created_at?: string;
     updated_at?: string;
+};
+
+type SupplierFieldInput = {
+    name: string;
+    value: string;
+};
+
+type SupplierField = SupplierFieldInput & {
+    id: number;
+    supplier_id: number;
+    position: number;
+    created_at: string;
+    updated_at: string;
+};
+
+type Supplier = {
+    id: number;
+    name: string;
+    notes: string | null;
+    fields: SupplierField[];
+    order_count: number;
+    orders: SupplierOrderUsage[];
+    created_at: string;
+    updated_at: string;
+};
+
+type SupplierOrderUsage = {
+    id: number;
+    description: string;
+};
+
+type SupplierCreatePayload = {
+    name: string;
+    notes?: string | null;
+    fields?: SupplierFieldInput[];
+};
+
+type SupplierUpdatePayload = SupplierCreatePayload & {
+    id: number;
+};
+
+type SupplierDeletePayload = {
+    id: number;
+    expectedOrderCount: number;
 };
 
 /** link da referência do item */

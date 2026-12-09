@@ -27,7 +27,12 @@ export interface OrderView {
     margin: string;
     marginNote: string;
     supplier: string;
+    supplierId: number | null;
     supplierNote: string;
+    supplierFields: SupplierFieldInput[];
+    carrier: string;
+    freightType: "FOB" | "CIF" | null;
+    freightNote: string;
     paymentCondition: string;
     attention: string;
     notes: string;

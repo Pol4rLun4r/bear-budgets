@@ -121,7 +121,11 @@ type OrderInputFields = {
     margin?: string | null;
     margin_note?: string | null;
     supplier?: string | null;
+    supplier_id?: number | null;
     supplier_note?: string | null;
+    carrier?: string | null;
+    freight_type?: "FOB" | "CIF" | null;
+    freight_note?: string | null;
     payment_condition?: string | null;
     attention?: string | null;
     notes?: string | null;
@@ -273,6 +277,12 @@ type EventRequestMapping = {
     "brand:create": string;
     "brand:rename": { id: ItemBrand["id"]; name: string };
     "brand:delete": { id: ItemBrand["id"]; expectedItemCount: number };
+    "supplier:getAll": undefined;
+    "supplier:getById": number;
+    "supplier:search": string;
+    "supplier:create": SupplierCreatePayload;
+    "supplier:update": SupplierUpdatePayload;
+    "supplier:delete": SupplierDeletePayload;
     "window:minimize": undefined;
     "window:maximizeToggle": undefined;
     "window:close": undefined;
@@ -374,6 +384,12 @@ type EventPayloadMapping = {
     "brand:create": Result<ItemBrand>;
     "brand:rename": Result<ItemBrand>;
     "brand:delete": Result<{ deleted: boolean; item_count: number }>;
+    "supplier:getAll": Result<Supplier[]>;
+    "supplier:getById": Result<Supplier | undefined>;
+    "supplier:search": Result<Supplier[]>;
+    "supplier:create": Result<Supplier>;
+    "supplier:update": Result<Supplier>;
+    "supplier:delete": Result<{ deleted: boolean; order_count: number }>;
 
     // janela (frame personalizado)
     "window:minimize": void;
@@ -640,12 +656,22 @@ interface DataAPI {
     importTransfer(password: string): Promise<boolean>;
 }
 
+interface SupplierAPI {
+    getAll(): Promise<Result<Supplier[]>>;
+    getById(id: number): Promise<Result<Supplier | undefined>>;
+    search(query: string): Promise<Result<Supplier[]>>;
+    create(payload: SupplierCreatePayload): Promise<Result<Supplier>>;
+    update(payload: SupplierUpdatePayload): Promise<Result<Supplier>>;
+    delete(payload: SupplierDeletePayload): Promise<Result<{ deleted: boolean; order_count: number }>>;
+}
+
 interface API {
     quotation: QuotationAPI;
     attachments: QuotationAttachmentsAPI;
     orders: OrdersAPI;
     item: ItemAPI;
     brands: BrandAPI;
+    suppliers: SupplierAPI;
     window: WindowAPI;
     updates: AppUpdateAPI;
     news: NewsAPI;

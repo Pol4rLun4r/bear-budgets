@@ -73,6 +73,9 @@ const DEFAULT_ORDER_EMAIL_SETTINGS: OrderEmailSettings = {
     subject_suffix: 'description',
     introduction: '',
     include_attachments: true,
+    include_external_reference: true,
+    include_notes: true,
+    include_supplier_note: true,
 };
 
 const OrdersPage = () => {
@@ -1001,6 +1004,7 @@ const OrdersPage = () => {
                 attachmentsBusy={createAttachmentsBusy}
                 canSubmit={(draft) =>
                     Boolean(draft.description.trim())
+                    && (!draft.supplier.trim() || draft.supplierId !== null)
                     && !createAttachmentsBusy
                     && Boolean(createAttachmentDraftId)}
                 statuses={statuses}
@@ -1032,6 +1036,7 @@ const OrdersPage = () => {
                 attachmentsBusy={editAttachmentsBusy}
                 canSubmit={(draft) =>
                     editOriginal !== null
+                    && (!draft.supplier.trim() || draft.supplierId !== null)
                     && hasOrderDraftChanges(draft, editOriginal, editAttachmentDraft)
                     && !editAttachmentsBusy
                     && Boolean(editAttachmentDraftId)}
@@ -1095,6 +1100,9 @@ const OrdersPage = () => {
                 subjectSuffix={emailSettings.subject_suffix}
                 introduction={emailSettings.introduction}
                 includeAttachments={emailSettings.include_attachments}
+                includeExternalReference={emailSettings.include_external_reference}
+                includeNotes={emailSettings.include_notes}
+                includeSupplierNote={emailSettings.include_supplier_note}
                 onSubjectChange={(subject) =>
                     setEmailSettings((current) => ({ ...current, subject }))}
                 onSubjectSuffixChange={(subject_suffix: OrderEmailSubjectSuffix) =>
@@ -1103,6 +1111,12 @@ const OrdersPage = () => {
                     setEmailSettings((current) => ({ ...current, introduction }))}
                 onIncludeAttachmentsChange={(include_attachments) =>
                     setEmailSettings((current) => ({ ...current, include_attachments }))}
+                onIncludeExternalReferenceChange={(include_external_reference) =>
+                    setEmailSettings((current) => ({ ...current, include_external_reference }))}
+                onIncludeNotesChange={(include_notes) =>
+                    setEmailSettings((current) => ({ ...current, include_notes }))}
+                onIncludeSupplierNoteChange={(include_supplier_note) =>
+                    setEmailSettings((current) => ({ ...current, include_supplier_note }))}
                 saving={savingEmailSettings}
                 settingsReady={emailSettingsReady}
                 onSave={() => void saveEmailSettings()}

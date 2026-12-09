@@ -13,7 +13,7 @@ export const releases: Release[] = [
         dateLabel: "7 de dezembro de 2026",
         title: "Melhorias nos pedidos e orçamentos",
         summary:
-            "Pedidos e orçamentos mais organizados, configurações rápidas, anexos com imagens coladas e correções em datas e formulários.",
+            "Pedidos com fornecedores, transportadoras, tipo de frete e observações; e-mails personalizados com campos extras e opções para controlar o conteúdo exibido.",
         content: releaseContent["../content/5.1.0.md"],
         isDraft: true,
     },

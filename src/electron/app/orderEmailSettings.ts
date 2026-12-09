@@ -8,6 +8,9 @@ const DEFAULT_ORDER_EMAIL_SETTINGS: OrderEmailSettings = {
     subject_suffix: "description",
     introduction: "",
     include_attachments: true,
+    include_external_reference: true,
+    include_notes: true,
+    include_supplier_note: true,
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -27,6 +30,9 @@ const validateSettings = (value: unknown): OrderEmailSettings => {
             "subject_suffix",
             "introduction",
             "include_attachments",
+            "include_external_reference",
+            "include_notes",
+            "include_supplier_note",
         ].includes(key))
         || typeof value.subject !== "string"
         || value.subject.length > 255
@@ -38,6 +44,9 @@ const validateSettings = (value: unknown): OrderEmailSettings => {
         || typeof value.introduction !== "string"
         || value.introduction.length > 10_000
         || typeof value.include_attachments !== "boolean"
+        || (value.include_external_reference !== undefined && typeof value.include_external_reference !== "boolean")
+        || (value.include_notes !== undefined && typeof value.include_notes !== "boolean")
+        || (value.include_supplier_note !== undefined && typeof value.include_supplier_note !== "boolean")
     ) {
         throw new Error("Invalid order email settings.");
     }
@@ -47,6 +56,15 @@ const validateSettings = (value: unknown): OrderEmailSettings => {
         subject_suffix: value.subject_suffix,
         introduction: value.introduction.trim(),
         include_attachments: value.include_attachments,
+        include_external_reference: value.include_external_reference !== undefined
+            ? value.include_external_reference
+            : true,
+        include_notes: value.include_notes !== undefined
+            ? value.include_notes
+            : true,
+        include_supplier_note: value.include_supplier_note !== undefined
+            ? value.include_supplier_note
+            : true,
     };
 };
 

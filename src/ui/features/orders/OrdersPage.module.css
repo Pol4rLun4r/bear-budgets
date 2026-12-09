@@ -270,9 +270,17 @@
 }
 
 .statusBadge {
+    max-width: 160px;
     color: var(--status-color);
     border: 1px solid color-mix(in srgb, var(--status-color) 25%, transparent);
     background: color-mix(in srgb, var(--status-color) 12%, transparent);
+}
+
+.statusBadgeLabel {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .kanbanView {
@@ -732,6 +740,23 @@
     min-width: 0;
 }
 
+.createOrderStatusField :global(.mantine-Input-input) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.statusSelectOption {
+    min-width: 0;
+}
+
+.statusSelectLabel {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .createOrderFields {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -746,6 +771,33 @@
 
 .unsavedActions {
     width: 100%;
+}
+
+.createOrderFreightLayout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+}
+
+.createOrderFreightFields {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    min-width: 0;
+}
+
+.createOrderNotesFullWidth {
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 720px) {
+    .createOrderFreightLayout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .createOrderNotesFullWidth {
+        grid-column: auto;
+    }
 }
 
 .createOrderNotesFields {

@@ -17,6 +17,7 @@ Explicações das tabelas, campos e regras de negócios da mesma.
  - [quotation_attachments](quotation_attachments) -> arquivos associados às cotações
  - [orders](orders) -> pedidos, status, posições Kanban e metadados dos anexos
  - [brands](brands) -> marcas associadas às referências dos itens
+ - [suppliers](suppliers) -> fornecedores, observações, campos extras e associação aos pedidos
 
 ## Índices de listagem
 

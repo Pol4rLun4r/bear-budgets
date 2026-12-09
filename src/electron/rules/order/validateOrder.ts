@@ -11,7 +11,11 @@ export type ValidatedOrderInput = {
     margin: string | null;
     margin_note: string | null;
     supplier: string | null;
+    supplier_id: number | null;
     supplier_note: string | null;
+    carrier: string | null;
+    freight_type: "FOB" | "CIF" | null;
+    freight_note: string | null;
     payment_condition: string | null;
     attention: string | null;
     notes: string | null;
@@ -56,6 +60,8 @@ const validateOrder = (
         ["margin_note", payload.margin_note, 10_000],
         ["supplier", payload.supplier, 255],
         ["supplier_note", payload.supplier_note, 10_000],
+        ["carrier", payload.carrier, 255],
+        ["freight_note", payload.freight_note, 10_000],
         ["payment_condition", payload.payment_condition, 2_000],
         ["attention", payload.attention, 10_000],
         ["notes", payload.notes, 20_000],
@@ -85,6 +91,30 @@ const validateOrder = (
         && (!Number.isSafeInteger(deadlineDays) || Math.abs(deadlineDays) > 36_500)
     ) {
         return failure("A previsão de entrega deve ser informada em dias corridos.", "INVALID_ORDER_DEADLINE");
+    }
+
+    const freightType = payload.freight_type;
+    if (
+        freightType !== undefined
+        && freightType !== null
+        && freightType !== "FOB"
+        && freightType !== "CIF"
+    ) {
+        return failure("O tipo de frete deve ser FOB ou CIF.", "INVALID_ORDER_FREIGHT_TYPE");
+    }
+
+    const supplierId = payload.supplier_id;
+    if (
+        supplierId !== undefined
+        && supplierId !== null
+        && (!Number.isSafeInteger(supplierId) || supplierId <= 0)
+    ) {
+        return failure("O fornecedor selecionado é inválido.", "INVALID_ORDER_SUPPLIER");
+    }
+
+    const supplierText = normalizeOptionalText(payload.supplier);
+    if (supplierText !== null && supplierId === null) {
+        return failure("Selecione um fornecedor cadastrado.", "INVALID_ORDER_SUPPLIER");
     }
 
     const linkedQuotationId = payload.linked_quotation_id;
@@ -129,8 +159,12 @@ const validateOrder = (
         brand: normalizeOptionalText(payload.brand),
         margin: normalizeOptionalText(payload.margin),
         margin_note: normalizeOptionalText(payload.margin_note),
-        supplier: normalizeOptionalText(payload.supplier),
+        supplier: supplierText,
+        supplier_id: supplierId ?? null,
         supplier_note: normalizeOptionalText(payload.supplier_note),
+        carrier: normalizeOptionalText(payload.carrier),
+        freight_type: freightType ?? null,
+        freight_note: normalizeOptionalText(payload.freight_note),
         payment_condition: normalizeOptionalText(payload.payment_condition),
         attention: normalizeOptionalText(payload.attention),
         notes: normalizeOptionalText(payload.notes),

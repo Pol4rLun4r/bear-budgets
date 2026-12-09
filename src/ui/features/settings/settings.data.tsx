@@ -12,6 +12,7 @@ import {
     IconRobot,
     IconReceipt,
     IconTag,
+    IconTruckDelivery,
 } from '@tabler/icons-react';
 
 export interface SettingsCategory {
@@ -102,6 +103,14 @@ export const settingsCategories: SettingsCategory[] = [
         label: 'Marcas',
         description: 'Cadastre e gerencie marcas associadas aos itens.',
         icon: <IconBuildingStore size={18} stroke={1.5} />,
+        disabled: false,
+        group: 'PERSONALIZAÇÃO',
+    },
+    {
+        value: 'suppliers',
+        label: 'Fornecedores',
+        description: 'Cadastre fornecedores e campos extras para os pedidos.',
+        icon: <IconTruckDelivery size={18} stroke={1.5} />,
         disabled: false,
         group: 'PERSONALIZAÇÃO',
     },

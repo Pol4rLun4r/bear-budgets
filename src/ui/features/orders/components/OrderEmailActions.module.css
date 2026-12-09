@@ -1,4 +1,5 @@
 .previewFrame {
+    width: 100%;
     height: min(75vh, 760px);
     min-height: 360px;
     overflow: auto;

@@ -20,6 +20,11 @@
     box-shadow: 0 8px 20px rgb(0 0 0 / 24%);
 }
 
+.container[data-expanded="true"][data-expand-to-available="true"] .textarea :global(textarea) {
+    max-height: var(--expandable-max-height, 50dvh);
+    overflow-y: auto !important;
+}
+
 .container[data-expanded="false"] .textarea :global(textarea) {
     overflow: hidden !important;
 }

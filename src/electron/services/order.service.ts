@@ -4,7 +4,8 @@ import { createRules } from "../rules/index.js";
 import { failure, success } from "../utils/handleSuccess.js";
 
 const orderService = (db: Database) => {
-    const repository = createRepositories(db).order;
+    const repositories = createRepositories(db);
+    const repository = repositories.order;
     const rules = createRules().order;
     const searchFields = new Set<OrderSearchField>([
         "number",
@@ -139,6 +140,12 @@ const orderService = (db: Database) => {
             return failure("O status selecionado para o pedido não existe.", "INVALID_ORDER_STATUS");
         }
         if (
+            validation.data.supplier_id !== null
+            && !repositories.supplier.getById(validation.data.supplier_id)
+        ) {
+            return failure("O fornecedor selecionado não foi encontrado.", "SUPPLIER_NOT_FOUND");
+        }
+        if (
             validation.data.linked_quotation_id !== null
             && !repository.quotationExists(validation.data.linked_quotation_id)
         ) {
@@ -163,6 +170,12 @@ const orderService = (db: Database) => {
         if (!validation.success) return validation;
         if (!repository.getStatusById(validation.data.status_id)) {
             return failure("O status selecionado para o pedido não existe.", "INVALID_ORDER_STATUS");
+        }
+        if (
+            validation.data.supplier_id !== null
+            && !repositories.supplier.getById(validation.data.supplier_id)
+        ) {
+            return failure("O fornecedor selecionado não foi encontrado.", "SUPPLIER_NOT_FOUND");
         }
         if (
             validation.data.linked_quotation_id !== null
