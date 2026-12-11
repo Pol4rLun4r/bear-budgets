@@ -1,3 +1,33 @@
+# [6.0.0](https://github.com/Pol4rLun4r/bear-budgets/compare/v5.1.1...v6.0.0) (2026-12-11)
+
+
+* feat(database-transfer)!: enable encrypted cross-device migration ([2fe2a2e](https://github.com/Pol4rLun4r/bear-budgets/commit/2fe2a2eb5cd921feb27cd822ef0853e274c1244f))
+
+
+### Bug Fixes
+
+* **docs:** changelog fix ([4d2a0e3](https://github.com/Pol4rLun4r/bear-budgets/commit/4d2a0e382ca56226b5ad3d2d2ad66c0fb15e1c7d))
+* **electron:** use default V8 startup snapshot ([67e22bf](https://github.com/Pol4rLun4r/bear-budgets/commit/67e22bfa1a7fbb53bdc290530696712a4f7cc28f))
+* refine order and budget workflows ([f4ab406](https://github.com/Pol4rLun4r/bear-budgets/commit/f4ab406d6b8b1883c34336bd6f0eef40cab0a8c2))
+
+
+### Features
+
+* **app:** harden electron security and local backups ([f442c64](https://github.com/Pol4rLun4r/bear-budgets/commit/f442c64f2d4c66429af0517d870d28c2b515f855))
+* **attachments:** add quotation attachment management ([34ce307](https://github.com/Pol4rLun4r/bear-budgets/commit/34ce307779ddfbf62361659ae3b8d2c1a89224ef))
+* **attachments:** complete quotation attachment workflows ([cf73521](https://github.com/Pol4rLun4r/bear-budgets/commit/cf73521dba5f886bb4c14070488a8ae392ac5773))
+* **budget:** improve creation and text imports ([7bbb655](https://github.com/Pol4rLun4r/bear-budgets/commit/7bbb65558b057e2bafc44c5cc96726e07656b433))
+* **budget:** show linked orders for each budget ([94e915b](https://github.com/Pol4rLun4r/bear-budgets/commit/94e915bd0cf1346318158f331b0233447f19f62c))
+* **data-sharing:** add supplier and brand sharing workflows ([800d39c](https://github.com/Pol4rLun4r/bear-budgets/commit/800d39c982411b3252ac2c7109100afa8cc4f6dd))
+* **database:** encrypt local data at rest ([08eb247](https://github.com/Pol4rLun4r/bear-budgets/commit/08eb24778b7540a7067d3f1e4ffa087f1fbfca1c))
+* **orders:** add order management and attachments ([2843737](https://github.com/Pol4rLun4r/bear-budgets/commit/2843737d71884a5ca8db892f54eb21f779abf380))
+* **startup:** add rare startup afterimage ([a0dd7e0](https://github.com/Pol4rLun4r/bear-budgets/commit/a0dd7e0154662990ec4a055534cda52173e8af43))
+
+
+### BREAKING CHANGES
+
+* Cross-device migration now requires a password-protected .bbtransfer archive.
+
 ## [5.1.1](https://github.com/Pol4rLun4r/bear-budgets/compare/v5.1.0...v5.1.1) (2026-12-09)
 
 
