@@ -1,7 +1,13 @@
 // mantine
-import { Box, Button, Group, Stack, Text, Title } from "@mantine/core";
+import { Box, Button, Group, Popover, Stack, Text, Title } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { IconSettings } from "@tabler/icons-react";
+import {
+  IconAdjustments,
+  IconChevronDown,
+  IconColumns3,
+  IconReceipt,
+  IconTag,
+} from "@tabler/icons-react";
 
 // components
 import ButtonHandleBudget from "./budgetForm/components/quotationInfo/ButtonHandleBudget";
@@ -29,6 +35,8 @@ const CreateBudget = () => {
   const [defaultsOpened, { open: openDefaults, close: closeDefaults }] = useDisclosure(false);
   const [tableOpened, { open: openTable, close: closeTable }] = useDisclosure(false);
   const [statusOpened, { open: openStatus, close: closeStatus }] = useDisclosure(false);
+  const [customizationOpened, { toggle: toggleCustomization, close: closeCustomization }] =
+    useDisclosure(false);
 
   return (
     <Stack
@@ -45,33 +53,83 @@ const CreateBudget = () => {
           </Text>
         </div>
         <Group gap="xs">
-          <Button
-            variant="default"
-            size="md"
+          <Popover
+            opened={customizationOpened}
+            onChange={(opened) => {
+              if (!opened) closeCustomization();
+            }}
+            position="bottom-end"
+            offset={8}
+            withArrow
+            transitionProps={{ transition: "pop-top-right", duration: 180 }}
+            shadow="md"
             radius="lg"
-            leftSection={<IconSettings size={17} />}
-            onClick={openDefaults}
+            withinPortal
           >
-            Padrões
-          </Button>
-          <Button
-            variant="default"
-            size="md"
-            radius="lg"
-            leftSection={<IconSettings size={17} />}
-            onClick={openTable}
-          >
-            Coluna de itens
-          </Button>
-          <Button
-            variant="default"
-            size="md"
-            radius="lg"
-            leftSection={<IconSettings size={17} />}
-            onClick={openStatus}
-          >
-            Status
-          </Button>
+            <Popover.Target>
+              <Button
+                variant="default"
+                size="md"
+                radius="lg"
+                leftSection={<IconAdjustments size={17} />}
+                rightSection={<IconChevronDown size={15} />}
+                aria-label="Abrir customização do orçamento"
+                aria-expanded={customizationOpened}
+                onClick={toggleCustomization}
+              >
+                Customização
+              </Button>
+            </Popover.Target>
+            <Popover.Dropdown p="sm" w={260}>
+              <Stack gap={4}>
+                <Text fw={600} size="sm" px="xs" pt={4}>
+                  Customização
+                </Text>
+                <Text c="dimmed" size="xs" px="xs" mb={4}>
+                  Ajuste as opções do orçamento.
+                </Text>
+                <Button
+                  variant="subtle"
+                  color="gray"
+                  size="sm"
+                  justify="flex-start"
+                  leftSection={<IconReceipt size={17} />}
+                  onClick={() => {
+                    closeCustomization();
+                    openDefaults();
+                  }}
+                >
+                  Padrões do orçamento
+                </Button>
+                <Button
+                  variant="subtle"
+                  color="gray"
+                  size="sm"
+                  justify="flex-start"
+                  leftSection={<IconColumns3 size={17} />}
+                  onClick={() => {
+                    closeCustomization();
+                    openTable();
+                  }}
+                >
+                  Colunas de itens
+                </Button>
+                <Button
+                  variant="subtle"
+                  color="gray"
+                  size="sm"
+                  justify="flex-start"
+                  leftSection={<IconTag size={17} />}
+                  onClick={() => {
+                    closeCustomization();
+                    openStatus();
+                  }}
+                >
+                  Status dos orçamentos
+                </Button>
+              </Stack>
+            </Popover.Dropdown>
+          </Popover>
           <ButtonHandleBudget scope="budget_form_create" />
         </Group>
       </Group>

@@ -68,7 +68,7 @@ const MenuBudget = ({ open, children }: MenuBudgetType) => {
     const handleSeeData = async (quotationId: Quotation['id']) => {
         open();
         setLoadingQuotationIds((current) => new Set(current).add(quotationId)); // adiciona o id do orçamento ao set de loading
-        dispatch(setOriginalBudget(null));
+        dispatch(setOriginalBudget({ scope: "budget_form_edit", data: null }));
 
         try {
             const result = await services.quotation.getFull(quotationId);
@@ -114,7 +114,7 @@ const MenuBudget = ({ open, children }: MenuBudgetType) => {
             if (!quotation) throw new Error("O orçamento duplicado não foi retornado.");
 
             open();
-            dispatch(setOriginalBudget(null));
+            dispatch(setOriginalBudget({ scope: "budget_form_edit", data: null }));
             loadQuotationIntoEditScope(dispatch, quotation);
 
             notifications.update({

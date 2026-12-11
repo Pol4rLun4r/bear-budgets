@@ -23,7 +23,7 @@ export const loadQuotationIntoEditScope = (
         data: quotation.quotation,
     }));
     dispatch(setOriginalBudget({
-        quotation: quotation.quotation,
-        items,
+        scope: "budget_form_edit",
+        data: { quotation: quotation.quotation, items },
     }));
 };

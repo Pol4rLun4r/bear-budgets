@@ -70,13 +70,18 @@ export const selectBudgetQuotation = (
     scope: BudgetFormScope,
 ) => state.budgetForm.quotationInfo[scope];
 
-export const selectOriginalBudget = (state: RootState) =>
-    state.budgetForm.originalBudget;
+export const selectOriginalBudget = (
+    state: RootState,
+    scope: BudgetFormScope = "budget_form_edit",
+) => state.budgetForm.originalBudget[scope];
 
-export const selectBudgetEditHasChanges = (state: Pick<RootState, "budgetForm">) => {
-    const originalBudget = state.budgetForm.originalBudget;
+export const selectBudgetHasChanges = (
+    state: Pick<RootState, "budgetForm">,
+    scope: BudgetFormScope,
+) => {
+    const originalBudget = state.budgetForm.originalBudget[scope];
 
-    const attachments = state.budgetForm.attachments.budget_form_edit;
+    const attachments = state.budgetForm.attachments[scope];
     const originalAttachments = new Map(
         attachments.originalItems.map((attachment) => [attachment.id, attachment]),
     );
@@ -94,11 +99,14 @@ export const selectBudgetEditHasChanges = (state: Pick<RootState, "budgetForm">)
     return hasAttachmentChanges || (
         originalBudget !== null
         && hasBudgetChanged(originalBudget, {
-            quotation: state.budgetForm.quotationInfo.budget_form_edit,
-            items: state.budgetForm.itemTable.budget_form_edit,
+            quotation: state.budgetForm.quotationInfo[scope],
+            items: state.budgetForm.itemTable[scope],
         })
     );
 };
+
+export const selectBudgetEditHasChanges = (state: Pick<RootState, "budgetForm">) =>
+    selectBudgetHasChanges(state, "budget_form_edit");
 
 export const selectBudgetAttachmentsBusy = (
     state: Pick<RootState, "budgetForm">,
@@ -113,9 +121,10 @@ export const selectCanSubmitBudget = (
     scope: BudgetFormScope,
 ) => {
     if (selectBudgetAttachmentsBusy(state, scope)) return false;
-    return scope === "budget_form_create"
-        ? selectBudgetItems(state, scope).length > 0
-        : selectBudgetEditHasChanges(state);
+    const quotation = state.budgetForm.quotationInfo[scope];
+    return quotation.id === undefined
+        ? scope === "budget_form_create" && selectBudgetItems(state, scope).length > 0
+        : selectBudgetHasChanges(state, scope);
 };
 
 const selectBoardingDays = (

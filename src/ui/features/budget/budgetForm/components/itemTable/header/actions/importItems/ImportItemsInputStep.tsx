@@ -59,8 +59,9 @@ const ImportItemsInputStep = ({
     const visibleLineNumbers = text.split(/\r\n|\n|\r/).length
     const lineNumbersRef = useRef<HTMLDivElement>(null)
     const [cheatsheetOpened, setCheatsheetOpened] = useState(false)
-    const { width, height } = useViewportSize()
-    const maxRows = width > 1280 && height > 700 ? 12 : 7
+    const { height } = useViewportSize()
+    const minRows = Math.min(24, Math.max(7, Math.floor((height - 450) / 24)))
+    const maxRows = Math.max(minRows, Math.min(32, Math.floor((height - 240) / 24)))
 
     return (
         <Stack gap="md">
@@ -295,7 +296,7 @@ const ImportItemsInputStep = ({
                     </Box>
                     <Textarea
                         id="import-items-textarea"
-                        minRows={7}
+                        minRows={minRows}
                         value={text}
                         onChange={(event) => onTextChange(event.currentTarget.value)}
                         onScroll={(event) => {

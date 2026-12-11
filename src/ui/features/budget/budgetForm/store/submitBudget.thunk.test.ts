@@ -1,0 +1,91 @@
+import { afterEach, describe, expect, it, vi } from "vitest"
+
+vi.mock("./quotation.api", async () => {
+    const { createAsyncThunk } = await import("@reduxjs/toolkit")
+    const updateQuotation = createAsyncThunk(
+        "test/updateQuotation",
+        async () => ({ data: undefined, warnings: [] }),
+    )
+
+    return {
+        quotationApi: {
+            endpoints: {
+                updateQuotation: { initiate: updateQuotation },
+            },
+        },
+    }
+})
+
+import store from "@/app/store"
+
+import { resetAllBudgetData } from "./resetAllBudgetData.thunk"
+import { setOriginalBudget } from "./originalBudgetSlice"
+import { setQuotation } from "./quotationInfo.slice"
+import { submitBudget } from "./submitBudget.thunk"
+import { requestCreateFromQuotation } from "@/features/orders/orders.slice"
+
+const scope = "budget_form_create"
+const quotation: Quotation = {
+    id: 42,
+    notes: "Alteração pendente",
+    status: 0,
+    amount: 0,
+    total_value: 0,
+    quotation_freight: 0,
+}
+
+const setExistingCreateBudget = () => {
+    store.dispatch(setQuotation({ scope, data: quotation }))
+    store.dispatch(setOriginalBudget({
+        scope,
+        data: {
+            quotation: { ...quotation, notes: "Notas anteriores" },
+            items: [],
+        },
+    }))
+}
+
+afterEach(() => {
+    store.dispatch(resetAllBudgetData())
+})
+
+describe("submitBudget", () => {
+    it("resets the create screen after requesting an order from an existing budget", () => {
+        setExistingCreateBudget()
+
+        store.dispatch(requestCreateFromQuotation(42))
+        store.dispatch(resetAllBudgetData())
+
+        const state = store.getState()
+        expect(state.budgetForm.quotationInfo[scope].id).toBeUndefined()
+        expect(state.budgetForm.quotationInfo[scope].notes).toBeUndefined()
+        expect(state.budgetForm.itemTable[scope]).toEqual([])
+        expect(state.budgetForm.originalBudget[scope]).toBeNull()
+        expect(state.orders.createFromQuotationId).toBe(42)
+    })
+
+    it("resets the create screen after saving changes to an existing budget", async () => {
+        setExistingCreateBudget()
+
+        await expect(store.dispatch(submitBudget({ scope })).unwrap()).resolves.toEqual([])
+
+        const state = store.getState().budgetForm
+        expect(state.quotationInfo[scope].id).toBeUndefined()
+        expect(state.quotationInfo[scope].notes).toBeUndefined()
+        expect(state.itemTable[scope]).toEqual([])
+        expect(state.originalBudget[scope]).toBeNull()
+    })
+
+    it("keeps the existing create form when saving and continuing", async () => {
+        setExistingCreateBudget()
+
+        await expect(
+            store.dispatch(submitBudget({ scope, keepOpen: true })).unwrap(),
+        ).resolves.toEqual([])
+
+        const state = store.getState().budgetForm
+        expect(state.quotationInfo[scope].id).toBe(42)
+        expect(state.quotationInfo[scope].notes).toBe("Alteração pendente")
+        expect(state.originalBudget[scope]?.quotation.notes).toBe("Alteração pendente")
+    })
+})

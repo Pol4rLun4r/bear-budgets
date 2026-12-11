@@ -3,11 +3,23 @@ import { useEffect } from "react";
 // mantine
 import { useDebouncedValue, useDisclosure } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
-import { Button, Group, Modal, Select, Text, TextInput, Title } from "@mantine/core";
-import { IconEraser, IconSearch } from "@tabler/icons-react";
+import {
+  Button,
+  CopyButton,
+  Group,
+  Modal,
+  Select,
+  Text,
+  TextInput,
+  Title,
+  Tooltip,
+  UnstyledButton,
+} from "@mantine/core";
+import { IconCheck, IconCopy, IconEraser, IconSearch } from "@tabler/icons-react";
 
 // components
 import BudgetForm from "../budgetForm/@BudgetForm.tsx";
+import ButtonHandleBudget from "../budgetForm/components/quotationInfo/ButtonHandleBudget.tsx";
 import List from "./List/@List.tsx";
 
 // redux
@@ -56,6 +68,12 @@ const Budgets = () => {
   }, [currentData, dispatch, page]);
   
   const hasChanges = useAppSelector(selectBudgetEditHasChanges);
+  const quotationId = useAppSelector(
+    (state) => state.budgetForm.quotationInfo.budget_form_edit.id,
+  );
+  const formattedQuotationId = quotationId === undefined
+    ? null
+    : String(quotationId).padStart(6, "0");
   const attachmentState = useAppSelector(
     (state) => state.budgetForm.attachments.budget_form_edit,
   );
@@ -214,11 +232,60 @@ const Budgets = () => {
         size="100%"
         opened={formOpened}
         onClose={requestCloseModal}
-        title="Informações do Orçamento"
+        title={(
+          <Group justify="space-between" w="100%" wrap="wrap" gap="sm">
+            <Group gap={4} wrap="nowrap">
+              <Text fw={600}>ID do orçamento:</Text>
+              {formattedQuotationId && (
+                <CopyButton value={formattedQuotationId} timeout={1200}>
+                  {({ copied, copy }) => (
+                    <Tooltip
+                      label={copied ? "ID copiado" : "Clique para copiar o ID"}
+                      withArrow
+                      withinPortal
+                    >
+                      <UnstyledButton
+                        type="button"
+                        onClick={copy}
+                        aria-label={copied
+                          ? "ID do orçamento copiado"
+                          : `Copiar ID do orçamento ${formattedQuotationId}`}
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 4,
+                          color: copied
+                            ? "var(--mantine-color-teal-6)"
+                            : "var(--mantine-color-text)",
+                          cursor: "pointer",
+                        }}
+                      >
+                        <Text component="span" fw={600} c="inherit">
+                          {formattedQuotationId}
+                        </Text>
+                        {copied
+                          ? <IconCheck size={14} aria-hidden="true" />
+                          : <IconCopy size={14} aria-hidden="true" />}
+                      </UnstyledButton>
+                    </Tooltip>
+                  )}
+                </CopyButton>
+              )}
+            </Group>
+            <ButtonHandleBudget
+              scope="budget_form_edit"
+              close={requestCloseModal}
+            />
+          </Group>
+        )}
         classNames={{
           inner: "app-modal-inner",
           content: budgetFormClasses.modalContent,
           body: budgetFormClasses.modalBody,
+        }}
+        styles={{
+          header: { gap: "var(--mantine-spacing-sm)" },
+          title: { flex: 1, minWidth: 0 },
         }}
       >
         <>
@@ -241,6 +308,7 @@ const Budgets = () => {
             <BudgetForm
               scope="budget_form_edit"
               close={requestCloseModal}
+              submitPlacement="external"
             />
           )}
         </>

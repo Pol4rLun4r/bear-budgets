@@ -4,6 +4,7 @@ import type { BudgetFormScope } from "./@rootReducer"
 import { analyzeImportItems } from "./importItems.thunk"
 import type {
     ImportItemsAnalysis,
+    ImportPreviewItem,
     ImportItemsState,
 } from "./importItems.types"
 
@@ -57,6 +58,15 @@ const importItemsSlice = createSlice({
             )
             if (item) item.selectedReferenceId = action.payload.referenceId
         },
+        updateImportItem: (
+            state,
+            action: PayloadAction<{ scope: BudgetFormScope; item: ImportPreviewItem }>,
+        ) => {
+            const index = state[action.payload.scope].items.findIndex(
+                (item) => item.line === action.payload.item.line,
+            )
+            if (index >= 0) state[action.payload.scope].items[index] = action.payload.item
+        },
         resetImportItems: (state, action: PayloadAction<BudgetFormScope>) => {
             state[action.payload] = createEmptyImportItemsState()
         },
@@ -98,6 +108,7 @@ export const {
     setImportItemsText,
     setImportItemsStep,
     setImportItemReference,
+    updateImportItem,
     resetImportItems,
 } = importItemsSlice.actions
 

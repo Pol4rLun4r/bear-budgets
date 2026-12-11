@@ -4,6 +4,7 @@ import {
     Box,
     Button,
     Card,
+    Collapse,
     Group,
     Select,
     SimpleGrid,
@@ -11,19 +12,22 @@ import {
     Text,
     Tooltip,
 } from "@mantine/core"
-import { IconAlertCircle } from "@tabler/icons-react"
+import { IconAlertCircle, IconEdit } from "@tabler/icons-react"
+import { useState } from "react"
 
 import {
     createNewReferenceValue,
     type ImportLineError,
     type ImportPreviewItem,
 } from "../../../../../store/importItems.types"
+import ImportItemsReviewEditor from "./ImportItemsReviewEditor"
 
 interface ImportItemsReviewStepProps {
     items: ImportPreviewItem[];
     errors: ImportLineError[];
     searchError: string | null;
     onReferenceChange: (line: number, value: string | null) => void;
+    onItemChange: (item: ImportPreviewItem) => void;
 }
 
 const brl = new Intl.NumberFormat("pt-BR", {
@@ -84,7 +88,9 @@ const ImportItemsReviewStep = ({
     errors,
     searchError,
     onReferenceChange,
+    onItemChange,
 }: ImportItemsReviewStepProps) => {
+    const [editingLine, setEditingLine] = useState<number | null>(null)
     const unresolvedReferences = items.some(
         (item) => item.candidates.length > 0 && item.selectedReferenceId === null,
     )
@@ -188,7 +194,7 @@ const ImportItemsReviewStep = ({
                     )}
 
                     <Box
-                        mah={280}
+                        mah="calc(100dvh - 360px)"
                         style={{
                             width: "100%",
                             minWidth: 0,
@@ -302,7 +308,7 @@ const ImportItemsReviewStep = ({
                                             <Group
                                                 justify="space-between"
                                                 align="flex-start"
-                                                wrap="nowrap"
+                                                wrap="wrap"
                                                 style={{ width: "100%", minWidth: 0, maxWidth: "100%" }}
                                             >
                                                 <Group
@@ -330,16 +336,34 @@ const ImportItemsReviewStep = ({
                                                         flex
                                                     />
                                                 </Group>
-                                                <Badge
-                                                    color={referenceStatus.color}
-                                                    variant="light"
-                                                    radius="sm"
-                                                    style={{ flexShrink: 0 }}
-                                                >
-                                                    {referenceStatus.label}
-                                                </Badge>
-                                            </Group>
-                                            <SimpleGrid
+                                                    <Group gap="xs" wrap="nowrap">
+                                                        <Button
+                                                            variant="subtle"
+                                                            color="violet"
+                                                            size="xs"
+                                                            radius="lg"
+                                                            leftSection={<IconEdit size={14} />}
+                                                            aria-label={`Editar item da linha ${item.line}`}
+                                                            aria-expanded={editingLine === item.line}
+                                                            onClick={() => setEditingLine(
+                                                                editingLine === item.line
+                                                                    ? null
+                                                                    : item.line,
+                                                            )}
+                                                        >
+                                                            {editingLine === item.line ? "Fechar edição" : "Editar"}
+                                                        </Button>
+                                                        <Badge
+                                                            color={referenceStatus.color}
+                                                            variant="light"
+                                                            radius="sm"
+                                                            style={{ flexShrink: 0 }}
+                                                        >
+                                                            {referenceStatus.label}
+                                                        </Badge>
+                                                    </Group>
+                                                </Group>
+                                                <SimpleGrid
                                                 cols={{ base: 2, sm: 3, md: 4 }}
                                                 spacing="xs"
                                                 style={{ width: "100%", minWidth: 0, maxWidth: "100%" }}
@@ -357,6 +381,16 @@ const ImportItemsReviewStep = ({
                                                     </Stack>
                                                 ))}
                                             </SimpleGrid>
+                                            <Collapse expanded={editingLine === item.line}>
+                                                <ImportItemsReviewEditor
+                                                    item={item}
+                                                    onSave={(updatedItem) => {
+                                                        onItemChange(updatedItem)
+                                                        setEditingLine(null)
+                                                    }}
+                                                    onCancel={() => setEditingLine(null)}
+                                                />
+                                            </Collapse>
                                             {item.candidates.length > 0 && (
                                                 <Select
                                                     label="Referência encontrada"

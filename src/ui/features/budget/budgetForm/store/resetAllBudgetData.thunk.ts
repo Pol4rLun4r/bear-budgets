@@ -6,6 +6,7 @@ import { resetTable, setTagEditingEnabled } from "./itemTable.slice.ts";
 import { resetQuotation, setStatus } from "./quotationInfo.slice.ts";
 import { resetImportItems } from "./importItems.slice.ts";
 import { resetBudgetAttachments } from "./attachments.slice.ts";
+import { setOriginalBudget } from "./originalBudgetSlice.ts";
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import type { RootState } from "@/app/store";
 
@@ -31,6 +32,7 @@ export const resetAllBudgetData = createAsyncThunk<void, void, { state: RootStat
             enabled: defaultTagEditingEnabled,
         }));
         dispatch(resetQuotation("budget_form_create"));
+        dispatch(setOriginalBudget({ scope: "budget_form_create", data: null }));
         dispatch(resetBudgetAttachments("budget_form_create"));
         dispatch(setStatus({
             scope: "budget_form_create",

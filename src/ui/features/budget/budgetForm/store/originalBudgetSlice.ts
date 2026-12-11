@@ -1,15 +1,22 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { BudgetComparisonData } from "@/utils/budgetComparison";
+import type { BudgetFormScope } from "./@rootReducer";
+
+type OriginalBudgetState = Record<BudgetFormScope, BudgetComparisonData | null>;
 
 const originalBudgetSlice = createSlice({
     name: "budget-original",
-    initialState: null as BudgetComparisonData | null,
+    initialState: {
+        budget_form_create: null,
+        budget_form_edit: null,
+    } as OriginalBudgetState,
     reducers: {
         setOriginalBudget: (
-            _state,
-            action: PayloadAction<BudgetComparisonData | null>,
-        ) => action.payload,
-        setNull: () => null
+            state,
+            action: PayloadAction<{ scope: BudgetFormScope; data: BudgetComparisonData | null }>,
+        ) => {
+            state[action.payload.scope] = action.payload.data;
+        },
     },
 });
 

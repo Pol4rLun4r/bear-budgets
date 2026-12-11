@@ -1,12 +1,12 @@
 // mantine
-import { Button } from "@mantine/core";
+import { Button, Group } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { IconFilePlus } from "@tabler/icons-react";
 
 // redux
 import { useAppDispatch, useAppSelector } from "@/app/reduxHooks";
 import type { BudgetFormScope } from "../../store/@rootReducer";
-import { selectCanSubmitBudget } from "../../store/budgetForm.selectors";
+import { selectCanSubmitBudget, selectBudgetQuotation } from "../../store/budgetForm.selectors";
 import { submitBudget } from "../../store/submitBudget.thunk";
 
 /** botão para lidar com a criação e edição de um orçamento */
@@ -19,22 +19,24 @@ const ButtonHandleBudget = ({
 }) => {
     const dispatch = useAppDispatch();
     const canSubmit = useAppSelector((state) => selectCanSubmitBudget(state, scope));
+    const quotation = useAppSelector((state) => selectBudgetQuotation(state, scope));
+    const isNewBudget = scope === "budget_form_create" && quotation.id === undefined;
 
-    const handleBudget = async () => {
+    const handleBudget = async (keepOpen: boolean) => {
         try {
-            const warnings = await dispatch(submitBudget({ scope })).unwrap();
+            const warnings = await dispatch(submitBudget({ scope, keepOpen })).unwrap();
             notifications.show({
-                title: scope === "budget_form_create" ? "Criado" : "Editado",
+                title: isNewBudget ? "Criado" : "Editado",
                 message: warnings.length > 0
                     ? warnings.join("\n")
-                    : scope === "budget_form_create"
+                    : isNewBudget
                         ? "Orçamento criado com sucesso!"
                         : "Orçamento editado com sucesso!",
                 position: "bottom-right",
                 color: warnings.length > 0 ? "yellow" : "teal",
             });
 
-            if (scope === "budget_form_edit") {
+            if (scope === "budget_form_edit" && !keepOpen) {
                 close?.("saved");
             }
         } catch (error) {
@@ -50,17 +52,28 @@ const ButtonHandleBudget = ({
     };
 
     return (
-        <Button
-            variant="gradient"
-            radius="lg"
-            size="md"
-            w={scope === "budget_form_create" ? 190 : undefined}
-            leftSection={scope === "budget_form_create" ? <IconFilePlus size={17} /> : undefined}
-            disabled={!canSubmit}
-            onClick={handleBudget}
-        >
-            {scope === "budget_form_create" ? "Criar Orçamento" : "Salvar alterações"}
-        </Button>
+        <Group gap="xs">
+            <Button
+                variant="light"
+                radius="lg"
+                size="md"
+                disabled={!canSubmit}
+                onClick={() => void handleBudget(true)}
+            >
+                Salvar e continuar
+            </Button>
+            <Button
+                variant="gradient"
+                radius="lg"
+                size="md"
+                w={isNewBudget ? 190 : undefined}
+                leftSection={isNewBudget ? <IconFilePlus size={17} /> : undefined}
+                disabled={!canSubmit}
+                onClick={() => void handleBudget(false)}
+            >
+                {isNewBudget ? "Criar Orçamento" : "Salvar alterações"}
+            </Button>
+        </Group>
     );
 };
 

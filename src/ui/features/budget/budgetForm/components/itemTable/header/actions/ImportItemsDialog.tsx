@@ -25,6 +25,7 @@ import {
     setImportItemReference,
     setImportItemsStep,
     setImportItemsText,
+    updateImportItem,
 } from "../../../../store/importItems.slice"
 import { addImportedItems, analyzeImportItems } from "../../../../store/importItems.thunk"
 import ImportItemsInputStep from "./importItems/ImportItemsInputStep"
@@ -83,15 +84,34 @@ const ImportItemsDialog = ({ scope, opened, onClose }: ImportItemsDialogProps) =
                     </Stack>
                 </Group>
             )}
-            size="xl"
+            size="calc(100vw - 32px)"
+            yOffset={16}
+            styles={{
+                content: {
+                    width: "calc(100vw - 32px)",
+                    maxWidth: 1440,
+                    height: "calc(100dvh - 32px)",
+                    maxHeight: "calc(100dvh - 32px)",
+                    display: "flex",
+                    flexDirection: "column",
+                },
+                body: {
+                    display: "flex",
+                    flex: 1,
+                    minHeight: 0,
+                    flexDirection: "column",
+                    overflow: "hidden",
+                },
+            }}
         >
-            <Stack gap="md">
+            <Stack gap="md" style={{ flex: 1, minHeight: 0 }}>
                 <Tabs
                     value={importState.activeStep}
                     keepMounted={false}
                     variant="pills"
                     color="violet"
                     radius="lg"
+                    style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}
                     onChange={(value) => {
                         if (value === "input" || (value === "review" && hasReview)) {
                             dispatch(setImportItemsStep({ scope, step: value }))
@@ -111,26 +131,35 @@ const ImportItemsDialog = ({ scope, opened, onClose }: ImportItemsDialogProps) =
                         </Tabs.Tab>
                     </Tabs.List>
 
-                    <Tabs.Panel value="input" pt="md">
+                    <Tabs.Panel
+                        value="input"
+                        pt="md"
+                        style={{ flex: 1, minHeight: 0, overflowY: "auto" }}
+                    >
                         <ImportItemsInputStep
                             text={importState.text}
                             isAnalyzing={isAnalyzing}
                             onTextChange={(text) => dispatch(setImportItemsText({ scope, text }))}
                         />
                     </Tabs.Panel>
-                    <Tabs.Panel value="review" pt="md">
+                    <Tabs.Panel
+                        value="review"
+                        pt="md"
+                        style={{ flex: 1, minHeight: 0, overflowY: "auto" }}
+                    >
                         <ImportItemsReviewStep
                             items={importState.items}
                             errors={importState.errors}
                             searchError={importState.searchError}
                             onReferenceChange={(line, referenceId) =>
                                 dispatch(setImportItemReference({ scope, line, referenceId }))}
+                            onItemChange={(item) => dispatch(updateImportItem({ scope, item }))}
                         />
                     </Tabs.Panel>
                 </Tabs>
 
                 <Divider />
-                <Group justify="space-between">
+                <Group justify="space-between" style={{ flexShrink: 0 }}>
                     {importState.activeStep === "input" ? (
                         <>
                             <Button variant="default" radius="lg" onClick={handleClose}>

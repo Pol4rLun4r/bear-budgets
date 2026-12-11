@@ -5,6 +5,7 @@ import budgetFormReducer from "./@rootReducer";
 import {
     selectBudgetAttachmentsBusy,
     selectBudgetEditHasChanges,
+    selectBudgetHasChanges,
     selectBudgetSummary,
     selectCanSubmitBudget,
 } from "./budgetForm.selectors";
@@ -160,7 +161,10 @@ describe("budget edit change selector", () => {
         const quotation = createEmptyQuotationData();
         let budgetForm = budgetFormReducer(
             undefined,
-            setOriginalBudget({ quotation, items: [] }),
+            setOriginalBudget({
+                scope: "budget_form_edit",
+                data: { quotation, items: [] },
+            }),
         );
         budgetForm = budgetFormReducer(
             budgetForm,
@@ -231,7 +235,10 @@ describe("budget edit change selector", () => {
         );
         budgetForm = budgetFormReducer(
             budgetForm,
-            setOriginalBudget({ quotation, items: [] }),
+            setOriginalBudget({
+                scope: editScope,
+                data: { quotation, items: [] },
+            }),
         );
         budgetForm = budgetFormReducer(
             budgetForm,
@@ -252,5 +259,36 @@ describe("budget edit change selector", () => {
         );
 
         expect(selectCanSubmitBudget({ budgetForm }, editScope)).toBe(true);
+    });
+
+    it("tracks changes after a newly created budget is kept open", () => {
+        const createScope = "budget_form_create";
+        const quotation = {
+            ...createEmptyQuotationData(),
+            id: 11,
+            notes: "Orçamento salvo",
+        };
+        let budgetForm = budgetFormReducer(
+            undefined,
+            setQuotation({ scope: createScope, data: quotation }),
+        );
+        budgetForm = budgetFormReducer(
+            budgetForm,
+            setOriginalBudget({
+                scope: createScope,
+                data: { quotation, items: [] },
+            }),
+        );
+
+        expect(selectBudgetHasChanges({ budgetForm }, createScope)).toBe(false);
+        expect(selectCanSubmitBudget({ budgetForm }, createScope)).toBe(false);
+
+        budgetForm = budgetFormReducer(
+            budgetForm,
+            setNotes({ scope: createScope, data: "Nova anotação" }),
+        );
+
+        expect(selectBudgetHasChanges({ budgetForm }, createScope)).toBe(true);
+        expect(selectCanSubmitBudget({ budgetForm }, createScope)).toBe(true);
     });
 });
