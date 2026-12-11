@@ -45,7 +45,7 @@ const ipcHandlers = (
     orderAttachmentManager: OrderAttachmentManager,
 ) => {
     windowHandlers();
-    updaterHandlers();
+    updaterHandlers(settingsStore.prepareUpdateRestart);
     changeLogHandlers();
     settingsHandlers(settingsStore, applyApplicationScale);
     marginsHandlers(marginsStore);

@@ -6,6 +6,8 @@ const settingsHandlers = (
     setApplicationScale: (scalePercent: number, autoScale: boolean) => void,
 ) => {
     ipcMainHandle("settings:get", () => settingsStore.get());
+    ipcMainHandle("settings:consumeStartupAfterimage", () =>
+        settingsStore.consumeStartupAfterimage());
     ipcMainHandle("settings:update", async (settings) => {
         const updatedSettings = await settingsStore.update(settings);
         setApplicationScale(

@@ -46,8 +46,9 @@ export const downloadAppUpdate = async () => {
 };
 
 /** Fecha o aplicativo e inicia a instalação da atualização baixada */
-export const installAppUpdate = () => {
+export const installAppUpdate = async (prepareForRestart: () => Promise<void>) => {
     if (appUpdateState.status !== "downloaded") return;
+    await prepareForRestart();
     autoUpdater.quitAndInstall(false, true);
 };
 
@@ -55,7 +56,10 @@ const wait = (duration: number) => new Promise((resolve) => setTimeout(resolve, 
 
 const isUpdateInStatus = (status: AppUpdateStatus) => appUpdateState.status === status;
 
-const installAutomaticUpdate = async (version: string) => {
+const installAutomaticUpdate = async (
+    version: string,
+    prepareForRestart: () => Promise<void>,
+) => {
     await wait(1200);
     if (!isUpdateInStatus("downloaded")) return;
     setAppUpdateState({ status: "preparing", version, automatic: true });
@@ -70,11 +74,15 @@ const installAutomaticUpdate = async (version: string) => {
 
     await wait(1200);
     if (!isUpdateInStatus("finalizing")) return;
+    await prepareForRestart();
     autoUpdater.quitAndInstall(false, true);
 };
 
 /** Configura a verificação e o download de atualizações do aplicativo */
-export const setupAutoUpdater = (automaticUpdates: boolean) => {
+export const setupAutoUpdater = (
+    automaticUpdates: boolean,
+    prepareForRestart: () => Promise<void>,
+) => {
     // a primeira versão do fluxo de atualização atende somente ao instalador Windows
     if (process.platform !== "win32") {
         setAppUpdateState({ status: "unsupported" });
@@ -130,7 +138,15 @@ export const setupAutoUpdater = (automaticUpdates: boolean) => {
         });
         console.info(`Application update downloaded: ${updateInfo.version}`);
         if (automaticUpdates) {
-            void installAutomaticUpdate(updateInfo.version);
+            void installAutomaticUpdate(updateInfo.version, prepareForRestart).catch((error: unknown) => {
+                logError(`Failed to prepare automatic application update: ${String(error)}`);
+                setAppUpdateState({
+                    status: "error",
+                    version: updateInfo.version,
+                    error: "Não foi possível preparar a instalação da atualização.",
+                    automatic: true,
+                });
+            });
         }
     });
 

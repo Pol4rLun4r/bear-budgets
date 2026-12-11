@@ -11,6 +11,7 @@ const NO_PAYLOAD_CHANNELS = new Set<keyof EventRequestMapping>([
     "news:getState",
     "news:markRead",
     "settings:get",
+    "settings:consumeStartupAfterimage",
     "margins:get",
     "paymentConditions:get",
     "orderEmailSettings:get",

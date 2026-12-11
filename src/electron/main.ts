@@ -163,6 +163,7 @@ const main = () => {
             logError("Automatic database backup failed.");
         });
         await settingsStore.initialize();
+        await settingsStore.resolveStartupAfterimage();
         await marginsStore.initialize();
         await paymentConditionsStore.initialize();
         await orderEmailSettingsStore.initialize();
@@ -193,7 +194,10 @@ const main = () => {
         ); // registro dos handlers antes de abrir a janela
         windowEvents(focusOrCreateMainWindow); // registro dos eventos da janela
         createMainWindow(); // cria a janela principal do aplicativo
-        setupAutoUpdater(settingsStore.get().general.automaticUpdates); // verifica atualizações, inclusive durante o desenvolvimento
+        setupAutoUpdater(
+            settingsStore.get().general.automaticUpdates,
+            settingsStore.prepareUpdateRestart,
+        ); // verifica atualizações, inclusive durante o desenvolvimento
     }).catch((error: unknown) => {
         logError(`Failed to initialize application: ${String(error)}`);
         app.quit();

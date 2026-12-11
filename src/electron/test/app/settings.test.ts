@@ -60,6 +60,8 @@ describe("settings store", () => {
         const savedSettings = JSON.parse(await readFile(settingsPath, "utf8")) as AppSettings;
         expect(savedSettings).toEqual(DEFAULT_APP_SETTINGS);
         expect(store.get()).toEqual(DEFAULT_APP_SETTINGS);
+        expect(store.get().sans).toBe(false);
+        expect(store.get().updatePending).toBe(false);
         expect(store.get().general.automaticUpdates).toBe(true);
         expect(store.get().general.autoOpenNews).toBe(true);
         expect(store.get().general.previewFeaturesEnabled).toBe(false);
@@ -95,6 +97,64 @@ describe("settings store", () => {
         });
     });
 
+    it("uses a one-time 1-in-3 chance after an update, then 1-in-50 after the first cue", async () => {
+        const store = createSettingsStore(settingsPath);
+        await store.initialize();
+        await store.prepareUpdateRestart();
+        await store.resolveStartupAfterimage(() => 0.32);
+
+        expect(store.get()).toMatchObject({ sans: true, updatePending: false });
+        expect(store.consumeStartupAfterimage()).toEqual({
+            triggered: true,
+            reason: "update",
+        });
+        expect(store.consumeStartupAfterimage()).toBeNull();
+
+        const restartedStore = createSettingsStore(settingsPath);
+        await restartedStore.initialize();
+        await restartedStore.prepareUpdateRestart();
+        await restartedStore.resolveStartupAfterimage(() => 0.019);
+        expect(restartedStore.consumeStartupAfterimage()).toEqual({
+            triggered: true,
+            reason: "update",
+        });
+    });
+
+    it("uses a 1-in-500 chance on ordinary launches and resolves only once", async () => {
+        const store = createSettingsStore(settingsPath);
+        await store.initialize();
+
+        let randomCalls = 0;
+        await store.resolveStartupAfterimage(() => {
+            randomCalls += 1;
+            return 0.001;
+        });
+        await store.resolveStartupAfterimage(() => {
+            randomCalls += 1;
+            return 0;
+        });
+
+        expect(randomCalls).toBe(1);
+        expect(store.get().sans).toBe(true);
+        expect(store.consumeStartupAfterimage()).toEqual({
+            triggered: true,
+            reason: "launch",
+        });
+    });
+
+    it("does not mark the first update cue as seen when the chance misses", async () => {
+        const store = createSettingsStore(settingsPath);
+        await store.initialize();
+        await store.prepareUpdateRestart();
+        await store.resolveStartupAfterimage(() => 1 / 3);
+
+        expect(store.get()).toMatchObject({ sans: false, updatePending: false });
+        expect(store.consumeStartupAfterimage()).toEqual({
+            triggered: false,
+            reason: "update",
+        });
+    });
+
     it("fills item form defaults when loading a settings file from an older version", async () => {
         await writeFile(settingsPath, JSON.stringify({
             version: 1,
@@ -124,7 +184,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(17);
+        expect(store.get().version).toBe(18);
         expect(store.get().general.autoOpenNews).toBe(true);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -155,7 +215,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(17);
+        expect(store.get().version).toBe(18);
         expect(store.get().interface.itemForm.itemValues.simpleModeVisibleFields)
             .toContain("customerShipping");
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
@@ -164,6 +224,8 @@ describe("settings store", () => {
     it("adds the disabled internal code cleanup preference when migrating version 13 settings", async () => {
         await writeFile(settingsPath, JSON.stringify({
             ...DEFAULT_APP_SETTINGS,
+            sans: undefined,
+            updatePending: undefined,
             version: 13,
             appearance: legacyAppearanceSettings(),
             general: {
@@ -185,7 +247,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(17);
+        expect(store.get().version).toBe(18);
         expect(store.get().interface.itemForm.itemReference).toEqual({
             defaultSimpleMode: true,
             simpleModeVisibleFields: ["ncm"],
@@ -207,6 +269,8 @@ describe("settings store", () => {
     it("migrates version 14 settings with preview features disabled", async () => {
         await writeFile(settingsPath, JSON.stringify({
             ...DEFAULT_APP_SETTINGS,
+            sans: undefined,
+            updatePending: undefined,
             version: 14,
             appearance: legacyAppearanceSettings(),
             general: {
@@ -218,7 +282,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(17);
+        expect(store.get().version).toBe(18);
         expect(store.get().general.previewFeaturesEnabled).toBe(false);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -226,6 +290,8 @@ describe("settings store", () => {
     it("removes the legacy internal attachment preference from version 16 settings", async () => {
         await writeFile(settingsPath, JSON.stringify({
             ...DEFAULT_APP_SETTINGS,
+            sans: undefined,
+            updatePending: undefined,
             version: 16,
             files: { openAttachmentsInternally: true },
             appearance: legacyAppearanceSettings(),
@@ -234,7 +300,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(17);
+        expect(store.get().version).toBe(18);
         expect(store.get().appearance.showSidebarItemNames).toBe(true);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -290,7 +356,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(17);
+        expect(store.get().version).toBe(18);
         expect(store.get().interface.budgetTable.defaultTagEditingEnabled).toBe(true);
         expect(store.get().interface.itemForm).toEqual({
             itemReference: {
@@ -345,7 +411,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(17);
+        expect(store.get().version).toBe(18);
         expect(store.get().interface.itemForm.itemValues).toEqual({
             defaultSimpleMode: true,
             simpleModeVisibleFields: ["ipi", "customerShipping", "discount"],
@@ -373,7 +439,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(17);
+        expect(store.get().version).toBe(18);
         expect(store.get().interface.budgetTable.defaultTagEditingEnabled).toBe(true);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -390,7 +456,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(17);
+        expect(store.get().version).toBe(18);
         expect(store.get().general.automaticUpdates).toBe(true);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -416,7 +482,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(17);
+        expect(store.get().version).toBe(18);
         expect(store.get().interface.itemForm.itemValues.defaultBoardingMode).toBe("calendarDays");
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -434,7 +500,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(17);
+        expect(store.get().version).toBe(18);
         expect(store.get().interface.budgetTable.defaultQuotationStatus).toBe(0);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -461,7 +527,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(17);
+        expect(store.get().version).toBe(18);
         expect(store.get().interface.itemForm.itemValues.simpleModeVisibleFields).toContain("discount");
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -487,7 +553,7 @@ describe("settings store", () => {
 
         expect(store.get().interface.scalePercent).toBe(100);
         expect(store.get().interface.autoScale).toBe(true);
-        expect(store.get().version).toBe(17);
+        expect(store.get().version).toBe(18);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
 
@@ -502,7 +568,7 @@ describe("settings store", () => {
 
         expect(store.get().interface.scalePercent).toBe(100);
         expect(store.get().interface.autoScale).toBe(true);
-        expect(store.get().version).toBe(17);
+        expect(store.get().version).toBe(18);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
 

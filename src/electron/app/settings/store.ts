@@ -35,7 +35,7 @@ export const createSettingsStore = (filePath: string) => {
         const settings = validateSettings(parsedSettings);
 
         // regrava somente arquivos antigos que foram convertidos para a versão atual
-        if (isRecord(parsedSettings) && parsedSettings.version !== 17) {
+        if (isRecord(parsedSettings) && parsedSettings.version !== 18) {
             store.store = settings;
         }
         currentSettings = settings;
@@ -115,5 +115,69 @@ export const createSettingsStore = (filePath: string) => {
         return operation;
     };
 
-    return { initialize, get, update };
+    const prepareUpdateRestart = (): Promise<void> => {
+        const operation = writeQueue.then(() => {
+            if (!currentSettings || !persistedSettings) {
+                throw new Error("Settings store has not been initialized.");
+            }
+
+            const nextSettings = { ...currentSettings, updatePending: true };
+            persistedSettings.store = nextSettings;
+            currentSettings = nextSettings;
+        });
+
+        writeQueue = operation.then(() => undefined, () => undefined);
+        return operation;
+    };
+
+    let startupAfterimageResolved = false;
+    let startupAfterimageConsumed = false;
+    let startupAfterimage: { triggered: boolean; reason: "update" | "launch" } | null = null;
+
+    const resolveStartupAfterimage = (random: () => number = Math.random): Promise<void> => {
+        const operation = writeQueue.then(() => {
+            if (!currentSettings || !persistedSettings) {
+                throw new Error("Settings store has not been initialized.");
+            }
+            if (startupAfterimageResolved) return;
+
+            const reason = currentSettings.updatePending ? "update" : "launch";
+            const probability = reason === "update"
+                ? (currentSettings.sans ? 1 / 50 : 1 / 3)
+                : 1 / 500;
+            const triggered = random() < probability;
+            const nextSettings: AppSettings = {
+                ...currentSettings,
+                sans: currentSettings.sans || triggered,
+                updatePending: false,
+            };
+
+            persistedSettings.store = nextSettings;
+            currentSettings = nextSettings;
+            startupAfterimage = { triggered, reason };
+            startupAfterimageResolved = true;
+        });
+
+        writeQueue = operation.then(() => undefined, () => undefined);
+        return operation;
+    };
+
+    const consumeStartupAfterimage = () => {
+        if (!startupAfterimageResolved) {
+            throw new Error("Startup afterimage has not been resolved.");
+        }
+        if (startupAfterimageConsumed) return null;
+
+        startupAfterimageConsumed = true;
+        return startupAfterimage;
+    };
+
+    return {
+        initialize,
+        get,
+        update,
+        prepareUpdateRestart,
+        resolveStartupAfterimage,
+        consumeStartupAfterimage,
+    };
 };

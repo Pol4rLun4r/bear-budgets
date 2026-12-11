@@ -180,6 +180,7 @@ const api: API = {
     },
     settings: {
         get: () => ipcInvoke('settings:get'),
+        consumeStartupAfterimage: () => ipcInvoke('settings:consumeStartupAfterimage'),
         update: (settings) => ipcInvoke('settings:update', settings),
     },
     margins: {

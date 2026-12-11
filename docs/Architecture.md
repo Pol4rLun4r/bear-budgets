@@ -17,6 +17,7 @@ Banco:
 Preferências do aplicativo:
 - Os arquivos de dados do aplicativo ficam em `bear-budgets-folder`, dentro da pasta de documentos do usuário. O aplicativo cria essa pasta na inicialização.
 - O banco de dados, as configurações (`bear-budgets-settings.json`), as margens personalizadas, os apelidos de status, os prompts personalizados e o estado de leitura das novidades ficam dentro dessa pasta.
+- As configurações gerais incluem o marcador persistente `sans` para controlar a frequência da vinheta de inicialização e o marcador interno de atualização pendente. O processo principal sorteia o efeito uma vez por inicialização; a interface só recebe a decisão já calculada por um IPC de uso único.
 - Arquivos existentes fora dessa pasta não são movidos nem copiados automaticamente; a organização dos dados antigos é manual.
 - O arquivo armazena as preferências de interface, incluindo o modo simples padrão, os campos opcionais visíveis nos formulários de item e a opção de limpar automaticamente a pontuação do código interno, desativada por padrão.
 - A leitura e a gravação são feitas pelo `electron-store`, que persiste o JSON atomicamente; o Zod valida arquivos existentes e atualizações recebidas pelo IPC.

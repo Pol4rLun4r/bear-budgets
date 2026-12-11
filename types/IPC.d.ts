@@ -293,6 +293,7 @@ type EventRequestMapping = {
     "news:getState": undefined;
     "news:markRead": undefined;
     "settings:get": undefined;
+    "settings:consumeStartupAfterimage": undefined;
     "settings:update": AppSettingsUpdate;
     "margins:get": undefined;
     "margins:add": NewCustomMargin;
@@ -408,6 +409,10 @@ type EventPayloadMapping = {
 
     // application settings
     "settings:get": AppSettings;
+    "settings:consumeStartupAfterimage": {
+        triggered: boolean;
+        reason: "update" | "launch";
+    } | null;
     "settings:update": AppSettings;
 
     // custom margins
@@ -613,6 +618,10 @@ interface NewsAPI {
 
 interface SettingsAPI {
     get(): Promise<AppSettings>;
+    consumeStartupAfterimage(): Promise<{
+        triggered: boolean;
+        reason: "update" | "launch";
+    } | null>;
     update(settings: AppSettingsUpdate): Promise<AppSettings>;
 }
 

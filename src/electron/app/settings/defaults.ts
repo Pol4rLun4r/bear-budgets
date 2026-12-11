@@ -34,7 +34,9 @@ export const defaultItemValueModeOptions = {
 
 /** configuração inicial completa usada na primeira execução do aplicativo */
 export const DEFAULT_APP_SETTINGS: AppSettings = {
-    version: 17,
+    version: 18,
+    sans: false,
+    updatePending: false,
     general: {
         automaticUpdates: true,
         autoOpenNews: true,
@@ -81,6 +83,8 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
 /** cria uma cópia independente das configurações para evitar mutações externas */
 export const cloneSettings = (settings: AppSettings): AppSettings => ({
     version: settings.version,
+    sans: settings.sans,
+    updatePending: settings.updatePending,
     general: {
         automaticUpdates: settings.general.automaticUpdates,
         autoOpenNews: settings.general.autoOpenNews,

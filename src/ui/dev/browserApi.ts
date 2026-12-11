@@ -726,6 +726,9 @@ export const createBrowserPreviewApi = (): API => {
             async get() {
                 return cloneSettings(settings);
             },
+            async consumeStartupAfterimage() {
+                return null;
+            },
             async update(update) {
                 settings = {
                     ...settings,

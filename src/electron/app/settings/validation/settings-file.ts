@@ -74,9 +74,11 @@ const settingsFileSchema = z.strictObject(
             error: fileSchemaError,
         }).int({
             error: fileSchemaError,
-        }).refine((version) => version >= 1 && version <= 17, {
+        }).refine((version) => version >= 1 && version <= 18, {
             error: fileSchemaError,
         }),
+        sans: z.boolean().optional(),
+        updatePending: z.boolean().optional(),
         files: z.strictObject(
             {
                 openAttachmentsInternally: z.boolean({
@@ -210,6 +212,19 @@ const settingsFileSchema = z.strictObject(
     }
 
     if (
+        (version < 18 && (settings.sans !== undefined || settings.updatePending !== undefined)) ||
+        (version >= 18 && (
+            settings.sans === undefined || settings.updatePending === undefined
+        ))
+    ) {
+        context.addIssue({
+            code: "custom",
+            path: ["sans"],
+            message: "Invalid settings file: invalid startup afterimage settings.",
+        });
+    }
+
+    if (
         (version < 10 && interfaceSettings.scalePercent !== undefined) ||
         (version >= 10 && interfaceSettings.scalePercent === undefined)
     ) {
@@ -335,7 +350,9 @@ export const validateSettings = (value: unknown): AppSettings => {
 
     // completa campos introduzidos em versões posteriores e padroniza a versão atual
     const validatedSettings: AppSettings = {
-        version: 17,
+        version: 18,
+        sans: result.data.sans ?? DEFAULT_APP_SETTINGS.sans,
+        updatePending: result.data.updatePending ?? DEFAULT_APP_SETTINGS.updatePending,
         general: {
             automaticUpdates: general?.automaticUpdates ??
                 DEFAULT_APP_SETTINGS.general.automaticUpdates,
