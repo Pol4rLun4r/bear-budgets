@@ -5,7 +5,7 @@ import { IconCalendarStats, IconEye, IconNotes, IconPlus, IconTrash } from '@tab
 import { notifications } from '@mantine/notifications';
 
 import BoardingInput from '@/features/budget/itemForm/components/ItemValues/inputs/Boarding/BoardingInput';
-import BrandSelect from '@/features/brands/components/BrandSelect';
+import BrandSelectWithCreate from '@/features/brands/components/BrandSelectWithCreate';
 import ExpandableTextarea from '@/shared/inputs/ExpandableTextarea';
 
 import OrderAttachments from '../OrderAttachments';
@@ -323,7 +323,7 @@ export const OrderFormModal = ({
                                         clearable
                                         disabled
                                     />
-                                    <BrandSelect
+                                    <BrandSelectWithCreate
                                         value={undefined}
                                         brandName={draft.brand || null}
                                         placeholder="Opcional"

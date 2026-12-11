@@ -2,6 +2,10 @@
 
 Armazena as marcas que podem ser associadas às referências dos itens.
 
+As marcas do aplicativo são persistidas nesta tabela SQLite. A exportação e a importação
+JSON servem apenas para compartilhar nomes entre instalações; os arquivos não substituem
+o banco de dados nem incluem referências de itens.
+
 ## Campos
 
 * `id`: identificador único e auto incrementado.

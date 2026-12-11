@@ -101,7 +101,7 @@ export const settingsCategories: SettingsCategory[] = [
     {
         value: 'brands',
         label: 'Marcas',
-        description: 'Cadastre e gerencie marcas associadas aos itens.',
+        description: 'Cadastre, gerencie e compartilhe por JSON marcas associadas aos itens.',
         icon: <IconBuildingStore size={18} stroke={1.5} />,
         disabled: false,
         group: 'PERSONALIZAÇÃO',

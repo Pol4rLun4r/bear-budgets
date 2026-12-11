@@ -8,6 +8,16 @@ const releaseContent = import.meta.glob("../content/*.md", {
 
 export const releases: Release[] = [
     {
+        version: "5.1.2",
+        date: "2026-12-10",
+        dateLabel: "10 de dezembro de 2026",
+        title: "Compartilhe marcas e fornecedores",
+        summary:
+            "Exporte e importe marcas e fornecedores por JSON, escolha como resolver nomes parecidos e cadastre marcas sem sair dos formulários.",
+        content: releaseContent["../content/5.1.2.md"],
+        isDraft: true,
+    },
+    {
         version: "5.1.1",
         date: "2026-12-09",
         dateLabel: "9 de dezembro de 2026",

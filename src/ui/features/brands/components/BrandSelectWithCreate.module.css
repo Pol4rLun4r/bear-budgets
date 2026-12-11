@@ -1,0 +1,33 @@
+.control {
+    width: 100%;
+}
+
+.select {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.select :global(.mantine-Input-input) {
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+}
+
+.button {
+    flex: 0 0 auto;
+    width: var(--input-height) !important;
+    height: var(--input-height) !important;
+    min-width: var(--input-height) !important;
+    min-height: var(--input-height) !important;
+    aspect-ratio: 1;
+    padding: 0 !important;
+    align-self: flex-end;
+    box-sizing: border-box;
+    border-radius: 999px !important;
+    border-top-left-radius: 0 !important;
+    border-bottom-left-radius: 0 !important;
+}
+
+.button :global(svg) {
+    width: clamp(17px, calc(14.5px + 0.17vw), 20px);
+    height: clamp(17px, calc(14.5px + 0.17vw), 20px);
+}

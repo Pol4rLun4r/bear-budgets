@@ -21,6 +21,7 @@ import {
     IconTrash,
     IconX,
 } from "@tabler/icons-react";
+import BrandImportModal from "./BrandImportModal";
 import {
     useCreateBrandMutation,
     useDeleteBrandMutation,
@@ -39,6 +40,7 @@ const errorMessage = (error: unknown) =>
 
 const BrandManagementPanel = () => {
     const [newName, setNewName] = useState("");
+    const [importOpened, setImportOpened] = useState(false);
     const [editingId, setEditingId] = useState<number | null>(null);
     const [editingName, setEditingName] = useState("");
     const [deletingBrand, setDeletingBrand] = useState<ItemBrand | null>(null);
@@ -47,6 +49,29 @@ const BrandManagementPanel = () => {
     const [renameBrand, { isLoading: isRenaming }] = useRenameBrandMutation();
     const [deleteBrand, { isLoading: isDeleting }] = useDeleteBrandMutation();
     const isSaving = isCreating || isRenaming || isDeleting;
+
+    const exportBrands = () => {
+        const transfer = {
+            format: "bear-budgets-brands",
+            version: 1,
+            exportedAt: new Date().toISOString(),
+            brands: brands.map(({ name }) => ({ name })),
+        };
+        const blob = new Blob([JSON.stringify(transfer, null, 2)], {
+            type: "application/json",
+        });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `marcas-${new Date().toISOString().slice(0, 10)}.json`;
+        link.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 0);
+        notifications.show({
+            color: "green",
+            title: "Arquivo de marcas criado",
+            message: "O arquivo JSON contém os nomes das marcas, sem os itens associados.",
+        });
+    };
 
     const addBrand = async () => {
         if (!newName.trim() || isSaving) return;
@@ -123,12 +148,30 @@ const BrandManagementPanel = () => {
 
                 <SettingsGroup
                     title="Marcas cadastradas"
-                    description="Ao remover uma marca, os itens permanecem cadastrados, mas ficam sem marca."
+                    description="Exporte e compartilhe marcas por JSON. Ao remover uma marca, os itens permanecem cadastrados, mas ficam sem marca."
                     icon={<IconBuildingStore size={18} stroke={1.6} />}
                 >
                     <Stack gap="sm">
-                        <Group justify="space-between">
-                            <Text size="sm" c="dimmed">{brands.length}</Text>
+                        <Group justify="space-between" wrap="wrap">
+                            <Text size="sm" c="dimmed">{brands.length} cadastrada(s)</Text>
+                            <Group gap="xs">
+                                <Button
+                                    size="xs"
+                                    variant="light"
+                                    disabled={isLoading || Boolean(loadError) || brands.length === 0}
+                                    onClick={exportBrands}
+                                >
+                                    Exportar JSON
+                                </Button>
+                                <Button
+                                    size="xs"
+                                    variant="light"
+                                    disabled={isLoading || Boolean(loadError)}
+                                    onClick={() => setImportOpened(true)}
+                                >
+                                    Importar JSON
+                                </Button>
+                            </Group>
                         </Group>
                         {isLoading ? (
                             <Group gap="xs"><Loader size="sm" /><Text size="sm" c="dimmed">Carregando marcas…</Text></Group>
@@ -208,6 +251,12 @@ const BrandManagementPanel = () => {
                     </Stack>
                 </SettingsGroup>
             </Stack>
+
+            <BrandImportModal
+                opened={importOpened}
+                brands={brands}
+                onClose={() => setImportOpened(false)}
+            />
 
             <Modal
                 opened={deletingBrand !== null}

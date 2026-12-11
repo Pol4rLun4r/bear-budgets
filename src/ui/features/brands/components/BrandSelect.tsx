@@ -4,7 +4,7 @@ import { notifications } from "@mantine/notifications";
 import { IconBuildingStore } from "@tabler/icons-react";
 import { useGetBrandsQuery } from "../store/brands.api";
 
-interface BrandSelectProps {
+export interface BrandSelectProps {
     value: number | null | undefined;
     brandName?: string | null;
     onChange: (brandId: number | null, brandName: string | null) => void;
@@ -13,6 +13,8 @@ interface BrandSelectProps {
     "aria-label"?: string;
     placeholder?: string;
     size?: SelectProps["size"];
+    style?: React.CSSProperties;
+    className?: string;
 }
 
 const BrandSelect = ({
@@ -24,6 +26,8 @@ const BrandSelect = ({
     "aria-label": ariaLabel,
     placeholder = "(opcional)",
     size,
+    style,
+    className,
 }: BrandSelectProps) => {
     const { data: brands = [], error, isLoading } = useGetBrandsQuery();
     const matchingBrand = brandName
@@ -60,6 +64,8 @@ const BrandSelect = ({
             label={label}
             aria-label={ariaLabel}
             size={size}
+            style={style}
+            className={className}
             radius={"lg"}
             placeholder={isLoading ? "Carregando marcas..." : placeholder}
             leftSection={<IconBuildingStore size={17} />}

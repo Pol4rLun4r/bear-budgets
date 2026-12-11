@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600" viewBox="0 0 1000 600" fill="none">
+  <defs>
+    <linearGradient id="background" x1="30" y1="20" x2="970" y2="580" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#292633"/>
+      <stop offset="1" stop-color="#17181C"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="80" y1="96" x2="920" y2="508" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9775FA" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#20A779" stop-opacity=".09"/>
+    </linearGradient>
+  </defs>
+  <rect width="1000" height="600" rx="28" fill="url(#background)"/>
+  <rect x="22" y="22" width="956" height="556" rx="22" fill="url(#accent)"/>
+  <rect x="48" y="48" width="904" height="504" rx="16" fill="#202126" stroke="#484650"/>
+  <rect x="48" y="48" width="904" height="52" rx="16" fill="#2D2B34"/>
+  <rect x="48" y="84" width="904" height="16" fill="#2D2B34"/>
+  <circle cx="74" cy="74" r="6" fill="#FA5252"/>
+  <circle cx="96" cy="74" r="6" fill="#FAB005"/>
+  <circle cx="118" cy="74" r="6" fill="#40C057"/>
+  <text x="500" y="80" fill="#E9E7EF" font-family="Inter, Arial, sans-serif" font-size="16" text-anchor="middle">Bear Budgets · Compartilhamento de cadastros</text>
+
+  <rect x="76" y="130" width="338" height="356" rx="14" fill="#27262D" stroke="#47444F"/>
+  <text x="100" y="168" fill="#F3F0F8" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="700">Seus cadastros</text>
+  <text x="100" y="194" fill="#B5B2BF" font-family="Inter, Arial, sans-serif" font-size="13">Compartilhe apenas marcas e fornecedores.</text>
+  <rect x="100" y="220" width="290" height="88" rx="10" fill="#302E37"/>
+  <circle cx="130" cy="264" r="18" fill="#7950F2" fill-opacity=".25"/>
+  <path d="M122 264h16M130 256v16" stroke="#D0BFFF" stroke-width="2" stroke-linecap="round"/>
+  <text x="160" y="257" fill="#F2EFF8" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="700">Marcas</text>
+  <text x="160" y="280" fill="#AAA7B3" font-family="Inter, Arial, sans-serif" font-size="12">Acme · Horizonte · Fio &amp; Cia.</text>
+  <rect x="100" y="324" width="290" height="88" rx="10" fill="#302E37"/>
+  <circle cx="130" cy="368" r="18" fill="#20A779" fill-opacity=".22"/>
+  <path d="M122 368h16M130 360v16" stroke="#63E6BE" stroke-width="2" stroke-linecap="round"/>
+  <text x="160" y="361" fill="#F2EFF8" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="700">Fornecedores</text>
+  <text x="160" y="384" fill="#AAA7B3" font-family="Inter, Arial, sans-serif" font-size="12">Nome · observações · campos extras</text>
+  <rect x="100" y="434" width="138" height="36" rx="18" fill="#7950F2"/>
+  <text x="169" y="457" fill="#FFFFFF" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="700" text-anchor="middle">Exportar JSON</text>
+
+  <path d="M440 305h108" stroke="#A58BFA" stroke-width="3" stroke-linecap="round"/>
+  <path d="m536 293 14 12-14 12" stroke="#A58BFA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="462" y="266" width="70" height="34" rx="17" fill="#312B41" stroke="#6951A7"/>
+  <text x="497" y="288" fill="#D0BFFF" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" text-anchor="middle">.JSON</text>
+
+  <rect x="574" y="130" width="350" height="356" rx="14" fill="#27262D" stroke="#47444F"/>
+  <text x="598" y="168" fill="#F3F0F8" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="700">Revise a importação</text>
+  <text x="598" y="194" fill="#B5B2BF" font-family="Inter, Arial, sans-serif" font-size="13">Horizonte Distribuição</text>
+  <rect x="598" y="210" width="302" height="56" rx="9" fill="#302E37"/>
+  <text x="614" y="234" fill="#AAA7B3" font-family="Inter, Arial, sans-serif" font-size="11">Correspondência parecida</text>
+  <text x="614" y="253" fill="#F2EFF8" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600">Horizonte Distribuição Ltda.</text>
+  <rect x="598" y="282" width="302" height="42" rx="8" fill="#382D25" stroke="#9C6B2B"/>
+  <circle cx="618" cy="303" r="7" fill="#FAB005"/>
+  <text x="636" y="308" fill="#FFE8A1" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600">Substituir existente</text>
+  <rect x="598" y="336" width="302" height="42" rx="8" fill="#302E37" stroke="#4A4752"/>
+  <circle cx="618" cy="357" r="7" fill="#7950F2"/>
+  <text x="636" y="362" fill="#E9E7EF" font-family="Inter, Arial, sans-serif" font-size="12">Criar novo ou ignorar</text>
+  <rect x="598" y="404" width="302" height="42" rx="21" fill="#7950F2"/>
+  <text x="749" y="430" fill="#FFFFFF" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" text-anchor="middle">Importar selecionados</text>
+  <text x="598" y="468" fill="#AAA7B3" font-family="Inter, Arial, sans-serif" font-size="11">Ações individuais ou em massa</text>
+</svg>

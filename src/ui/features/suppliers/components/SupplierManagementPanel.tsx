@@ -7,6 +7,7 @@ import SettingsGroup from "@/features/settings/components/SettingsGroup";
 import { getSettingsCategory } from "@/features/settings/settings.data";
 import classes from "@/features/settings/Settings.module.css";
 import { useDeleteSupplierMutation, useGetSuppliersQuery } from "../store/suppliers.api";
+import SupplierImportModal from "./SupplierImportModal";
 import SupplierFormModal from "./SupplierFormModal";
 
 const errorMessage = (error: unknown) =>
@@ -17,10 +18,41 @@ const errorMessage = (error: unknown) =>
 const SupplierManagementPanel = () => {
     const [query, setQuery] = useState("");
     const [formOpened, setFormOpened] = useState(false);
+    const [importOpened, setImportOpened] = useState(false);
     const [editingSupplier, setEditingSupplier] = useState<Supplier | null>(null);
     const [deletingSupplier, setDeletingSupplier] = useState<Supplier | null>(null);
     const { data: suppliers = [], error: loadError, isLoading, refetch } = useGetSuppliersQuery();
     const [deleteSupplier, { isLoading: isDeleting }] = useDeleteSupplierMutation();
+
+    const exportSuppliers = () => {
+        const transfer = {
+            format: "bear-budgets-suppliers",
+            version: 1,
+            exportedAt: new Date().toISOString(),
+            suppliers: suppliers.map(({ name, notes, fields }) => ({
+                name,
+                notes,
+                fields: fields.map(({ name: fieldName, value }) => ({
+                    name: fieldName,
+                    value,
+                })),
+            })),
+        };
+        const blob = new Blob([JSON.stringify(transfer, null, 2)], {
+            type: "application/json",
+        });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `fornecedores-${new Date().toISOString().slice(0, 10)}.json`;
+        link.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 0);
+        notifications.show({
+            color: "green",
+            title: "Arquivo de fornecedores criado",
+            message: "O arquivo JSON contém os nomes, as observações e os campos extras.",
+        });
+    };
 
     const filteredSuppliers = useMemo(() => {
         const normalized = query.trim().toLocaleLowerCase();
@@ -59,7 +91,7 @@ const SupplierManagementPanel = () => {
 
                 <SettingsGroup
                     title="Fornecedores"
-                    description="Pesquise, cadastre e mantenha os dados dos fornecedores usados nos pedidos."
+                    description="Pesquise e mantenha os fornecedores usados nos pedidos. Compartilhe nomes, observações e campos extras por JSON, sem incluir pedidos."
                     icon={<IconTruckDelivery size={18} stroke={1.6} />}
                 >
                     <Stack gap="sm">
@@ -71,15 +103,31 @@ const SupplierManagementPanel = () => {
                                 style={{ flex: "1 1 16rem" }}
                                 onChange={(event) => setQuery(event.currentTarget.value)}
                             />
-                            <Button
-                                leftSection={<IconPlus size={16} />}
-                                onClick={() => {
-                                    setEditingSupplier(null);
-                                    setFormOpened(true);
-                                }}
-                            >
-                                Adicionar fornecedor
-                            </Button>
+                            <Group gap="xs" wrap="wrap">
+                                <Button
+                                    variant="light"
+                                    disabled={isLoading || Boolean(loadError) || suppliers.length === 0}
+                                    onClick={exportSuppliers}
+                                >
+                                    Exportar JSON
+                                </Button>
+                                <Button
+                                    variant="light"
+                                    disabled={isLoading || Boolean(loadError)}
+                                    onClick={() => setImportOpened(true)}
+                                >
+                                    Importar JSON
+                                </Button>
+                                <Button
+                                    leftSection={<IconPlus size={16} />}
+                                    onClick={() => {
+                                        setEditingSupplier(null);
+                                        setFormOpened(true);
+                                    }}
+                                >
+                                    Adicionar fornecedor
+                                </Button>
+                            </Group>
                         </Group>
 
                         {isLoading ? (
@@ -140,6 +188,11 @@ const SupplierManagementPanel = () => {
                 opened={formOpened}
                 supplier={editingSupplier}
                 onClose={() => setFormOpened(false)}
+            />
+            <SupplierImportModal
+                opened={importOpened}
+                suppliers={suppliers}
+                onClose={() => setImportOpened(false)}
             />
 
             <Modal
