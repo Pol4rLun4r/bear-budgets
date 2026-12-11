@@ -11,6 +11,7 @@ import ExpandableTextarea from '@/shared/inputs/ExpandableTextarea';
 import OrderAttachments from '../OrderAttachments';
 import type { OrderAttachmentDraftState } from '../orders.slice';
 import type { OrderDraft, OrderStatus, OrderView } from '../ordersData';
+import { resolveOrderEmailSupplierDetails } from '../orderEmailContent';
 import {
     orderCustomers,
     addCalendarDays,
@@ -219,20 +220,24 @@ export const OrderFormModal = ({
     const handleBudgetLink = useCallback((linkedQuotationId: number | null) => {
         update({ linkedQuotationId });
     }, [update]);
-    const emailActionOrder = useMemo(() => emailOrder ? ({
-        ...emailOrder,
-        supplierFields: suppliers.find((supplier) => supplier.id === draft?.supplierId)?.fields.map(({ name, value }) => ({ name, value }))
-            ?? emailOrder.supplierFields,
-        attachments: attachments
-            .filter((attachment) => !attachment.removed)
-            .map((attachment) => ({
-                id: attachment.id,
-                name: attachment.display_name,
-                sizeBytes: attachment.size_bytes,
-                mimeType: attachment.mime_type,
-                availability: attachment.availability,
-            })),
-    }) : null, [attachments, draft?.supplierId, emailOrder, suppliers]);
+    const emailActionOrder = useMemo(() => {
+        if (!emailOrder) return null;
+
+        const supplier = suppliers.find((current) => current.id === draft?.supplierId);
+        return {
+            ...emailOrder,
+            ...resolveOrderEmailSupplierDetails(emailOrder, supplier),
+            attachments: attachments
+                .filter((attachment) => !attachment.removed)
+                .map((attachment) => ({
+                    id: attachment.id,
+                    name: attachment.display_name,
+                    sizeBytes: attachment.size_bytes,
+                    mimeType: attachment.mime_type,
+                    availability: attachment.availability,
+                })),
+        };
+    }, [attachments, draft?.supplierId, emailOrder, suppliers]);
 
     if (!sourceDraft || !draft) return null;
     const syncDraft = () => onDraftChange(draft);

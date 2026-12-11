@@ -11,9 +11,9 @@ export const releases: Release[] = [
         version: "5.1.2",
         date: "2026-12-10",
         dateLabel: "10 de dezembro de 2026",
-        title: "Compartilhamento e melhorias nos orçamentos",
+        title: "Compartilhamento, orçamentos e pedidos",
         summary:
-            "Compartilhe marcas e fornecedores, importe e edite listas de itens por texto e personalize o formulário e as ações dos orçamentos.",
+            "Compartilhe marcas e fornecedores, revise itens por texto e aproveite ajustes nos orçamentos, pedidos, e-mails e configurações.",
         content: releaseContent["../content/5.1.2.md"],
         isDraft: true,
     },

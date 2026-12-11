@@ -8,6 +8,7 @@
     padding-bottom: 2dvh !important;
     --modal-content-max-height: calc(96dvh - var(--frame-bar-height));
     --modal-size: clamp(34.875rem, calc(64.8vw - 23.94rem), 56.16rem);
+    --search-aside-width: min(26rem, calc(50vw - var(--modal-size) / 2 - 2rem));
     --mantine-font-size-xs: clamp(0.75rem, calc(8.3px + 0.29vw), 0.875rem);
     --mantine-font-size-sm: clamp(0.875rem, calc(10.3px + 0.29vw), 1rem);
     --mantine-font-size-md: clamp(1rem, calc(12.3px + 0.29vw), 1.125rem);
@@ -25,6 +26,10 @@
     max-height: var(--modal-content-max-height);
     background: transparent;
     box-shadow: none;
+}
+
+.contentWithSearch {
+    translate: calc((var(--search-aside-width) + var(--mantine-spacing-md)) / -2) 0;
 }
 
 .formPane {
@@ -146,10 +151,10 @@
 .searchAside {
     display: flex;
     flex-direction: column;
-    width: min(26rem, calc(50vw - var(--modal-size) / 2 - 2rem));
+    width: var(--search-aside-width);
     max-height: min(80dvh, 40rem);
     overflow: hidden;
-    translate: none;
+    translate: 0 -50%;
 }
 
 .searchIcon {
@@ -169,13 +174,24 @@
 }
 
 @media (max-width: 1100px) {
+    .contentWithSearch {
+        translate: none;
+    }
+
     .searchAside {
         position: fixed;
-        top: calc(var(--frame-bar-height) + 2dvh);
+        top: 50%;
         right: 1rem;
         left: auto;
         width: min(26rem, calc(100vw - 2rem));
         max-height: calc(96dvh - var(--frame-bar-height));
+        translate: 0 -50%;
+    }
+}
+
+@media (min-width: 1200px) {
+    .inner:global(.app-modal-inner) {
+        --modal-size: clamp(38.3625rem, calc(71.28vw - 26.334rem), 61.776rem);
     }
 }
 
@@ -191,7 +207,7 @@
 
 @media (min-width: 1440px) and (min-height: 800px) {
     .inner:global(.app-modal-inner) {
-        --modal-size: clamp(50.544rem, 52.65vw, 55.08rem);
+        --modal-size: clamp(55.5984rem, 57.915vw, 60.588rem);
         --mantine-spacing-xs: 0.875rem;
         --mantine-spacing-sm: 1rem;
         --mantine-spacing-md: 1.25rem;

@@ -3,6 +3,7 @@ import {
     buildOrderEmailBody,
     formatOrderEmailMargin,
     getOrderEmailSubject,
+    resolveOrderEmailSupplierDetails,
 } from './orderEmailContent';
 import type { OrderView } from './ordersData';
 
@@ -49,6 +50,21 @@ const settings: OrderEmailSettings = {
 };
 
 describe('order email content', () => {
+    it('uses the supplier record observation and falls back to the legacy order note', () => {
+        const supplierDetails = resolveOrderEmailSupplierDetails(order, {
+            notes: 'Prazo de atendimento confirmado pelo fornecedor',
+            fields: [{ name: 'E-mail', value: 'novo@fornecedor.com.br' }],
+        });
+        const body = buildOrderEmailBody({ ...order, ...supplierDetails }, settings);
+
+        expect(supplierDetails.supplierNote).toBe('Prazo de atendimento confirmado pelo fornecedor');
+        expect(body.plainText).toContain(
+            'Observação do fornecedor: Prazo de atendimento confirmado pelo fornecedor',
+        );
+        expect(body.htmlBody).toContain('Observação: Prazo de atendimento confirmado pelo fornecedor');
+        expect(resolveOrderEmailSupplierDetails(order, null).supplierNote).toBe('Confirmar estoque');
+    });
+
     it('formats numeric margins as one percentage for email output', () => {
         expect(formatOrderEmailMargin('40')).toBe('40%');
         expect(formatOrderEmailMargin('40%')).toBe('40%');

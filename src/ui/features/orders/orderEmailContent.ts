@@ -21,6 +21,15 @@ export const getOrderEmailSubject = (
     .filter(Boolean)
     .join(' ');
 
+export const resolveOrderEmailSupplierDetails = (
+    order: Pick<OrderView, 'supplierNote' | 'supplierFields'>,
+    supplier?: { notes: string | null; fields: SupplierFieldInput[] } | null,
+) => ({
+    supplierNote: supplier?.notes?.trim() || order.supplierNote,
+    supplierFields: supplier?.fields.map(({ name, value }) => ({ name, value }))
+        ?? order.supplierFields,
+});
+
 const getDeadlineDays = (order: OrderView) => {
     if (!order.requestDate || !order.dueDate) return null;
     const requestTimestamp = new Date(`${order.requestDate}T00:00:00Z`).getTime();

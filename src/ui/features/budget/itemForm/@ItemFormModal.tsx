@@ -73,7 +73,9 @@ const ItemFormModal = ({
             radius="lg"
             classNames={{
                 inner: `${classes.inner} app-modal-inner`,
-                content: classes.content,
+                content: showSearchResults
+                    ? `${classes.content} ${classes.contentWithSearch}`
+                    : classes.content,
             }}
         >
             <Modal.Overlay backgroundOpacity={0.55} />

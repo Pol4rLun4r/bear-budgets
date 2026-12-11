@@ -32,7 +32,7 @@ const SeeBudget = ({ onViewBudget }: SeeBudgetProps) => {
     const handleViewBudget = async () => {
         if (itemValuesId === undefined || isFetching) return;
 
-        dispatch(setOriginalBudget(null));
+        dispatch(setOriginalBudget({ scope: "budget_form_edit", data: null }));
 
         try {
             const quotation = await getQuotation(itemValuesId).unwrap();
@@ -45,7 +45,10 @@ const SeeBudget = ({ onViewBudget }: SeeBudgetProps) => {
 
             dispatch(setItemTable({ scope: "budget_form_edit", data: items }));
             dispatch(setQuotation({ scope: "budget_form_edit", data: quotation.quotation }));
-            dispatch(setOriginalBudget({ quotation: quotation.quotation, items }));
+            dispatch(setOriginalBudget({
+                scope: "budget_form_edit",
+                data: { quotation: quotation.quotation, items },
+            }));
             onViewBudget();
         } catch (error) {
             let message = "Não foi possível carregar o orçamento deste registro.";

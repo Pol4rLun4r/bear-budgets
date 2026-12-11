@@ -6,9 +6,15 @@ import { IconCheck, IconLink, IconSearch, IconX } from '@tabler/icons-react';
 
 import BudgetForm from '@/features/budget/budgetForm/@BudgetForm';
 import budgetFormClasses from '@/features/budget/budgetForm/budgetForm.module.css';
+import { resetItemForm } from '@/features/budget/itemForm/store/itemForm.slice';
+import { resetStep } from '@/features/budget/itemForm/store/steps.slice';
+import { resetReferenceLink } from '@/features/budget/itemForm/store/linkForm.slice';
 import { useAppDispatch, useAppSelector } from '@/app/reduxHooks';
 import { selectBudgetAttachmentsBusy, selectBudgetEditHasChanges } from '@/features/budget/budgetForm/store/budgetForm.selectors';
 import { resetBudgetAttachments } from '@/features/budget/budgetForm/store/attachments.slice';
+import { resetTable } from '@/features/budget/budgetForm/store/itemTable.slice';
+import { resetImportItems } from '@/features/budget/budgetForm/store/importItems.slice';
+import { resetQuotation } from '@/features/budget/budgetForm/store/quotationInfo.slice';
 import { setOriginalBudget } from '@/features/budget/budgetForm/store/originalBudgetSlice';
 import { loadQuotationIntoEditScope } from '@/features/budget/budgetForm/store/loadQuotationIntoEditScope';
 import { useGetFullQuotationQuery, useGetQuotationSummariesQuery } from '@/features/budget/budgetForm/store/quotation.api';
@@ -27,7 +33,6 @@ export const OrderBudgetLink = memo(({
     const [search, setSearch] = useState('');
     const [selectedQuotationId, setSelectedQuotationId] = useState<number | null>(null);
     const [activeBudgetId, setActiveBudgetId] = useState<number | null>(null);
-    const [confirmCloseOpened, setConfirmCloseOpened] = useState(false);
     const searchInputRef = useRef<HTMLInputElement>(null);
     const [debouncedSearch] = useDebouncedValue(search, 250);
     const hasChanges = useAppSelector(selectBudgetEditHasChanges);
@@ -49,7 +54,10 @@ export const OrderBudgetLink = memo(({
         isFetching: loadingBudget,
         isError: budgetError,
         refetch: retryBudgetLoad,
-    } = useGetFullQuotationQuery(activeBudgetId ?? 0, { skip: activeBudgetId === null });
+    } = useGetFullQuotationQuery(activeBudgetId ?? 0, {
+        skip: activeBudgetId === null,
+        refetchOnMountOrArgChange: true,
+    });
 
     useEffect(() => {
         if (searchOpened) {
@@ -60,12 +68,25 @@ export const OrderBudgetLink = memo(({
     useEffect(() => {
         if (
             activeBudgetId !== null
+            && !loadingBudget
+            && !budgetError
             && currentEditQuotationId !== activeBudgetId
             && fullQuotation?.quotation.id === activeBudgetId
         ) {
             loadQuotationIntoEditScope(dispatch, fullQuotation);
         }
-    }, [activeBudgetId, currentEditQuotationId, dispatch, fullQuotation]);
+    }, [activeBudgetId, budgetError, currentEditQuotationId, dispatch, fullQuotation, loadingBudget]);
+
+    const resetBudgetEditState = () => {
+        dispatch(resetItemForm('item_form_edit'));
+        dispatch(resetStep('item_form_edit'));
+        dispatch(resetReferenceLink('item_form_edit'));
+        dispatch(resetTable('budget_form_edit'));
+        dispatch(resetImportItems('budget_form_edit'));
+        dispatch(resetQuotation('budget_form_edit'));
+        dispatch(resetBudgetAttachments('budget_form_edit'));
+            dispatch(setOriginalBudget({ scope: "budget_form_edit", data: null }));
+    };
 
     const openLinkedBudget = async () => {
         if (hasChanges || attachmentsBusy) {
@@ -82,8 +103,7 @@ export const OrderBudgetLink = memo(({
             if (attachmentState.draftId) {
                 await window.api.attachments.discardDraft(attachmentState.draftId);
             }
-            dispatch(resetBudgetAttachments('budget_form_edit'));
-            dispatch(setOriginalBudget(null));
+            resetBudgetEditState();
             setActiveBudgetId(quotationId);
         } catch (error) {
             notifications.show({
@@ -110,9 +130,7 @@ export const OrderBudgetLink = memo(({
             if (attachmentState.draftId) {
                 await window.api.attachments.discardDraft(attachmentState.draftId);
             }
-            dispatch(resetBudgetAttachments('budget_form_edit'));
-            dispatch(setOriginalBudget(null));
-            setConfirmCloseOpened(false);
+            resetBudgetEditState();
             setActiveBudgetId(null);
         } catch (error) {
             notifications.show({
@@ -132,11 +150,6 @@ export const OrderBudgetLink = memo(({
                 color: 'orange',
                 position: 'bottom-right',
             });
-            return;
-        }
-
-        if (hasChanges) {
-            setConfirmCloseOpened(true);
             return;
         }
 
@@ -367,17 +380,6 @@ export const OrderBudgetLink = memo(({
                     && fullQuotation?.quotation.id === activeBudgetId && (
                     <BudgetForm scope="budget_form_edit" close={requestCloseBudget} readOnly />
                 )}
-                <Modal
-                    opened={confirmCloseOpened}
-                    onClose={() => setConfirmCloseOpened(false)}
-                    title="Deseja fechar o orçamento sem salvar?"
-                >
-                    <Text size="sm" c="dimmed">As alterações feitas no orçamento serão descartadas.</Text>
-                    <Group justify="flex-end" mt="lg">
-                        <Button variant="default" onClick={() => setConfirmCloseOpened(false)}>Continuar editando</Button>
-                        <Button color="red" onClick={() => void discardAndCloseBudget()}>Descartar alterações</Button>
-                    </Group>
-                </Modal>
             </Modal>
         </>
     );

@@ -74,7 +74,7 @@ const Table = ({
 
     const handleOpenItemDetails = () => {
         setViewingBudget(false);
-        dispatch(setOriginalBudget(null));
+        dispatch(setOriginalBudget({ scope: "budget_form_edit", data: null }));
         openItemDetails();
     };
 
@@ -82,7 +82,7 @@ const Table = ({
         closeConfirm();
         setPendingExit(null);
         setViewingBudget(false);
-        dispatch(setOriginalBudget(null));
+        dispatch(setOriginalBudget({ scope: "budget_form_edit", data: null }));
         closeItemDetails();
     };
 
@@ -108,7 +108,7 @@ const Table = ({
         }
 
         setViewingBudget(false);
-        dispatch(setOriginalBudget(null));
+        dispatch(setOriginalBudget({ scope: "budget_form_edit", data: null }));
     };
 
     const continueEditing = () => {
@@ -125,7 +125,7 @@ const Table = ({
 
         if (pendingExit === "budget") {
             setViewingBudget(false);
-            dispatch(setOriginalBudget(null));
+            dispatch(setOriginalBudget({ scope: "budget_form_edit", data: null }));
         }
         setPendingExit(null);
     };

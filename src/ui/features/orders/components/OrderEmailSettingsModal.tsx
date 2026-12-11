@@ -28,6 +28,7 @@ interface OrderEmailSettingsModalProps {
     includeSupplierNote: boolean;
     saving: boolean;
     settingsReady: boolean;
+    canSave: boolean;
     onSubjectChange: (subject: string) => void;
     onSubjectSuffixChange: (suffix: OrderEmailSubjectSuffix) => void;
     onIntroductionChange: (introduction: string) => void;
@@ -82,6 +83,7 @@ const OrderEmailSettingsModal = ({
     includeSupplierNote,
     saving,
     settingsReady,
+    canSave,
     onSubjectChange,
     onSubjectSuffixChange,
     onIntroductionChange,
@@ -128,6 +130,7 @@ const OrderEmailSettingsModal = ({
                                 label="Assunto do e-mail"
                                 placeholder="Ex.: Pedido de venda"
                                 value={subject}
+                                maxLength={255}
                                 onChange={(event) => onSubjectChange(event.currentTarget.value)}
                                 data-autofocus
                             />
@@ -157,6 +160,7 @@ const OrderEmailSettingsModal = ({
                             description="Opcional. Se ficar vazia, o e-mail não terá texto de abertura."
                             placeholder={'Olá, Fornecedor! Bom dia,\n\nEstamos confirmando a compra conforme as informações do pedido abaixo. Por favor, confira a solicitação e a previsão de entrega.'}
                             value={introduction}
+                            maxLength={10_000}
                             onChange={(event) => onIntroductionChange(event.currentTarget.value)}
                             rows={3}
                             autosize={false}
@@ -194,7 +198,7 @@ const OrderEmailSettingsModal = ({
                         <Button
                             fullWidth
                             loading={saving}
-                            disabled={!settingsReady}
+                            disabled={!canSave}
                             onClick={onSave}
                         >
                             Salvar configuração

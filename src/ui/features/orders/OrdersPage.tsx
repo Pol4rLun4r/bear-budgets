@@ -29,7 +29,9 @@ import { useAppDispatch, useAppSelector } from '@/app/reduxHooks';
 import {
     clearEditDraft,
     resetCreateDraft,
+    clearCreateFromQuotationRequest,
     resetOrderAttachmentDraft,
+    setCreateOpened,
     setConfirmEditClose,
     setCreateDraft,
     setEditDraft,
@@ -81,6 +83,8 @@ const DEFAULT_ORDER_EMAIL_SETTINGS: OrderEmailSettings = {
 const OrdersPage = () => {
     const dispatch = useAppDispatch();
     const createDraft = useAppSelector(selectOrderCreateDraft);
+    const createOpened = useAppSelector((state) => state.orders.createOpened);
+    const createFromQuotationId = useAppSelector((state) => state.orders.createFromQuotationId);
     const editDraft = useAppSelector(selectOrderEditDraft);
     const editOriginal = useAppSelector(selectOrderEditOriginal);
     const confirmEditClose = useAppSelector(selectOrderConfirmEditClose);
@@ -106,6 +110,7 @@ const OrdersPage = () => {
     const [calendarOrders, setCalendarOrders] = useState<OrderView[]>([]);
     const [statuses, setStatuses] = useState(initialOrderStatuses);
     const [defaultStatusId, setDefaultStatusId] = useState(initialOrderStatuses[0].id);
+    const [statusesReady, setStatusesReady] = useState(false);
     const [loadedOrdersRequestKey, setLoadedOrdersRequestKey] = useState<string | null>(null);
     const [ordersError, setOrdersError] = useState<string | null>(null);
     const [refreshVersion, setRefreshVersion] = useState(0);
@@ -159,7 +164,6 @@ const OrdersPage = () => {
             archivedDataFilterKey !== ordersRequestKey
             || archivedListPageData?.page !== archivedPage
         ));
-    const [createOpened, setCreateOpened] = useState(false);
     const [deletingOrder, setDeletingOrder] = useState(false);
     const [savingOrder, setSavingOrder] = useState(false);
     const [settingsOpened, setSettingsOpened] = useState(false);
@@ -208,8 +212,23 @@ const OrdersPage = () => {
         };
     }, []);
 
+    const hasEmailSettingsChanges =
+        emailSettings.subject.trim() !== savedEmailSettings.subject
+        || emailSettings.subject_suffix !== savedEmailSettings.subject_suffix
+        || emailSettings.introduction.trim() !== savedEmailSettings.introduction
+        || emailSettings.include_attachments !== savedEmailSettings.include_attachments
+        || emailSettings.include_external_reference !== savedEmailSettings.include_external_reference
+        || emailSettings.include_notes !== savedEmailSettings.include_notes
+        || emailSettings.include_supplier_note !== savedEmailSettings.include_supplier_note;
+    const canSaveEmailSettings =
+        emailSettingsReady
+        && !savingEmailSettings
+        && hasEmailSettingsChanges
+        && emailSettings.subject.length <= 255
+        && emailSettings.introduction.length <= 10_000;
+
     const saveEmailSettings = async () => {
-        if (!emailSettingsReady || savingEmailSettings) return;
+        if (!canSaveEmailSettings) return;
 
         setSavingEmailSettings(true);
         try {
@@ -247,6 +266,7 @@ const OrdersPage = () => {
                 if (!active) return;
                 setStatuses(configuration.statuses);
                 setDefaultStatusId(configuration.defaultStatusId);
+                setStatusesReady(true);
             })
             .catch((error: unknown) => {
                 if (!active) return;
@@ -256,12 +276,31 @@ const OrdersPage = () => {
                     color: 'red',
                     position: 'bottom-right',
                 });
+                setStatusesReady(true);
             });
 
         return () => {
             active = false;
         };
     }, []);
+
+    useEffect(() => {
+        if (!statusesReady || createFromQuotationId === null) return;
+
+        dispatch(setCreateDraft({
+            ...createDraft,
+            statusId: defaultStatusId,
+            linkedQuotationId: createFromQuotationId,
+        }));
+        dispatch(clearCreateFromQuotationRequest());
+        dispatch(setCreateOpened(true));
+    }, [
+        createDraft,
+        createFromQuotationId,
+        defaultStatusId,
+        dispatch,
+        statusesReady,
+    ]);
 
     const calendarRange = useMemo(() => {
         const firstDay = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1);
@@ -450,7 +489,7 @@ const OrdersPage = () => {
         if (!hasOrderDraftContent(createDraft, createAttachments) && createDraft.statusId !== initialStatusId) {
             dispatch(setCreateDraft({ ...createDraft, statusId: initialStatusId }));
         }
-        setCreateOpened(true);
+        dispatch(setCreateOpened(true));
     };
 
     const openCreateForStatus = (statusId: string) => {
@@ -511,7 +550,7 @@ const OrdersPage = () => {
                 });
             }
             setRefreshVersion((version) => version + 1);
-            setCreateOpened(false);
+            dispatch(setCreateOpened(false));
             dispatch(resetCreateDraft(defaultStatusId));
             dispatch(resetOrderAttachmentDraft('create'));
         } catch (error) {
@@ -1013,11 +1052,11 @@ const OrdersPage = () => {
                 onDraftChange={updateCreateDraft}
                 onAttachmentsChange={updateCreateAttachments}
                 onAttachmentMutatingChange={setCreateAttachmentsMutating}
-                onClose={() => setCreateOpened(false)}
+                onClose={() => dispatch(setCreateOpened(false))}
                 onCancel={() => {
                     dispatch(resetCreateDraft(defaultStatusId));
                     void dispatch(discardOrderAttachmentDraft('create'));
-                    setCreateOpened(false);
+                    dispatch(setCreateOpened(false));
                 }}
                 onSubmit={createOrder}
             />
@@ -1119,6 +1158,7 @@ const OrdersPage = () => {
                     setEmailSettings((current) => ({ ...current, include_supplier_note }))}
                 saving={savingEmailSettings}
                 settingsReady={emailSettingsReady}
+                canSave={canSaveEmailSettings}
                 onSave={() => void saveEmailSettings()}
                 onClose={() => {
                     setEmailSettings(savedEmailSettings);

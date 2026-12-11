@@ -13,6 +13,8 @@ interface OrdersState {
     editDraft: OrderDraft | null;
     editOriginal: OrderView | null;
     confirmEditClose: boolean;
+    createOpened: boolean;
+    createFromQuotationId: number | null;
     attachments: {
         create: OrderAttachmentDraftState;
         edit: OrderAttachmentDraftState;
@@ -73,6 +75,8 @@ const initialState: OrdersState = {
     editDraft: null,
     editOriginal: null,
     confirmEditClose: false,
+    createOpened: false,
+    createFromQuotationId: null,
     attachments: {
         create: createEmptyAttachmentState(),
         edit: createEmptyAttachmentState(),
@@ -85,6 +89,15 @@ const ordersSlice = createSlice({
     reducers: {
         setCreateDraft: (state, action: PayloadAction<OrderDraft>) => {
             state.createDraft = action.payload;
+        },
+        setCreateOpened: (state, action: PayloadAction<boolean>) => {
+            state.createOpened = action.payload;
+        },
+        requestCreateFromQuotation: (state, action: PayloadAction<number>) => {
+            state.createFromQuotationId = action.payload;
+        },
+        clearCreateFromQuotationRequest: (state) => {
+            state.createFromQuotationId = null;
         },
         resetCreateDraft: (state, action: PayloadAction<string>) => {
             state.createDraft = createBlankDraft(action.payload);
@@ -149,7 +162,10 @@ const ordersSlice = createSlice({
 
 export const {
     clearEditDraft,
+    clearCreateFromQuotationRequest,
     resetCreateDraft,
+    requestCreateFromQuotation,
+    setCreateOpened,
     setConfirmEditClose,
     setCreateDraft,
     setEditDraft,

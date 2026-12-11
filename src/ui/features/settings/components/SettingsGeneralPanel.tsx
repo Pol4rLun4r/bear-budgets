@@ -145,7 +145,7 @@ const SettingsGeneralPanel = ({
                 </Button>
             </Group>
         </div>
-        <div className={classes.interfaceScrollArea}>
+        <div className={`${classes.interfaceScrollArea} ${classes.nativeInterfaceScrollArea}`}>
             <Stack gap="lg">
                 <SettingsGroup
                     title="Versão do aplicativo"

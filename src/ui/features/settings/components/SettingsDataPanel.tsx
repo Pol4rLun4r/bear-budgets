@@ -155,7 +155,7 @@ const SettingsDataPanel = () => {
             <div className={classes.panelHeader}>
                 <SettingsSectionHeader category={getSettingsCategory("data-backups")} />
             </div>
-            <div className={classes.interfaceScrollArea}>
+            <div className={`${classes.interfaceScrollArea} ${classes.nativeInterfaceScrollArea}`}>
                 <Stack gap="lg">
                     <SettingsGroup
                         title="Criar e gerenciar backups"
