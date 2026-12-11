@@ -13,7 +13,7 @@ export const releases: Release[] = [
         dateLabel: "10 de dezembro de 2026",
         title: "Compartilhamento, orçamentos e pedidos",
         summary:
-            "Compartilhe marcas e fornecedores, revise itens por texto e aproveite ajustes nos orçamentos, pedidos, e-mails e configurações.",
+            "Compartilhe marcas e fornecedores, revise itens por texto, consulte pedidos vinculados aos orçamentos e aproveite ajustes em orçamentos, pedidos, e-mails e configurações.",
         content: releaseContent["../content/5.1.2.md"],
         isDraft: true,
     },

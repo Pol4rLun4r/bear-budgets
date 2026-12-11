@@ -10,7 +10,7 @@ Anexos novos são copiados para `attachments/orders/<id>` antes da atualização
 
 ## Pesquisa e visualizações
 
-`getAll({ query, statusId })` permanece disponível para operações internas e pesquisa os campos indexados, além do nome do status. A pesquisa FTS5 combina tokens por prefixo.
+`getAll({ query, statusId })` permanece disponível para operações internas e pesquisa os campos indexados, além do nome do status. A pesquisa FTS5 combina tokens por prefixo. `getAll({ linkedQuotationIds })` também permite buscar pedidos vinculados a um conjunto de orçamentos; a lista deve ter até 100 IDs positivos e, quando vazia, não retorna pedidos.
 
 As visualizações paginadas usam resumos sem metadados de anexos:
 

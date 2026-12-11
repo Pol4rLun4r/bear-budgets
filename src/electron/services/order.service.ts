@@ -44,6 +44,16 @@ const orderService = (db: Database) => {
         const criteriaValidation = validateSearchCriteria(filter, false);
         if (criteriaValidation) return criteriaValidation;
         if (
+            filter.linkedQuotationIds !== undefined
+            && (
+                !Array.isArray(filter.linkedQuotationIds)
+                || filter.linkedQuotationIds.length > 100
+                || filter.linkedQuotationIds.some((id) => !Number.isSafeInteger(id) || id <= 0)
+            )
+        ) {
+            return failure("O filtro de orçamentos vinculados aos pedidos é inválido.", "INVALID_ORDER_QUOTATION_FILTER");
+        }
+        if (
             filter.statusId !== undefined
             && filter.statusId !== null
             && (typeof filter.statusId !== "string" || !repository.getStatusById(filter.statusId))

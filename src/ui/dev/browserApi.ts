@@ -246,8 +246,13 @@ export const createBrowserPreviewApi = (): API => {
 
     return {
         orders: {
-            async list() {
-                return success<Order[]>(demoOrders);
+            async list(filter = {}) {
+                const orders = filter.linkedQuotationIds === undefined
+                    ? demoOrders
+                    : demoOrders.filter((order) =>
+                        order.linked_quotation_id !== null
+                        && filter.linkedQuotationIds?.includes(order.linked_quotation_id));
+                return success<Order[]>(orders);
             },
             async listPage(filter) {
                 const items = demoOrders.map((order) => ({ ...order })) as OrderSummary[];

@@ -195,6 +195,17 @@ const orderRepository = (db: Database) => {
             parameters.push(filter.statusId);
         }
 
+        if (filter.linkedQuotationIds !== undefined) {
+            if (filter.linkedQuotationIds.length === 0) {
+                conditions.push("0");
+            } else {
+                conditions.push(
+                    `orders.linked_quotation_id IN (${filter.linkedQuotationIds.map(() => "?").join(", ")})`,
+                );
+                parameters.push(...filter.linkedQuotationIds);
+            }
+        }
+
         const query = filter.query?.trim();
         if (query) {
             const expression = buildSearchExpression(query, filter.searchFields);

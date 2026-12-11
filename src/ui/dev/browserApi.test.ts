@@ -48,4 +48,25 @@ describe("createBrowserPreviewApi", () => {
         expect((await api.quotationStatusAliases.get())[1]).toBe("Aprovado");
         expect(await api.updates.getState()).toEqual({ status: "unsupported" });
     });
+
+    it("filters browser-preview orders by linked quotation ids", async () => {
+        const api = createBrowserPreviewApi();
+        await api.orders.create({
+            description: "Pedido vinculado ao orçamento 1001",
+            linked_quotation_id: 1001,
+            attachments: [],
+        });
+        await api.orders.create({
+            description: "Pedido vinculado ao orçamento 1002",
+            linked_quotation_id: 1002,
+            attachments: [],
+        });
+
+        const result = await api.orders.list({ linkedQuotationIds: [1001] });
+
+        expect(result).toMatchObject({
+            success: true,
+            data: [{ description: "Pedido vinculado ao orçamento 1001", linked_quotation_id: 1001 }],
+        });
+    });
 });

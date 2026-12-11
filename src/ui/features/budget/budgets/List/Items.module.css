@@ -29,6 +29,38 @@
     outline-offset: -2px;
 }
 
+.linkedOrdersTrigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: var(--mantine-radius-sm);
+    padding: 4px 6px;
+    color: var(--mantine-color-teal-6);
+}
+
+.linkedOrdersTrigger:hover,
+.linkedOrdersTrigger:focus-visible {
+    background-color: light-dark(var(--mantine-color-teal-0), var(--mantine-color-dark-6));
+}
+
+.linkedOrdersTrigger:focus-visible,
+.linkedOrderItem:focus-visible {
+    outline: 2px solid var(--mantine-color-teal-6);
+    outline-offset: 2px;
+}
+
+.linkedOrderItem {
+    display: block;
+    width: 100%;
+    border-radius: var(--mantine-radius-sm);
+    padding: 8px 6px;
+    text-align: left;
+}
+
+.linkedOrderItem:hover {
+    background-color: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+}
+
 .paginationFooter {
     flex-shrink: 0;
     border-top: 1px solid var(--mantine-color-default-border);

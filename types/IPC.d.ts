@@ -77,6 +77,7 @@ type OrderListFilter = {
     query?: string;
     statusId?: string | null;
     searchFields?: OrderSearchField[];
+    linkedQuotationIds?: number[];
 };
 
 type OrderSearchField =

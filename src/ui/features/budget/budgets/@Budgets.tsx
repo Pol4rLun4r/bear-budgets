@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 // mantine
 import { useDebouncedValue, useDisclosure } from "@mantine/hooks";
@@ -48,6 +48,11 @@ const Budgets = () => {
   }));
   const [debouncedSearch] = useDebouncedValue(search, 250);
   const normalizedSearch = debouncedSearch.trim();
+  const [linkedOrdersData, setLinkedOrdersData] = useState<{
+    quotationIdsKey: string;
+    orders: Order[];
+  } | null>(null);
+  const [linkedOrdersErrorKey, setLinkedOrdersErrorKey] = useState<string | null>(null);
 
   const {
     currentData,
@@ -66,6 +71,58 @@ const Budgets = () => {
       dispatch(setPage(currentData.page));
     }
   }, [currentData, dispatch, page]);
+
+  const quotationIds = useMemo(
+    () => currentData?.items.flatMap(({ id }) => id === undefined ? [] : [id]) ?? [],
+    [currentData],
+  );
+  const quotationIdsKey = quotationIds.join(",");
+
+  useEffect(() => {
+    let active = true;
+    if (quotationIds.length === 0) return () => {
+      active = false;
+    };
+
+    window.api.orders.list({ linkedQuotationIds: quotationIds })
+      .then((result) => {
+        if (!result.success) throw new Error(result.data);
+        if (active) {
+          setLinkedOrdersData({ quotationIdsKey, orders: result.data });
+          setLinkedOrdersErrorKey(null);
+        }
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        setLinkedOrdersErrorKey(quotationIdsKey);
+
+        notifications.show({
+          title: "Não foi possível carregar os pedidos vinculados",
+          message: error instanceof Error ? error.message : "Ocorreu um erro desconhecido.",
+          color: "red",
+          position: "bottom-right",
+        });
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [quotationIds, quotationIdsKey]);
+
+  const linkedOrdersLoading = quotationIds.length > 0
+    && linkedOrdersData?.quotationIdsKey !== quotationIdsKey
+    && linkedOrdersErrorKey !== quotationIdsKey;
+  const linkedOrdersByQuotation = useMemo(() => {
+    const grouped: Record<number, Order[]> = {};
+    const orders = linkedOrdersData?.quotationIdsKey === quotationIdsKey
+      ? linkedOrdersData.orders
+      : [];
+    for (const order of orders) {
+      if (order.linked_quotation_id === null) continue;
+      (grouped[order.linked_quotation_id] ??= []).push(order);
+    }
+    return grouped;
+  }, [linkedOrdersData, quotationIdsKey]);
   
   const hasChanges = useAppSelector(selectBudgetEditHasChanges);
   const quotationId = useAppSelector(
@@ -226,6 +283,8 @@ const Budgets = () => {
         open={formOpen}
         searchQuery={normalizedSearch}
         loading={isFetching || search.trim() !== normalizedSearch}
+        linkedOrdersByQuotation={linkedOrdersByQuotation}
+        linkedOrdersLoading={linkedOrdersLoading}
       />
       {/* modal que mostra o formulário do orçamento */}
       <Modal

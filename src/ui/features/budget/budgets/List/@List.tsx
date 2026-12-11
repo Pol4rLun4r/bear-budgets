@@ -22,6 +22,7 @@ import {
     IconFilter,
     IconSearch,
     IconTag,
+    IconLink,
 } from "@tabler/icons-react";
 
 // components
@@ -42,6 +43,8 @@ interface ListType {
     open: () => void;
     searchQuery: string;
     loading: boolean;
+    linkedOrdersByQuotation: Record<number, Order[]>;
+    linkedOrdersLoading: boolean;
 }
 
 const iconSize = 20
@@ -55,6 +58,8 @@ const List = ({
     open,
     searchQuery,
     loading,
+    linkedOrdersByQuotation,
+    linkedOrdersLoading,
 }: ListType) => {
     const statusFilter = useAppSelector((state) => state.budgets.statusFilter);
     const aliases = useAppSelector((state) => state.quotationStatusAliases.value);
@@ -76,7 +81,7 @@ const List = ({
                     <MenuBudget open={open}>
                         {(handlers, seeBudget, openBudget) => (
                             <Table.ScrollContainer
-                                minWidth={1180}
+                                minWidth={1360}
                                 w={'100%'}
                                 h={'100%'}
                                 style={{ overflowY: "auto" }}
@@ -94,6 +99,12 @@ const List = ({
                                         <Table.Tr>
                                             <Table.Th w={48}><VisuallyHidden /></Table.Th>
                                             <Table.Th w={96}><Group gap="xs" wrap="nowrap"><IconTag size={iconSize} />ID</Group></Table.Th>
+                                            <Table.Th w={160}>
+                                                <Group gap="xs" wrap="nowrap">
+                                                    <IconLink size={iconSize} />
+                                                    Pedidos vinculados
+                                                </Group>
+                                            </Table.Th>
                                             <Table.Th w={190}>
                                                 <Group gap="xs" wrap="nowrap">
                                                     <IconFilter size={iconSize} />
@@ -115,6 +126,7 @@ const List = ({
                                                         <Skeleton circle height={24} />
                                                     </Table.Td>
                                                     <Table.Td><Skeleton height={14} width="70%" /></Table.Td>
+                                                    <Table.Td><Skeleton height={20} width="45%" /></Table.Td>
                                                     <Table.Td><Skeleton height={20} width="72%" /></Table.Td>
                                                     <Table.Td><Skeleton height={14} width="85%" /></Table.Td>
                                                     <Table.Td><Skeleton height={14} width="75%" /></Table.Td>
@@ -128,10 +140,12 @@ const List = ({
                                                 seeBudget={seeBudget}
                                                 openBudget={openBudget}
                                                 budgets={budgets}
+                                                linkedOrdersByQuotation={linkedOrdersByQuotation}
+                                                linkedOrdersLoading={linkedOrdersLoading}
                                             />
                                         ) : (
                                             <Table.Tr>
-                                                <Table.Td colSpan={8}>
+                                                <Table.Td colSpan={9}>
                                                     <Center py="xl">
                                                         <Stack align="center" gap="xs">
                                                             <IconSearch

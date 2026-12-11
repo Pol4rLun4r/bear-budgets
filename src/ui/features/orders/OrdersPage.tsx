@@ -30,6 +30,7 @@ import {
     clearEditDraft,
     resetCreateDraft,
     clearCreateFromQuotationRequest,
+    clearOpenOrderRequest,
     resetOrderAttachmentDraft,
     setCreateOpened,
     setConfirmEditClose,
@@ -87,6 +88,7 @@ const OrdersPage = () => {
     const createFromQuotationId = useAppSelector((state) => state.orders.createFromQuotationId);
     const editDraft = useAppSelector(selectOrderEditDraft);
     const editOriginal = useAppSelector(selectOrderEditOriginal);
+    const pendingOpenOrder = useAppSelector((state) => state.orders.pendingOpenOrder);
     const confirmEditClose = useAppSelector(selectOrderConfirmEditClose);
     const createAttachmentDraft = useAppSelector(selectOrderCreateAttachmentDraft);
     const editAttachmentDraft = useAppSelector(selectOrderEditAttachmentDraft);
@@ -301,6 +303,23 @@ const OrdersPage = () => {
         dispatch,
         statusesReady,
     ]);
+
+    useEffect(() => {
+        if (!pendingOpenOrder) return;
+        if (editDraft) {
+            if (editDraft.id === pendingOpenOrder.id) {
+                dispatch(clearOpenOrderRequest());
+            }
+            return;
+        }
+        if (createOpened || editAttachmentDraft.status !== 'idle') return;
+
+        dispatch(setEditDraft({
+            draft: orderToDraft(pendingOpenOrder),
+            original: pendingOpenOrder,
+        }));
+        dispatch(clearOpenOrderRequest());
+    }, [createOpened, dispatch, editAttachmentDraft.status, editDraft, pendingOpenOrder]);
 
     const calendarRange = useMemo(() => {
         const firstDay = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1);

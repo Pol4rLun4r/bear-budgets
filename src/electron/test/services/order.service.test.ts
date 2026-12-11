@@ -440,4 +440,57 @@ describe("order service", () => {
             code: "INVALID_ORDER_STATUS",
         });
     });
+
+    it("lists orders linked to the requested quotations", () => {
+        const quotationIds = [1, 2].map(() => Number(
+            db.prepare("INSERT INTO quotations (amount) VALUES (0)").run().lastInsertRowid,
+        ));
+        const linkedOrder = service.create({
+            description: "Pedido vinculado",
+            linked_quotation_id: quotationIds[0],
+            attachments: [],
+        });
+        const otherLinkedOrder = service.create({
+            description: "Outro pedido vinculado",
+            linked_quotation_id: quotationIds[1],
+            attachments: [],
+        });
+        const unlinkedOrder = service.create({
+            description: "Pedido sem vínculo",
+            attachments: [],
+        });
+        if (
+            !linkedOrder.success || !linkedOrder.data
+            || !otherLinkedOrder.success || !otherLinkedOrder.data
+            || !unlinkedOrder.success || !unlinkedOrder.data
+        ) {
+            throw new Error("Os pedidos de teste não foram criados.");
+        }
+
+        expect(service.getAll({ linkedQuotationIds: [quotationIds[0]] })).toMatchObject({
+            success: true,
+            data: [{ id: linkedOrder.data.id, description: "Pedido vinculado" }],
+        });
+        expect(service.getAll({ linkedQuotationIds: quotationIds })).toMatchObject({
+            success: true,
+            data: [
+                { id: otherLinkedOrder.data.id },
+                { id: linkedOrder.data.id },
+            ],
+        });
+        expect(service.getAll({ linkedQuotationIds: [] })).toMatchObject({
+            success: true,
+            data: [],
+        });
+        expect(service.getAll({ linkedQuotationIds: [0] })).toMatchObject({
+            success: false,
+            code: "INVALID_ORDER_QUOTATION_FILTER",
+        });
+        expect(service.getAll({ linkedQuotationIds: Array.from({ length: 101 }, (_, index) => index + 1) }))
+            .toMatchObject({
+                success: false,
+                code: "INVALID_ORDER_QUOTATION_FILTER",
+            });
+        expect(unlinkedOrder.data.id).not.toBe(linkedOrder.data.id);
+    });
 });

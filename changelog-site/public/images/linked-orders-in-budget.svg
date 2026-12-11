@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600" viewBox="0 0 1000 600" fill="none">
+  <defs>
+    <linearGradient id="background" x1="30" y1="20" x2="970" y2="580" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#172B2A"/>
+      <stop offset="1" stop-color="#17181C"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="85" y1="95" x2="920" y2="520" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#12B886" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#12B886" stop-opacity=".02"/>
+    </linearGradient>
+  </defs>
+  <rect width="1000" height="600" rx="28" fill="url(#background)"/>
+  <rect x="22" y="22" width="956" height="556" rx="22" fill="url(#accent)"/>
+  <rect x="48" y="48" width="904" height="504" rx="16" fill="#202126" stroke="#484650"/>
+  <rect x="48" y="48" width="904" height="54" rx="16" fill="#2D2B34"/>
+  <circle cx="74" cy="75" r="6" fill="#FA5252"/>
+  <circle cx="96" cy="75" r="6" fill="#FAB005"/>
+  <circle cx="118" cy="75" r="6" fill="#40C057"/>
+  <text x="154" y="81" fill="#E9E7EF" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="600">Bear Budgets · Orçamentos</text>
+
+  <text x="78" y="146" fill="#F3F0F8" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="700">Orçamentos</text>
+  <rect x="78" y="168" width="844" height="44" rx="8" fill="#302E37"/>
+  <text x="100" y="196" fill="#BBB8C4" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600">NÚMERO</text>
+  <text x="250" y="196" fill="#BBB8C4" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600">PEDIDOS VINCULADOS</text>
+  <text x="492" y="196" fill="#BBB8C4" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600">STATUS</text>
+  <text x="765" y="196" fill="#BBB8C4" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600">TOTAL</text>
+
+  <rect x="78" y="220" width="844" height="64" rx="8" fill="#27262D"/>
+  <text x="100" y="258" fill="#F1EEF7" font-family="Inter, Arial, sans-serif" font-size="16">000128</text>
+  <rect x="250" y="233" width="68" height="38" rx="19" fill="#0B6B50"/>
+  <path d="M271 249a7 7 0 0 1 11-5l3 3m-1 5a7 7 0 0 1-11 5l-3-3m5-4 6-6m-2 8-6 6" stroke="#8CEACB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="298" y="257" fill="#D3F9E8" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="700">2</text>
+  <rect x="488" y="237" width="104" height="30" rx="7" fill="#263F36"/>
+  <text x="540" y="257" fill="#8CEACB" font-family="Inter, Arial, sans-serif" font-size="13" text-anchor="middle">ABERTO</text>
+  <text x="765" y="258" fill="#F1EEF7" font-family="Inter, Arial, sans-serif" font-size="15">R$ 2.480,00</text>
+
+  <rect x="250" y="292" width="390" height="214" rx="12" fill="#292830" stroke="#55515E"/>
+  <path d="m278 303 8 8 8-8" stroke="#AAA7B3" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="308" y="317" fill="#AAA7B3" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700">PEDIDOS VINCULADOS</text>
+  <rect x="266" y="333" width="358" height="72" rx="8" fill="#33313B"/>
+  <text x="284" y="360" fill="#F3F0F8" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="600">Pedido #000451</text>
+  <text x="284" y="384" fill="#B5B2BF" font-family="Inter, Arial, sans-serif" font-size="13">Materiais elétricos para a reforma</text>
+  <path d="m597 359 5 5-5 5" stroke="#8CEACB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="266" y="415" width="358" height="72" rx="8" fill="#33313B"/>
+  <text x="284" y="442" fill="#F3F0F8" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="600">Pedido #000468</text>
+  <text x="284" y="466" fill="#B5B2BF" font-family="Inter, Arial, sans-serif" font-size="13">Luminárias e acessórios</text>
+  <path d="m597 441 5 5-5 5" stroke="#8CEACB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <text x="78" y="526" fill="#AAA7B3" font-family="Inter, Arial, sans-serif" font-size="13">Selecione um pedido para abri-lo na tela Pedidos.</text>
+</svg>
