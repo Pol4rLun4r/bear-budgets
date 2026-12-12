@@ -152,7 +152,7 @@ describe("Pegar cotação completa", () => {
             throw new Error(created.data);
         }
 
-        const fullQuotation = services.quotation.getFull(created.data[0].quotation_id);
+        const fullQuotation = services.quotation.getFull(created.data.quotationId);
         if (!fullQuotation.success) {
             throw new Error(fullQuotation.data);
         }

@@ -177,7 +177,8 @@ describe("Sucessos ao criar cotação", () => {
             throw new Error("Falha ao criar cotação com itens: " + response.data);
         };
 
-        const quotationLinks = response.data;
+        const quotationLinks = response.data.links;
+        expect(response.data.quotationId).toBe(quotationLinks[0].quotation_id);
 
         expectFunction(quotationLinks, payload);
     });
@@ -202,7 +203,8 @@ describe("Sucessos ao criar cotação", () => {
             throw new Error("Falha ao criar cotação com um item: " + response.data);
         };
 
-        const quotationLinks = response.data;
+        const quotationLinks = response.data.links;
+        expect(response.data.quotationId).toBe(quotationLinks[0].quotation_id);
 
         expectFunction(quotationLinks, payload);
         const quotation = repo.quotation.base.getById(quotationLinks[0].quotation_id);
@@ -226,11 +228,12 @@ describe("Sucessos ao criar cotação", () => {
         };
         const result = services.quotation.create(payload);
 
-        if (!result.success || !result.data?.[0]) {
+        if (!result.success || !result.data.links[0]) {
             throw new Error(result.success ? "Cotação sem itens retornados." : result.data);
         }
 
-        const quotationId = result.data[0].quotation_id;
+        const quotationId = result.data.quotationId;
+        expect(result.data.links[0].quotation_id).toBe(quotationId);
         expect(repo.quotation.base.getById(quotationId)?.quotation_freight).toBe(35);
         const fullQuotation = services.quotation.getFull(quotationId);
         expect(fullQuotation.success).toBe(true);
@@ -258,9 +261,42 @@ describe("Sucessos ao criar cotação", () => {
                 throw new Error(result.data);
             }
 
-            const quotationId = result.data[0].quotation_id;
+            const quotationId = result.data.quotationId;
             expect(repo.quotation.base.getById(quotationId)?.status).toBe(status);
         }
+    });
+
+    it("reverte a criação inteira quando não consegue salvar um item", () => {
+        const getCounts = () => db.prepare(`
+            SELECT
+                (SELECT COUNT(*) FROM quotations) AS quotations,
+                (SELECT COUNT(*) FROM item_references) AS item_references,
+                (SELECT COUNT(*) FROM item_values) AS item_values
+        `).get() as { quotations: number; item_references: number; item_values: number };
+        const before = getCounts();
+
+        db.exec(`
+            CREATE TRIGGER reject_quotation_item_values
+            BEFORE INSERT ON item_values
+            BEGIN
+                SELECT RAISE(ABORT, 'item values rejected');
+            END;
+        `);
+
+        try {
+            expect(() => services.quotation.create({
+                quotation: { amount: 1, total_value: 20 },
+                items: [{
+                    item_reference: { description: "Referência revertida com a cotação" },
+                    reference_links: [],
+                    item_values: { position: 0, quantity: 1, unit_price: 20 },
+                }],
+            })).toThrow("item values rejected");
+        } finally {
+            db.exec("DROP TRIGGER reject_quotation_item_values");
+        }
+
+        expect(getCounts()).toEqual(before);
     });
 
     it("ter sucesso ao criar itens sem campos opcionais e com links vazios", async () => {
@@ -287,7 +323,8 @@ describe("Sucessos ao criar cotação", () => {
             throw new Error("Falha ao criar cotação com campos opcionais: " + response.data);
         };
 
-        const quotationLinks = response.data;
+        const quotationLinks = response.data.links;
+        expect(response.data.quotationId).toBe(quotationLinks[0].quotation_id);
 
         expectFunction(quotationLinks, payload);
     });
@@ -330,7 +367,8 @@ describe("Sucessos ao criar cotação", () => {
             throw new Error("Falha ao criar cotação com itens: " + response.data);
         };
 
-        const quotationLinks = response.data;
+        const quotationLinks = response.data.links;
+        expect(response.data.quotationId).toBe(quotationLinks[0].quotation_id);
 
         expectFunction(quotationLinks, payload);
     });

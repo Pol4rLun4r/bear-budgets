@@ -123,7 +123,7 @@ export const createFakeData = async (db: Database, dataDirectory: string) => {
             throw new Error(`Falha ao criar orçamento falso: ${result.data}`);
         }
 
-        const quotationId = result.data[0]?.quotation_id;
+        const quotationId = result.data.quotationId;
         if (quotationId === undefined) {
             throw new Error("Falha ao identificar o orçamento falso criado.");
         }

@@ -16,7 +16,7 @@ const quotationHandlers = (db: Database, attachmentManager: QuotationAttachmentM
         const result = services.quotation.create(payload);
         if (!result.success || !payload.attachmentDraftId) return result;
 
-        const quotationId = result.data?.[0]?.quotation_id;
+        const quotationId = result.data.quotationId;
         if (!quotationId) {
             return failure("O orçamento foi criado, mas não foi possível identificar seus anexos.", "ATTACHMENT_COMMIT_FAILED");
         }

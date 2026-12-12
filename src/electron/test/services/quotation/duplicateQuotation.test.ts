@@ -19,11 +19,11 @@ describe("Duplicar cotação", () => {
             },
         }));
 
-        if (!created.success || !created.data?.[0]?.quotation_id) {
+        if (!created.success || !created.data.quotationId) {
             throw new Error("Não foi possível preparar a cotação original.");
         }
 
-        const originalId = created.data[0].quotation_id;
+        const originalId = created.data.quotationId;
         const originalResult = context.services.quotation.getFull(originalId);
         if (!originalResult.success || !originalResult.data) {
             throw new Error("Não foi possível consultar a cotação original.");
@@ -86,7 +86,7 @@ describe("Duplicar cotação", () => {
 
     it("reverte a cópia inteira quando uma gravação de item falha", () => {
         const created = context.services.quotation.create(makeCreateQuotation());
-        if (!created.success || !created.data?.[0]?.quotation_id) {
+        if (!created.success || !created.data.quotationId) {
             throw new Error("Não foi possível preparar a cotação original.");
         }
 
@@ -101,7 +101,7 @@ describe("Duplicar cotação", () => {
             END;
         `);
 
-        expect(() => context.services.quotation.duplicate(created.data[0].quotation_id)).toThrow("clone failed");
+        expect(() => context.services.quotation.duplicate(created.data.quotationId)).toThrow("clone failed");
 
         const after = context.services.quotation.getAllSummary();
         expect(after.success && after.data).toHaveLength(before.data.length);

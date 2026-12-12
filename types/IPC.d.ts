@@ -8,6 +8,11 @@ type CreateQuotationData = Pick<
     "notes" | "amount" | "total_value" | "status" | "quotation_freight"
 >;
 
+type CreateQuotationResult = {
+    quotationId: number;
+    links: QuotationLink[];
+};
+
 /** dados da cotação aceitos na criação. */
 interface CreateQuotation {
     quotation: CreateQuotationData;
@@ -319,7 +324,7 @@ type EventRequestMapping = {
 type EventPayloadMapping = {
     "clipboard:write": void;
     // quotation
-    "quotation:create": Result<QuotationLink[] | undefined> & { warnings?: string[] };
+    "quotation:create": Result<CreateQuotationResult> & { warnings?: string[] };
     "quotation:getAllSummary": Result<Quotation[] | undefined>;
     "quotation:getDashboardMetrics": Result<QuotationDashboardData>;
     "quotation:getSummaryPage": Result<PaginatedResult<Quotation>>;
@@ -477,7 +482,7 @@ interface DatabaseBackupState {
 
 interface QuotationAPI {
     create(quotation: CreateQuotation): Promise<
-        Result<QuotationLink[] | undefined> & { warnings?: string[] }
+        Result<CreateQuotationResult> & { warnings?: string[] }
     >;
     getAllSummary(filter?: string | QuotationSummaryFilter): Promise<Result<Quotation[] | undefined>>;
     getDashboardMetrics(month: string): Promise<Result<QuotationDashboardData>>;

@@ -1,15 +1,31 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 
+const { createQuotationMock, updateQuotationMock } = vi.hoisted(() => ({
+    createQuotationMock: vi.fn(),
+    updateQuotationMock: vi.fn(),
+}))
+
 vi.mock("./quotation.api", async () => {
     const { createAsyncThunk } = await import("@reduxjs/toolkit")
+    const createQuotation = createAsyncThunk(
+        "test/createQuotation",
+        async () => {
+            createQuotationMock()
+            return { data: { quotationId: 77, links: [] }, warnings: [] }
+        },
+    )
     const updateQuotation = createAsyncThunk(
         "test/updateQuotation",
-        async () => ({ data: undefined, warnings: [] }),
+        async (payload: UpdateQuotation) => {
+            updateQuotationMock(payload)
+            return { data: undefined, warnings: [] }
+        },
     )
 
     return {
         quotationApi: {
             endpoints: {
+                createQuotation: { initiate: createQuotation },
                 updateQuotation: { initiate: updateQuotation },
             },
         },
@@ -25,6 +41,7 @@ import { submitBudget } from "./submitBudget.thunk"
 import { requestCreateFromQuotation } from "@/features/orders/orders.slice"
 
 const scope = "budget_form_create"
+const editScope = "budget_form_edit"
 const quotation: Quotation = {
     id: 42,
     notes: "Alteração pendente",
@@ -47,6 +64,8 @@ const setExistingCreateBudget = () => {
 
 afterEach(() => {
     store.dispatch(resetAllBudgetData())
+    createQuotationMock.mockClear()
+    updateQuotationMock.mockClear()
 })
 
 describe("submitBudget", () => {
@@ -87,5 +106,46 @@ describe("submitBudget", () => {
         expect(state.quotationInfo[scope].id).toBe(42)
         expect(state.quotationInfo[scope].notes).toBe("Alteração pendente")
         expect(state.originalBudget[scope]?.quotation.notes).toBe("Alteração pendente")
+    })
+
+    it("keeps the explicit ID returned by the create service", async () => {
+        await expect(
+            store.dispatch(submitBudget({ scope, keepOpen: true })).unwrap(),
+        ).resolves.toEqual([])
+
+        expect(createQuotationMock).toHaveBeenCalledOnce()
+        expect(store.getState().budgetForm.quotationInfo[scope].id).toBe(77)
+        expect(store.getState().budgetForm.originalBudget[scope]?.quotation.id).toBe(77)
+    })
+
+    it("recovers the edit ID from the original budget snapshot", async () => {
+        setExistingCreateBudget()
+        store.dispatch(setQuotation({ scope, data: { ...quotation, id: undefined } }))
+
+        await expect(
+            store.dispatch(submitBudget({ scope, keepOpen: true })).unwrap(),
+        ).resolves.toEqual([])
+
+        expect(createQuotationMock).not.toHaveBeenCalled()
+        expect(updateQuotationMock).toHaveBeenCalledOnce()
+        expect(store.getState().budgetForm.quotationInfo[scope].id).toBe(42)
+    })
+
+    it("uses the original ID when editing a budget in the edit form", async () => {
+        store.dispatch(setQuotation({ scope: editScope, data: { ...quotation, id: undefined } }))
+        store.dispatch(setOriginalBudget({
+            scope: editScope,
+            data: {
+                quotation,
+                items: [],
+            },
+        }))
+
+        await expect(
+            store.dispatch(submitBudget({ scope: editScope, keepOpen: true })).unwrap(),
+        ).resolves.toEqual([])
+
+        expect(updateQuotationMock).toHaveBeenCalledOnce()
+        expect(store.getState().budgetForm.quotationInfo[editScope].id).toBe(42)
     })
 })

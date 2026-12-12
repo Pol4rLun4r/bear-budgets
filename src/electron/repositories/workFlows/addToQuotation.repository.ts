@@ -49,10 +49,13 @@ const addItemToQuotationRepository = (db: Database) =>
                 const linkId = repo.quotation.links.create(quotationId, itemReferenceId, itemValuesId);
 
                 // pega os dados do quotation_link
-                const getLinkData = repo.quotation.links.getById(linkId);
+                const linkData = repo.quotation.links.getById(linkId);
+                if (!linkData) {
+                    throw new Error("Não foi possível confirmar o vínculo do item com a cotação.");
+                }
 
                 // insere os dados do quotation_link em cada "for" em results
-                results.push(getLinkData!);
+                results.push(linkData);
             }
 
             return results;

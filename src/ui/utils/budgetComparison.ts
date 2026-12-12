@@ -1,7 +1,7 @@
 import type { ItemFormState } from "@/features/budget/itemForm/store/itemForm.slice";
 
 export type BudgetComparisonData = {
-    quotation: Pick<Quotation, "notes" | "status" | "quotation_freight">;
+    quotation: Pick<Quotation, "id" | "notes" | "status" | "quotation_freight">;
     items: ItemFormState[];
 };
 

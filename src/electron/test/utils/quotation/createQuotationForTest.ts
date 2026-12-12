@@ -12,7 +12,7 @@ const createQuotationForTest = (
         throw new Error(result.data);
     }
 
-    return result.data;
+    return result.data.links;
 }
 
 export default createQuotationForTest;

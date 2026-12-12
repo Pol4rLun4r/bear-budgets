@@ -35,7 +35,10 @@ A cotação (`quotation`) aceita `notes`, `status`, `amount`, `total_value` e `q
 Em caso de sucesso:
 
 ```ts
-success(QuotationLink[])
+success({
+  quotationId: number,
+  links: QuotationLink[]
+})
 ```
 
 Em caso de erro:
@@ -58,14 +61,13 @@ Além das regras definidas em [Database/quotations](Database/quotations), este s
 
 ## Fluxo
 
-1. Validar dados da cotação (não os dados dos itens) em [create](ServicesAndRules/rules/quotation/create).
-2. Criar "casca" da cotação.
-3. Validar todos os itens em [createAndAdd](ServicesAndRules/rules/item/createAndAdd) .
-4. Criar e adicionar itens a cotação.
-5. Retornar "quotation_links"
+1. Validar dados da cotação em [create](ServicesAndRules/rules/quotation/create).
+2. Validar os itens em [createAndAdd](ServicesAndRules/rules/item/createAndAdd) e confirmar as marcas informadas.
+3. Na mesma transação, criar a cotação e adicionar seus itens.
+4. Confirmar os vínculos dos itens e retornar o ID explícito da cotação junto com os `quotation_links`.
 ## Observações
 
-O formulário pode enviar um status escolhido pelo usuário. O backend valida que o valor esteja entre `0` e `3`; quando omitido, usa `Rascunho` (`0`).
+O formulário pode enviar um status escolhido pelo usuário. O backend valida que o valor esteja entre `0` e `5`; quando omitido, usa `Rascunho` (`0`).
 
 O `total_value` é calculado no frontend, incluindo o frete do orçamento, e enviado junto ao payload. O backend valida sua presença, mas não recalcula o valor.
 
@@ -78,8 +80,11 @@ O `amount` também é calculado no frontend (quantidade de itens na lista) e env
 Após executar este serviço com sucesso:
 
 - a cotação existe no banco;
+- o resultado contém o ID da cotação, independente dos IDs retornados pelos vínculos dos itens;
 - o status escolhido foi persistido, ou é Rascunho quando não informado;
 - existe ao menos um item associado;
 - o valor total informado foi persistido;
 - o frete do orçamento informado foi persistido, ou `0` quando omitido;
 - a quantidade de itens corresponde aos itens associados.
+
+A criação e a inclusão dos itens acontecem na mesma transação. Se algum vínculo não puder ser confirmado, a operação é revertida e não retorna sucesso sem um ID válido da cotação.

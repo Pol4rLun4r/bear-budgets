@@ -500,9 +500,9 @@ export const createBrowserPreviewApi = (): API => {
                 return failure("Os orçamentos de demonstração não possuem itens detalhados.");
             },
             async create(): Promise<
-                Result<QuotationLink[] | undefined> & { warnings?: string[] }
+                Result<CreateQuotationResult> & { warnings?: string[] }
             > {
-                return failure<QuotationLink[] | undefined>();
+                return failure<CreateQuotationResult>();
             },
             async duplicate() {
                 return failure();

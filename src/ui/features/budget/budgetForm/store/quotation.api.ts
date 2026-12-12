@@ -101,7 +101,7 @@ export const quotationApi = api.injectEndpoints({
             providesTags: ["Items"],
         }),
         createQuotation: build.mutation<
-            QuotationSaveResult<QuotationLink[] | undefined>,
+            QuotationSaveResult<CreateQuotationResult>,
             CreateQuotation
         >({
             async queryFn(quotation) {

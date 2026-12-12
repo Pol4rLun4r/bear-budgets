@@ -32,7 +32,7 @@ describe("Pegar links de referencias", () => {
             throw new Error("Falha ao criar referência para o teste: " + response.data);
         }
 
-        return response.data[0].item_reference_id;
+        return response.data.links[0].item_reference_id;
     };
 
     it("retorna todos os links associados à referência", () => {

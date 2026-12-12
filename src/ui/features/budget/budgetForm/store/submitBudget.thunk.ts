@@ -45,13 +45,15 @@ export const submitBudget = createAsyncThunk<
         const quotation = selectBudgetQuotation(state, scope);
         const items = selectBudgetItems(state, scope);
         const attachmentState = state.budgetForm.attachments[scope];
+        const quotationId = quotation.id ?? state.budgetForm.originalBudget[scope]?.quotation.id;
+        const isCreatingQuotation = scope === "budget_form_create" && quotationId === undefined;
 
         if (selectBudgetAttachmentsBusy(state, scope)) {
             return rejectWithValue("Aguarde a conclusão do carregamento ou da cópia dos anexos.");
         }
 
         try {
-            if (scope === "budget_form_create" && quotation.id === undefined) {
+            if (isCreatingQuotation) {
                 const result = await dispatch(quotationApi.endpoints.createQuotation.initiate({
                     quotation: {
                         notes: quotation.notes,
@@ -72,12 +74,11 @@ export const submitBudget = createAsyncThunk<
                 ));
 
                 if (keepOpen) {
-                    const quotationId = result.data?.[0]?.quotation_id;
-                    if (quotationId === undefined) {
+                    if (!Number.isSafeInteger(result.data?.quotationId) || result.data.quotationId <= 0) {
                         return rejectWithValue("Não foi possível identificar o orçamento recém-criado.");
                     }
 
-                    const savedQuotation = { ...quotation, id: quotationId };
+                    const savedQuotation = { ...quotation, id: result.data.quotationId };
                     dispatch(setQuotation({ scope, data: savedQuotation }));
                     dispatch(setOriginalBudget({
                         scope,
@@ -91,13 +92,13 @@ export const submitBudget = createAsyncThunk<
                 return result.warnings ?? [];
             }
 
-            if (quotation.id === undefined) {
+            if (quotationId === undefined || !Number.isSafeInteger(quotationId) || quotationId <= 0) {
                 return rejectWithValue("Não foi possível identificar o orçamento para edição.");
             }
 
             const result = await dispatch(quotationApi.endpoints.updateQuotation.initiate({
                 quotation: {
-                    id: quotation.id,
+                    id: quotationId,
                     status: quotation.status ?? 0,
                     amount: quotation.amount,
                     total_value: quotation.total_value,
@@ -113,7 +114,9 @@ export const submitBudget = createAsyncThunk<
             if (scope === "budget_form_create" && !keepOpen) {
                 dispatch(resetAllBudgetData());
             } else {
-                dispatch(setOriginalBudget({ scope, data: { quotation, items } }));
+                const savedQuotation = { ...quotation, id: quotationId };
+                dispatch(setQuotation({ scope, data: savedQuotation }));
+                dispatch(setOriginalBudget({ scope, data: { quotation: savedQuotation, items } }));
                 dispatch(resetBudgetAttachments(scope));
             }
 

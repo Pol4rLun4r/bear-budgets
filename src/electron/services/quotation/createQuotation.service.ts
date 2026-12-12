@@ -30,36 +30,48 @@ const createQuotation = (db: Database) => (payload: CreateQuotation) => {
         return validateQuotation;
     };
 
-    // criar casca da cotação no banco de dados
-    const quotation = repo.quotation.base.create(validateQuotation.data);
-
     // validar regras para criar items
     const validateItems = rules.item.createAndAdd({
         // @ts-expect-error - precisa ajustar o tipo de items no payload para ser compatível com o que a regra espera
         items: payload.items,
-        quotationExists: quotation !== undefined ? true : false
+        quotationExists: true,
     });
 
     // items errors
     if (!validateItems.success) {
-        repo.quotation.base.deleteById({ id: quotation?.id as number }); // caso dê erro na criação dos items, deleta a cotação que foi criada
         return validateItems;
     }
 
     for (const item of validateItems.data.items) {
         const brandId = item.item_reference.brand_id;
         if (brandId != null && !repo.brand.getById(brandId)) {
-            repo.quotation.base.deleteById({ id: quotation?.id as number });
             return failure("A marca selecionada não foi encontrada.", "BRAND_NOT_FOUND");
         }
     }
 
-    const added = repo.workFlows.addItemToQuotation(
-        quotation!.id!,
-        validateItems.data.items
-    );
+    return db.transaction(() => {
+        const quotation = repo.quotation.base.create(validateQuotation.data);
+        if (
+            !quotation?.id
+            || !Number.isSafeInteger(quotation.id)
+            || quotation.id <= 0
+        ) {
+            throw new Error("A cotação foi criada sem um identificador válido.");
+        }
 
-    return success(added);
+        const links = repo.workFlows.addItemToQuotation(
+            quotation.id,
+            validateItems.data.items,
+        );
+        if (
+            links.length !== validateItems.data.items.length
+            || links.some((link) => link.id === undefined || link.quotation_id !== quotation.id)
+        ) {
+            throw new Error("Não foi possível confirmar os vínculos dos itens com a cotação criada.");
+        }
+
+        return success({ quotationId: quotation.id, links });
+    })();
 };
 
 export default createQuotation;
