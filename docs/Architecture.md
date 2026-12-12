@@ -8,7 +8,7 @@ Backend:
   
 Banco:  
 - SQLite
-- O banco principal e as cópias em `backups` usam SQLCipher 4; o aplicativo gera a chave automaticamente e não pede uma senha ao usuário.
+- O banco principal usa SQLCipher 4; os backups automáticos ficam em `app.getPath("userData")/bear-budgets-backups`, fora da pasta de documentos do aplicativo, e também usam SQLCipher 4. O aplicativo gera a chave automaticamente e não pede uma senha ao usuário.
 - A chave fica separada do banco, em `app.getPath("userData")`, protegida pelo `safeStorage` do Electron quando o sistema oferece um cofre. No Linux sem cofre compatível, o arquivo da chave usa permissões restritas do usuário.
 - Na primeira inicialização após a atualização, o banco e os backups locais antigos em SQLite sem criptografia são migrados automaticamente, preservando os dados.
 - A tela **Configurações > Dados e backups** permite exportar banco e anexos para outro computador. Na importação, o banco é validado, recriptografado com a chave local do novo computador e restaurado após criar um backup dos dados atuais.
@@ -16,6 +16,7 @@ Banco:
 
 Preferências do aplicativo:
 - Os arquivos de dados do aplicativo ficam em `bear-budgets-folder`, dentro da pasta de documentos do usuário. O aplicativo cria essa pasta na inicialização.
+- Os backups existentes em `bear-budgets-folder/backups` são movidos para `app.getPath("userData")/bear-budgets-backups` na primeira inicialização após a atualização.
 - O banco de dados, as configurações (`bear-budgets-settings.json`), as margens personalizadas, os apelidos de status, os prompts personalizados e o estado de leitura das novidades ficam dentro dessa pasta.
 - As configurações gerais incluem o marcador persistente `sans` para controlar a frequência da vinheta de inicialização e o marcador interno de atualização pendente. O processo principal sorteia o efeito uma vez por inicialização; a interface só recebe a decisão já calculada por um IPC de uso único.
 - Arquivos existentes fora dessa pasta não são movidos nem copiados automaticamente; a organização dos dados antigos é manual.

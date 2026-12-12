@@ -9,6 +9,7 @@ import {
     readFile,
     readdir,
     rename,
+    rmdir,
     rm,
     stat,
     unlink,
@@ -108,6 +109,48 @@ const pathExists = async (target: string) => {
         if ((error as NodeJS.ErrnoException).code === "ENOENT") return false;
         throw error;
     }
+};
+
+export const migrateLegacyDatabaseBackups = async (
+    legacyDirectory: string,
+    backupDirectory: string,
+) => {
+    if (path.resolve(legacyDirectory) === path.resolve(backupDirectory)) return;
+
+    let entries;
+    try {
+        entries = await readdir(legacyDirectory, { withFileTypes: true });
+    } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
+        throw error;
+    }
+
+    if (entries.length === 0) {
+        await rmdir(legacyDirectory);
+        return;
+    }
+
+    await mkdir(backupDirectory, { recursive: true, mode: 0o700 });
+    for (const entry of entries) {
+        const source = path.join(legacyDirectory, entry.name);
+        const destination = path.join(backupDirectory, entry.name);
+        if (await pathExists(destination)) {
+            throw new Error(`O destino do backup existente já contém "${entry.name}".`);
+        }
+
+        try {
+            await rename(source, destination);
+        } catch (error) {
+            if ((error as NodeJS.ErrnoException).code !== "EXDEV") throw error;
+            await cp(source, destination, {
+                recursive: true,
+                errorOnExist: true,
+                force: false,
+            });
+            await rm(source, { recursive: true, force: false });
+        }
+    }
+    await rmdir(legacyDirectory);
 };
 
 export const restorePendingDatabaseBackup = async ({

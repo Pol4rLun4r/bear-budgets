@@ -20,6 +20,7 @@ import { createFakeData } from "./utils/createFakeData.js";
 import { createDatabase } from "./db/connection.js";
 import {
     createDatabaseBackupManager,
+    migrateLegacyDatabaseBackups,
     restorePendingDatabaseBackup,
 } from "./app/databaseBackups.js";
 import { createDatabaseTransferManager } from "./app/databaseTransfer.js";
@@ -89,7 +90,11 @@ const main = () => {
         await mkdir(getAppDataDirectoryPath(), { recursive: true });
 
         const dbPath = getDBPath();
-        const backupDirectory = path.join(getAppDataDirectoryPath(), "backups");
+        const backupDirectory = path.join(app.getPath("userData"), "bear-budgets-backups");
+        await migrateLegacyDatabaseBackups(
+            path.join(getAppDataDirectoryPath(), "backups"),
+            backupDirectory,
+        );
         const attachmentsDirectory = path.join(getAppDataDirectoryPath(), "attachments");
         const attachmentDataDirectory = isDev()
             ? path.join(getAppDataDirectoryPath(), "development")

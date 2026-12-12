@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import {
     createDatabaseBackupManager,
+    migrateLegacyDatabaseBackups,
     restorePendingDatabaseBackup,
 } from "../../app/databaseBackups.js";
 import { createDatabase } from "../../db/connection.js";
@@ -17,6 +18,42 @@ describe("database backup manager", () => {
 
     afterEach(async () => {
         await rm(directory, { recursive: true, force: true });
+    });
+
+    it("moves existing database and attachment backups to the new backup directory", async () => {
+        const legacyDirectory = path.join(directory, "documents", "backups");
+        const backupDirectory = path.join(directory, "user-data", "bear-budgets-backups");
+        const backupId = "backup-1760000000000-00000000-0000-4000-8000-000000000000";
+        const backupFile = path.join(legacyDirectory, `${backupId}.db`);
+        const attachmentsFile = path.join(legacyDirectory, `${backupId}.attachments`, "file.pdf");
+        await mkdir(path.dirname(attachmentsFile), { recursive: true });
+        await writeFile(backupFile, "database");
+        await writeFile(attachmentsFile, "attachment");
+
+        await migrateLegacyDatabaseBackups(legacyDirectory, backupDirectory);
+
+        await expect(readFile(path.join(backupDirectory, `${backupId}.db`), "utf8"))
+            .resolves.toBe("database");
+        await expect(readFile(path.join(backupDirectory, `${backupId}.attachments`, "file.pdf"), "utf8"))
+            .resolves.toBe("attachment");
+        await expect(readdir(legacyDirectory)).rejects.toMatchObject({ code: "ENOENT" });
+    });
+
+    it("does not overwrite a backup when its destination already exists", async () => {
+        const legacyDirectory = path.join(directory, "legacy-backups");
+        const backupDirectory = path.join(directory, "user-data", "bear-budgets-backups");
+        const backupName = "backup-1760000000000-00000000-0000-4000-8000-000000000000.db";
+        await mkdir(legacyDirectory, { recursive: true });
+        await mkdir(backupDirectory, { recursive: true });
+        await writeFile(path.join(legacyDirectory, backupName), "legacy");
+        await writeFile(path.join(backupDirectory, backupName), "existing");
+
+        await expect(migrateLegacyDatabaseBackups(legacyDirectory, backupDirectory))
+            .rejects.toThrow("já contém");
+        await expect(readFile(path.join(legacyDirectory, backupName), "utf8"))
+            .resolves.toBe("legacy");
+        await expect(readFile(path.join(backupDirectory, backupName), "utf8"))
+            .resolves.toBe("existing");
     });
 
     it("creates a validated backup and lists it", async () => {
