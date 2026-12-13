@@ -1,3 +1,10 @@
+## [6.1.1](https://github.com/Pol4rLun4r/bear-budgets/compare/v6.1.0...v6.1.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* **build:** keep Electron settings within rootDir ([56c25e8](https://github.com/Pol4rLun4r/bear-budgets/commit/56c25e83b6ba14279d918adf9ab353328fa84326))
+
 # [6.1.0](https://github.com/Pol4rLun4r/bear-budgets/compare/v6.0.0...v6.1.0) (2026-12-13)
 
 
