@@ -1,4 +1,5 @@
 /** define as configurações padrão do aplicativo e funções para copiá-las com segurança */
+import { DEFAULT_BUDGET_SUMMARY_ORDER } from "../../../utils/budgetSummaryCards.js";
 
 /** campos de referência de item exibidos por padrão no modo simples */
 export const defaultItemReferenceSimpleFields: ItemReferenceVisibleField[] = ["internalCode"];
@@ -52,6 +53,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
         budgetHeaderPosition: "top",
         budgetCustomizationPosition: "right",
         budgetAttachmentsPosition: "itemActions",
+        budgetSummaryOrder: [...DEFAULT_BUDGET_SUMMARY_ORDER],
         showCreateOrderButton: false,
         showBudgetHeaderTitle: true,
         showBudgetHeaderDescription: true,
@@ -111,6 +113,7 @@ export const cloneSettings = (settings: AppSettings): AppSettings => ({
         budgetHeaderPosition: settings.interface.budgetHeaderPosition,
         budgetCustomizationPosition: settings.interface.budgetCustomizationPosition,
         budgetAttachmentsPosition: settings.interface.budgetAttachmentsPosition,
+        budgetSummaryOrder: [...settings.interface.budgetSummaryOrder],
         showCreateOrderButton: settings.interface.showCreateOrderButton,
         showBudgetHeaderTitle: settings.interface.showBudgetHeaderTitle,
         showBudgetHeaderDescription: settings.interface.showBudgetHeaderDescription,

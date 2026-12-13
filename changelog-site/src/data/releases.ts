@@ -11,9 +11,9 @@ export const releases: Release[] = [
         version: "6.1.0",
         date: "2026-12-12",
         dateLabel: "12 de dezembro de 2026",
-        title: "Mais controle sobre os fretes e os orçamentos",
+        title: "Personalize o resumo e a criação de orçamentos",
         summary:
-            "Escolha se cada frete entra na base da margem, altere essa opção em massa e personalize o cabeçalho e as ações dos orçamentos.",
+            "Reordene os cards de cálculo, escolha como os fretes entram na base da margem e identifique os campos copiados; personalize também o cabeçalho e as ações.",
         content: releaseContent["../content/6.1.0.md"],
         isDraft: true,
     },

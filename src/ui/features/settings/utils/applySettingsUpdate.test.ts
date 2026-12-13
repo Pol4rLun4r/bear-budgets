@@ -71,6 +71,33 @@ describe("applySettingsUpdate", () => {
         expect(settings.interface.budgetAttachmentsPosition).toBe("itemActions");
     });
 
+    it("updates the budget summary card order without mutating the source", () => {
+        const settings = cloneSettings(DEFAULT_APP_SETTINGS);
+        const budgetSummaryOrder: BudgetSummaryCardId[] = [
+            "totalCost",
+            "totalComplete",
+            "margin",
+            "taxes",
+            "discount",
+            "marginAfterDiscount",
+        ];
+
+        const result = applySettingsUpdate(settings, {
+            interface: { budgetSummaryOrder },
+        });
+
+        expect(result.interface.budgetSummaryOrder).toEqual(budgetSummaryOrder);
+        expect(result.interface.budgetSummaryOrder).not.toBe(budgetSummaryOrder);
+        expect(settings.interface.budgetSummaryOrder).toEqual([
+            "totalComplete",
+            "totalCost",
+            "margin",
+            "taxes",
+            "discount",
+            "marginAfterDiscount",
+        ]);
+    });
+
     it("updates create-order button visibility without changing other interface preferences", () => {
         const settings = cloneSettings(DEFAULT_APP_SETTINGS);
 

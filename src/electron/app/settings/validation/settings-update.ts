@@ -165,6 +165,23 @@ const settingsUpdateSchema = z.strictObject(
                 ], {
                     error: "Invalid settings update: invalid budget attachments position.",
                 }).optional(),
+                budgetSummaryOrder: z.array(z.enum([
+                    "totalComplete",
+                    "totalCost",
+                    "margin",
+                    "taxes",
+                    "discount",
+                    "marginAfterDiscount",
+                ], {
+                    error: "Invalid settings update: invalid budget summary order.",
+                }), {
+                    error: "Invalid settings update: invalid budget summary order.",
+                }).length(6, {
+                    error: "Invalid settings update: invalid budget summary order.",
+                }).refine(
+                    (order) => new Set(order).size === 6,
+                    { error: "Invalid settings update: invalid budget summary order." },
+                ).optional(),
                 showCreateOrderButton: z.boolean({
                     error: "Invalid settings update: showCreateOrderButton must be a boolean.",
                 }).optional(),
@@ -193,6 +210,7 @@ const settingsUpdateSchema = z.strictObject(
         settings.interface?.budgetHeaderPosition !== undefined ||
         settings.interface?.budgetCustomizationPosition !== undefined ||
         settings.interface?.budgetAttachmentsPosition !== undefined ||
+        settings.interface?.budgetSummaryOrder !== undefined ||
         settings.interface?.showCreateOrderButton !== undefined ||
         settings.interface?.showBudgetHeaderTitle !== undefined ||
         settings.interface?.showBudgetHeaderDescription !== undefined ||
@@ -215,6 +233,8 @@ const strictObjectErrorMessages: Record<string, string> = {
     "interface.budgetCustomizationPosition":
         "Invalid settings update: invalid interface settings.",
     "interface.budgetAttachmentsPosition":
+        "Invalid settings update: invalid interface settings.",
+    "interface.budgetSummaryOrder":
         "Invalid settings update: invalid interface settings.",
     "interface.showCreateOrderButton":
         "Invalid settings update: invalid interface settings.",

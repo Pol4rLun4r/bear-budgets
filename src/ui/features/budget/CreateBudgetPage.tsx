@@ -20,6 +20,7 @@ import { notifications } from "@mantine/notifications";
 import { useDisclosure } from "@mantine/hooks";
 import {
   IconAdjustments,
+  IconArrowsSort,
   IconCheck,
   IconChevronDown,
   IconColumns3,
@@ -33,6 +34,7 @@ import {
 import ButtonHandleBudget from "./budgetForm/components/quotationInfo/ButtonHandleBudget";
 import BudgetForm from "./budgetForm/@BudgetForm";
 import QuotationAttachments from "./budgetForm/components/quotationInfo/QuotationAttachments";
+import BudgetSummaryOrderModal from "./budgetForm/components/itemTable/header/BudgetSummaryOrderModal";
 import SettingsModal from "@/features/settings/SettingsModal";
 import SettingsOption from "@/features/settings/components/SettingsOption";
 
@@ -101,6 +103,8 @@ const CreateBudget = () => {
   const [defaultsOpened, { open: openDefaults, close: closeDefaults }] = useDisclosure(false);
   const [tableOpened, { open: openTable, close: closeTable }] = useDisclosure(false);
   const [statusOpened, { open: openStatus, close: closeStatus }] = useDisclosure(false);
+  const [summaryOrderOpened, { open: openSummaryOrder, close: closeSummaryOrder }] =
+    useDisclosure(false);
   const [headerSettingsOpened, { open: openHeaderSettings, close: closeHeaderSettings }] =
     useDisclosure(false);
   const [customizationOpened, { toggle: toggleCustomization, close: closeCustomization }] =
@@ -341,6 +345,19 @@ const CreateBudget = () => {
             }}
           >
             Status dos orçamentos
+          </Button>
+          <Button
+            variant="subtle"
+            color="gray"
+            size="sm"
+            justify="flex-start"
+            leftSection={<IconArrowsSort size={17} />}
+            onClick={() => {
+              closeCustomization();
+              openSummaryOrder();
+            }}
+          >
+            Ordem dos cards
           </Button>
         </Stack>
       </Popover.Dropdown>
@@ -633,6 +650,10 @@ const CreateBudget = () => {
         initialCategory="status-aliases"
         focused
         growToContent
+      />
+      <BudgetSummaryOrderModal
+        opened={summaryOrderOpened}
+        onClose={closeSummaryOrder}
       />
     </Stack>
   )

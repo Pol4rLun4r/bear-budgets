@@ -125,6 +125,16 @@ const settingsFileSchema = z.strictObject(
                     "quotationFreight",
                     "saveButtons",
                 ]).optional(),
+                budgetSummaryOrder: z.array(z.enum([
+                    "totalComplete",
+                    "totalCost",
+                    "margin",
+                    "taxes",
+                    "discount",
+                    "marginAfterDiscount",
+                ])).length(6).refine(
+                    (order) => new Set(order).size === 6,
+                ).optional(),
                 showCreateOrderButton: z.boolean().optional(),
                 showBudgetHeaderTitle: z.boolean().optional(),
                 showBudgetHeaderDescription: z.boolean().optional(),
@@ -444,6 +454,8 @@ export const validateSettings = (value: unknown): AppSettings => {
                 DEFAULT_APP_SETTINGS.interface.budgetCustomizationPosition,
             budgetAttachmentsPosition: interfaceSettings.budgetAttachmentsPosition ??
                 DEFAULT_APP_SETTINGS.interface.budgetAttachmentsPosition,
+            budgetSummaryOrder: interfaceSettings.budgetSummaryOrder ??
+                [...DEFAULT_APP_SETTINGS.interface.budgetSummaryOrder],
             showCreateOrderButton: interfaceSettings.showCreateOrderButton ??
                 DEFAULT_APP_SETTINGS.interface.showCreateOrderButton,
             showBudgetHeaderTitle: interfaceSettings.showBudgetHeaderTitle ??

@@ -66,6 +66,7 @@ export const createSettingsStore = (filePath: string) => {
                 settingsUpdate.interface?.budgetCustomizationPosition;
             const budgetAttachmentsPositionUpdate =
                 settingsUpdate.interface?.budgetAttachmentsPosition;
+            const budgetSummaryOrderUpdate = settingsUpdate.interface?.budgetSummaryOrder;
             const showCreateOrderButtonUpdate = settingsUpdate.interface?.showCreateOrderButton;
             const showBudgetHeaderTitleUpdate = settingsUpdate.interface?.showBudgetHeaderTitle;
             const showBudgetHeaderDescriptionUpdate =
@@ -108,6 +109,9 @@ export const createSettingsStore = (filePath: string) => {
                     }),
                     ...(budgetAttachmentsPositionUpdate !== undefined && {
                         budgetAttachmentsPosition: budgetAttachmentsPositionUpdate,
+                    }),
+                    ...(budgetSummaryOrderUpdate !== undefined && {
+                        budgetSummaryOrder: budgetSummaryOrderUpdate,
                     }),
                     ...(showCreateOrderButtonUpdate !== undefined && {
                         showCreateOrderButton: showCreateOrderButtonUpdate,

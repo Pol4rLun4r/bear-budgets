@@ -35,6 +35,10 @@ const applySettingsUpdate = (
         nextInterface.budgetAttachmentsPosition = interfaceUpdate.budgetAttachmentsPosition;
     }
 
+    if (interfaceUpdate.budgetSummaryOrder !== undefined) {
+        nextInterface.budgetSummaryOrder = [...interfaceUpdate.budgetSummaryOrder];
+    }
+
     if (interfaceUpdate.showCreateOrderButton !== undefined) {
         nextInterface.showCreateOrderButton = interfaceUpdate.showCreateOrderButton;
     }

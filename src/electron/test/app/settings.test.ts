@@ -70,6 +70,14 @@ describe("settings store", () => {
         expect(store.get().interface.showBudgetHeaderTitle).toBe(true);
         expect(store.get().interface.showBudgetHeaderDescription).toBe(true);
         expect(store.get().interface.budgetAttachmentsPosition).toBe("itemActions");
+        expect(store.get().interface.budgetSummaryOrder).toEqual([
+            "totalComplete",
+            "totalCost",
+            "margin",
+            "taxes",
+            "discount",
+            "marginAfterDiscount",
+        ]);
         expect(store.get().interface.budgetCustomizationPosition).toBe("right");
         expect(store.get().interface.itemForm).toEqual({
             itemReference: {
@@ -102,6 +110,25 @@ describe("settings store", () => {
                 defaultCustomerShippingBeforeMarkup: false,
             },
         });
+    });
+
+    it("adds the default budget summary order to existing settings files", async () => {
+        const previousSettings = structuredClone(DEFAULT_APP_SETTINGS);
+        Reflect.deleteProperty(previousSettings.interface, "budgetSummaryOrder");
+        await writeFile(settingsPath, JSON.stringify(previousSettings));
+
+        const store = createSettingsStore(settingsPath);
+        await store.initialize();
+
+        expect(store.get().interface.budgetSummaryOrder).toEqual([
+            "totalComplete",
+            "totalCost",
+            "margin",
+            "taxes",
+            "discount",
+            "marginAfterDiscount",
+        ]);
+        expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
 
     it("migrates version 18 files with the header at the top and the order button hidden", async () => {
@@ -266,6 +293,48 @@ describe("settings store", () => {
         const restartedStore = createSettingsStore(settingsPath);
         await restartedStore.initialize();
         expect(restartedStore.get().interface.budgetAttachmentsPosition).toBe("quotationFreight");
+    });
+
+    it("persists and restores the budget summary card order", async () => {
+        const store = createSettingsStore(settingsPath);
+        await store.initialize();
+        const budgetSummaryOrder: BudgetSummaryCardId[] = [
+            "totalCost",
+            "totalComplete",
+            "margin",
+            "taxes",
+            "discount",
+            "marginAfterDiscount",
+        ];
+
+        const settings = await store.update({
+            interface: { budgetSummaryOrder },
+        });
+
+        expect(settings.interface.budgetSummaryOrder).toEqual(budgetSummaryOrder);
+        expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(settings);
+
+        const restartedStore = createSettingsStore(settingsPath);
+        await restartedStore.initialize();
+        expect(restartedStore.get().interface.budgetSummaryOrder).toEqual(budgetSummaryOrder);
+    });
+
+    it("rejects incomplete or duplicate budget summary card orders", () => {
+        expect(() => validateUpdate({
+            interface: { budgetSummaryOrder: ["totalComplete"] as BudgetSummaryCardId[] },
+        })).toThrow("invalid budget summary order");
+        expect(() => validateUpdate({
+            interface: {
+                budgetSummaryOrder: [
+                    "totalComplete",
+                    "totalComplete",
+                    "margin",
+                    "taxes",
+                    "discount",
+                    "marginAfterDiscount",
+                ],
+            },
+        })).toThrow("invalid budget summary order");
     });
 
     it("uses the default attachment button position for older settings files", async () => {

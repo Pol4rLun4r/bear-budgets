@@ -61,6 +61,15 @@ type BudgetHeaderPosition = "top" | "bottom";
 /** posição do botão de customização no cabeçalho de criação de orçamento */
 type BudgetCustomizationPosition = "right" | "beforeTitle" | "afterId";
 
+/** identificadores dos cards de resumo do orçamento */
+type BudgetSummaryCardId =
+    | "totalComplete"
+    | "totalCost"
+    | "margin"
+    | "taxes"
+    | "discount"
+    | "marginAfterDiscount";
+
 /** posição do botão de anexos na tela de criação de orçamento */
 type BudgetAttachmentsPosition = "itemActions" | "quotationFreight" | "saveButtons";
 
@@ -84,6 +93,7 @@ type AppSettings = {
         budgetHeaderPosition: BudgetHeaderPosition;
         budgetCustomizationPosition: BudgetCustomizationPosition;
         budgetAttachmentsPosition: BudgetAttachmentsPosition;
+        budgetSummaryOrder: BudgetSummaryCardId[];
         showCreateOrderButton: boolean;
         showBudgetHeaderTitle: boolean;
         showBudgetHeaderDescription: boolean;
@@ -133,6 +143,7 @@ type AppSettingsUpdate = {
         budgetHeaderPosition?: BudgetHeaderPosition;
         budgetCustomizationPosition?: BudgetCustomizationPosition;
         budgetAttachmentsPosition?: BudgetAttachmentsPosition;
+        budgetSummaryOrder?: BudgetSummaryCardId[];
         showCreateOrderButton?: boolean;
         showBudgetHeaderTitle?: boolean;
         showBudgetHeaderDescription?: boolean;

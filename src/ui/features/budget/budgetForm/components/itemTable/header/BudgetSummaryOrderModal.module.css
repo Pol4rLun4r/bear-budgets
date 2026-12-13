@@ -1,0 +1,21 @@
+.cardList {
+    max-height: min(52vh, 480px);
+    overflow-y: auto;
+    padding: 2px;
+}
+
+.cardRow {
+    display: flex;
+    align-items: center;
+    gap: var(--mantine-spacing-sm);
+    background: var(--mantine-color-body);
+}
+
+.cardRowDragging {
+    opacity: 0.55;
+}
+
+.cardPreview {
+    width: min(100%, 260px);
+    min-width: 0;
+}
