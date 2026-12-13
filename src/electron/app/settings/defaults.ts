@@ -1,5 +1,13 @@
 /** define as configurações padrão do aplicativo e funções para copiá-las com segurança */
-import { DEFAULT_BUDGET_SUMMARY_ORDER } from "../../../utils/budgetSummaryCards.js";
+
+const DEFAULT_BUDGET_SUMMARY_ORDER: BudgetSummaryCardId[] = [
+    "totalComplete",
+    "totalCost",
+    "margin",
+    "taxes",
+    "discount",
+    "marginAfterDiscount",
+];
 
 /** campos de referência de item exibidos por padrão no modo simples */
 export const defaultItemReferenceSimpleFields: ItemReferenceVisibleField[] = ["internalCode"];
