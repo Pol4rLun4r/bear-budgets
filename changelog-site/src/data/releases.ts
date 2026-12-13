@@ -11,9 +11,9 @@ export const releases: Release[] = [
         version: "6.1.0",
         date: "2026-12-12",
         dateLabel: "12 de dezembro de 2026",
-        title: "Customizações do cabeçalho dos orçamentos",
+        title: "Mais controle sobre os fretes e os orçamentos",
         summary:
-            "Personalize a posição do cabeçalho e dos anexos, use botões de salvamento somente com ícone e mantenha Criar pedido visível ao editar orçamentos.",
+            "Escolha se cada frete entra na base da margem, altere essa opção em massa e personalize o cabeçalho e as ações dos orçamentos.",
         content: releaseContent["../content/6.1.0.md"],
         isDraft: true,
     },

@@ -79,7 +79,21 @@ Antes de retornar sucesso, a regra realiza as seguintes normalizações:
 ### item_values.quantity
 
 - Caso não seja informada, assume o valor `1`.
-    
+
+---
+
+### item_values.purchase_shipping_before_markup
+
+- Caso não seja informado, assume `false`, calculando o frete de compra após a margem.
+- Quando `true`, o frete de compra compõe a base de cálculo da margem.
+
+---
+
+### item_values.customer_shipping_before_markup
+
+- Caso não seja informado, assume `false`, calculando o frete de envio após a margem.
+- Quando `true`, o frete de envio compõe a base de cálculo da margem.
+- Novos itens usam o padrão configurado nas preferências do formulário.
 
 ---
 

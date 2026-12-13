@@ -285,9 +285,10 @@ const itemTableSlice = createSlice({
                 amount: number;
                 target: ItemTagTarget;
                 field: ItemShippingField;
+                beforeMarkup?: boolean;
             }>,
         ) => {
-            const { scope, amount, target, field } = action.payload;
+            const { scope, amount, target, field, beforeMarkup = false } = action.payload;
             if (!Number.isFinite(amount) || amount <= 0) return;
 
             const items = draft(state, scope).filter((item) =>
@@ -303,6 +304,9 @@ const itemTableSlice = createSlice({
 
             allocations.forEach((cents, index) => {
                 items[index].item_values[field] = cents / 100;
+                items[index].item_values[field === "purchase_shipping"
+                    ? "purchase_shipping_before_markup"
+                    : "customer_shipping_before_markup"] = beforeMarkup;
             });
         },
         clearItemShipping: (
@@ -319,6 +323,36 @@ const itemTableSlice = createSlice({
                 if (!matchesItemTagTarget(item, target)) continue;
 
                 item.item_values[field] = undefined;
+            }
+        },
+        changeItemShippingMarkupOrder: (
+            state: ItemTableState,
+            action: PayloadAction<{
+                scope: BudgetFormScope;
+                target: ItemTagTarget;
+                purchaseShippingBeforeMarkup: boolean;
+                customerShippingBeforeMarkup: boolean;
+            }>,
+        ) => {
+            const {
+                scope,
+                target,
+                purchaseShippingBeforeMarkup,
+                customerShippingBeforeMarkup,
+            } = action.payload;
+
+            for (const item of draft(state, scope)) {
+                if (!matchesItemTagTarget(item, target)) continue;
+
+                if ((item.item_values.purchase_shipping ?? 0) > 0) {
+                    item.item_values.purchase_shipping_before_markup =
+                        purchaseShippingBeforeMarkup;
+                }
+
+                if ((item.item_values.customer_shipping ?? 0) > 0) {
+                    item.item_values.customer_shipping_before_markup =
+                        customerShippingBeforeMarkup;
+                }
             }
         },
         replaceItemMarkup: (
@@ -444,6 +478,7 @@ export const {
     resetItemTags,
     diluteItemShipping,
     clearItemShipping,
+    changeItemShippingMarkupOrder,
     replaceItemMarkup,
     applyItemDiscount,
     clearItemDiscount,

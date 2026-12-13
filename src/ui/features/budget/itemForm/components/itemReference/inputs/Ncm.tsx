@@ -16,8 +16,9 @@ const NCM = ({ scope }: { scope: ItemFormScope }) => {
     return (
         <TextInput
             label="NCM"
-            placeholder="(opcional)"
+            placeholder="opcional"
             radius='lg'
+            styles={{ input: { textOverflow: "ellipsis" } }}
             leftSection={<IconIdBadge size={17} />}
             readOnly={!!item_reference.id} // desabilita se já tiver um item selecionado
 

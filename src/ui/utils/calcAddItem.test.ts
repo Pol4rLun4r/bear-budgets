@@ -45,6 +45,49 @@ describe("calcAddItem", () => {
         expect(result.finalUnitValue).toBeCloseTo(12.875);
     });
 
+    it("includes purchase shipping in the markup base when configured", () => {
+        const result = calcAddItem({
+            quantity: 2,
+            unit_price: 10,
+            ipi: 10,
+            st: 1,
+            markup: "20",
+            purchase_shipping: 4,
+            purchase_shipping_before_markup: true,
+            extra_value: 3,
+            customer_shipping: 5,
+        });
+
+        expect(result.totalWithIPIandST).toBeCloseTo(23);
+        expect(result.markupBase).toBeCloseTo(27);
+        expect(result.markupValue).toBeCloseTo(5.4);
+        expect(result.totalAfterMarkup).toBeCloseTo(32.4);
+        expect(result.totalExtrasAndShipping).toBe(3);
+        expect(result.totalBeforeDiscount).toBeCloseTo(40.4);
+    });
+
+    it("includes customer shipping in the markup base when configured", () => {
+        const result = calcAddItem({
+            quantity: 1,
+            unit_price: 100,
+            ipi: 10,
+            st: 5,
+            markup: "20",
+            purchase_shipping: 10,
+            purchase_shipping_before_markup: true,
+            customer_shipping: 20,
+            customer_shipping_before_markup: true,
+            extra_value: 5,
+        });
+
+        expect(result.totalWithIPIandST).toBe(115);
+        expect(result.markupBase).toBe(145);
+        expect(result.markupValue).toBe(29);
+        expect(result.totalAfterMarkup).toBe(174);
+        expect(result.totalExtrasAndShipping).toBe(5);
+        expect(result.totalBeforeDiscount).toBe(179);
+    });
+
     it("adds customer shipping to the quote total and applies discounts after it", () => {
         const result = calcAddItem({
             quantity: 1,

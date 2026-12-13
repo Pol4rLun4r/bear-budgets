@@ -32,12 +32,16 @@ interface ItemFormSettingsCardProps<T extends SimpleFormField> {
         boarding: number;
         boardingMode: BoardingInputMode;
         delivery: number;
+        purchaseShippingBeforeMarkup: boolean;
+        customerShippingBeforeMarkup: boolean;
     };
     onDefaultValuesChange?: (values: {
         defaultMarkup?: number;
         defaultBoarding?: number;
         defaultBoardingMode?: BoardingInputMode;
         defaultDelivery?: number;
+        defaultPurchaseShippingBeforeMarkup?: boolean;
+        defaultCustomerShippingBeforeMarkup?: boolean;
     }) => void;
     additionalOption?: {
         label: string;
@@ -86,6 +90,10 @@ const ItemFormSettingsCard = <T extends SimpleFormField>({
                                     defaultBoarding: defaultValues.boarding,
                                     defaultBoardingMode: defaultValues.boardingMode,
                                     defaultDelivery: defaultValues.delivery,
+                                    defaultPurchaseShippingBeforeMarkup:
+                                        defaultValues.purchaseShippingBeforeMarkup,
+                                    defaultCustomerShippingBeforeMarkup:
+                                        defaultValues.customerShippingBeforeMarkup,
                                 }}
                                 onChange={onDefaultValuesChange}
                             />

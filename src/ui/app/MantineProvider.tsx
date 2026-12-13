@@ -66,7 +66,10 @@ const MantineProvider = ({ children }: { children: React.ReactNode }) => {
             theme={theme}
         >
             <DatesProvider settings={{ locale: 'pt-br', firstDayOfWeek: 0 }}>
-                <Notifications classNames={{ root: notificationClasses.notificationsRoot }} />
+                <Notifications
+                    data-testid="app-notifications"
+                    classNames={{ root: notificationClasses.notificationsRoot }}
+                />
                 {children}
             </DatesProvider>
         </Provider >

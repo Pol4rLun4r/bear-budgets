@@ -61,6 +61,12 @@ const itemValuesUpdateSchema = z.strictObject(
         defaultDelivery: nonNegativeIntegerSchema(
             "Invalid settings update: itemValues.defaultDelivery is invalid.",
         ).optional(),
+        defaultPurchaseShippingBeforeMarkup: z.boolean({
+            error: "Invalid settings update: itemValues.defaultPurchaseShippingBeforeMarkup must be a boolean.",
+        }).optional(),
+        defaultCustomerShippingBeforeMarkup: z.boolean({
+            error: "Invalid settings update: itemValues.defaultCustomerShippingBeforeMarkup must be a boolean.",
+        }).optional(),
     },
     { error: "Invalid settings update: invalid itemValues settings." },
 ).refine(

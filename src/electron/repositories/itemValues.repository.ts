@@ -1,9 +1,23 @@
 import { Database } from "better-sqlite3";
 
+type ItemValuesRow = Omit<
+    ItemValues,
+    "purchase_shipping_before_markup" | "customer_shipping_before_markup"
+> & {
+    purchase_shipping_before_markup: number;
+    customer_shipping_before_markup: number;
+};
+
+const toItemValues = (row: ItemValuesRow): ItemValues => ({
+    ...row,
+    purchase_shipping_before_markup: row.purchase_shipping_before_markup === 1,
+    customer_shipping_before_markup: row.customer_shipping_before_markup === 1,
+});
+
 /**  busca item_values pelo id */
 const getById = (db: Database) =>
     (item_values_id: number): ItemValues | undefined => {
-        const itemValues = db.prepare(`
+        const row = db.prepare(`
             SELECT
                 id,
                 item_reference_id,
@@ -12,7 +26,9 @@ const getById = (db: Database) =>
                 unit_price,
                 markup,
                 purchase_shipping,
+                purchase_shipping_before_markup,
                 customer_shipping,
+                customer_shipping_before_markup,
                 ipi,
                 st,
                 extra_value,
@@ -26,9 +42,9 @@ const getById = (db: Database) =>
             FROM item_values
             WHERE id = ?
             LIMIT 1
-        `).get(item_values_id) as ItemValues | undefined;
+        `).get(item_values_id) as ItemValuesRow | undefined;
 
-        return itemValues;
+        return row ? toItemValues(row) : undefined;
     };
 
 /** busca item_values pelos ids e retorna um array de objetos */
@@ -37,7 +53,7 @@ const getByIds = (db: Database) =>
         if (item_values_ids.length === 0) return [];
 
         const placeholders = item_values_ids.map(() => "?").join(", ");
-        return db.prepare(`
+        const rows = db.prepare(`
             SELECT
                 id,
                 item_reference_id,
@@ -46,7 +62,9 @@ const getByIds = (db: Database) =>
                 unit_price,
                 markup,
                 purchase_shipping,
+                purchase_shipping_before_markup,
                 customer_shipping,
+                customer_shipping_before_markup,
                 ipi,
                 st,
                 extra_value,
@@ -59,7 +77,8 @@ const getByIds = (db: Database) =>
                 datetime(updated_at, 'localtime') AS updated_at
             FROM item_values
             WHERE id IN (${placeholders})
-        `).all(...item_values_ids) as ItemValues[];
+        `).all(...item_values_ids) as ItemValuesRow[];
+        return rows.map(toItemValues);
     };
 
 /** deleta item_values pelo id */
@@ -83,7 +102,9 @@ const getAllByReferenceId = (db: Database) =>
                 unit_price,
                 markup,
                 purchase_shipping,
+                purchase_shipping_before_markup,
                 customer_shipping,
+                customer_shipping_before_markup,
                 ipi,
                 st,
                 extra_value,
@@ -98,15 +119,15 @@ const getAllByReferenceId = (db: Database) =>
             WHERE item_reference_id = ?
             ORDER BY created_at DESC, id DESC
             LIMIT 5
-        `).all(item_reference_id) as ItemValues[];
+        `).all(item_reference_id) as ItemValuesRow[];
 
-        return values;
+        return values.map(toItemValues);
     };
 
 /** busca o registro mais recente dos valores de um item */
 const getLatestByReferenceId = (db: Database) =>
     (item_reference_id: number): ItemValues | undefined => {
-        return db.prepare(`
+        const row = db.prepare(`
             SELECT
                 id,
                 item_reference_id,
@@ -115,7 +136,9 @@ const getLatestByReferenceId = (db: Database) =>
                 unit_price,
                 markup,
                 purchase_shipping,
+                purchase_shipping_before_markup,
                 customer_shipping,
+                customer_shipping_before_markup,
                 ipi,
                 st,
                 extra_value,
@@ -130,7 +153,8 @@ const getLatestByReferenceId = (db: Database) =>
             WHERE item_reference_id = ?
             ORDER BY created_at DESC, id DESC
             LIMIT 1
-        `).get(item_reference_id) as ItemValues | undefined;
+        `).get(item_reference_id) as ItemValuesRow | undefined;
+        return row ? toItemValues(row) : undefined;
     };
 
 /** conta todos os registros de valores associados ao item */
@@ -150,8 +174,8 @@ const countByReferenceId = (db: Database) =>
 const create = (db: Database) =>
     (item_reference_id: number, data: Omit<ItemValues, "id" | "item_reference_id" | "created_at" | "updated_at" | "tag"> & { tag?: ItemValueTag }): number => {
         const row = db.prepare(`
-            INSERT INTO item_values (item_reference_id, position, quantity, unit_price, markup, purchase_shipping, customer_shipping, ipi, st, extra_value, discount_value, discount_type, boarding, delivery, tag)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO item_values (item_reference_id, position, quantity, unit_price, markup, purchase_shipping, purchase_shipping_before_markup, customer_shipping, customer_shipping_before_markup, ipi, st, extra_value, discount_value, discount_type, boarding, delivery, tag)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `).run(
             item_reference_id,
             data.position,
@@ -159,7 +183,9 @@ const create = (db: Database) =>
             data.unit_price ?? undefined,
             data.markup ?? undefined,
             data.purchase_shipping ?? undefined,
+            data.purchase_shipping_before_markup ? 1 : 0,
             data.customer_shipping ?? undefined,
+            data.customer_shipping_before_markup ? 1 : 0,
             data.ipi ?? undefined,
             data.st ?? undefined,
             data.extra_value ?? undefined,
@@ -207,9 +233,19 @@ const update = (db: Database) => (id: ItemValues['id'], data: Partial<ItemValues
         values.push(data.purchase_shipping);
     }
 
+    if (data.purchase_shipping_before_markup !== undefined) {
+        fields.push("purchase_shipping_before_markup = ?");
+        values.push(data.purchase_shipping_before_markup ? 1 : 0);
+    }
+
     if (Object.hasOwn(data, "customer_shipping")) {
         fields.push("customer_shipping = ?");
         values.push(data.customer_shipping ?? null);
+    }
+
+    if (data.customer_shipping_before_markup !== undefined) {
+        fields.push("customer_shipping_before_markup = ?");
+        values.push(data.customer_shipping_before_markup ? 1 : 0);
     }
 
     if (data.ipi !== undefined) {

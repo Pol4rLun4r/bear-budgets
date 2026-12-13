@@ -53,7 +53,7 @@ describe("createCalculations", () => {
         });
         expect(calculations.find(({ label }) => label === "Valor extra + Fretes")).toMatchObject({
             copyValue: 12,
-            explanation: "Soma do valor extra, do frete de compra e do frete de envio cobrado do cliente, adicionados após a margem.",
+            explanation: "Soma dos elementos adicionados após a margem: valor extra, frete de compra, frete de envio.",
         });
 
         expect(calculations.find(({ label }) => label === "Valor unitário final")?.copyValue)
@@ -140,5 +140,53 @@ describe("createCalculations", () => {
             visible: true,
         });
         expect(calculations.find(({ label }) => label === "Total completo")?.copyValue).toBe(20);
+    });
+
+    it("explains purchase shipping added before markup and updates the markup base", () => {
+        const calculations = createCalculations({
+            itemValues: {
+                quantity: 1,
+                unit_price: 100,
+                ipi: 10,
+                markup: "20",
+                purchase_shipping: 20,
+                purchase_shipping_before_markup: true,
+                extra_value: 5,
+            },
+            switchStMode: false,
+            isVisible: () => true,
+        });
+
+        expect(calculations.map(({ label }) => label)).toContain("Frete de compra antes da margem");
+        expect(calculations.find(({ label }) => label === "Valor da margem")).toMatchObject({
+            copyValue: 26,
+            explanation: "Valor em reais acrescentado pela margem, calculada sobre o total com impostos mais o frete de compra.",
+        });
+        expect(calculations.find(({ label }) => label === "Valor extra + Fretes")).toMatchObject({
+            copyValue: 5,
+            explanation: "Soma dos elementos adicionados após a margem: valor extra. O frete de compra já compõe a base da margem.",
+        });
+    });
+
+    it("shows customer shipping before markup as a separate step, not as a post-markup addition", () => {
+        const calculations = createCalculations({
+            itemValues: {
+                quantity: 1,
+                unit_price: 100,
+                markup: "20",
+                customer_shipping: 20,
+                customer_shipping_before_markup: true,
+            },
+            switchStMode: false,
+            isVisible: () => true,
+        });
+
+        expect(calculations.map(({ label }) => label)).toContain("Frete de envio antes da margem");
+        expect(calculations.find(({ label }) => label === "Valor da margem")).toMatchObject({
+            copyValue: 24,
+            explanation: "Valor em reais acrescentado pela margem, calculada sobre o total com impostos mais o frete de envio.",
+        });
+        expect(calculations.find(({ label }) => label === "Valor extra + Fretes")).toBeUndefined();
+        expect(calculations.find(({ label }) => label === "Total completo")?.copyValue).toBe(144);
     });
 });

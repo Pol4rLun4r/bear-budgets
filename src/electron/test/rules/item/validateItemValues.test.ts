@@ -17,6 +17,46 @@ describe("validateItemValues tag", () => {
         }
     });
 
+    it("defaults purchase shipping to after markup and validates the before-markup flag", () => {
+        expect(validateItemValues({ itemValues: { position: 0 } })).toMatchObject({
+            success: true,
+            data: { itemValues: { purchase_shipping_before_markup: false } },
+        });
+        expect(validateItemValues({
+            itemValues: { position: 0, purchase_shipping_before_markup: true },
+        })).toMatchObject({
+            success: true,
+            data: { itemValues: { purchase_shipping_before_markup: true } },
+        });
+
+        const invalidItemValues: Partial<ItemValues> = { position: 0 };
+        Object.assign(invalidItemValues, { purchase_shipping_before_markup: "true" });
+        expect(validateItemValues({ itemValues: invalidItemValues })).toEqual({
+            success: false,
+            data: rulesCode.INVALID_PURCHASE_SHIPPING_BEFORE_MARKUP,
+        });
+    });
+
+    it("defaults customer shipping to after markup and validates the before-markup flag", () => {
+        expect(validateItemValues({ itemValues: { position: 0 } })).toMatchObject({
+            success: true,
+            data: { itemValues: { customer_shipping_before_markup: false } },
+        });
+        expect(validateItemValues({
+            itemValues: { position: 0, customer_shipping_before_markup: true },
+        })).toMatchObject({
+            success: true,
+            data: { itemValues: { customer_shipping_before_markup: true } },
+        });
+
+        const invalidItemValues: Partial<ItemValues> = { position: 0 };
+        Object.assign(invalidItemValues, { customer_shipping_before_markup: "true" });
+        expect(validateItemValues({ itemValues: invalidItemValues })).toEqual({
+            success: false,
+            data: rulesCode.INVALID_CUSTOMER_SHIPPING_BEFORE_MARKUP,
+        });
+    });
+
     it("rejeita tags que não estejam entre os valores permitidos", () => {
         const itemValues: Partial<ItemValues> = { position: 0 };
         Object.assign(itemValues, { tag: 4 });

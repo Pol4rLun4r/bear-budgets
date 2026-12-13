@@ -75,6 +75,10 @@ test("moves the create-budget header and saves its position", async ({ page }) =
     await showCreateOrderButton.uncheck();
     await expect(page.getByRole("button", { name: "Criar pedido" })).toHaveCount(0);
 
+    await expect(page.locator("body")).not.toHaveAttribute(
+        "data-create-budget-header-position",
+        "bottom",
+    );
     const bottomPosition = page.getByRole("radio", { name: "Parte inferior" });
     await bottomPosition.locator("..").locator("label").click();
 
@@ -83,6 +87,26 @@ test("moves the create-budget header and saves its position", async ({ page }) =
         const formBounds = await form.boundingBox();
         return headerBounds !== null && formBounds !== null && headerBounds.y > formBounds.y;
     }).toBe(true);
+    await expect(page.locator("body")).toHaveAttribute(
+        "data-create-budget-header-position",
+        "bottom",
+    );
+    const notificationPosition = await page.evaluate(() => {
+        const header = document.querySelector('[data-testid="create-budget-header"]');
+        const notifications = document.querySelector('[data-testid="app-notifications"]');
+        if (!header || !notifications) return null;
+
+        return {
+            bottom: Number.parseFloat(getComputedStyle(notifications).bottom),
+            headerTop: header.getBoundingClientRect().top,
+            viewportHeight: window.innerHeight,
+        };
+    });
+    expect(notificationPosition).not.toBeNull();
+    expect(notificationPosition!.bottom).toBeCloseTo(
+        notificationPosition!.viewportHeight - notificationPosition!.headerTop + 16,
+        0,
+    );
 
     const savedSettings = await page.evaluate(() => window.api.settings.get());
     expect(savedSettings.interface.budgetHeaderPosition).toBe("bottom");

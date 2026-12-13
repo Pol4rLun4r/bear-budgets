@@ -148,6 +148,10 @@ export const addImportedItems = createAsyncThunk<
                     ipi: item.item_values.ipi,
                     st: item.item_values.st,
                     purchase_shipping: item.item_values.purchase_shipping,
+                    purchase_shipping_before_markup:
+                        defaultValues?.defaultPurchaseShippingBeforeMarkup ?? false,
+                    customer_shipping_before_markup:
+                        defaultValues?.defaultCustomerShippingBeforeMarkup ?? false,
                     customer_shipping: item.item_values.customer_shipping,
                     extra_value: item.item_values.extra_value,
                     discount_value: item.item_values.discount_value,

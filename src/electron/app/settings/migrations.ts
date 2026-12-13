@@ -3,10 +3,35 @@ import { DEFAULT_APP_SETTINGS } from "./defaults.js";
 
 /** aplica as mudanças de compatibilidade necessárias conforme a versão de origem */
 export const migrateSettings = (settings: AppSettings, version: number): AppSettings => {
-    if (version >= 22) return settings;
+    const withShippingMarkupPreferences: AppSettings = {
+        ...settings,
+        interface: {
+            ...settings.interface,
+            itemForm: {
+                ...settings.interface.itemForm,
+                itemValues: {
+                    ...settings.interface.itemForm.itemValues,
+                    defaultPurchaseShippingBeforeMarkup:
+                        version >= 23
+                            ? settings.interface.itemForm.itemValues
+                                .defaultPurchaseShippingBeforeMarkup
+                            : DEFAULT_APP_SETTINGS.interface.itemForm.itemValues
+                                .defaultPurchaseShippingBeforeMarkup,
+                    defaultCustomerShippingBeforeMarkup:
+                        version >= 24
+                            ? settings.interface.itemForm.itemValues
+                                .defaultCustomerShippingBeforeMarkup
+                            : DEFAULT_APP_SETTINGS.interface.itemForm.itemValues
+                                .defaultCustomerShippingBeforeMarkup,
+                },
+            },
+        },
+    };
+
+    if (version >= 22) return withShippingMarkupPreferences;
 
     const withBudgetInterfacePreferences: AppSettings = {
-        ...settings,
+        ...withShippingMarkupPreferences,
         interface: {
             ...settings.interface,
             budgetHeaderPosition: version >= 19

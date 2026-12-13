@@ -18,7 +18,7 @@ const Notes = ({ scope }: { scope: ItemFormScope }) => {
         <ExpandableTextarea
             radius="lg"
             label="Notas"
-            placeholder="Adicione uma observação (opcional)"
+            placeholder="Observação opcional"
             compactRows={hasRoomForTwoRows ? 2 : 1}
             readOnly={!!item_reference.id}
             value={item_reference.notes ?? ""}

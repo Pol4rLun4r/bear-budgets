@@ -98,6 +98,8 @@ describe("settings store", () => {
                 defaultBoarding: 0,
                 defaultBoardingMode: "calendarDays",
                 defaultDelivery: 3,
+                defaultPurchaseShippingBeforeMarkup: false,
+                defaultCustomerShippingBeforeMarkup: false,
             },
         });
     });
@@ -113,10 +115,41 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(22);
+        expect(store.get().version).toBe(24);
         expect(store.get().interface.budgetHeaderPosition).toBe("top");
         expect(store.get().interface.showCreateOrderButton).toBe(false);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
+    });
+
+    it("migrates version 23 with the default customer shipping position disabled", async () => {
+        const version23Settings = {
+            ...structuredClone(DEFAULT_APP_SETTINGS),
+            version: 23,
+            interface: {
+                ...structuredClone(DEFAULT_APP_SETTINGS.interface),
+                itemForm: {
+                    ...structuredClone(DEFAULT_APP_SETTINGS.interface.itemForm),
+                    itemValues: {
+                        ...structuredClone(DEFAULT_APP_SETTINGS.interface.itemForm.itemValues),
+                        defaultPurchaseShippingBeforeMarkup: true,
+                    },
+                },
+            },
+        };
+        Reflect.deleteProperty(
+            version23Settings.interface.itemForm.itemValues,
+            "defaultCustomerShippingBeforeMarkup",
+        );
+        await writeFile(settingsPath, JSON.stringify(version23Settings));
+
+        const store = createSettingsStore(settingsPath);
+        await store.initialize();
+
+        expect(store.get().version).toBe(24);
+        expect(store.get().interface.itemForm.itemValues).toMatchObject({
+            defaultPurchaseShippingBeforeMarkup: true,
+            defaultCustomerShippingBeforeMarkup: false,
+        });
     });
 
     it("migrates version 19 files without changing header settings and adds header visibility defaults", async () => {
@@ -134,7 +167,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(22);
+        expect(store.get().version).toBe(24);
         expect(store.get().interface.budgetHeaderPosition).toBe("bottom");
         expect(store.get().interface.showCreateOrderButton).toBe(false);
         expect(store.get().interface.showBudgetHeaderTitle).toBe(true);
@@ -158,7 +191,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(22);
+        expect(store.get().version).toBe(24);
         expect(store.get().interface.budgetHeaderPosition).toBe("bottom");
         expect(store.get().interface.showCreateOrderButton).toBe(true);
         expect(store.get().interface.showBudgetHeaderTitle).toBe(true);
@@ -181,7 +214,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(22);
+        expect(store.get().version).toBe(24);
         expect(store.get().interface.showBudgetHeaderTitle).toBe(false);
         expect(store.get().interface.showBudgetHeaderDescription).toBe(false);
         expect(store.get().interface.budgetCustomizationPosition).toBe("right");
@@ -241,12 +274,18 @@ describe("settings store", () => {
             version: 22,
         };
         Reflect.deleteProperty(version22Settings.interface, "budgetAttachmentsPosition");
+        Reflect.deleteProperty(
+            version22Settings.interface.itemForm.itemValues,
+            "defaultPurchaseShippingBeforeMarkup",
+        );
         await writeFile(settingsPath, JSON.stringify(version22Settings));
 
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
         expect(store.get().interface.budgetAttachmentsPosition).toBe("itemActions");
+        expect(store.get().interface.itemForm.itemValues.defaultPurchaseShippingBeforeMarkup).toBe(false);
+        expect(store.get().interface.itemForm.itemValues.defaultCustomerShippingBeforeMarkup).toBe(false);
     });
 
     it("persists the create-order button visibility in the JSON file", async () => {
@@ -455,7 +494,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(22);
+        expect(store.get().version).toBe(24);
         expect(store.get().general.autoOpenNews).toBe(true);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -486,7 +525,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(22);
+        expect(store.get().version).toBe(24);
         expect(store.get().interface.itemForm.itemValues.simpleModeVisibleFields)
             .toContain("customerShipping");
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
@@ -518,7 +557,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(22);
+        expect(store.get().version).toBe(24);
         expect(store.get().interface.itemForm.itemReference).toEqual({
             defaultSimpleMode: true,
             simpleModeVisibleFields: ["ncm"],
@@ -553,7 +592,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(22);
+        expect(store.get().version).toBe(24);
         expect(store.get().general.previewFeaturesEnabled).toBe(false);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -571,7 +610,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(22);
+        expect(store.get().version).toBe(24);
         expect(store.get().appearance.showSidebarItemNames).toBe(true);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -627,7 +666,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(22);
+        expect(store.get().version).toBe(24);
         expect(store.get().interface.budgetTable.defaultTagEditingEnabled).toBe(true);
         expect(store.get().interface.itemForm).toEqual({
             itemReference: {
@@ -657,6 +696,8 @@ describe("settings store", () => {
                 defaultBoarding: 0,
                 defaultBoardingMode: "calendarDays",
                 defaultDelivery: 3,
+                defaultPurchaseShippingBeforeMarkup: false,
+                defaultCustomerShippingBeforeMarkup: false,
             },
         });
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
@@ -682,7 +723,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(22);
+        expect(store.get().version).toBe(24);
         expect(store.get().interface.itemForm.itemValues).toEqual({
             defaultSimpleMode: true,
             simpleModeVisibleFields: ["ipi", "customerShipping", "discount"],
@@ -690,6 +731,8 @@ describe("settings store", () => {
             defaultBoarding: 0,
             defaultBoardingMode: "calendarDays",
             defaultDelivery: 3,
+            defaultPurchaseShippingBeforeMarkup: false,
+            defaultCustomerShippingBeforeMarkup: false,
         });
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -710,7 +753,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(22);
+        expect(store.get().version).toBe(24);
         expect(store.get().interface.budgetTable.defaultTagEditingEnabled).toBe(true);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -727,7 +770,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(22);
+        expect(store.get().version).toBe(24);
         expect(store.get().general.automaticUpdates).toBe(true);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -753,7 +796,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(22);
+        expect(store.get().version).toBe(24);
         expect(store.get().interface.itemForm.itemValues.defaultBoardingMode).toBe("calendarDays");
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -771,7 +814,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(22);
+        expect(store.get().version).toBe(24);
         expect(store.get().interface.budgetTable.defaultQuotationStatus).toBe(0);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -798,7 +841,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(22);
+        expect(store.get().version).toBe(24);
         expect(store.get().interface.itemForm.itemValues.simpleModeVisibleFields).toContain("discount");
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -824,7 +867,7 @@ describe("settings store", () => {
 
         expect(store.get().interface.scalePercent).toBe(100);
         expect(store.get().interface.autoScale).toBe(true);
-        expect(store.get().version).toBe(22);
+        expect(store.get().version).toBe(24);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
 
@@ -839,7 +882,7 @@ describe("settings store", () => {
 
         expect(store.get().interface.scalePercent).toBe(100);
         expect(store.get().interface.autoScale).toBe(true);
-        expect(store.get().version).toBe(22);
+        expect(store.get().version).toBe(24);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
 
@@ -1142,6 +1185,8 @@ describe("settings store", () => {
                 defaultBoarding: 0,
                 defaultBoardingMode: "calendarDays",
                 defaultDelivery: 3,
+                defaultPurchaseShippingBeforeMarkup: false,
+                defaultCustomerShippingBeforeMarkup: false,
             },
         });
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(settings);
@@ -1198,6 +1243,8 @@ describe("settings store", () => {
                         defaultBoarding: 4,
                         defaultBoardingMode: "businessDays",
                         defaultDelivery: 8,
+                        defaultPurchaseShippingBeforeMarkup: true,
+                        defaultCustomerShippingBeforeMarkup: true,
                     },
                 },
             },
@@ -1208,6 +1255,8 @@ describe("settings store", () => {
             defaultBoarding: 4,
             defaultBoardingMode: "businessDays",
             defaultDelivery: 8,
+            defaultPurchaseShippingBeforeMarkup: true,
+            defaultCustomerShippingBeforeMarkup: true,
         });
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(settings);
     });
@@ -1228,6 +1277,8 @@ describe("settings store", () => {
             { defaultDelivery: -1 },
             { defaultDelivery: 1.5 },
             { defaultDelivery: Number.MAX_SAFE_INTEGER + 1 },
+            { defaultPurchaseShippingBeforeMarkup: "true" as unknown as boolean },
+            { defaultCustomerShippingBeforeMarkup: "true" as unknown as boolean },
         ];
 
         for (const value of invalidValues) {
@@ -1237,7 +1288,12 @@ describe("settings store", () => {
                         itemForm: { itemValues: value },
                     },
                 }),
-            ).rejects.toThrow("is invalid");
+            ).rejects.toThrow(
+                Object.hasOwn(value, "defaultPurchaseShippingBeforeMarkup")
+                    || Object.hasOwn(value, "defaultCustomerShippingBeforeMarkup")
+                    ? "must be a boolean"
+                    : "is invalid",
+            );
             expect(store.get()).toEqual(initialSettings);
         }
     });

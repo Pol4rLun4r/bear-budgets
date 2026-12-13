@@ -84,6 +84,10 @@ describe("Sucessos ao criar cotação", () => {
             } else {
                 expect(itemVersionData?.purchase_shipping).toBe(null);
             }
+            expect(itemVersionData?.purchase_shipping_before_markup)
+                .toBe(payload.items[index].item_values.purchase_shipping_before_markup ?? false);
+            expect(itemVersionData?.customer_shipping_before_markup)
+                .toBe(payload.items[index].item_values.customer_shipping_before_markup ?? false);
 
             if (payload.items[index].item_values.customer_shipping !== null && payload.items[index].item_values.customer_shipping !== undefined) {
                 expect(itemVersionData?.customer_shipping).toBe(payload.items[index].item_values.customer_shipping);
@@ -159,7 +163,9 @@ describe("Sucessos ao criar cotação", () => {
                     ],
                     item_values: fakeItemValues(2, {
                         purchase_shipping: 31,
+                        purchase_shipping_before_markup: true,
                         customer_shipping: 42,
+                        customer_shipping_before_markup: true,
                         st: 43,
                         extra_value: 88,
                         boarding: 15,

@@ -44,12 +44,13 @@ const InternalCode = ({ scope }: { scope: ItemFormScope }) => {
         <Group className={modalClasses.internalCodeControl} align="flex-end" gap={0} wrap="nowrap" style={{ width: "100%" }}>
             <TextInput
                 label="Código interno"
-                placeholder="(opcional)"
+                placeholder="opcional"
                 radius="lg"
                 styles={{
                     input: {
                         borderTopRightRadius: 0,
                         borderBottomRightRadius: 0,
+                        textOverflow: "ellipsis",
                     },
                 }}
                 leftSection={<IconBarcode size={17} />}

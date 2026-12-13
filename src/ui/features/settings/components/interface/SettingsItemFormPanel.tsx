@@ -90,6 +90,10 @@ const SettingsItemFormPanel = ({
                     boarding: valuesSettings.defaultBoarding,
                     boardingMode: valuesSettings.defaultBoardingMode,
                     delivery: valuesSettings.defaultDelivery,
+                    purchaseShippingBeforeMarkup:
+                        valuesSettings.defaultPurchaseShippingBeforeMarkup,
+                    customerShippingBeforeMarkup:
+                        valuesSettings.defaultCustomerShippingBeforeMarkup,
                 } : undefined}
                 onDefaultSimpleModeChange={(enabled) => onChange({
                     interface: {

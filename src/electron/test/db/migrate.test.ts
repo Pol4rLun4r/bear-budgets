@@ -73,6 +73,32 @@ describe("runMigrations", () => {
         ]);
         expect(() => db.prepare("UPDATE item_values SET tag = 4 WHERE id = 1").run()).toThrow();
         expect(() => db.prepare("UPDATE item_values SET tag = NULL WHERE id = 1").run()).toThrow();
+        const shippingPositionRows = db.prepare(`
+            SELECT id, purchase_shipping_before_markup
+            FROM item_values
+            ORDER BY id
+        `).all() as Array<{ id: number; purchase_shipping_before_markup: number }>;
+        expect(shippingPositionRows).toEqual([
+            { id: 1, purchase_shipping_before_markup: 0 },
+            { id: 2, purchase_shipping_before_markup: 0 },
+            { id: 3, purchase_shipping_before_markup: 0 },
+        ]);
+        const customerShippingPositionRows = db.prepare(`
+            SELECT id, customer_shipping_before_markup
+            FROM item_values
+            ORDER BY id
+        `).all() as Array<{ id: number; customer_shipping_before_markup: number }>;
+        expect(customerShippingPositionRows).toEqual([
+            { id: 1, customer_shipping_before_markup: 0 },
+            { id: 2, customer_shipping_before_markup: 0 },
+            { id: 3, customer_shipping_before_markup: 0 },
+        ]);
+        expect(() => db.prepare(`
+            UPDATE item_values SET customer_shipping_before_markup = 2 WHERE id = 1
+        `).run()).toThrow();
+        expect(() => db.prepare(`
+            UPDATE item_values SET purchase_shipping_before_markup = 2 WHERE id = 1
+        `).run()).toThrow();
         const discountColumns = db.prepare("PRAGMA table_info(item_values)").all() as Array<{ name: string; dflt_value: string | null }>;
         expect(discountColumns.find((column) => column.name === "discount_value")).toMatchObject({
             name: "discount_value",
@@ -116,6 +142,16 @@ describe("runMigrations", () => {
             dflt_value: "'fixed'",
         });
         expect(columns.find((column) => column.name === "customer_shipping")?.type).toBe("REAL");
+        expect(columns.find((column) => column.name === "purchase_shipping_before_markup")).toMatchObject({
+            type: "INTEGER",
+            notnull: 1,
+            dflt_value: "0",
+        });
+        expect(columns.find((column) => column.name === "customer_shipping_before_markup")).toMatchObject({
+            type: "INTEGER",
+            notnull: 1,
+            dflt_value: "0",
+        });
         const quotationColumns = db.prepare("PRAGMA table_info(quotations)").all() as Array<{
             name: string;
             type: string;

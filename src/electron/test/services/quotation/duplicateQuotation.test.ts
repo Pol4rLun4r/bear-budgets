@@ -9,7 +9,7 @@ describe("Duplicar cotação", () => {
     afterAll(() => context.close());
 
     it("cria uma cotação com novos valores e preserva os dados originais", () => {
-        const created = context.services.quotation.create(makeCreateQuotation({
+        const createPayload = makeCreateQuotation({
             quotation: {
                 notes: "Anotações originais\nmantidas",
                 status: 3,
@@ -17,7 +17,10 @@ describe("Duplicar cotação", () => {
                 total_value: 123.45,
                 quotation_freight: 38.5,
             },
-        }));
+        });
+        createPayload.items[0].item_values.purchase_shipping_before_markup = true;
+        createPayload.items[0].item_values.customer_shipping_before_markup = true;
+        const created = context.services.quotation.create(createPayload);
 
         if (!created.success || !created.data.quotationId) {
             throw new Error("Não foi possível preparar a cotação original.");
@@ -60,7 +63,11 @@ describe("Duplicar cotação", () => {
                 unit_price: originalItem.item_values.unit_price,
                 markup: originalItem.item_values.markup,
                 purchase_shipping: originalItem.item_values.purchase_shipping,
+                purchase_shipping_before_markup:
+                    originalItem.item_values.purchase_shipping_before_markup,
                 customer_shipping: originalItem.item_values.customer_shipping,
+                customer_shipping_before_markup:
+                    originalItem.item_values.customer_shipping_before_markup,
                 ipi: originalItem.item_values.ipi,
                 st: originalItem.item_values.st,
                 extra_value: originalItem.item_values.extra_value,

@@ -32,12 +32,13 @@ const Discount = ({ scope }: { scope: ItemFormScope }) => {
                 onValueChange={(value) =>
                     dispatch(setValuesField({ scope, key: "discount_value", value }))
                 }
-                placeholder="(opcional)"
+                placeholder="opcional"
                 mode={mode}
                 hideModeIcon
                 styles={{
                     input: {
                         background: "var(--input-bg)",
+                        textOverflow: "ellipsis",
                     },
                 }}
             />

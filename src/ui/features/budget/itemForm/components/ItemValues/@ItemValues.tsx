@@ -111,6 +111,10 @@ const ItemValues = ({
                 markup: defaultItemValues.defaultMarkup,
                 boarding: defaultItemValues.defaultBoarding,
                 delivery: defaultItemValues.defaultDelivery,
+                purchaseShippingBeforeMarkup:
+                    defaultItemValues.defaultPurchaseShippingBeforeMarkup,
+                customerShippingBeforeMarkup:
+                    defaultItemValues.defaultCustomerShippingBeforeMarkup,
             }));
         }
     };

@@ -10,7 +10,9 @@ type ItemValueChanges = Partial<Pick<
     | "unit_price"
     | "markup"
     | "purchase_shipping"
+    | "purchase_shipping_before_markup"
     | "customer_shipping"
+    | "customer_shipping_before_markup"
     | "ipi"
     | "st"
     | "extra_value"
@@ -117,7 +119,10 @@ const compareItemValues = ({
             unit_price: current.unit_price ?? undefined,
             markup: current.markup ?? undefined,
             purchase_shipping: current.purchase_shipping ?? undefined,
+            purchase_shipping_before_markup:
+                current.purchase_shipping_before_markup ?? false,
             customer_shipping: current.customer_shipping ?? undefined,
+            customer_shipping_before_markup: current.customer_shipping_before_markup ?? false,
             ipi: current.ipi ?? undefined,
             st: current.st ?? undefined,
             extra_value: current.extra_value ?? undefined,
@@ -152,8 +157,24 @@ const compareItemValues = ({
             changes.purchase_shipping = normalizedSubmittedValues.purchase_shipping;
         }
 
+        if (
+            currentValues.purchase_shipping_before_markup
+            !== normalizedSubmittedValues.purchase_shipping_before_markup
+        ) {
+            changes.purchase_shipping_before_markup =
+                normalizedSubmittedValues.purchase_shipping_before_markup;
+        }
+
         if (currentValues.customer_shipping !== normalizedSubmittedValues.customer_shipping) {
             changes.customer_shipping = normalizedSubmittedValues.customer_shipping;
+        }
+
+        if (
+            currentValues.customer_shipping_before_markup
+            !== normalizedSubmittedValues.customer_shipping_before_markup
+        ) {
+            changes.customer_shipping_before_markup =
+                normalizedSubmittedValues.customer_shipping_before_markup;
         }
 
         if (currentValues.ipi !== normalizedSubmittedValues.ipi) {

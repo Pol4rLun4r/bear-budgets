@@ -1,4 +1,4 @@
-import { Button, Divider, Modal, Select, Stack, Text } from "@mantine/core"
+import { Button, Divider, Modal, Select, Stack, Switch, Text } from "@mantine/core"
 import { IconEraser, IconTruck } from "@tabler/icons-react"
 import { useState } from "react"
 
@@ -27,6 +27,7 @@ const FreightDialog = ({ scope, opened, onClose }: FreightDialogProps) => {
     const [freightAmount, setFreightAmount] = useState<number>()
     const [freightField, setFreightField] = useState<ItemShippingField>("purchase_shipping")
     const [freightTarget, setFreightTarget] = useState<ItemTagTarget>("all")
+    const [beforeMarkup, setBeforeMarkup] = useState(false)
     const dispatch = useAppDispatch()
     const items = useAppSelector((state) => state.budgetForm.itemTable[scope])
     const selectedItems = items.filter((item) => matchesItemTagTarget(item, freightTarget))
@@ -44,6 +45,7 @@ const FreightDialog = ({ scope, opened, onClose }: FreightDialogProps) => {
             amount: freightAmount,
             target: freightTarget,
             field: freightField,
+            beforeMarkup,
         }))
         setFreightAmount(undefined)
         onClose()
@@ -88,6 +90,14 @@ const FreightDialog = ({ scope, opened, onClose }: FreightDialogProps) => {
                         { value: "customer_shipping", label: "Frete de envio (cobrado do cliente)" },
                     ]}
                     allowDeselect={false}
+                />
+                <Switch
+                    label="Somar o frete antes da margem"
+                    description={beforeMarkup
+                        ? "O frete será somado após os impostos e incluído na base da margem."
+                        : "O frete será somado depois da margem."}
+                    checked={beforeMarkup}
+                    onChange={(event) => setBeforeMarkup(event.currentTarget.checked)}
                 />
                 <ItemTagTargetSelect
                     label="Diluir para"

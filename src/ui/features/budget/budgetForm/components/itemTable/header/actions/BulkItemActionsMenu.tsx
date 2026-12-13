@@ -14,6 +14,7 @@ interface BulkItemActionsMenuProps {
     onDiluteQuotationFreight: () => void;
     onApplyDiscount: () => void;
     onChangeMarkup: () => void;
+    onChangeShippingMarkupOrder: () => void;
     onChangeDeliveryEstimate: () => void;
 }
 
@@ -23,6 +24,7 @@ const BulkItemActionsMenu = ({
     onDiluteQuotationFreight,
     onApplyDiscount,
     onChangeMarkup,
+    onChangeShippingMarkupOrder,
     onChangeDeliveryEstimate,
 }: BulkItemActionsMenuProps) => (
     <Menu position="bottom-end" shadow="md" withinPortal>
@@ -56,6 +58,9 @@ const BulkItemActionsMenu = ({
             </Menu.Item>
             <Menu.Item leftSection={<IconPercentage size={16} />} onClick={onChangeMarkup}>
                 Alterar margem em massa
+            </Menu.Item>
+            <Menu.Item leftSection={<IconTruck size={16} />} onClick={onChangeShippingMarkupOrder}>
+                Alterar modo do frete em massa
             </Menu.Item>
             <Menu.Item
                 leftSection={<IconCalendar size={16} />}

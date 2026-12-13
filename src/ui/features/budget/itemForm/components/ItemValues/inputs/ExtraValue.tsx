@@ -16,7 +16,8 @@ const ExtraValue = ({ scope }: { scope: ItemFormScope }) => {
                 dispatch(setValuesField({ scope, key: "extra_value", value }))
             }
             label="Valor extra"
-            placeholder="(opcional)"
+            placeholder="opcional"
+            styles={{ input: { textOverflow: "ellipsis" } }}
         />
     )
 }

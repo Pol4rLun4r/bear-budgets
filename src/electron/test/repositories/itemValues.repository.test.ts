@@ -85,4 +85,32 @@ describe("itemValuesRepository tag", () => {
             customer_shipping: null,
         });
     });
+
+    it("persists the purchase freight position relative to markup", () => {
+        const id = repository.create(itemReferenceId, {
+            position: 8,
+            quantity: 1,
+            purchase_shipping: 10,
+            purchase_shipping_before_markup: true,
+        });
+
+        expect(repository.getById(id)?.purchase_shipping_before_markup).toBe(true);
+
+        expect(repository.update(id, { purchase_shipping_before_markup: false }))
+            .toMatchObject({ purchase_shipping_before_markup: false });
+    });
+
+    it("persists the customer freight position relative to markup", () => {
+        const id = repository.create(itemReferenceId, {
+            position: 9,
+            quantity: 1,
+            customer_shipping: 10,
+            customer_shipping_before_markup: true,
+        });
+
+        expect(repository.getById(id)?.customer_shipping_before_markup).toBe(true);
+
+        expect(repository.update(id, { customer_shipping_before_markup: false }))
+            .toMatchObject({ customer_shipping_before_markup: false });
+    });
 });

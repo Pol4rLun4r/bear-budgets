@@ -1,3 +1,5 @@
+import { useEffect, useRef } from "react";
+
 // mantine
 import {
   Box,
@@ -88,6 +90,7 @@ const CreateBudget = () => {
   const savePrimaryIconOnly = useAppSelector(
     (state) => state.settings.value?.interface.budgetHeaderSavePrimaryIconOnly ?? false,
   );
+  const headerRef = useRef<HTMLDivElement>(null);
   const pendingSettingsWrites = useAppSelector((state) => state.settings.pendingWrites);
   const {
     currentData: nextQuotationId,
@@ -102,6 +105,33 @@ const CreateBudget = () => {
     useDisclosure(false);
   const [customizationOpened, { toggle: toggleCustomization, close: closeCustomization }] =
     useDisclosure(false);
+
+  useEffect(() => {
+    const headerElement = headerRef.current;
+    if (budgetHeaderPosition !== "bottom" || !headerElement) return;
+
+    const updateNotificationPosition = () => {
+      const headerTop = headerElement.getBoundingClientRect().top;
+      const bottomOffset = Math.max(0, window.innerHeight - headerTop + 16);
+      document.body.dataset.createBudgetHeaderPosition = "bottom";
+      document.body.style.setProperty(
+        "--create-budget-notifications-bottom",
+        `${bottomOffset}px`,
+      );
+    };
+
+    updateNotificationPosition();
+    const resizeObserver = new ResizeObserver(updateNotificationPosition);
+    resizeObserver.observe(headerElement);
+    window.addEventListener("resize", updateNotificationPosition);
+
+    return () => {
+      resizeObserver.disconnect();
+      window.removeEventListener("resize", updateNotificationPosition);
+      delete document.body.dataset.createBudgetHeaderPosition;
+      document.body.style.removeProperty("--create-budget-notifications-bottom");
+    };
+  }, [budgetHeaderPosition]);
 
   const displayedQuotationId = quotationId ?? nextQuotationId;
   const formattedQuotationId = displayedQuotationId === undefined
@@ -319,6 +349,7 @@ const CreateBudget = () => {
 
   const header = (
     <Group
+      ref={headerRef}
       data-testid="create-budget-header"
       justify="space-between"
       align="center"

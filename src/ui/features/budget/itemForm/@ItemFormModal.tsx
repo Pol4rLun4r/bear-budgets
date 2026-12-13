@@ -1,7 +1,18 @@
 // mantine
-import { Box, Group, Modal, Paper, ScrollArea, Text } from "@mantine/core";
-import { useCallback, useState } from "react";
-import { IconSearch } from "@tabler/icons-react";
+import {
+    ActionIcon,
+    Box,
+    Divider,
+    Group,
+    Modal,
+    Paper,
+    Popover,
+    ScrollArea,
+    Stack,
+    Text,
+} from "@mantine/core";
+import { useCallback, useMemo, useState } from "react";
+import { IconHelpCircle, IconSearch } from "@tabler/icons-react";
 
 // redux
 import { useAppSelector } from "@/app/reduxHooks";
@@ -28,6 +39,24 @@ import classes from "./ItemFormModal.module.css";
 import hasVisibleCalculationSummary, {
     hasVisibleCalculationDetails,
 } from "./utils/hasVisibleCalculationSummary";
+import { createCalculations } from "./utils/createCalculations";
+
+const calculationOrder = [
+    "Total sem impostos",
+    "Acréscimo de IPI",
+    "Acréscimo de ST",
+    "Total com impostos",
+    "Frete de compra antes da margem",
+    "Frete de envio antes da margem",
+    "Valor da margem",
+    "Total com margem",
+    "Valor extra + Fretes",
+    "Total sem desconto",
+    "Desconto",
+    "Margem c/ desconto",
+    "Total completo",
+    "Valor unitário final",
+];
 
 interface ItemFormModalProps {
     opened: boolean;
@@ -45,7 +74,9 @@ const ItemFormModal = ({
     budgetScope,
 }: ItemFormModalProps) => {
     const step = useAppSelector((state) => getStepState(state, scope));
-    const { item_reference } = useAppSelector((state) => getItemFormState(state, scope));
+    const { item_reference, item_values, toggleStMode } = useAppSelector(
+        (state) => getItemFormState(state, scope),
+    );
     const simpleMode = useAppSelector(getSwitchModeValuesForm);
     const simpleModeVisibleFields = useAppSelector(getSimpleModeVisibleValuesFields);
     const showAsideCalc =
@@ -60,9 +91,28 @@ const ItemFormModal = ({
     );
     const showSearchResults = step === 0 && !item_reference.id && hasSearchTerm;
     const [searchResultsTarget, setSearchResultsTarget] = useState<HTMLDivElement | null>(null);
+    const [calculationHelpOpened, setCalculationHelpOpened] = useState(false);
     const setSearchResultsRef = useCallback((element: HTMLDivElement | null) => {
         setSearchResultsTarget(element);
     }, []);
+    const calculationGuide = useMemo(
+        () =>
+            createCalculations({
+                itemValues: item_values,
+                switchStMode: toggleStMode,
+                isVisible: () => true,
+            }),
+        [item_values, toggleStMode],
+    );
+    const orderedCalculationGuide = useMemo(
+        () =>
+            [...calculationGuide].sort(
+                (first, second) =>
+                    calculationOrder.indexOf(first.label)
+                    - calculationOrder.indexOf(second.label),
+            ),
+        [calculationGuide],
+    );
 
     return (
         <Modal.Root
@@ -86,6 +136,86 @@ const ItemFormModal = ({
                         <Modal.Title>{title}</Modal.Title>
                         <Group gap="sm" wrap="nowrap">
                             <SwitchMode mode={step === 0 ? "item_reference" : "item_values"} />
+                            <Popover
+                                opened={calculationHelpOpened}
+                                onChange={setCalculationHelpOpened}
+                                position="bottom-end"
+                                withinPortal
+                                withArrow
+                                shadow="md"
+                            >
+                                <Popover.Target>
+                                    <ActionIcon
+                                        type="button"
+                                        size="sm"
+                                        variant="subtle"
+                                        color="gray"
+                                        aria-label="Como funciona o cálculo deste item"
+                                        aria-expanded={calculationHelpOpened}
+                                        onClick={() =>
+                                            setCalculationHelpOpened((current) => !current)
+                                        }
+                                    >
+                                        <IconHelpCircle size={24} />
+                                    </ActionIcon>
+                                </Popover.Target>
+                                <Popover.Dropdown p="sm" w={360} maw="calc(100vw - 2rem)">
+                                    <Stack gap="xs">
+                                        <Text size="sm" fw={700}>
+                                            Ordem do cálculo
+                                        </Text>
+                                        <Text size="xs" c="dimmed">
+                                            As etapas aparecem na ordem em que entram no cálculo, com os resultados atuais deste item.
+                                            {item_values.purchase_shipping_before_markup
+                                                ? " O frete de compra compõe a base da margem."
+                                                : " O frete de compra é somado após a margem."}
+                                            {item_values.customer_shipping_before_markup
+                                                ? " O frete de envio compõe a base da margem."
+                                                : " O frete de envio é somado após a margem."}
+                                            {simpleMode
+                                                ? " Campos ocultos pelo modo simples também entram no cálculo se tiverem valores preenchidos."
+                                                : ""}
+                                        </Text>
+                                        <Divider />
+                                        <ScrollArea.Autosize mah="min(60vh, 28rem)" type="auto">
+                                            <Stack gap="xs">
+                                                {orderedCalculationGuide.map((calculation, index) => (
+                                                    <Group
+                                                        key={calculation.label}
+                                                        justify="space-between"
+                                                        gap="xs"
+                                                        wrap="nowrap"
+                                                    >
+                                                        <Group
+                                                            gap="xs"
+                                                            wrap="nowrap"
+                                                            style={{ minWidth: 0 }}
+                                                        >
+                                                            <Text
+                                                                size="xs"
+                                                                fw={700}
+                                                                c="violet"
+                                                                w={20}
+                                                                ta="center"
+                                                            >
+                                                                {index + 1}.
+                                                            </Text>
+                                                            <Text size="xs" fw={600}>
+                                                                {calculation.label}
+                                                            </Text>
+                                                        </Group>
+                                                        <Text size="xs" fw={600} ta="right">
+                                                            {calculation.percentageValue
+                                                                ? `${calculation.value} · ${calculation.percentageValue}`
+                                                                : calculation.value}
+                                                        </Text>
+                                                    </Group>
+                                                ))}
+                                            </Stack>
+                                        </ScrollArea.Autosize>
+                                    </Stack>
+                                </Popover.Dropdown>
+                            </Popover>
                             <Modal.CloseButton size="sm" aria-label="Fechar formulário" />
                         </Group>
                     </Modal.Header>

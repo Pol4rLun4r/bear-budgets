@@ -66,7 +66,7 @@ type BudgetAttachmentsPosition = "itemActions" | "quotationFreight" | "saveButto
 
 /** configurações completas do aplicativo, com todos os valores definidos. */
 type AppSettings = {
-    version: 22;
+    version: 24;
     sans: boolean;
     updatePending: boolean;
     general: {
@@ -109,6 +109,8 @@ type AppSettings = {
                 defaultBoarding: number;
                 defaultBoardingMode: BoardingInputMode;
                 defaultDelivery: number;
+                defaultPurchaseShippingBeforeMarkup: boolean;
+                defaultCustomerShippingBeforeMarkup: boolean;
             };
         };
     };
@@ -156,6 +158,8 @@ type AppSettingsUpdate = {
                 defaultBoarding?: number;
                 defaultBoardingMode?: BoardingInputMode;
                 defaultDelivery?: number;
+                defaultPurchaseShippingBeforeMarkup?: boolean;
+                defaultCustomerShippingBeforeMarkup?: boolean;
             };
         };
     };

@@ -293,9 +293,9 @@
 }
 
 .kanbanColumn {
-    flex: 1 0 245px;
-    min-width: 245px;
-    max-width: 50%;
+    flex: 1 0 280px;
+    min-width: 280px;
+    max-width: none;
     min-height: 0;
     max-height: 100%;
     display: flex;
@@ -410,13 +410,12 @@
     cursor: pointer;
 }
 
-.orderDragHandle {
-    flex: 0 0 auto;
+.sortableOrderCard {
     cursor: grab;
     touch-action: none;
 }
 
-.orderDragHandle:active {
+.sortableOrderCard:active {
     cursor: grabbing;
 }
 

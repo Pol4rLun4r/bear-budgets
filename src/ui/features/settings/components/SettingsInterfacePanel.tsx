@@ -167,7 +167,9 @@ const SettingsInterfacePanel = ({
         valuesSettings.defaultMarkup === 40 &&
         valuesSettings.defaultBoarding === 0 &&
         valuesSettings.defaultBoardingMode === "calendarDays" &&
-        valuesSettings.defaultDelivery === 3;
+        valuesSettings.defaultDelivery === 3 &&
+        !valuesSettings.defaultPurchaseShippingBeforeMarkup &&
+        !valuesSettings.defaultCustomerShippingBeforeMarkup;
 
     const isBudgetDefaults = categorySettings.defaultSimpleMode
         && categorySettings.defaultTagEditingEnabled
@@ -229,6 +231,8 @@ const SettingsInterfacePanel = ({
                         defaultBoarding: 0,
                         defaultBoardingMode: "calendarDays",
                         defaultDelivery: 3,
+                        defaultPurchaseShippingBeforeMarkup: false,
+                        defaultCustomerShippingBeforeMarkup: false,
                     },
                 },
                 },

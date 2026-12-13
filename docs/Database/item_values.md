@@ -69,11 +69,23 @@ A tabela é responsável por:
   * Tipo: Número real.
   * Opcional.
 
+* `purchase_shipping_before_markup`
+
+  * Define se o frete de compra compõe a base antes da margem (`true`) ou se é somado após a margem (`false`).
+  * Tipo: Booleano (armazenado como `0` ou `1`).
+  * Obrigatório; assume `false` por padrão.
+
 * `customer_shipping`
 
   * Valor do frete de envio cobrado do cliente.
   * Tipo: Número real.
   * Opcional.
+
+* `customer_shipping_before_markup`
+
+  * Define se o frete de envio compõe a base antes da margem (`true`) ou se é somado após a margem (`false`).
+  * Tipo: Booleano (armazenado como `0` ou `1`).
+  * Obrigatório; assume `false` por padrão.
 
 * `ipi`
 
@@ -168,6 +180,16 @@ Seu valor pode variar conforme cliente, fornecedor, negociação ou qualquer out
 Representa a margem de lucro aplicada ao item.
 
 Seu preenchimento é opcional e pode variar conforme cada orçamento.
+
+### purchase_shipping_before_markup
+
+Quando ativado, o frete de compra é adicionado ao subtotal com impostos antes do cálculo da margem. Quando desativado, a margem é calculada sem o frete, que é somado ao resultado depois dela. A preferência padrão para novos itens é configurável; o padrão inicial é desativado.
+
+---
+
+### customer_shipping_before_markup
+
+Quando ativado, o frete de envio cobrado do cliente é adicionado ao subtotal com impostos antes do cálculo da margem. Quando desativado, é somado após a margem. A preferência padrão para novos itens é configurável e começa desativada.
 
 ---
 

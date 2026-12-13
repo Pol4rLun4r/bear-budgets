@@ -85,6 +85,8 @@ describe("resetItemValues", () => {
             markup: 30,
             boarding: 0,
             delivery: 3,
+            purchaseShippingBeforeMarkup: true,
+            customerShippingBeforeMarkup: true,
         } as const;
 
         it("restores the configured markup when the add form is reset and reopened", () => {
@@ -97,6 +99,8 @@ describe("resetItemValues", () => {
             const reopened = itemFormReducer(reset, applyDefaultItemValues(defaultValues));
 
             expect(reopened.item_form_add.item_values.markup).toBe("30");
+            expect(reopened.item_form_add.item_values.purchase_shipping_before_markup).toBe(true);
+            expect(reopened.item_form_add.item_values.customer_shipping_before_markup).toBe(true);
         });
 
         it("uses the configured default instead of an earlier historical markup", () => {

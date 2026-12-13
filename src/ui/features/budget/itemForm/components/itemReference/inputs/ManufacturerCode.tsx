@@ -16,8 +16,9 @@ const ManufacturerCode = ({ scope }: { scope: ItemFormScope }) => {
     return (
         <TextInput
             label="Código do fabricante"
-            placeholder="(opcional)"
+            placeholder="opcional"
             radius='lg'
+            styles={{ input: { textOverflow: "ellipsis" } }}
             leftSection={<IconHash size={17} />}
             readOnly={!!item_reference.id} // desabilita se já tiver um item selecionado
 

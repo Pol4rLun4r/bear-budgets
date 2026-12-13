@@ -19,6 +19,7 @@ import ImportItemsDialog from "./actions/ImportItemsDialog"
 import ItemBrandDialog from "./actions/ItemBrandDialog"
 import MarkupDialog from "./actions/MarkupDialog"
 import QuotationFreightDialog from "./actions/QuotationFreightDialog"
+import ShippingMarkupOrderDialog from "./actions/ShippingMarkupOrderDialog"
 
 interface ButtonsProps {
     scope: BudgetFormScope;
@@ -43,6 +44,8 @@ const Buttons = ({
     const [quotationFreightOpened, { open: quotationFreightOpen, close: quotationFreightClose }] =
         useDisclosure(false)
     const [markupOpened, { open: markupOpen, close: markupClose }] = useDisclosure(false)
+    const [shippingMarkupOrderOpened, { open: shippingMarkupOrderOpen, close: shippingMarkupOrderClose }] =
+        useDisclosure(false)
     const [discountOpened, { open: discountOpen, close: discountClose }] = useDisclosure(false)
     const [deliveryEstimateOpened, { open: deliveryEstimateOpen, close: deliveryEstimateClose }] =
         useDisclosure(false)
@@ -61,6 +64,10 @@ const Buttons = ({
                 markup: defaultItemValues.defaultMarkup,
                 boarding: defaultItemValues.defaultBoarding,
                 delivery: defaultItemValues.defaultDelivery,
+                purchaseShippingBeforeMarkup:
+                    defaultItemValues.defaultPurchaseShippingBeforeMarkup,
+                customerShippingBeforeMarkup:
+                    defaultItemValues.defaultCustomerShippingBeforeMarkup,
             }))
         }
 
@@ -84,6 +91,7 @@ const Buttons = ({
                         onDiluteQuotationFreight={quotationFreightOpen}
                         onApplyDiscount={discountOpen}
                         onChangeMarkup={markupOpen}
+                        onChangeShippingMarkupOrder={shippingMarkupOrderOpen}
                         onChangeDeliveryEstimate={deliveryEstimateOpen}
                     />
                 </Stack>
@@ -125,6 +133,11 @@ const Buttons = ({
                 onClose={quotationFreightClose}
             />
             <MarkupDialog scope={scope} opened={markupOpened} onClose={markupClose} />
+            <ShippingMarkupOrderDialog
+                scope={scope}
+                opened={shippingMarkupOrderOpened}
+                onClose={shippingMarkupOrderClose}
+            />
             <DiscountDialog scope={scope} opened={discountOpened} onClose={discountClose} />
             <DeliveryEstimateDialog
                 scope={scope}

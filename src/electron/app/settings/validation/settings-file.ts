@@ -63,6 +63,8 @@ const itemValuesSchema = z.strictObject(
         defaultDelivery: nonNegativeIntegerSchema(
             "Invalid settings file: itemValues.defaultDelivery is invalid.",
         ).optional(),
+        defaultPurchaseShippingBeforeMarkup: z.boolean().optional(),
+        defaultCustomerShippingBeforeMarkup: z.boolean().optional(),
     },
     { error: "Invalid settings file: invalid itemValues settings." },
 );
@@ -74,7 +76,7 @@ const settingsFileSchema = z.strictObject(
             error: fileSchemaError,
         }).int({
             error: fileSchemaError,
-        }).refine((version) => version >= 1 && version <= 22, {
+        }).refine((version) => version >= 1 && version <= 24, {
             error: fileSchemaError,
         }),
         sans: z.boolean().optional(),
@@ -275,6 +277,22 @@ const settingsFileSchema = z.strictObject(
         });
     }
 
+    if (version >= 23 && itemValues?.defaultPurchaseShippingBeforeMarkup === undefined) {
+        context.addIssue({
+            code: "custom",
+            path: ["interface", "itemForm", "itemValues", "defaultPurchaseShippingBeforeMarkup"],
+            message: "Invalid settings file: itemValues.defaultPurchaseShippingBeforeMarkup is invalid.",
+        });
+    }
+
+    if (version >= 24 && itemValues?.defaultCustomerShippingBeforeMarkup === undefined) {
+        context.addIssue({
+            code: "custom",
+            path: ["interface", "itemForm", "itemValues", "defaultCustomerShippingBeforeMarkup"],
+            message: "Invalid settings file: itemValues.defaultCustomerShippingBeforeMarkup is invalid.",
+        });
+    }
+
     if (version >= 20 && interfaceSettings.showCreateOrderButton === undefined) {
         context.addIssue({
             code: "custom",
@@ -398,7 +416,7 @@ export const validateSettings = (value: unknown): AppSettings => {
 
     // completa campos introduzidos em versões posteriores e padroniza a versão atual
     const validatedSettings: AppSettings = {
-        version: 22,
+        version: 24,
         sans: result.data.sans ?? DEFAULT_APP_SETTINGS.sans,
         updatePending: result.data.updatePending ?? DEFAULT_APP_SETTINGS.updatePending,
         general: {
@@ -470,6 +488,14 @@ export const validateSettings = (value: unknown): AppSettings => {
                         DEFAULT_APP_SETTINGS.interface.itemForm.itemValues.defaultBoardingMode,
                     defaultDelivery: itemValues?.defaultDelivery ??
                         defaultItemValueDefaults.defaultDelivery,
+                    defaultPurchaseShippingBeforeMarkup:
+                        itemValues?.defaultPurchaseShippingBeforeMarkup ??
+                        DEFAULT_APP_SETTINGS.interface.itemForm.itemValues
+                            .defaultPurchaseShippingBeforeMarkup,
+                    defaultCustomerShippingBeforeMarkup:
+                        itemValues?.defaultCustomerShippingBeforeMarkup ??
+                        DEFAULT_APP_SETTINGS.interface.itemForm.itemValues
+                            .defaultCustomerShippingBeforeMarkup,
                 },
             },
         },

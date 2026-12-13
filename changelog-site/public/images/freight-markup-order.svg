@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" fill="none">
+  <defs>
+    <linearGradient id="background" x1="120" y1="20" x2="840" y2="540" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#34303F"/>
+      <stop offset="1" stop-color="#1A1B1E"/>
+    </linearGradient>
+    <linearGradient id="teal" x1="185" y1="249" x2="462" y2="249" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#20C997"/>
+      <stop offset="1" stop-color="#0CA678"/>
+    </linearGradient>
+    <linearGradient id="violet" x1="498" y1="394" x2="775" y2="394" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9775FA"/>
+      <stop offset="1" stop-color="#7950F2"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="560" rx="28" fill="url(#background)"/>
+  <text x="480" y="64" fill="#F1F3F5" font-family="Arial, sans-serif" font-size="24" font-weight="700" text-anchor="middle">Quando somar o frete?</text>
+  <text x="480" y="92" fill="#ADB5BD" font-family="Arial, sans-serif" font-size="14" text-anchor="middle">Escolha como cada frete participa do cálculo da margem</text>
+
+  <rect x="44" y="124" width="872" height="184" rx="18" fill="#202124" stroke="#0CA678" stroke-opacity=".65" stroke-width="2"/>
+  <rect x="68" y="144" width="132" height="28" rx="14" fill="#0CA678" fill-opacity=".18"/>
+  <path d="M88 158h-9m0 0 4-4m-4 4 4 4" stroke="#63E6BE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="102" y="163" fill="#63E6BE" font-family="Arial, sans-serif" font-size="12" font-weight="700">ANTES DA MARGEM</text>
+  <text x="68" y="196" fill="#E9ECEF" font-family="Arial, sans-serif" font-size="13">O frete entra na base da margem, depois dos impostos.</text>
+
+  <rect x="68" y="220" width="190" height="58" rx="12" fill="#292A30" stroke="#555760"/>
+  <text x="163" y="245" fill="#ADB5BD" font-family="Arial, sans-serif" font-size="11" text-anchor="middle">Total com impostos</text>
+  <text x="163" y="265" fill="#F1F3F5" font-family="Arial, sans-serif" font-size="14" font-weight="700" text-anchor="middle">R$ 225,00</text>
+  <path d="M262 249h36m0 0-7-6m7 6-7 6" stroke="#8CE9C5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="306" y="220" width="190" height="58" rx="12" fill="#123B34" stroke="url(#teal)" stroke-width="2"/>
+  <text x="401" y="245" fill="#63E6BE" font-family="Arial, sans-serif" font-size="11" text-anchor="middle">Frete na base</text>
+  <text x="401" y="265" fill="#F1F3F5" font-family="Arial, sans-serif" font-size="14" font-weight="700" text-anchor="middle">R$ 30,00</text>
+  <path d="M500 249h36m0 0-7-6m7 6-7 6" stroke="#8CE9C5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="544" y="220" width="166" height="58" rx="12" fill="#292A30" stroke="#555760"/>
+  <text x="627" y="245" fill="#ADB5BD" font-family="Arial, sans-serif" font-size="11" text-anchor="middle">Base da margem</text>
+  <text x="627" y="265" fill="#F1F3F5" font-family="Arial, sans-serif" font-size="14" font-weight="700" text-anchor="middle">R$ 255,00</text>
+  <path d="M714 249h36m0 0-7-6m7 6-7 6" stroke="#8CE9C5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="758" y="220" width="134" height="58" rx="12" fill="#292A30" stroke="#555760"/>
+  <text x="825" y="245" fill="#ADB5BD" font-family="Arial, sans-serif" font-size="11" text-anchor="middle">+ margem</text>
+  <text x="825" y="265" fill="#F1F3F5" font-family="Arial, sans-serif" font-size="14" font-weight="700" text-anchor="middle">calculada</text>
+
+  <rect x="44" y="332" width="872" height="184" rx="18" fill="#202124" stroke="#7950F2" stroke-opacity=".65" stroke-width="2"/>
+  <rect x="68" y="352" width="132" height="28" rx="14" fill="#7950F2" fill-opacity=".2"/>
+  <path d="M80 366h9m0 0-4-4m4 4-4 4" stroke="#D0BFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="102" y="371" fill="#D0BFFF" font-family="Arial, sans-serif" font-size="12" font-weight="700">DEPOIS DA MARGEM</text>
+  <text x="68" y="404" fill="#E9ECEF" font-family="Arial, sans-serif" font-size="13">O frete é acrescentado depois de calcular a margem.</text>
+
+  <rect x="68" y="428" width="190" height="58" rx="12" fill="#292A30" stroke="#555760"/>
+  <text x="163" y="453" fill="#ADB5BD" font-family="Arial, sans-serif" font-size="11" text-anchor="middle">Total com impostos</text>
+  <text x="163" y="473" fill="#F1F3F5" font-family="Arial, sans-serif" font-size="14" font-weight="700" text-anchor="middle">R$ 225,00</text>
+  <path d="M262 457h36m0 0-7-6m7 6-7 6" stroke="#C1B2FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="306" y="428" width="190" height="58" rx="12" fill="#292A30" stroke="#555760"/>
+  <text x="401" y="453" fill="#ADB5BD" font-family="Arial, sans-serif" font-size="11" text-anchor="middle">Base da margem</text>
+  <text x="401" y="473" fill="#F1F3F5" font-family="Arial, sans-serif" font-size="14" font-weight="700" text-anchor="middle">R$ 225,00</text>
+  <path d="M500 457h36m0 0-7-6m7 6-7 6" stroke="#C1B2FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="544" y="428" width="166" height="58" rx="12" fill="#292A30" stroke="#555760"/>
+  <text x="627" y="453" fill="#ADB5BD" font-family="Arial, sans-serif" font-size="11" text-anchor="middle">+ margem</text>
+  <text x="627" y="473" fill="#F1F3F5" font-family="Arial, sans-serif" font-size="14" font-weight="700" text-anchor="middle">calculada</text>
+  <path d="M714 457h36m0 0-7-6m7 6-7 6" stroke="#C1B2FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="758" y="428" width="134" height="58" rx="12" fill="#302A43" stroke="url(#violet)" stroke-width="2"/>
+  <text x="825" y="453" fill="#D0BFFF" font-family="Arial, sans-serif" font-size="11" text-anchor="middle">+ frete</text>
+  <text x="825" y="473" fill="#F1F3F5" font-family="Arial, sans-serif" font-size="14" font-weight="700" text-anchor="middle">após margem</text>
+</svg>

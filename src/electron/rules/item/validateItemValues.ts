@@ -16,6 +16,8 @@ export const rulesCode = {
     INVALID_MARKUP: "O campo markup deve ser um texto válido.",
     INVALID_BOARDING: "O campo boarding deve ser um número inteiro.",
     INVALID_DELIVERY: "O campo delivery deve ser um número inteiro maior ou igual a zero.",
+    INVALID_PURCHASE_SHIPPING_BEFORE_MARKUP: "O campo purchase_shipping_before_markup deve ser um booleano.",
+    INVALID_CUSTOMER_SHIPPING_BEFORE_MARKUP: "O campo customer_shipping_before_markup deve ser um booleano.",
     INVALID_TAG: "O campo tag deve ser um dos valores 0, 1, 2 ou 3.",
     INVALID_DISCOUNT_TYPE: "O tipo de desconto deve ser fixo ou percentual.",
     INVALID_DISCOUNT_VALUE: "O valor do desconto deve ser um número não negativo com até duas casas decimais.",
@@ -111,6 +113,20 @@ const validateItemValues = ({ itemValues }: ValidateItemValuesInput) => {
         return failure(rulesCode.INVALID_DELIVERY);
     }
 
+    if (
+        itemValues.purchase_shipping_before_markup !== undefined
+        && typeof itemValues.purchase_shipping_before_markup !== "boolean"
+    ) {
+        return failure(rulesCode.INVALID_PURCHASE_SHIPPING_BEFORE_MARKUP);
+    }
+
+    if (
+        itemValues.customer_shipping_before_markup !== undefined
+        && typeof itemValues.customer_shipping_before_markup !== "boolean"
+    ) {
+        return failure(rulesCode.INVALID_CUSTOMER_SHIPPING_BEFORE_MARKUP);
+    }
+
     // cria o objeto ValidatedItemValues com os campos validados e normalizados, removendo espaços em branco do markup e convertendo campos vazios para undefined
     const data: ValidatedItemValues = {
         id: itemValues.id ?? undefined,
@@ -121,7 +137,9 @@ const validateItemValues = ({ itemValues }: ValidateItemValuesInput) => {
         unit_price: itemValues.unit_price ?? undefined,
         markup: itemValues.markup?.trim() || undefined,
         purchase_shipping: itemValues.purchase_shipping ?? undefined,
+        purchase_shipping_before_markup: itemValues.purchase_shipping_before_markup ?? false,
         customer_shipping: itemValues.customer_shipping ?? undefined,
+        customer_shipping_before_markup: itemValues.customer_shipping_before_markup ?? false,
         ipi: itemValues.ipi ?? undefined,
         st: itemValues.st ?? undefined,
         extra_value: itemValues.extra_value ?? undefined,

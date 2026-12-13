@@ -2,3 +2,7 @@
     left: calc(var(--sidebar-collapsed-width) + var(--mantine-spacing-md));
     width: calc(100% - var(--sidebar-collapsed-width) - var(--mantine-spacing-md) - var(--mantine-spacing-md));
 }
+
+:global(body[data-create-budget-header-position="bottom"]) .notificationsRoot[data-position^="bottom-"] {
+    bottom: var(--create-budget-notifications-bottom);
+}

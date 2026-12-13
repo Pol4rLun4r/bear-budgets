@@ -26,6 +26,7 @@ const createBudget = (): BudgetComparisonData => ({
             unit_price: 10,
             markup: "40",
             purchase_shipping: 1,
+            purchase_shipping_before_markup: false,
             ipi: 0,
             st: 0,
             extra_value: 0,
@@ -73,6 +74,12 @@ describe("hasBudgetChanged", () => {
             },
             (budget: BudgetComparisonData) => {
                 budget.items[0].item_values.quantity = 3;
+            },
+            (budget: BudgetComparisonData) => {
+                budget.items[0].item_values.purchase_shipping_before_markup = true;
+            },
+            (budget: BudgetComparisonData) => {
+                budget.items[0].item_values.customer_shipping_before_markup = true;
             },
             (budget: BudgetComparisonData) => {
                 budget.items[0].item_values.tag = 2;

@@ -76,7 +76,9 @@ const getQuotationFullRepository = (db: Database) =>
                 unit_price,
                 markup,
                 purchase_shipping,
+                purchase_shipping_before_markup,
                 customer_shipping,
+                customer_shipping_before_markup,
                 ipi,
                 st,
                 extra_value,
@@ -102,8 +104,23 @@ const getQuotationFullRepository = (db: Database) =>
 
             const reference_links = stmtReferenceLinksForRef.all(link.item_reference_id) as ReferenceLink[];
 
-            const item_values = stmtItemValuesByLink.get(link.item_values_id) as ItemValues | undefined;
-            if (!item_values?.id) continue;
+            const itemValuesRow = stmtItemValuesByLink.get(link.item_values_id) as (
+                Omit<
+                    ItemValues,
+                    "purchase_shipping_before_markup" | "customer_shipping_before_markup"
+                > & {
+                    purchase_shipping_before_markup: number;
+                    customer_shipping_before_markup: number;
+                }
+            ) | undefined;
+            if (!itemValuesRow?.id) continue;
+            const item_values: ItemValues = {
+                ...itemValuesRow,
+                purchase_shipping_before_markup:
+                    itemValuesRow.purchase_shipping_before_markup === 1,
+                customer_shipping_before_markup:
+                    itemValuesRow.customer_shipping_before_markup === 1,
+            };
 
             items.push({
                 quotation_link_id: link.quotation_link_id,

@@ -237,6 +237,44 @@ const ITEM_VALUES_CUSTOMER_SHIPPING_DOWN = `
     ALTER TABLE item_values DROP COLUMN customer_shipping;
 `;
 
+const ITEM_VALUES_PURCHASE_SHIPPING_BEFORE_MARKUP_UP = (db: DatabaseType) => {
+    const columns = db.prepare("PRAGMA table_info(item_values)").all() as Array<{ name: string }>;
+    if (columns.some(({ name }) => name === "purchase_shipping_before_markup")) return;
+    if (columns.length === 0) return;
+
+    db.exec(`
+        ALTER TABLE item_values
+        ADD COLUMN purchase_shipping_before_markup INTEGER NOT NULL DEFAULT 0
+            CHECK (purchase_shipping_before_markup IN (0, 1));
+    `);
+};
+
+const ITEM_VALUES_PURCHASE_SHIPPING_BEFORE_MARKUP_DOWN = (db: DatabaseType) => {
+    const columns = db.prepare("PRAGMA table_info(item_values)").all() as Array<{ name: string }>;
+    if (columns.some(({ name }) => name === "purchase_shipping_before_markup")) {
+        db.exec("ALTER TABLE item_values DROP COLUMN purchase_shipping_before_markup;");
+    }
+};
+
+const ITEM_VALUES_CUSTOMER_SHIPPING_BEFORE_MARKUP_UP = (db: DatabaseType) => {
+    const columns = db.prepare("PRAGMA table_info(item_values)").all() as Array<{ name: string }>;
+    if (columns.some(({ name }) => name === "customer_shipping_before_markup")) return;
+    if (columns.length === 0) return;
+
+    db.exec(`
+        ALTER TABLE item_values
+        ADD COLUMN customer_shipping_before_markup INTEGER NOT NULL DEFAULT 0
+            CHECK (customer_shipping_before_markup IN (0, 1));
+    `);
+};
+
+const ITEM_VALUES_CUSTOMER_SHIPPING_BEFORE_MARKUP_DOWN = (db: DatabaseType) => {
+    const columns = db.prepare("PRAGMA table_info(item_values)").all() as Array<{ name: string }>;
+    if (columns.some(({ name }) => name === "customer_shipping_before_markup")) {
+        db.exec("ALTER TABLE item_values DROP COLUMN customer_shipping_before_markup;");
+    }
+};
+
 const ITEM_BRANDS_UP = `
     CREATE TABLE brands (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -856,6 +894,16 @@ const MIGRATIONS = [
     { version: 21, up: ORDER_PAYMENT_CONDITION_UP, down: ORDER_PAYMENT_CONDITION_DOWN },
     { version: 22, up: SUPPLIERS_UP, down: SUPPLIERS_DOWN },
     { version: 23, up: ORDER_FREIGHT_FIELDS_UP, down: ORDER_FREIGHT_FIELDS_DOWN },
+    {
+        version: 24,
+        up: ITEM_VALUES_PURCHASE_SHIPPING_BEFORE_MARKUP_UP,
+        down: ITEM_VALUES_PURCHASE_SHIPPING_BEFORE_MARKUP_DOWN,
+    },
+    {
+        version: 25,
+        up: ITEM_VALUES_CUSTOMER_SHIPPING_BEFORE_MARKUP_UP,
+        down: ITEM_VALUES_CUSTOMER_SHIPPING_BEFORE_MARKUP_DOWN,
+    },
 ];
 
 export function runMigrations(db: DatabaseType): void {

@@ -34,7 +34,7 @@ export const defaultItemValueModeOptions = {
 
 /** configuração inicial completa usada na primeira execução do aplicativo */
 export const DEFAULT_APP_SETTINGS: AppSettings = {
-    version: 22,
+    version: 24,
     sans: false,
     updatePending: false,
     general: {
@@ -84,6 +84,8 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
                 simpleModeVisibleFields: [...defaultItemValuesSimpleFields],
                 ...defaultItemValueDefaults,
                 defaultBoardingMode: "calendarDays",
+                defaultPurchaseShippingBeforeMarkup: false,
+                defaultCustomerShippingBeforeMarkup: false,
             },
         },
     },
@@ -139,6 +141,10 @@ export const cloneSettings = (settings: AppSettings): AppSettings => ({
                 defaultBoarding: settings.interface.itemForm.itemValues.defaultBoarding,
                 defaultBoardingMode: settings.interface.itemForm.itemValues.defaultBoardingMode,
                 defaultDelivery: settings.interface.itemForm.itemValues.defaultDelivery,
+                defaultPurchaseShippingBeforeMarkup:
+                    settings.interface.itemForm.itemValues.defaultPurchaseShippingBeforeMarkup,
+                defaultCustomerShippingBeforeMarkup:
+                    settings.interface.itemForm.itemValues.defaultCustomerShippingBeforeMarkup,
             },
         },
     },

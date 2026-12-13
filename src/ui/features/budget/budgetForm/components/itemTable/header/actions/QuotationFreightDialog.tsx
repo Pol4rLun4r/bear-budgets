@@ -1,6 +1,7 @@
-import { Button, Modal, Stack, Text } from "@mantine/core"
+import { Button, Modal, Stack, Switch, Text } from "@mantine/core"
 import { notifications } from "@mantine/notifications"
 import { IconTruck } from "@tabler/icons-react"
+import { useState } from "react"
 
 import { useAppDispatch, useAppSelector } from "@/app/reduxHooks"
 import type { BudgetFormScope } from "../../../../store/@rootReducer"
@@ -27,6 +28,7 @@ const QuotationFreightDialog = ({
     onClose,
 }: QuotationFreightDialogProps) => {
     const dispatch = useAppDispatch()
+    const [beforeMarkup, setBeforeMarkup] = useState(false)
     const quotationFreight = useAppSelector(
         (state) => state.budgetForm.quotationInfo[scope].quotation_freight ?? 0,
     )
@@ -52,11 +54,12 @@ const QuotationFreightDialog = ({
             amount: quotationFreight,
             target: "all",
             field: "customer_shipping",
+            beforeMarkup,
         }))
         dispatch(setQuotationFreight({ scope, data: 0 }))
         notifications.show({
             title: "Frete do orçamento diluído",
-            message: "O frete de envio dos itens foi substituído e o frete do orçamento foi zerado.",
+            message: `O frete de envio dos itens foi substituído e o frete do orçamento foi zerado. O valor distribuído será somado ${beforeMarkup ? "antes" : "depois"} da margem.`,
             position: "bottom-right",
             color: "teal",
         })
@@ -76,6 +79,14 @@ const QuotationFreightDialog = ({
                     proporcionalmente ao valor final de cada um. A distribuição substituirá o
                     frete de envio cobrado do cliente nos itens e zerará o campo Frete do orçamento.
                 </Text>
+                <Switch
+                    label="Somar o frete antes da margem"
+                    description={beforeMarkup
+                        ? "O frete será somado após os impostos e incluído na base da margem."
+                        : "O frete será somado depois da margem."}
+                    checked={beforeMarkup}
+                    onChange={(event) => setBeforeMarkup(event.currentTarget.checked)}
+                />
                 <Text
                     size="sm"
                     c={!items.length || itemsFinalTotal <= 0 ? "red" : "dimmed"}

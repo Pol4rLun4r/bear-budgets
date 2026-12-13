@@ -279,7 +279,9 @@ type ItemValues = {
     unit_price?: number;
     markup?: string;
     purchase_shipping?: number;
+    purchase_shipping_before_markup?: boolean;
     customer_shipping?: number;
+    customer_shipping_before_markup?: boolean;
     ipi?: number;
     st?: number;
     extra_value?: number;

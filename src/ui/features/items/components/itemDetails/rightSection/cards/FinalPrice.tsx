@@ -76,7 +76,7 @@ const FinalPrice = () => {
                         size="1rem"
                     >
                         {hasSelection
-                            ? `Registrado em ${itemValues.created_at ?? "—"}`
+                            ? `Frete de compra ${itemValues.purchase_shipping_before_markup ? "antes" : "depois"} · frete de envio ${itemValues.customer_shipping_before_markup ? "antes" : "depois"} da margem · registrado em ${itemValues.created_at ?? "—"}`
                             : "Selecione um registro do histórico"}
                     </Text>
                 </Stack>

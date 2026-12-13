@@ -1,9 +1,9 @@
-import { memo, useRef, type RefObject, type ReactNode } from 'react';
+import { memo, type ReactNode } from 'react';
 
 import { ActionIcon, Badge, Divider, Group, Paper, Text } from '@mantine/core';
 import { useDroppable } from '@dnd-kit/react';
 import { useSortable } from '@dnd-kit/react/sortable';
-import { IconCalendar, IconChevronRight, IconGripVertical } from '@tabler/icons-react';
+import { IconCalendar, IconChevronRight } from '@tabler/icons-react';
 
 import type { OrderStatus, OrderView } from '../ordersData';
 import { differenceInDays, formatOrderDate } from '../ordersData';
@@ -17,8 +17,8 @@ interface OrderViewCardProps {
     showStatus: boolean;
     onOpen: (order: OrderView) => void;
     cardRef?: (element: Element | null) => void;
-    dragHandleRef?: RefObject<HTMLButtonElement | null>;
     isDragging?: boolean;
+    draggable?: boolean;
 }
 
 export const OrderViewCard = memo(({
@@ -28,16 +28,16 @@ export const OrderViewCard = memo(({
     showStatus,
     onOpen,
     cardRef,
-    dragHandleRef,
     isDragging = false,
+    draggable = false,
 }: OrderViewCardProps) => {
     const remainingDays = differenceInDays(order.dueDate);
 
     return (
         <Paper
             ref={cardRef}
-            data-kanban-order={dragHandleRef ? order.id : undefined}
-            className={`${classes.orderCard} ${compact ? classes.compactCard : ''} ${isDragging ? classes.orderCardDragging : ''}`}
+            data-kanban-order={draggable ? order.id : undefined}
+            className={`${classes.orderCard} ${compact ? classes.compactCard : ''} ${draggable ? classes.sortableOrderCard : ''} ${isDragging ? classes.orderCardDragging : ''}`}
             style={statusColorStyle(status?.color ?? '#868e96')}
             radius="md"
             p="sm"
@@ -54,19 +54,6 @@ export const OrderViewCard = memo(({
         >
             <Group justify="space-between" align="flex-start" gap="xs">
                 <Group gap={4} align="center" wrap="nowrap" className={classes.orderCardHeading}>
-                    {dragHandleRef && (
-                        <ActionIcon
-                            ref={dragHandleRef}
-                            className={classes.orderDragHandle}
-                            size="sm"
-                            variant="subtle"
-                            aria-label={`Arrastar pedido #${order.id} para reordenar`}
-                            title="Arrastar para reordenar"
-                            onClick={(event) => event.stopPropagation()}
-                        >
-                            <IconGripVertical size={16} />
-                        </ActionIcon>
-                    )}
                     <Text size="sm" fw={700} className={classes.orderReference}>#{order.id}</Text>
                     {order.reference && (
                         <Text
@@ -141,12 +128,10 @@ export const SortableKanbanOrderCard = memo(({
     index: number;
     onOpen: (order: OrderView) => void;
 }) => {
-    const dragHandleRef = useRef<HTMLButtonElement>(null);
     const { ref, isDragging } = useSortable({
         id: order.id,
         index,
         group: status.id,
-        handle: dragHandleRef,
     });
 
     return (
@@ -156,8 +141,8 @@ export const SortableKanbanOrderCard = memo(({
             showStatus={false}
             onOpen={onOpen}
             cardRef={ref}
-            dragHandleRef={dragHandleRef}
             isDragging={isDragging}
+            draggable
         />
     );
 });

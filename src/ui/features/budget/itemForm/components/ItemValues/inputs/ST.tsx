@@ -28,12 +28,13 @@ const ST = ({ scope }: { scope: ItemFormScope }) => {
                 onValueChange={(value) =>
                     dispatch(setValuesField({ scope, key: "st", value }))
                 }
-                placeholder="(opcional)"
+                placeholder="opcional"
                 mode={mode}
                 hideModeIcon
                 styles={{
                     input: {
                         background: "var(--input-bg)",
+                        textOverflow: "ellipsis",
                     },
                 }}
             />

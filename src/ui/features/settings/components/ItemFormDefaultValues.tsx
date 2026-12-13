@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NumberInput, Paper, Select, SimpleGrid, Stack, Text, Title } from '@mantine/core';
+import { NumberInput, Paper, Select, SimpleGrid, Stack, Switch, Text, Title } from '@mantine/core';
 import classes from '../Settings.module.css';
 
 export interface DefaultItemValues {
@@ -7,6 +7,8 @@ export interface DefaultItemValues {
     defaultBoarding: number;
     defaultBoardingMode: BoardingInputMode;
     defaultDelivery: number;
+    defaultPurchaseShippingBeforeMarkup: boolean;
+    defaultCustomerShippingBeforeMarkup: boolean;
 }
 
 interface ItemFormDefaultValuesProps {
@@ -28,60 +30,79 @@ const ItemFormDefaultValues = ({
                 <Title order={5}>Valores iniciais de novos itens</Title>
                 <Text size="sm" c="dimmed">
                     Padrão atual do aplicativo: markup 40%, embarque 0 dias corridos e entrega 3 dias úteis.
+                    As opções de frete definem se cada frete compõe a base da margem ou é somado depois dela.
                     As alterações só serão aplicadas depois de salvar.
                 </Text>
             </Stack>
             <Paper className={classes.fieldGroup} radius="md" p="md">
-                <SimpleGrid cols={{ base: 1, sm: 2 }}>
-                    <NumberInput
-                        label="Markup padrão (%)"
-                        description="De 0 a 1000%."
-                        value={markupInput.value}
-                        min={0}
-                        max={1000}
-                        step={1}
-                        allowDecimal={false}
-                        onChange={markupInput.onChange}
+                <Stack gap="md">
+                    <SimpleGrid cols={{ base: 1, sm: 2 }}>
+                        <NumberInput
+                            label="Markup padrão (%)"
+                            description="De 0 a 1000%."
+                            value={markupInput.value}
+                            min={0}
+                            max={1000}
+                            step={1}
+                            allowDecimal={false}
+                            onChange={markupInput.onChange}
+                        />
+                        <NumberInput
+                            label="Embarque padrão"
+                            description="Dias corridos até o embarque."
+                            value={boardingInput.value}
+                            min={0}
+                            step={1}
+                            allowDecimal={false}
+                            onChange={boardingInput.onChange}
+                        />
+                        <NumberInput
+                            label="Entrega padrão (dias úteis)"
+                            description="Dias úteis até a entrega."
+                            value={deliveryInput.value}
+                            min={0}
+                            step={1}
+                            allowDecimal={false}
+                            onChange={deliveryInput.onChange}
+                        />
+                        <Select
+                            label="Forma padrão do embarque"
+                            description="Escolhe como o prazo será exibido no formulário."
+                            value={values.defaultBoardingMode}
+                            allowDeselect={false}
+                            data={[
+                                { label: 'Dias corridos', value: 'calendarDays' },
+                                { label: 'Dias úteis', value: 'businessDays' },
+                                { label: 'Calendário', value: 'date' },
+                            ]}
+                            onChange={(value) => {
+                                if (
+                                    value === 'calendarDays' ||
+                                    value === 'businessDays' ||
+                                    value === 'date'
+                                ) {
+                                    onChange({ defaultBoardingMode: value });
+                                }
+                            }}
+                        />
+                    </SimpleGrid>
+                    <Switch
+                        label="Frete de compra antes da margem"
+                        description="Novos itens incluirão o frete de compra na base da margem, após os impostos."
+                        checked={values.defaultPurchaseShippingBeforeMarkup}
+                        onChange={(event) => onChange({
+                            defaultPurchaseShippingBeforeMarkup: event.currentTarget.checked,
+                        })}
                     />
-                    <NumberInput
-                        label="Embarque padrão"
-                        description="Dias corridos até o embarque."
-                        value={boardingInput.value}
-                        min={0}
-                        step={1}
-                        allowDecimal={false}
-                        onChange={boardingInput.onChange}
+                    <Switch
+                        label="Frete de envio antes da margem"
+                        description="Novos itens incluirão o frete cobrado do cliente na base da margem, após os impostos."
+                        checked={values.defaultCustomerShippingBeforeMarkup}
+                        onChange={(event) => onChange({
+                            defaultCustomerShippingBeforeMarkup: event.currentTarget.checked,
+                        })}
                     />
-                    <NumberInput
-                        label="Entrega padrão (dias úteis)"
-                        description="Dias úteis até a entrega."
-                        value={deliveryInput.value}
-                        min={0}
-                        step={1}
-                        allowDecimal={false}
-                        onChange={deliveryInput.onChange}
-                    />
-                    <Select
-                        label="Forma padrão do embarque"
-                        description="Escolhe como o prazo será exibido no formulário."
-                        value={values.defaultBoardingMode}
-                        allowDeselect={false}
-                        data={[
-                            { label: 'Dias corridos', value: 'calendarDays' },
-                            { label: 'Dias úteis', value: 'businessDays' },
-                            { label: 'Calendário', value: 'date' },
-                        ]}
-                        onChange={(value) => {
-                            if (
-                                value === 'calendarDays' ||
-                                value === 'businessDays' ||
-                                value === 'date'
-                            ) {
-                                onChange({ defaultBoardingMode: value });
-                            }
-                        }}
-                    />
-                </SimpleGrid>
+                </Stack>
             </Paper>
         </Stack>
     );

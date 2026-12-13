@@ -231,6 +231,56 @@ describe("Sucessos ao atualizar cotação (completa)", () => {
         expectQuotationItemsToMatch(updated, payload.items);
     })
 
+    it("deve persistir a opção de frete de compra antes da margem", () => {
+        const quotation = quotationUpdatePayloadUtils.makeQuotationUpdatePayload(fullQuotation);
+        const item = fullQuotation.items[0];
+        const payload = quotationUpdatePayloadUtils.editQuotationItem(
+            quotation,
+            item.quotation_link_id,
+            {
+                item_values: {
+                    purchase_shipping_before_markup: true,
+                },
+            },
+        );
+
+        const result = context.services.quotation.update(payload);
+        expect(result.success).toBe(true);
+        if (!result.success || !result.data) return;
+
+        const updatedItem = result.data.items.find(
+            (entry) => entry.quotation_link_id === item.quotation_link_id,
+        );
+        expect(updatedItem?.item_values.purchase_shipping_before_markup).toBe(true);
+        expect(context.repositories.item.values.getById(item.item_values.id!)
+            ?.purchase_shipping_before_markup).toBe(true);
+    });
+
+    it("deve persistir a opção de frete de envio antes da margem", () => {
+        const quotation = quotationUpdatePayloadUtils.makeQuotationUpdatePayload(fullQuotation);
+        const item = fullQuotation.items[0];
+        const payload = quotationUpdatePayloadUtils.editQuotationItem(
+            quotation,
+            item.quotation_link_id,
+            {
+                item_values: {
+                    customer_shipping_before_markup: true,
+                },
+            },
+        );
+
+        const result = context.services.quotation.update(payload);
+        expect(result.success).toBe(true);
+        if (!result.success || !result.data) return;
+
+        const updatedItem = result.data.items.find(
+            (entry) => entry.quotation_link_id === item.quotation_link_id,
+        );
+        expect(updatedItem?.item_values.customer_shipping_before_markup).toBe(true);
+        expect(context.repositories.item.values.getById(item.item_values.id!)
+            ?.customer_shipping_before_markup).toBe(true);
+    });
+
     it("deve persistir zero como prazo de entrega", () => {
         const quotation = quotationUpdatePayloadUtils.makeQuotationUpdatePayload(fullQuotation);
         const item = fullQuotation.items[0];

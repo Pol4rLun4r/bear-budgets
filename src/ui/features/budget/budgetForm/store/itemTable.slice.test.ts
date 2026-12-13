@@ -6,6 +6,7 @@ import itemTableReducer, {
     applyItemDiscount,
     clearItemDiscount,
     clearItemShipping,
+    changeItemShippingMarkupOrder,
     cycleAllItemTags,
     deleteItem,
     diluteItemShipping,
@@ -326,6 +327,87 @@ describe("item table tags", () => {
         expect(updatedState[scope].map((item) => item.item_values.customer_shipping)).toEqual([
             4.9,
             5.1,
+        ]);
+    });
+
+    it("sets the margin order of the diluted freight without changing the other freight option", () => {
+        const scope = "budget_form_create";
+        const state = itemTableReducer(
+            undefined,
+            addItem({ scope, data: createPricedItem(100) }),
+        );
+        const withPurchaseFreightBeforeMarkup = itemTableReducer(
+            state,
+            diluteItemShipping({
+                scope,
+                amount: 10,
+                target: "all",
+                field: "purchase_shipping",
+                beforeMarkup: true,
+            }),
+        );
+        const withCustomerFreightBeforeMarkup = itemTableReducer(
+            withPurchaseFreightBeforeMarkup,
+            diluteItemShipping({
+                scope,
+                amount: 10,
+                target: "all",
+                field: "customer_shipping",
+                beforeMarkup: true,
+            }),
+        );
+        const withPurchaseFreightAfterMarkup = itemTableReducer(
+            withCustomerFreightBeforeMarkup,
+            diluteItemShipping({
+                scope,
+                amount: 10,
+                target: "all",
+                field: "purchase_shipping",
+                beforeMarkup: false,
+            }),
+        );
+
+        expect(withPurchaseFreightAfterMarkup[scope][0].item_values).toMatchObject({
+            purchase_shipping_before_markup: false,
+            customer_shipping_before_markup: true,
+        });
+    });
+
+    it("changes the margin order of existing freights in bulk without touching items outside the target", () => {
+        const scope = "budget_form_create";
+        const firstItem = createPricedItem(100);
+        firstItem.item_values.purchase_shipping = 5;
+        const secondItem = createPricedItem(200);
+        secondItem.item_values.customer_shipping = 8;
+        const thirdItem = createPricedItem(300);
+        thirdItem.item_values.purchase_shipping = 4;
+        thirdItem.item_values.customer_shipping = 6;
+
+        let state = itemTableReducer(undefined, addItem({ scope, data: firstItem }));
+        state = itemTableReducer(state, addItem({ scope, data: secondItem }));
+        state = itemTableReducer(state, addItem({ scope, data: thirdItem }));
+        const [first, second, third] = state[scope];
+        state = itemTableReducer(state, setItemTag({ scope, itemId: first.temp_id, tag: 1 }));
+        state = itemTableReducer(state, setItemTag({ scope, itemId: second.temp_id, tag: 3 }));
+        state = itemTableReducer(state, setItemTag({ scope, itemId: third.temp_id, tag: 1 }));
+
+        const updatedState = itemTableReducer(
+            state,
+            changeItemShippingMarkupOrder({
+                scope,
+                target: "green",
+                purchaseShippingBeforeMarkup: true,
+                customerShippingBeforeMarkup: true,
+            }),
+        );
+
+        expect(updatedState[scope].map(({ item_values }) => ({
+            purchase_shipping_before_markup: item_values.purchase_shipping_before_markup,
+            customer_shipping_before_markup: item_values.customer_shipping_before_markup,
+        }))).toEqual([
+            { purchase_shipping_before_markup: true, customer_shipping_before_markup: false },
+            { purchase_shipping_before_markup: false, customer_shipping_before_markup: false },
+            { purchase_shipping_before_markup: true, customer_shipping_before_markup: true },
         ]);
     });
 

@@ -40,7 +40,9 @@ export const createEmptyItemData = (): ItemFormState => {
             st: undefined,
             markup: '40',
             purchase_shipping: undefined,
+            purchase_shipping_before_markup: false,
             customer_shipping: undefined,
+            customer_shipping_before_markup: false,
             extra_value: undefined,
             discount_value: undefined,
             discount_type: "fixed",
@@ -134,12 +136,16 @@ const itemValuesReducers = {
             markup: number;
             boarding: number;
             delivery: number;
+            purchaseShippingBeforeMarkup: boolean;
+            customerShippingBeforeMarkup: boolean;
         }>,
     ) => {
         const values = draft(state, action.payload.scope).item_values;
         values.markup = String(action.payload.markup);
         values.boarding = action.payload.boarding;
         values.delivery = action.payload.delivery;
+        values.purchase_shipping_before_markup = action.payload.purchaseShippingBeforeMarkup;
+        values.customer_shipping_before_markup = action.payload.customerShippingBeforeMarkup;
     },
     setValues: (
         state: ItemFormSliceState,

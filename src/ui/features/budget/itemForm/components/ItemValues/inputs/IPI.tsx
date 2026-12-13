@@ -44,8 +44,9 @@ const IPI = ({ scope }: { scope: ItemFormScope }) => {
     return (
         <NumberInput
             label="IPI"
-            placeholder="(opcional)"
+            placeholder="opcional"
             radius='lg'
+            styles={{ input: { textOverflow: "ellipsis" } }}
 
             leftSection={<IconPercentage size={18} />}
 

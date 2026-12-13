@@ -67,6 +67,7 @@ export const createCalculations = ({
         ipiValue,
         stValue,
         totalWithIPIandST,
+        markupBase,
         markupValue,
         totalAfterMarkup,
         totalExtrasAndShipping,
@@ -81,16 +82,34 @@ export const createCalculations = ({
     const hasST = (itemValues.st ?? 0) > 0;
     const hasExtraValue = (itemValues.extra_value ?? 0) > 0;
     const hasPurchaseShipping = (itemValues.purchase_shipping ?? 0) > 0;
+    const hasCustomerShipping = (itemValues.customer_shipping ?? 0) > 0;
     const hasDiscount = (itemValues.discount_value ?? 0) > 0;
     const marginAfterDiscount =
         Math.round((markupValue - discountValue + Number.EPSILON) * 100) / 100;
-    const marginAfterDiscountPercentage =
-        totalWithIPIandST > 0 ? marginAfterDiscount / totalWithIPIandST : 0;
+    const marginAfterDiscountPercentage = markupBase > 0
+        ? marginAfterDiscount / markupBase
+        : 0;
+    const purchaseShippingBeforeMarkup =
+        itemValues.purchase_shipping_before_markup ?? false;
+    const customerShippingBeforeMarkup =
+        itemValues.customer_shipping_before_markup ?? false;
+    const marginBaseComponents = ["total com impostos"];
+    if (purchaseShippingBeforeMarkup) marginBaseComponents.push("frete de compra");
+    if (customerShippingBeforeMarkup) marginBaseComponents.push("frete de envio");
+    const postMarkupComponents = [
+        hasExtraValue ? "valor extra" : undefined,
+        hasPurchaseShipping && !purchaseShippingBeforeMarkup ? "frete de compra" : undefined,
+        hasCustomerShipping && !customerShippingBeforeMarkup ? "frete de envio" : undefined,
+    ].filter((component): component is string => component !== undefined);
+    const includedFreights = [
+        purchaseShippingBeforeMarkup ? "frete de compra" : undefined,
+        customerShippingBeforeMarkup ? "frete de envio" : undefined,
+    ].filter((freight): freight is string => freight !== undefined);
 
     return [
         {
             label: "Total sem impostos",
-            explanation: "Quantidade multiplicada pelo preço unitário. Este é o valor-base dos cálculos.",
+            explanation: "Quantidade multiplicada pelo preço unitário. É a base dos impostos; fretes de compra ou envio podem ser somados após os impostos para compor a base da margem.",
             value: formatCurrency(totalWithoutTaxes),
             copyValue: totalWithoutTaxes,
             icon: IconReceipt,
@@ -123,16 +142,38 @@ export const createCalculations = ({
             : []),
         {
             label: "Total com impostos",
-            explanation: "Total sem impostos somado ao IPI e à ST. Ainda não inclui a margem.",
+            explanation: "Total sem impostos somado ao IPI e à ST. Os fretes de compra e de envio podem ser incluídos na base da margem logo após este subtotal.",
             value: formatCurrency(totalWithIPIandST),
             copyValue: totalWithIPIandST,
             icon: IconReceiptTax,
             primary: true,
             visible: isVisible("totalWithIPIandST"),
         },
+        ...(purchaseShippingBeforeMarkup && hasPurchaseShipping
+            ? [{
+                label: "Frete de compra antes da margem",
+                explanation: "Frete de compra somado após os impostos e incluído na base sobre a qual a margem será calculada.",
+                value: `+ ${formatCurrency(itemValues.purchase_shipping ?? 0)}`,
+                copyValue: itemValues.purchase_shipping ?? 0,
+                icon: IconTruckDelivery,
+                primary: false,
+                visible: isVisible("purchaseShipping"),
+            }]
+            : []),
+        ...(customerShippingBeforeMarkup && hasCustomerShipping
+            ? [{
+                label: "Frete de envio antes da margem",
+                explanation: "Frete de envio cobrado do cliente incluído na base sobre a qual a margem será calculada.",
+                value: `+ ${formatCurrency(itemValues.customer_shipping ?? 0)}`,
+                copyValue: itemValues.customer_shipping ?? 0,
+                icon: IconTruckDelivery,
+                primary: false,
+                visible: isVisible("customerShipping"),
+            }]
+            : []),
         {
             label: "Valor da margem",
-            explanation: "Valor em reais acrescentado pela margem, calculada sobre o total com impostos.",
+            explanation: `Valor em reais acrescentado pela margem, calculada sobre o ${marginBaseComponents.join(" mais o ")}.`,
             value: `+ ${formatCurrency(markupValue)}`,
             copyValue: markupValue,
             icon: IconPercentage,
@@ -143,7 +184,11 @@ export const createCalculations = ({
         },
         {
             label: "Total com margem",
-            explanation: "Total com impostos e margem. Ainda não inclui valores extras, fretes nem o desconto.",
+            explanation: `Total com impostos e margem${includedFreights.length
+                ? `, considerando ${includedFreights.join(" e ")} na base`
+                : ""}. Ainda não inclui ${postMarkupComponents.length
+                    ? `os elementos adicionados após a margem: ${postMarkupComponents.join(", ")}`
+                    : "valores extras ou fretes após a margem"}, nem desconto.`,
             value: formatCurrency(totalAfterMarkup),
             copyValue: totalAfterMarkup,
             icon: IconTrendingUp,
@@ -152,12 +197,16 @@ export const createCalculations = ({
             primary: true,
             visible: isVisible("markupValue"),
         },
-        ...((hasExtraValue || hasPurchaseShipping || customerShipping > 0)
+        ...((hasExtraValue
+            || (hasPurchaseShipping && !purchaseShippingBeforeMarkup)
+            || (hasCustomerShipping && !customerShippingBeforeMarkup))
             ? [{
                 label: "Valor extra + Fretes",
-                explanation: "Soma do valor extra, do frete de compra e do frete de envio cobrado do cliente, adicionados após a margem.",
-                value: `+ ${formatCurrency(totalExtrasAndShipping + customerShipping)}`,
-                copyValue: totalExtrasAndShipping + customerShipping,
+                explanation: `Soma dos elementos adicionados após a margem: ${postMarkupComponents.join(", ")}.${includedFreights.length
+                    ? ` O ${includedFreights.join(" e o ")} já compõe${includedFreights.length > 1 ? "m" : ""} a base da margem.`
+                    : ""}`,
+                value: `+ ${formatCurrency(totalExtrasAndShipping + (customerShippingBeforeMarkup ? 0 : customerShipping))}`,
+                copyValue: totalExtrasAndShipping + (customerShippingBeforeMarkup ? 0 : customerShipping),
                 icon: IconTruckDelivery,
                 primary: false,
                 visible: isVisible("extraValue")

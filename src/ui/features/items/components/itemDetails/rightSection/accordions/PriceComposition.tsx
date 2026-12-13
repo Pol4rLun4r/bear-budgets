@@ -24,8 +24,18 @@ const PriceComposition = () => {
         { field: "ST", value: itemValues.st?.toLocaleString("pt-BR") ?? "—" },
         { field: "Markup", value: itemValues.markup === undefined ? "—" : `${convertMarkupValue(itemValues.markup)}%` },
         { field: "Valor extra", value: formatCurrency(itemValues.extra_value) },
-        { field: "Frete de compra", value: formatCurrency(itemValues.purchase_shipping) },
-        { field: "Frete de envio", value: formatCurrency(itemValues.customer_shipping) },
+        {
+            field: itemValues.purchase_shipping_before_markup
+                ? "Frete de compra (antes da margem)"
+                : "Frete de compra (depois da margem)",
+            value: formatCurrency(itemValues.purchase_shipping),
+        },
+        {
+            field: itemValues.customer_shipping_before_markup
+                ? "Frete de envio (antes da margem)"
+                : "Frete de envio (depois da margem)",
+            value: formatCurrency(itemValues.customer_shipping),
+        },
         { field: "Embarque", value: itemValues.boarding?.toLocaleString("pt-BR") ?? "—" },
         { field: "Entrega", value: itemValues.delivery?.toLocaleString("pt-BR") ?? "—" },
     ];
