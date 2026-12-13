@@ -102,7 +102,7 @@ const List = ({
                                             <Table.Th w={160}>
                                                 <Group gap="xs" wrap="nowrap">
                                                     <IconLink size={iconSize} />
-                                                    Pedidos vinculados
+                                                    Pedidos
                                                 </Group>
                                             </Table.Th>
                                             <Table.Th w={190}>

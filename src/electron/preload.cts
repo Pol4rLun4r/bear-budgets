@@ -78,6 +78,7 @@ const api: API = {
     },
     quotation: {
         create: (quotation) => ipcInvoke('quotation:create', quotation),
+        getNextId: () => ipcInvoke('quotation:getNextId'),
         getAllSummary: (query) => ipcInvoke('quotation:getAllSummary', query),
         getDashboardMetrics: (month) => ipcInvoke('quotation:getDashboardMetrics', month),
         getSummaryPage: (filter) => ipcInvoke('quotation:getSummaryPage', filter),

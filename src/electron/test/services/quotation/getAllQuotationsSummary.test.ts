@@ -49,6 +49,26 @@ describe("Pegar cotações resumidas", () => {
         db.prepare("DELETE FROM reference_links").run();
         db.prepare("DELETE FROM item_references").run();
         db.prepare("DELETE FROM quotations").run();
+        db.prepare("DELETE FROM sqlite_sequence WHERE name = 'quotations'").run();
+    });
+
+    it("retorna o próximo ID sequencial mesmo depois que o último orçamento é excluído", () => {
+        db.prepare(`
+            INSERT INTO quotations (id, status, notes, total_value, amount)
+            VALUES (12, 0, 'Orçamento temporário', 0, 1)
+        `).run();
+
+        expect(services.quotation.getNextId()).toEqual({
+            success: true,
+            data: 13,
+        });
+
+        db.prepare("DELETE FROM quotations WHERE id = 12").run();
+
+        expect(services.quotation.getNextId()).toEqual({
+            success: true,
+            data: 13,
+        });
     });
 
     it("deve retornar o resumo das cotações cadastradas sem carregar detalhes de itens", () => {

@@ -7,6 +7,7 @@ import getQuotationDashboardMetricsService from "./quotation/getQuotationDashboa
 import getQuotationSummaryPageService from "./quotation/getQuotationSummaryPage.service.js";
 import getQuotationFullService from "./quotation/getQuotationFull.service.js";
 import getQuotationByItemValuesIdService from "./quotation/getQuotationByItemValuesId.service.js";
+import getNextQuotationIdService from "./quotation/getNextQuotationId.service.js";
 
 // item
 import searchDescriptionService from "./item/searchDescription.service.js";
@@ -28,6 +29,7 @@ import orderService from "./order.service.js";
 export const createServices = (db: Database) => ({
     quotation: {
         create: createQuotationService(db),
+        getNextId: getNextQuotationIdService(db),
         getAllSummary: getAllQuotationsSummaryService(db),
         getDashboardMetrics: getQuotationDashboardMetricsService(db),
         getSummaryPage: getQuotationSummaryPageService(db),

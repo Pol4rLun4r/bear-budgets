@@ -203,6 +203,7 @@ type ClipboardPastedImage = { mimeType: string; data: Uint8Array };
 type EventRequestMapping = {
     "clipboard:write": ClipboardWritePayload;
     "quotation:create": CreateQuotation;
+    "quotation:getNextId": undefined;
     "quotation:getAllSummary": string | QuotationSummaryFilter | undefined;
     "quotation:getDashboardMetrics": string;
     "quotation:getSummaryPage": QuotationSummaryPageFilter;
@@ -325,6 +326,7 @@ type EventPayloadMapping = {
     "clipboard:write": void;
     // quotation
     "quotation:create": Result<CreateQuotationResult> & { warnings?: string[] };
+    "quotation:getNextId": Result<number>;
     "quotation:getAllSummary": Result<Quotation[] | undefined>;
     "quotation:getDashboardMetrics": Result<QuotationDashboardData>;
     "quotation:getSummaryPage": Result<PaginatedResult<Quotation>>;
@@ -484,6 +486,7 @@ interface QuotationAPI {
     create(quotation: CreateQuotation): Promise<
         Result<CreateQuotationResult> & { warnings?: string[] }
     >;
+    getNextId(): Promise<Result<number>>;
     getAllSummary(filter?: string | QuotationSummaryFilter): Promise<Result<Quotation[] | undefined>>;
     getDashboardMetrics(month: string): Promise<Result<QuotationDashboardData>>;
     getSummaryPage(filter: QuotationSummaryPageFilter): Promise<Result<PaginatedResult<Quotation>>>;

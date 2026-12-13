@@ -1,5 +1,6 @@
 // components
 import ButtonHandleBudget from "./ButtonHandleBudget";
+import QuotationAttachments from "./QuotationAttachments";
 import QuotationFreight from "./QuotationFreight";
 import QuotationNotes from "./QuotationNotes";
 import QuotationStatus from "./QuotationStatus";
@@ -8,7 +9,7 @@ import QuotationStatus from "./QuotationStatus";
 import { BudgetFormScope } from "../../store/@rootReducer";
 
 // mantine
-import { Button, Group, Tooltip } from "@mantine/core";
+import { Box, Button, Group, Tooltip } from "@mantine/core";
 import { IconPlus } from "@tabler/icons-react";
 import { useAppDispatch, useAppSelector } from "@/app/reduxHooks";
 import { setActivePage } from "@/app/layout/store/layout.slice";
@@ -21,6 +22,7 @@ interface QuotationInfoProps {
     scope: BudgetFormScope;
     readOnly?: boolean;
     showSubmitButton?: boolean;
+    attachmentsPosition: BudgetAttachmentsPosition;
 }
 
 const QuotationInfo = ({
@@ -28,10 +30,15 @@ const QuotationInfo = ({
     close,
     readOnly = false,
     showSubmitButton = true,
+    attachmentsPosition,
 }: QuotationInfoProps) => {
     const dispatch = useAppDispatch();
     const quotationId = useAppSelector((state) => state.budgetForm.quotationInfo[scope].id);
     const hasBudgetChanges = useAppSelector((state) => selectBudgetHasChanges(state, scope));
+    const showCreateOrderButton = useAppSelector(
+        (state) => state.settings.value?.interface.showCreateOrderButton ?? false,
+    );
+    const shouldShowCreateOrderButton = scope === "budget_form_edit" || showCreateOrderButton;
     const createOrderDisabledReason = quotationId === undefined
         ? "Salve o orçamento antes de criar um pedido."
         : hasBudgetChanges
@@ -50,7 +57,12 @@ const QuotationInfo = ({
             <QuotationNotes scope={scope} />
             <QuotationStatus scope={scope} />
             <QuotationFreight scope={scope} />
-            {!readOnly && (
+            {attachmentsPosition === "quotationFreight" && (
+                <Box w={160}>
+                    <QuotationAttachments scope={scope} readOnly={readOnly} buttonHeight={42} />
+                </Box>
+            )}
+            {!readOnly && shouldShowCreateOrderButton && (
                 <Tooltip
                     label={createOrderDisabledReason}
                     disabled={createOrderDisabledReason === null}

@@ -34,7 +34,7 @@ export const defaultItemValueModeOptions = {
 
 /** configuração inicial completa usada na primeira execução do aplicativo */
 export const DEFAULT_APP_SETTINGS: AppSettings = {
-    version: 18,
+    version: 22,
     sans: false,
     updatePending: false,
     general: {
@@ -49,6 +49,15 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
     interface: {
         autoScale: true,
         scalePercent: 100,
+        budgetHeaderPosition: "top",
+        budgetCustomizationPosition: "right",
+        budgetAttachmentsPosition: "itemActions",
+        showCreateOrderButton: false,
+        showBudgetHeaderTitle: true,
+        showBudgetHeaderDescription: true,
+        budgetHeaderCustomizationIconOnly: false,
+        budgetHeaderSaveContinueIconOnly: false,
+        budgetHeaderSavePrimaryIconOnly: false,
         budgetTable: {
             defaultSimpleMode: true,
             defaultTagEditingEnabled: true,
@@ -97,6 +106,15 @@ export const cloneSettings = (settings: AppSettings): AppSettings => ({
     interface: {
         autoScale: settings.interface.autoScale,
         scalePercent: settings.interface.scalePercent,
+        budgetHeaderPosition: settings.interface.budgetHeaderPosition,
+        budgetCustomizationPosition: settings.interface.budgetCustomizationPosition,
+        budgetAttachmentsPosition: settings.interface.budgetAttachmentsPosition,
+        showCreateOrderButton: settings.interface.showCreateOrderButton,
+        showBudgetHeaderTitle: settings.interface.showBudgetHeaderTitle,
+        showBudgetHeaderDescription: settings.interface.showBudgetHeaderDescription,
+        budgetHeaderCustomizationIconOnly: settings.interface.budgetHeaderCustomizationIconOnly,
+        budgetHeaderSaveContinueIconOnly: settings.interface.budgetHeaderSaveContinueIconOnly,
+        budgetHeaderSavePrimaryIconOnly: settings.interface.budgetHeaderSavePrimaryIconOnly,
         budgetTable: {
             defaultSimpleMode: settings.interface.budgetTable.defaultSimpleMode,
             defaultTagEditingEnabled: settings.interface.budgetTable.defaultTagEditingEnabled,

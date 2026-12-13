@@ -55,9 +55,18 @@ type BoardingInputMode = "calendarDays" | "businessDays" | "date";
 /** esquema de cores do aplicativo */
 type AppColorScheme = "auto" | "light" | "dark";
 
+/** posição do cabeçalho da tela de criação de orçamento */
+type BudgetHeaderPosition = "top" | "bottom";
+
+/** posição do botão de customização no cabeçalho de criação de orçamento */
+type BudgetCustomizationPosition = "right" | "beforeTitle" | "afterId";
+
+/** posição do botão de anexos na tela de criação de orçamento */
+type BudgetAttachmentsPosition = "itemActions" | "quotationFreight" | "saveButtons";
+
 /** configurações completas do aplicativo, com todos os valores definidos. */
 type AppSettings = {
-    version: 18;
+    version: 22;
     sans: boolean;
     updatePending: boolean;
     general: {
@@ -72,6 +81,15 @@ type AppSettings = {
     interface: {
         autoScale: boolean;
         scalePercent: number;
+        budgetHeaderPosition: BudgetHeaderPosition;
+        budgetCustomizationPosition: BudgetCustomizationPosition;
+        budgetAttachmentsPosition: BudgetAttachmentsPosition;
+        showCreateOrderButton: boolean;
+        showBudgetHeaderTitle: boolean;
+        showBudgetHeaderDescription: boolean;
+        budgetHeaderCustomizationIconOnly: boolean;
+        budgetHeaderSaveContinueIconOnly: boolean;
+        budgetHeaderSavePrimaryIconOnly: boolean;
         budgetTable: {
             defaultSimpleMode: boolean;
             defaultTagEditingEnabled: boolean;
@@ -110,6 +128,15 @@ type AppSettingsUpdate = {
     interface?: {
         autoScale?: boolean;
         scalePercent?: number;
+        budgetHeaderPosition?: BudgetHeaderPosition;
+        budgetCustomizationPosition?: BudgetCustomizationPosition;
+        budgetAttachmentsPosition?: BudgetAttachmentsPosition;
+        showCreateOrderButton?: boolean;
+        showBudgetHeaderTitle?: boolean;
+        showBudgetHeaderDescription?: boolean;
+        budgetHeaderCustomizationIconOnly?: boolean;
+        budgetHeaderSaveContinueIconOnly?: boolean;
+        budgetHeaderSavePrimaryIconOnly?: boolean;
         budgetTable?: {
             defaultSimpleMode?: boolean;
             defaultTagEditingEnabled?: boolean;

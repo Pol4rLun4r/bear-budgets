@@ -7,6 +7,24 @@ type QuotationSaveResult<T> = {
 
 export const quotationApi = api.injectEndpoints({
     endpoints: (build) => ({
+        getNextQuotationId: build.query<number, void>({
+            async queryFn() {
+                const result = await window.api.quotation.getNextId();
+
+                if (!result.success) {
+                    return {
+                        error: {
+                            status: "CUSTOM_ERROR",
+                            error: result.data,
+                            code: result.code,
+                        },
+                    };
+                }
+
+                return { data: result.data };
+            },
+            providesTags: ["QuotationSummary"],
+        }),
         getQuotationDashboardMetrics: build.query<QuotationDashboardData, string>({
             async queryFn(month) {
                 const result = await window.api.quotation.getDashboardMetrics(month);
@@ -191,6 +209,7 @@ export const quotationApi = api.injectEndpoints({
 });
 
 export const {
+    useGetNextQuotationIdQuery,
     useGetQuotationDashboardMetricsQuery,
     useGetFullQuotationQuery,
     useGetQuotationSummariesQuery,

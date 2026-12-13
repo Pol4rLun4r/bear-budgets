@@ -25,9 +25,16 @@ interface ButtonsProps {
     tagEditingEnabled: boolean;
     onTagEditingChange: (enabled: boolean) => void;
     readOnly?: boolean;
+    attachmentsPosition: BudgetAttachmentsPosition;
 }
 
-const Buttons = ({ scope, tagEditingEnabled, onTagEditingChange, readOnly = false }: ButtonsProps) => {
+const Buttons = ({
+    scope,
+    tagEditingEnabled,
+    onTagEditingChange,
+    readOnly = false,
+    attachmentsPosition,
+}: ButtonsProps) => {
     const [itemOpened, { open: itemOpen, close: itemClose }] = useDisclosure(false)
     const [importOpened, { open: importOpen, close: importClose }] = useDisclosure(false)
     const [deleteOpened, { open: deleteOpen, close: deleteClose }] = useDisclosure(false)
@@ -82,12 +89,14 @@ const Buttons = ({ scope, tagEditingEnabled, onTagEditingChange, readOnly = fals
                 </Stack>
                 <Divider orientation="vertical" />
                 <Stack gap="xs" w={160}>
-                    <QuotationAttachments scope={scope} readOnly={readOnly} />
+                    {attachmentsPosition === "itemActions" && (
+                        <QuotationAttachments scope={scope} readOnly={readOnly} />
+                    )}
                     <Tooltip label="Adicionar Item">
                         <Button
                             w="100%"
                             size="md"
-                            h={36}
+                            h={attachmentsPosition === "itemActions" ? 36 : 80}
                             leftSection={<IconPlus size={20} />}
                             radius="lg"
                             variant="light"

@@ -18,6 +18,10 @@ Preferências do aplicativo:
 - Os arquivos de dados do aplicativo ficam em `bear-budgets-folder`, dentro da pasta de documentos do usuário. O aplicativo cria essa pasta na inicialização.
 - Os backups existentes em `bear-budgets-folder/backups` são movidos para `app.getPath("userData")/bear-budgets-backups` na primeira inicialização após a atualização.
 - O banco de dados, as configurações (`bear-budgets-settings.json`), as margens personalizadas, os apelidos de status, os prompts personalizados e o estado de leitura das novidades ficam dentro dessa pasta.
+- A posição do cabeçalho da tela de criação do orçamento é salva em `interface.budgetHeaderPosition` no arquivo de configurações JSON; arquivos anteriores recebem o padrão `top` durante a migração.
+- A posição do botão Customização no cabeçalho é salva em `interface.budgetCustomizationPosition`; o padrão é `right`, e também há as opções `beforeTitle` e `afterId`. A migração da versão 21 preserva as preferências existentes e adota `right`.
+- A opção de exibir o botão “Criar pedido” na tela de criação de orçamento é salva em `interface.showCreateOrderButton`; o padrão é oculto e arquivos anteriores recebem `false` durante a migração.
+- A exibição do título e da descrição do cabeçalho da tela de criação de orçamento é controlada por `interface.showBudgetHeaderTitle` e `interface.showBudgetHeaderDescription`; ambos ficam visíveis por padrão e arquivos anteriores recebem `true` durante a migração.
 - As configurações gerais incluem o marcador persistente `sans` para controlar a frequência da vinheta de inicialização e o marcador interno de atualização pendente. O processo principal sorteia o efeito uma vez por inicialização; a interface só recebe a decisão já calculada por um IPC de uso único.
 - Arquivos existentes fora dessa pasta não são movidos nem copiados automaticamente; a organização dos dados antigos é manual.
 - O arquivo armazena as preferências de interface, incluindo o modo simples padrão, os campos opcionais visíveis nos formulários de item e a opção de limpar automaticamente a pontuação do código interno, desativada por padrão.

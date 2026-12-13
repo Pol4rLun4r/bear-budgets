@@ -663,7 +663,7 @@ const OrderAttachments = ({
                                     <Text size="xs" c="dimmed">
                                         {linkedQuotationId === null
                                             ? 'Vincule um orçamento para habilitar a cópia.'
-                                            : `Copie os arquivos do orçamento ${String(linkedQuotationId).padStart(6, '0')} para este pedido.`}
+                                            : `Copie os arquivos do orçamento ${linkedQuotationId} para este pedido.`}
                                     </Text>
                                 </div>
                                 <Button

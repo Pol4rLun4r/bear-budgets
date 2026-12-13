@@ -14,6 +14,17 @@ const quotationSummaryQuery = `
     FROM quotations
 `;
 
+const getNextId = (db: Database) => () => {
+    const result = db.prepare(`
+        SELECT MAX(
+            COALESCE((SELECT seq FROM sqlite_sequence WHERE name = 'quotations'), 0),
+            COALESCE((SELECT MAX(id) FROM quotations), 0)
+        ) + 1 AS next_id
+    `).get() as { next_id: number };
+
+    return result.next_id;
+};
+
 /** cria uma nova cotação "a casca do orçamento" */
 const create = (db: Database) =>
     ({ notes, status, amount, total_value, quotation_freight }: Quotation) => {
@@ -303,6 +314,7 @@ const update = (db: Database) =>
 
 const quotationRepository = (db: Database) => {
     return {
+        getNextId: getNextId(db),
         create: create(db),
         getById: getById(db),
         deleteById: deleteById(db),

@@ -43,7 +43,7 @@ describe("Duplicar cotação", () => {
         expect(copy.quotation.total_value).toBe(original.quotation.total_value);
         expect(copy.quotation.quotation_freight).toBe(original.quotation.quotation_freight);
         expect(copy.quotation.notes).toBe(
-            `Cópia do orçamento ${String(originalId).padStart(6, "0")}\n\n${original.quotation.notes}`,
+            `Cópia do orçamento ${originalId}\n\n${original.quotation.notes}`,
         );
         expect(copy.items).toHaveLength(original.items.length);
 

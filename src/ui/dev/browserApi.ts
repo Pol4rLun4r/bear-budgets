@@ -466,6 +466,10 @@ export const createBrowserPreviewApi = (): API => {
             write: writeBrowserClipboard,
         },
         quotation: {
+            async getNextId() {
+                const lastId = Math.max(0, ...demoQuotations.map(({ id }) => id ?? 0));
+                return success(lastId + 1);
+            },
             async getDashboardMetrics(month) {
                 if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
                     return failure("O mês deve estar no formato AAAA-MM.");
@@ -738,6 +742,12 @@ export const createBrowserPreviewApi = (): API => {
                     interface: {
                         ...settings.interface,
                         ...update.interface,
+                        budgetHeaderPosition:
+                            update.interface?.budgetHeaderPosition
+                            ?? settings.interface.budgetHeaderPosition,
+                        budgetCustomizationPosition:
+                            update.interface?.budgetCustomizationPosition
+                            ?? settings.interface.budgetCustomizationPosition,
                         budgetTable: {
                             ...settings.interface.budgetTable,
                             ...update.interface?.budgetTable,

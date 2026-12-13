@@ -74,7 +74,7 @@ const settingsFileSchema = z.strictObject(
             error: fileSchemaError,
         }).int({
             error: fileSchemaError,
-        }).refine((version) => version >= 1 && version <= 18, {
+        }).refine((version) => version >= 1 && version <= 22, {
             error: fileSchemaError,
         }),
         sans: z.boolean().optional(),
@@ -116,6 +116,19 @@ const settingsFileSchema = z.strictObject(
             {
                 autoScale: z.boolean().optional(),
                 scalePercent: z.number().int().min(75).max(150).optional(),
+                budgetHeaderPosition: z.enum(["top", "bottom"]).optional(),
+                budgetCustomizationPosition: z.enum(["right", "beforeTitle", "afterId"]).optional(),
+                budgetAttachmentsPosition: z.enum([
+                    "itemActions",
+                    "quotationFreight",
+                    "saveButtons",
+                ]).optional(),
+                showCreateOrderButton: z.boolean().optional(),
+                showBudgetHeaderTitle: z.boolean().optional(),
+                showBudgetHeaderDescription: z.boolean().optional(),
+                budgetHeaderCustomizationIconOnly: z.boolean().optional(),
+                budgetHeaderSaveContinueIconOnly: z.boolean().optional(),
+                budgetHeaderSavePrimaryIconOnly: z.boolean().optional(),
                 budgetTable: z.strictObject(
                     {
                         defaultSimpleMode: z.boolean(),
@@ -246,6 +259,41 @@ const settingsFileSchema = z.strictObject(
         });
     }
 
+    if (version >= 19 && interfaceSettings.budgetHeaderPosition === undefined) {
+        context.addIssue({
+            code: "custom",
+            path: ["interface", "budgetHeaderPosition"],
+            message: "Invalid settings file: invalid interface settings.",
+        });
+    }
+
+    if (version >= 22 && interfaceSettings.budgetCustomizationPosition === undefined) {
+        context.addIssue({
+            code: "custom",
+            path: ["interface", "budgetCustomizationPosition"],
+            message: "Invalid settings file: invalid interface settings.",
+        });
+    }
+
+    if (version >= 20 && interfaceSettings.showCreateOrderButton === undefined) {
+        context.addIssue({
+            code: "custom",
+            path: ["interface", "showCreateOrderButton"],
+            message: "Invalid settings file: invalid interface settings.",
+        });
+    }
+
+    if (version >= 21 && (
+        interfaceSettings.showBudgetHeaderTitle === undefined ||
+        interfaceSettings.showBudgetHeaderDescription === undefined
+    )) {
+        context.addIssue({
+            code: "custom",
+            path: ["interface", "showBudgetHeaderTitle"],
+            message: "Invalid settings file: invalid interface settings.",
+        });
+    }
+
     if (version >= 4 && budgetTable.defaultTagEditingEnabled === undefined) {
         context.addIssue({
             code: "custom",
@@ -350,7 +398,7 @@ export const validateSettings = (value: unknown): AppSettings => {
 
     // completa campos introduzidos em versões posteriores e padroniza a versão atual
     const validatedSettings: AppSettings = {
-        version: 18,
+        version: 22,
         sans: result.data.sans ?? DEFAULT_APP_SETTINGS.sans,
         updatePending: result.data.updatePending ?? DEFAULT_APP_SETTINGS.updatePending,
         general: {
@@ -372,6 +420,24 @@ export const validateSettings = (value: unknown): AppSettings => {
                 DEFAULT_APP_SETTINGS.interface.autoScale,
             scalePercent: interfaceSettings.scalePercent ??
                 DEFAULT_APP_SETTINGS.interface.scalePercent,
+            budgetHeaderPosition: interfaceSettings.budgetHeaderPosition ??
+                DEFAULT_APP_SETTINGS.interface.budgetHeaderPosition,
+            budgetCustomizationPosition: interfaceSettings.budgetCustomizationPosition ??
+                DEFAULT_APP_SETTINGS.interface.budgetCustomizationPosition,
+            budgetAttachmentsPosition: interfaceSettings.budgetAttachmentsPosition ??
+                DEFAULT_APP_SETTINGS.interface.budgetAttachmentsPosition,
+            showCreateOrderButton: interfaceSettings.showCreateOrderButton ??
+                DEFAULT_APP_SETTINGS.interface.showCreateOrderButton,
+            showBudgetHeaderTitle: interfaceSettings.showBudgetHeaderTitle ??
+                DEFAULT_APP_SETTINGS.interface.showBudgetHeaderTitle,
+            showBudgetHeaderDescription: interfaceSettings.showBudgetHeaderDescription ??
+                DEFAULT_APP_SETTINGS.interface.showBudgetHeaderDescription,
+            budgetHeaderCustomizationIconOnly: interfaceSettings.budgetHeaderCustomizationIconOnly ??
+                DEFAULT_APP_SETTINGS.interface.budgetHeaderCustomizationIconOnly,
+            budgetHeaderSaveContinueIconOnly: interfaceSettings.budgetHeaderSaveContinueIconOnly ??
+                DEFAULT_APP_SETTINGS.interface.budgetHeaderSaveContinueIconOnly,
+            budgetHeaderSavePrimaryIconOnly: interfaceSettings.budgetHeaderSavePrimaryIconOnly ??
+                DEFAULT_APP_SETTINGS.interface.budgetHeaderSavePrimaryIconOnly,
             budgetTable: {
                 defaultSimpleMode: budgetTable.defaultSimpleMode,
                 defaultTagEditingEnabled: budgetTable.defaultTagEditingEnabled ??

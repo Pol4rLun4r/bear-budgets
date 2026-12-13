@@ -7,7 +7,7 @@ const duplicateQuotationRepository = (db: Database) => {
         const original = repo.workFlows.getQuotationFull(quotationId);
         if (!original) return undefined;
 
-        const originalNumber = String(original.quotation.id).padStart(6, "0");
+        const originalNumber = String(original.quotation.id);
         const notes = `Cópia do orçamento ${originalNumber}${
             original.quotation.notes ? `\n\n${original.quotation.notes}` : ""
         }`;

@@ -1,6 +1,7 @@
 const NO_PAYLOAD_CHANNELS = new Set<keyof EventRequestMapping>([
     "brand:getAll",
     "supplier:getAll",
+    "quotation:getNextId",
     "order:getStatuses",
     "window:minimize",
     "window:maximizeToggle",

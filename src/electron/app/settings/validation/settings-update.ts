@@ -146,6 +146,31 @@ const settingsUpdateSchema = z.strictObject(
                 }).max(150, {
                     error: "Invalid settings update: scalePercent must be between 75 and 150.",
                 }).optional(),
+                budgetHeaderPosition: z.enum(["top", "bottom"], {
+                    error: "Invalid settings update: budgetHeaderPosition must be top or bottom.",
+                }).optional(),
+                budgetCustomizationPosition: z.enum(["right", "beforeTitle", "afterId"], {
+                    error: "Invalid settings update: invalid budget customization position.",
+                }).optional(),
+                budgetAttachmentsPosition: z.enum([
+                    "itemActions",
+                    "quotationFreight",
+                    "saveButtons",
+                ], {
+                    error: "Invalid settings update: invalid budget attachments position.",
+                }).optional(),
+                showCreateOrderButton: z.boolean({
+                    error: "Invalid settings update: showCreateOrderButton must be a boolean.",
+                }).optional(),
+                showBudgetHeaderTitle: z.boolean({
+                    error: "Invalid settings update: showBudgetHeaderTitle must be a boolean.",
+                }).optional(),
+                showBudgetHeaderDescription: z.boolean({
+                    error: "Invalid settings update: showBudgetHeaderDescription must be a boolean.",
+                }).optional(),
+                budgetHeaderCustomizationIconOnly: z.boolean().optional(),
+                budgetHeaderSaveContinueIconOnly: z.boolean().optional(),
+                budgetHeaderSavePrimaryIconOnly: z.boolean().optional(),
                 budgetTable: budgetTableUpdateSchema.optional(),
                 itemForm: itemFormUpdateSchema.optional(),
             },
@@ -159,6 +184,15 @@ const settingsUpdateSchema = z.strictObject(
         settings.appearance !== undefined ||
         settings.interface?.autoScale !== undefined ||
         settings.interface?.scalePercent !== undefined ||
+        settings.interface?.budgetHeaderPosition !== undefined ||
+        settings.interface?.budgetCustomizationPosition !== undefined ||
+        settings.interface?.budgetAttachmentsPosition !== undefined ||
+        settings.interface?.showCreateOrderButton !== undefined ||
+        settings.interface?.showBudgetHeaderTitle !== undefined ||
+        settings.interface?.showBudgetHeaderDescription !== undefined ||
+        settings.interface?.budgetHeaderCustomizationIconOnly !== undefined ||
+        settings.interface?.budgetHeaderSaveContinueIconOnly !== undefined ||
+        settings.interface?.budgetHeaderSavePrimaryIconOnly !== undefined ||
         settings.interface?.budgetTable !== undefined ||
         settings.interface?.itemForm !== undefined,
     { error: "Invalid settings update: at least one setting is required." },
@@ -170,6 +204,18 @@ const strictObjectErrorMessages: Record<string, string> = {
     general: "Invalid settings update: invalid general settings.",
     appearance: "Invalid settings update: invalid appearance settings.",
     interface: "Invalid settings update: invalid interface settings.",
+    "interface.budgetHeaderPosition":
+        "Invalid settings update: invalid interface settings.",
+    "interface.budgetCustomizationPosition":
+        "Invalid settings update: invalid interface settings.",
+    "interface.budgetAttachmentsPosition":
+        "Invalid settings update: invalid interface settings.",
+    "interface.showCreateOrderButton":
+        "Invalid settings update: invalid interface settings.",
+    "interface.showBudgetHeaderTitle":
+        "Invalid settings update: invalid interface settings.",
+    "interface.showBudgetHeaderDescription":
+        "Invalid settings update: invalid interface settings.",
     "interface.budgetTable": "Invalid settings update: invalid budget table settings.",
     "interface.itemForm": "Invalid settings update: invalid item form settings.",
     "interface.itemForm.itemReference":

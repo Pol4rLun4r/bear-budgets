@@ -3,16 +3,39 @@ import { DEFAULT_APP_SETTINGS } from "./defaults.js";
 
 /** aplica as mudanças de compatibilidade necessárias conforme a versão de origem */
 export const migrateSettings = (settings: AppSettings, version: number): AppSettings => {
-    if (version >= 15) return settings;
+    if (version >= 22) return settings;
 
-    const withInternalCodeCleanupPreference: AppSettings = {
+    const withBudgetInterfacePreferences: AppSettings = {
         ...settings,
         interface: {
             ...settings.interface,
+            budgetHeaderPosition: version >= 19
+                ? settings.interface.budgetHeaderPosition
+                : DEFAULT_APP_SETTINGS.interface.budgetHeaderPosition,
+            budgetCustomizationPosition:
+                DEFAULT_APP_SETTINGS.interface.budgetCustomizationPosition,
+            showCreateOrderButton: version >= 20
+                ? settings.interface.showCreateOrderButton
+                : DEFAULT_APP_SETTINGS.interface.showCreateOrderButton,
+            showBudgetHeaderTitle: version >= 21
+                ? settings.interface.showBudgetHeaderTitle
+                : DEFAULT_APP_SETTINGS.interface.showBudgetHeaderTitle,
+            showBudgetHeaderDescription: version >= 21
+                ? settings.interface.showBudgetHeaderDescription
+                : DEFAULT_APP_SETTINGS.interface.showBudgetHeaderDescription,
+        },
+    };
+
+    if (version >= 15) return withBudgetInterfacePreferences;
+
+    const withInternalCodeCleanupPreference: AppSettings = {
+        ...withBudgetInterfacePreferences,
+        interface: {
+            ...withBudgetInterfacePreferences.interface,
             itemForm: {
-                ...settings.interface.itemForm,
+                ...withBudgetInterfacePreferences.interface.itemForm,
                 itemReference: {
-                    ...settings.interface.itemForm.itemReference,
+                    ...withBudgetInterfacePreferences.interface.itemForm.itemReference,
                     cleanInternalCodeOnInput: false,
                 },
             },

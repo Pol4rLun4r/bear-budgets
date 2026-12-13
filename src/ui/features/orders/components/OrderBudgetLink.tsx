@@ -159,10 +159,10 @@ export const OrderBudgetLink = memo(({
     const searchResults = (quotations ?? []).filter((quotation) => (
         quotation.id !== undefined
         && (String(quotation.id).includes(debouncedSearch.trim())
-            || String(quotation.id).padStart(6, '0').includes(debouncedSearch.trim()))
+            || String(quotation.id).includes(debouncedSearch.trim()))
     ));
 
-    const formatQuotationId = (id: number) => String(id).padStart(6, '0');
+    const formatQuotationId = (id: number) => String(id);
 
     return (
         <>

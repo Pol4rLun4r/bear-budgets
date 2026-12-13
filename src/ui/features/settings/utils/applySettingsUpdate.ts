@@ -23,6 +23,45 @@ const applySettingsUpdate = (
         nextInterface.scalePercent = interfaceUpdate.scalePercent;
     }
 
+    if (interfaceUpdate.budgetHeaderPosition !== undefined) {
+        nextInterface.budgetHeaderPosition = interfaceUpdate.budgetHeaderPosition;
+    }
+
+    if (interfaceUpdate.budgetCustomizationPosition !== undefined) {
+        nextInterface.budgetCustomizationPosition = interfaceUpdate.budgetCustomizationPosition;
+    }
+
+    if (interfaceUpdate.budgetAttachmentsPosition !== undefined) {
+        nextInterface.budgetAttachmentsPosition = interfaceUpdate.budgetAttachmentsPosition;
+    }
+
+    if (interfaceUpdate.showCreateOrderButton !== undefined) {
+        nextInterface.showCreateOrderButton = interfaceUpdate.showCreateOrderButton;
+    }
+
+    if (interfaceUpdate.showBudgetHeaderTitle !== undefined) {
+        nextInterface.showBudgetHeaderTitle = interfaceUpdate.showBudgetHeaderTitle;
+    }
+
+    if (interfaceUpdate.showBudgetHeaderDescription !== undefined) {
+        nextInterface.showBudgetHeaderDescription = interfaceUpdate.showBudgetHeaderDescription;
+    }
+
+    if (interfaceUpdate.budgetHeaderCustomizationIconOnly !== undefined) {
+        nextInterface.budgetHeaderCustomizationIconOnly =
+            interfaceUpdate.budgetHeaderCustomizationIconOnly;
+    }
+
+    if (interfaceUpdate.budgetHeaderSaveContinueIconOnly !== undefined) {
+        nextInterface.budgetHeaderSaveContinueIconOnly =
+            interfaceUpdate.budgetHeaderSaveContinueIconOnly;
+    }
+
+    if (interfaceUpdate.budgetHeaderSavePrimaryIconOnly !== undefined) {
+        nextInterface.budgetHeaderSavePrimaryIconOnly =
+            interfaceUpdate.budgetHeaderSavePrimaryIconOnly;
+    }
+
     if (interfaceUpdate.budgetTable) {
         nextInterface.budgetTable = {
             ...settings.interface.budgetTable,

@@ -62,6 +62,7 @@ const quotationHandlers = (db: Database, attachmentManager: QuotationAttachmentM
             );
         }
     });
+    ipcMainHandle('quotation:getNextId', services.quotation.getNextId);
     ipcMainHandle('quotation:getAllSummary', services.quotation.getAllSummary);
     ipcMainHandle('quotation:getDashboardMetrics', services.quotation.getDashboardMetrics);
     ipcMainHandle('quotation:getSummaryPage', services.quotation.getSummaryPage);

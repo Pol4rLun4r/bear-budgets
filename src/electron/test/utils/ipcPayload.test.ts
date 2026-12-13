@@ -21,6 +21,8 @@ describe("validateIpcPayload", () => {
 
     it("accepts channels without a payload only when none is provided", () => {
         expect(() => validateIpcPayload("window:close", undefined)).not.toThrow();
+        expect(() => validateIpcPayload("quotation:getNextId", undefined)).not.toThrow();
+        expect(() => validateIpcPayload("quotation:getNextId", {})).toThrow("Invalid IPC payload");
         expect(() => validateIpcPayload("window:close", {})).toThrow("Invalid IPC payload");
     });
 

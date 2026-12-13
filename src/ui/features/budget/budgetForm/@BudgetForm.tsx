@@ -22,6 +22,7 @@ interface BudgetFormProps {
   scope: BudgetFormScope;
   readOnly?: boolean;
   submitPlacement?: "inline" | "external";
+  attachmentsPosition?: BudgetAttachmentsPosition;
 }
 
 const BudgetForm = ({
@@ -29,6 +30,7 @@ const BudgetForm = ({
   close,
   readOnly = false,
   submitPlacement = "inline",
+  attachmentsPosition = "itemActions",
 }: BudgetFormProps) => {
   const dispatch = useAppDispatch();
   const defaultSimpleMode = useAppSelector(
@@ -77,8 +79,13 @@ const BudgetForm = ({
         close={close}
         readOnly={readOnly}
         showSubmitButton={submitPlacement === "inline"}
+        attachmentsPosition={attachmentsPosition}
       />
-      <Items scope={scope} attachmentsReadOnly={readOnly} />
+      <Items
+        scope={scope}
+        attachmentsReadOnly={readOnly}
+        attachmentsPosition={attachmentsPosition}
+      />
     </div>
   )
 }

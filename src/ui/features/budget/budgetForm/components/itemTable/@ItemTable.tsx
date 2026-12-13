@@ -22,10 +22,12 @@ const ItemTable = ({
     scope,
     readOnly = false,
     attachmentsReadOnly = readOnly,
+    attachmentsPosition = "itemActions",
 }: {
     scope: BudgetFormScope;
     readOnly?: boolean;
     attachmentsReadOnly?: boolean;
+    attachmentsPosition?: BudgetAttachmentsPosition;
 }) => {
     const dispatch = useAppDispatch();
     const listItems = useAppSelector((state) => state.budgetForm.itemTable[scope]);
@@ -44,6 +46,7 @@ const ItemTable = ({
                             enabled,
                         }))}
                         readOnly={attachmentsReadOnly}
+                        attachmentsPosition={attachmentsPosition}
                     />
                 </div>
                 <div className={classes.content}>

@@ -34,4 +34,84 @@ describe("applySettingsUpdate", () => {
         expect(result.appearance.showSidebarItemNames).toBe(false);
         expect(result.interface).toBe(settings.interface);
     });
+
+    it("updates the budget header position without changing other interface preferences", () => {
+        const settings = cloneSettings(DEFAULT_APP_SETTINGS);
+
+        const result = applySettingsUpdate(settings, {
+            interface: { budgetHeaderPosition: "bottom" },
+        });
+
+        expect(result.interface.budgetHeaderPosition).toBe("bottom");
+        expect(result.interface.budgetTable).toEqual(settings.interface.budgetTable);
+        expect(settings.interface.budgetHeaderPosition).toBe("top");
+    });
+
+    it("updates the customization button position without changing other interface preferences", () => {
+        const settings = cloneSettings(DEFAULT_APP_SETTINGS);
+
+        const result = applySettingsUpdate(settings, {
+            interface: { budgetCustomizationPosition: "afterId" },
+        });
+
+        expect(result.interface.budgetCustomizationPosition).toBe("afterId");
+        expect(result.interface.budgetTable).toEqual(settings.interface.budgetTable);
+        expect(settings.interface.budgetCustomizationPosition).toBe("right");
+    });
+
+    it("updates the attachment button position without changing other interface preferences", () => {
+        const settings = cloneSettings(DEFAULT_APP_SETTINGS);
+
+        const result = applySettingsUpdate(settings, {
+            interface: { budgetAttachmentsPosition: "saveButtons" },
+        });
+
+        expect(result.interface.budgetAttachmentsPosition).toBe("saveButtons");
+        expect(result.interface.budgetCustomizationPosition).toBe("right");
+        expect(settings.interface.budgetAttachmentsPosition).toBe("itemActions");
+    });
+
+    it("updates create-order button visibility without changing other interface preferences", () => {
+        const settings = cloneSettings(DEFAULT_APP_SETTINGS);
+
+        const result = applySettingsUpdate(settings, {
+            interface: { showCreateOrderButton: true },
+        });
+
+        expect(result.interface.showCreateOrderButton).toBe(true);
+        expect(result.interface.budgetHeaderPosition).toBe("top");
+        expect(settings.interface.showCreateOrderButton).toBe(false);
+    });
+
+    it("updates budget header title and description visibility", () => {
+        const settings = cloneSettings(DEFAULT_APP_SETTINGS);
+
+        const result = applySettingsUpdate(settings, {
+            interface: {
+                showBudgetHeaderTitle: false,
+                showBudgetHeaderDescription: false,
+            },
+        });
+
+        expect(result.interface.showBudgetHeaderTitle).toBe(false);
+        expect(result.interface.showBudgetHeaderDescription).toBe(false);
+        expect(settings.interface.showBudgetHeaderTitle).toBe(true);
+        expect(settings.interface.showBudgetHeaderDescription).toBe(true);
+    });
+
+    it("updates each budget header button icon preference independently", () => {
+        const settings = cloneSettings(DEFAULT_APP_SETTINGS);
+
+        const result = applySettingsUpdate(settings, {
+            interface: {
+                budgetHeaderCustomizationIconOnly: true,
+                budgetHeaderSaveContinueIconOnly: true,
+            },
+        });
+
+        expect(result.interface.budgetHeaderCustomizationIconOnly).toBe(true);
+        expect(result.interface.budgetHeaderSaveContinueIconOnly).toBe(true);
+        expect(result.interface.budgetHeaderSavePrimaryIconOnly).toBe(false);
+        expect(settings.interface.budgetHeaderCustomizationIconOnly).toBe(false);
+    });
 });

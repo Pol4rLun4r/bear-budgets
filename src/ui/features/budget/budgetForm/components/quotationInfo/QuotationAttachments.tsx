@@ -83,6 +83,7 @@ import classes from "./QuotationAttachments.module.css";
 interface QuotationAttachmentsProps {
     scope: BudgetFormScope;
     readOnly?: boolean;
+    buttonHeight?: number;
 }
 
 type AttachmentItem = QuotationAttachmentDraftItem;
@@ -235,7 +236,11 @@ const SortableAttachmentRow = ({
     );
 };
 
-const QuotationAttachments = ({ scope, readOnly = false }: QuotationAttachmentsProps) => {
+const QuotationAttachments = ({
+    scope,
+    readOnly = false,
+    buttonHeight = 36,
+}: QuotationAttachmentsProps) => {
     const [opened, { open, close }] = useDisclosure(false);
     const [dragging, setDragging] = useState(false);
     const [duplicateImport, setDuplicateImport] = useState<{
@@ -868,7 +873,7 @@ const QuotationAttachments = ({ scope, readOnly = false }: QuotationAttachmentsP
                     variant="light"
                     radius="lg"
                     size="md"
-                    h={36}
+                    h={buttonHeight}
                     w="100%"
                     className={classes.attachmentsButton}
                     aria-label={`Anexos, ${attachmentLabel}`}

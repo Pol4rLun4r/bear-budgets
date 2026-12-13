@@ -19,6 +19,11 @@ interface SubmitBudgetArgs {
     keepOpen?: boolean;
 }
 
+interface SubmitBudgetResult {
+    warnings: string[];
+    quotationId: number;
+}
+
 const getErrorMessage = (error: unknown) => {
     if (
         typeof error === "object" &&
@@ -35,7 +40,7 @@ const getErrorMessage = (error: unknown) => {
 };
 
 export const submitBudget = createAsyncThunk<
-    string[],
+    SubmitBudgetResult,
     SubmitBudgetArgs,
     { state: RootState; rejectValue: string }
 >(
@@ -68,16 +73,16 @@ export const submitBudget = createAsyncThunk<
                     items,
                 })).unwrap();
 
+                if (!Number.isSafeInteger(result.data?.quotationId) || result.data.quotationId <= 0) {
+                    return rejectWithValue("Não foi possível identificar o orçamento recém-criado.");
+                }
+
                 dispatch(resetBudgetsPageIfUnfiltered());
                 dispatch(resetItemsPageIfUnfiltered(
                     Boolean(getState().items.search?.trim()),
                 ));
 
                 if (keepOpen) {
-                    if (!Number.isSafeInteger(result.data?.quotationId) || result.data.quotationId <= 0) {
-                        return rejectWithValue("Não foi possível identificar o orçamento recém-criado.");
-                    }
-
                     const savedQuotation = { ...quotation, id: result.data.quotationId };
                     dispatch(setQuotation({ scope, data: savedQuotation }));
                     dispatch(setOriginalBudget({
@@ -89,7 +94,10 @@ export const submitBudget = createAsyncThunk<
                     dispatch(resetAllBudgetData());
                 }
 
-                return result.warnings ?? [];
+                return {
+                    warnings: result.warnings ?? [],
+                    quotationId: result.data.quotationId,
+                };
             }
 
             if (quotationId === undefined || !Number.isSafeInteger(quotationId) || quotationId <= 0) {
@@ -120,7 +128,10 @@ export const submitBudget = createAsyncThunk<
                 dispatch(resetBudgetAttachments(scope));
             }
 
-            return result.warnings ?? [];
+            return {
+                warnings: result.warnings ?? [],
+                quotationId,
+            };
         } catch (error) {
             return rejectWithValue(getErrorMessage(error));
         }

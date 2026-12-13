@@ -8,6 +8,16 @@ const releaseContent = import.meta.glob("../content/*.md", {
 
 export const releases: Release[] = [
     {
+        version: "6.1.0",
+        date: "2026-12-12",
+        dateLabel: "12 de dezembro de 2026",
+        title: "Customizações do cabeçalho dos orçamentos",
+        summary:
+            "Personalize a posição do cabeçalho e dos anexos, use botões de salvamento somente com ícone e mantenha Criar pedido visível ao editar orçamentos.",
+        content: releaseContent["../content/6.1.0.md"],
+        isDraft: true,
+    },
+    {
         version: "6.0.0",
         date: "2026-12-10",
         dateLabel: "10 de dezembro de 2026",

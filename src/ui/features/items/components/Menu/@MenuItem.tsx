@@ -138,7 +138,7 @@ const MenuItem = ({ children }: MenuItemProps) => {
                 <List>
                     {blockedQuotations.map(({ quotation_id }) => (
                         <List.Item key={quotation_id}>
-                            Orçamento {String(quotation_id).padStart(6, "0")}
+                            Orçamento {quotation_id}
                         </List.Item>
                     ))}
                 </List>

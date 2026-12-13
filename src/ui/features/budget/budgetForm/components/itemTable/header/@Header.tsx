@@ -13,9 +13,16 @@ interface HeaderProps {
     tagEditingEnabled: boolean;
     onTagEditingChange: (enabled: boolean) => void;
     readOnly?: boolean;
+    attachmentsPosition: BudgetAttachmentsPosition;
 }
 
-const Header = ({ scope, tagEditingEnabled, onTagEditingChange, readOnly = false }: HeaderProps) => {
+const Header = ({
+    scope,
+    tagEditingEnabled,
+    onTagEditingChange,
+    readOnly = false,
+    attachmentsPosition,
+}: HeaderProps) => {
     return (
         <Group
             justify="space-between"
@@ -30,6 +37,7 @@ const Header = ({ scope, tagEditingEnabled, onTagEditingChange, readOnly = false
                 tagEditingEnabled={tagEditingEnabled}
                 onTagEditingChange={onTagEditingChange}
                 readOnly={readOnly}
+                attachmentsPosition={attachmentsPosition}
             />
         </Group>
     )

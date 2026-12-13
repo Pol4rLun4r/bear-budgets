@@ -12,6 +12,8 @@ dist
 dist-react
 dist-electron
 *.local
+test-results/
+playwright-report/
 
 docs/.obsidian/workspace.json
 

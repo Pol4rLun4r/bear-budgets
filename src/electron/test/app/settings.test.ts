@@ -66,6 +66,11 @@ describe("settings store", () => {
         expect(store.get().general.autoOpenNews).toBe(true);
         expect(store.get().general.previewFeaturesEnabled).toBe(false);
         expect(store.get().appearance.showSidebarItemNames).toBe(true);
+        expect(store.get().interface.showCreateOrderButton).toBe(false);
+        expect(store.get().interface.showBudgetHeaderTitle).toBe(true);
+        expect(store.get().interface.showBudgetHeaderDescription).toBe(true);
+        expect(store.get().interface.budgetAttachmentsPosition).toBe("itemActions");
+        expect(store.get().interface.budgetCustomizationPosition).toBe("right");
         expect(store.get().interface.itemForm).toEqual({
             itemReference: {
                 defaultSimpleMode: false,
@@ -95,6 +100,272 @@ describe("settings store", () => {
                 defaultDelivery: 3,
             },
         });
+    });
+
+    it("migrates version 18 files with the header at the top and the order button hidden", async () => {
+        const version18Settings = {
+            ...structuredClone(DEFAULT_APP_SETTINGS),
+            version: 18,
+        };
+        Reflect.deleteProperty(version18Settings.interface, "budgetHeaderPosition");
+        await writeFile(settingsPath, JSON.stringify(version18Settings));
+
+        const store = createSettingsStore(settingsPath);
+        await store.initialize();
+
+        expect(store.get().version).toBe(22);
+        expect(store.get().interface.budgetHeaderPosition).toBe("top");
+        expect(store.get().interface.showCreateOrderButton).toBe(false);
+        expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
+    });
+
+    it("migrates version 19 files without changing header settings and adds header visibility defaults", async () => {
+        const version19Settings = {
+            ...structuredClone(DEFAULT_APP_SETTINGS),
+            version: 19,
+            interface: {
+                ...structuredClone(DEFAULT_APP_SETTINGS.interface),
+                budgetHeaderPosition: "bottom" as const,
+            },
+        };
+        Reflect.deleteProperty(version19Settings.interface, "showCreateOrderButton");
+        await writeFile(settingsPath, JSON.stringify(version19Settings));
+
+        const store = createSettingsStore(settingsPath);
+        await store.initialize();
+
+        expect(store.get().version).toBe(22);
+        expect(store.get().interface.budgetHeaderPosition).toBe("bottom");
+        expect(store.get().interface.showCreateOrderButton).toBe(false);
+        expect(store.get().interface.showBudgetHeaderTitle).toBe(true);
+        expect(store.get().interface.showBudgetHeaderDescription).toBe(true);
+    });
+
+    it("migrates version 20 files without changing existing budget header preferences", async () => {
+        const version20Settings = {
+            ...structuredClone(DEFAULT_APP_SETTINGS),
+            version: 20,
+            interface: {
+                ...structuredClone(DEFAULT_APP_SETTINGS.interface),
+                budgetHeaderPosition: "bottom" as const,
+                showCreateOrderButton: true,
+            },
+        };
+        Reflect.deleteProperty(version20Settings.interface, "showBudgetHeaderTitle");
+        Reflect.deleteProperty(version20Settings.interface, "showBudgetHeaderDescription");
+        await writeFile(settingsPath, JSON.stringify(version20Settings));
+
+        const store = createSettingsStore(settingsPath);
+        await store.initialize();
+
+        expect(store.get().version).toBe(22);
+        expect(store.get().interface.budgetHeaderPosition).toBe("bottom");
+        expect(store.get().interface.showCreateOrderButton).toBe(true);
+        expect(store.get().interface.showBudgetHeaderTitle).toBe(true);
+        expect(store.get().interface.showBudgetHeaderDescription).toBe(true);
+    });
+
+    it("migrates version 21 files with customized header visibility and the default customization position", async () => {
+        const version21Settings = {
+            ...structuredClone(DEFAULT_APP_SETTINGS),
+            version: 21,
+            interface: {
+                ...structuredClone(DEFAULT_APP_SETTINGS.interface),
+                showBudgetHeaderTitle: false,
+                showBudgetHeaderDescription: false,
+            },
+        };
+        Reflect.deleteProperty(version21Settings.interface, "budgetCustomizationPosition");
+        await writeFile(settingsPath, JSON.stringify(version21Settings));
+
+        const store = createSettingsStore(settingsPath);
+        await store.initialize();
+
+        expect(store.get().version).toBe(22);
+        expect(store.get().interface.showBudgetHeaderTitle).toBe(false);
+        expect(store.get().interface.showBudgetHeaderDescription).toBe(false);
+        expect(store.get().interface.budgetCustomizationPosition).toBe("right");
+    });
+
+    it("persists the selected budget header position in the JSON file", async () => {
+        const store = createSettingsStore(settingsPath);
+        await store.initialize();
+
+        const settings = await store.update({
+            interface: { budgetHeaderPosition: "bottom" },
+        });
+
+        expect(settings.interface.budgetHeaderPosition).toBe("bottom");
+        expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(settings);
+
+        const restartedStore = createSettingsStore(settingsPath);
+        await restartedStore.initialize();
+        expect(restartedStore.get().interface.budgetHeaderPosition).toBe("bottom");
+    });
+
+    it("persists the selected customization button position in the JSON file", async () => {
+        const store = createSettingsStore(settingsPath);
+        await store.initialize();
+
+        const settings = await store.update({
+            interface: { budgetCustomizationPosition: "afterId" },
+        });
+
+        expect(settings.interface.budgetCustomizationPosition).toBe("afterId");
+        expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(settings);
+
+        const restartedStore = createSettingsStore(settingsPath);
+        await restartedStore.initialize();
+        expect(restartedStore.get().interface.budgetCustomizationPosition).toBe("afterId");
+    });
+
+    it("persists the selected attachment button position in the JSON file", async () => {
+        const store = createSettingsStore(settingsPath);
+        await store.initialize();
+
+        const settings = await store.update({
+            interface: { budgetAttachmentsPosition: "quotationFreight" },
+        });
+
+        expect(settings.interface.budgetAttachmentsPosition).toBe("quotationFreight");
+        expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(settings);
+
+        const restartedStore = createSettingsStore(settingsPath);
+        await restartedStore.initialize();
+        expect(restartedStore.get().interface.budgetAttachmentsPosition).toBe("quotationFreight");
+    });
+
+    it("uses the default attachment button position for older settings files", async () => {
+        const version22Settings = {
+            ...structuredClone(DEFAULT_APP_SETTINGS),
+            version: 22,
+        };
+        Reflect.deleteProperty(version22Settings.interface, "budgetAttachmentsPosition");
+        await writeFile(settingsPath, JSON.stringify(version22Settings));
+
+        const store = createSettingsStore(settingsPath);
+        await store.initialize();
+
+        expect(store.get().interface.budgetAttachmentsPosition).toBe("itemActions");
+    });
+
+    it("persists the create-order button visibility in the JSON file", async () => {
+        const store = createSettingsStore(settingsPath);
+        await store.initialize();
+
+        const settings = await store.update({
+            interface: { showCreateOrderButton: true },
+        });
+
+        expect(settings.interface.showCreateOrderButton).toBe(true);
+        expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(settings);
+
+        const restartedStore = createSettingsStore(settingsPath);
+        await restartedStore.initialize();
+        expect(restartedStore.get().interface.showCreateOrderButton).toBe(true);
+    });
+
+    it("persists header title and description visibility in the JSON file", async () => {
+        const store = createSettingsStore(settingsPath);
+        await store.initialize();
+
+        const settings = await store.update({
+            interface: {
+                showBudgetHeaderTitle: false,
+                showBudgetHeaderDescription: false,
+            },
+        });
+
+        expect(settings.interface.showBudgetHeaderTitle).toBe(false);
+        expect(settings.interface.showBudgetHeaderDescription).toBe(false);
+        expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(settings);
+
+        const restartedStore = createSettingsStore(settingsPath);
+        await restartedStore.initialize();
+        expect(restartedStore.get().interface.showBudgetHeaderTitle).toBe(false);
+        expect(restartedStore.get().interface.showBudgetHeaderDescription).toBe(false);
+    });
+
+    it("persists the budget header icon-only button preferences", async () => {
+        const store = createSettingsStore(settingsPath);
+        await store.initialize();
+
+        const settings = await store.update({
+            interface: {
+                budgetHeaderCustomizationIconOnly: true,
+                budgetHeaderSaveContinueIconOnly: true,
+            },
+        });
+
+        expect(settings.interface.budgetHeaderCustomizationIconOnly).toBe(true);
+        expect(settings.interface.budgetHeaderSaveContinueIconOnly).toBe(true);
+        expect(settings.interface.budgetHeaderSavePrimaryIconOnly).toBe(false);
+        expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(settings);
+
+        const restartedStore = createSettingsStore(settingsPath);
+        await restartedStore.initialize();
+        expect(restartedStore.get().interface.budgetHeaderCustomizationIconOnly).toBe(true);
+        expect(restartedStore.get().interface.budgetHeaderSaveContinueIconOnly).toBe(true);
+    });
+
+    it("rejects a non-boolean create-order button visibility", () => {
+        expect(() => validateUpdate({
+            interface: { showCreateOrderButton: "yes" },
+        })).toThrow("showCreateOrderButton must be a boolean");
+    });
+
+    it("rejects non-boolean header visibility preferences", () => {
+        expect(() => validateUpdate({
+            interface: { showBudgetHeaderTitle: "yes" },
+        })).toThrow("showBudgetHeaderTitle must be a boolean");
+        expect(() => validateUpdate({
+            interface: { showBudgetHeaderDescription: "no" },
+        })).toThrow("showBudgetHeaderDescription must be a boolean");
+    });
+
+    it("rejects unsupported budget header positions without changing settings", async () => {
+        const store = createSettingsStore(settingsPath);
+        await store.initialize();
+        const initialSettings = store.get();
+
+        await expect(
+            store.update({
+                interface: {
+                    budgetHeaderPosition: "middle" as BudgetHeaderPosition,
+                },
+            }),
+        ).rejects.toThrow("budgetHeaderPosition must be top or bottom");
+        expect(store.get()).toEqual(initialSettings);
+    });
+
+    it("rejects unsupported customization button positions without changing settings", async () => {
+        const store = createSettingsStore(settingsPath);
+        await store.initialize();
+        const initialSettings = store.get();
+
+        await expect(
+            store.update({
+                interface: {
+                    budgetCustomizationPosition: "left" as BudgetCustomizationPosition,
+                },
+            }),
+        ).rejects.toThrow("invalid budget customization position");
+        expect(store.get()).toEqual(initialSettings);
+    });
+
+    it("rejects unsupported attachment button positions without changing settings", async () => {
+        const store = createSettingsStore(settingsPath);
+        await store.initialize();
+        const initialSettings = store.get();
+
+        await expect(
+            store.update({
+                interface: {
+                    budgetAttachmentsPosition: "above" as BudgetAttachmentsPosition,
+                },
+            }),
+        ).rejects.toThrow("invalid budget attachments position");
+        expect(store.get()).toEqual(initialSettings);
     });
 
     it("uses a one-time 1-in-3 chance after an update, then 1-in-50 after the first cue", async () => {
@@ -184,7 +455,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(18);
+        expect(store.get().version).toBe(22);
         expect(store.get().general.autoOpenNews).toBe(true);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -215,7 +486,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(18);
+        expect(store.get().version).toBe(22);
         expect(store.get().interface.itemForm.itemValues.simpleModeVisibleFields)
             .toContain("customerShipping");
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
@@ -247,7 +518,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(18);
+        expect(store.get().version).toBe(22);
         expect(store.get().interface.itemForm.itemReference).toEqual({
             defaultSimpleMode: true,
             simpleModeVisibleFields: ["ncm"],
@@ -282,7 +553,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(18);
+        expect(store.get().version).toBe(22);
         expect(store.get().general.previewFeaturesEnabled).toBe(false);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -300,7 +571,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(18);
+        expect(store.get().version).toBe(22);
         expect(store.get().appearance.showSidebarItemNames).toBe(true);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -356,7 +627,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(18);
+        expect(store.get().version).toBe(22);
         expect(store.get().interface.budgetTable.defaultTagEditingEnabled).toBe(true);
         expect(store.get().interface.itemForm).toEqual({
             itemReference: {
@@ -411,7 +682,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(18);
+        expect(store.get().version).toBe(22);
         expect(store.get().interface.itemForm.itemValues).toEqual({
             defaultSimpleMode: true,
             simpleModeVisibleFields: ["ipi", "customerShipping", "discount"],
@@ -439,7 +710,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(18);
+        expect(store.get().version).toBe(22);
         expect(store.get().interface.budgetTable.defaultTagEditingEnabled).toBe(true);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -456,7 +727,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(18);
+        expect(store.get().version).toBe(22);
         expect(store.get().general.automaticUpdates).toBe(true);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -482,7 +753,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(18);
+        expect(store.get().version).toBe(22);
         expect(store.get().interface.itemForm.itemValues.defaultBoardingMode).toBe("calendarDays");
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -500,7 +771,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(18);
+        expect(store.get().version).toBe(22);
         expect(store.get().interface.budgetTable.defaultQuotationStatus).toBe(0);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -527,7 +798,7 @@ describe("settings store", () => {
         const store = createSettingsStore(settingsPath);
         await store.initialize();
 
-        expect(store.get().version).toBe(18);
+        expect(store.get().version).toBe(22);
         expect(store.get().interface.itemForm.itemValues.simpleModeVisibleFields).toContain("discount");
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
@@ -553,7 +824,7 @@ describe("settings store", () => {
 
         expect(store.get().interface.scalePercent).toBe(100);
         expect(store.get().interface.autoScale).toBe(true);
-        expect(store.get().version).toBe(18);
+        expect(store.get().version).toBe(22);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
 
@@ -568,7 +839,7 @@ describe("settings store", () => {
 
         expect(store.get().interface.scalePercent).toBe(100);
         expect(store.get().interface.autoScale).toBe(true);
-        expect(store.get().version).toBe(18);
+        expect(store.get().version).toBe(22);
         expect(JSON.parse(await readFile(settingsPath, "utf8"))).toEqual(store.get());
     });
 

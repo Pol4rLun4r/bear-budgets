@@ -86,7 +86,10 @@ describe("submitBudget", () => {
     it("resets the create screen after saving changes to an existing budget", async () => {
         setExistingCreateBudget()
 
-        await expect(store.dispatch(submitBudget({ scope })).unwrap()).resolves.toEqual([])
+        await expect(store.dispatch(submitBudget({ scope })).unwrap()).resolves.toEqual({
+            warnings: [],
+            quotationId: 42,
+        })
 
         const state = store.getState().budgetForm
         expect(state.quotationInfo[scope].id).toBeUndefined()
@@ -100,7 +103,10 @@ describe("submitBudget", () => {
 
         await expect(
             store.dispatch(submitBudget({ scope, keepOpen: true })).unwrap(),
-        ).resolves.toEqual([])
+        ).resolves.toEqual({
+            warnings: [],
+            quotationId: 42,
+        })
 
         const state = store.getState().budgetForm
         expect(state.quotationInfo[scope].id).toBe(42)
@@ -111,11 +117,23 @@ describe("submitBudget", () => {
     it("keeps the explicit ID returned by the create service", async () => {
         await expect(
             store.dispatch(submitBudget({ scope, keepOpen: true })).unwrap(),
-        ).resolves.toEqual([])
+        ).resolves.toEqual({
+            warnings: [],
+            quotationId: 77,
+        })
 
         expect(createQuotationMock).toHaveBeenCalledOnce()
         expect(store.getState().budgetForm.quotationInfo[scope].id).toBe(77)
         expect(store.getState().budgetForm.originalBudget[scope]?.quotation.id).toBe(77)
+    })
+
+    it("returns the created ID after resetting the form", async () => {
+        await expect(store.dispatch(submitBudget({ scope })).unwrap()).resolves.toEqual({
+            warnings: [],
+            quotationId: 77,
+        })
+
+        expect(store.getState().budgetForm.quotationInfo[scope].id).toBeUndefined()
     })
 
     it("recovers the edit ID from the original budget snapshot", async () => {
@@ -124,7 +142,10 @@ describe("submitBudget", () => {
 
         await expect(
             store.dispatch(submitBudget({ scope, keepOpen: true })).unwrap(),
-        ).resolves.toEqual([])
+        ).resolves.toEqual({
+            warnings: [],
+            quotationId: 42,
+        })
 
         expect(createQuotationMock).not.toHaveBeenCalled()
         expect(updateQuotationMock).toHaveBeenCalledOnce()
@@ -143,7 +164,10 @@ describe("submitBudget", () => {
 
         await expect(
             store.dispatch(submitBudget({ scope: editScope, keepOpen: true })).unwrap(),
-        ).resolves.toEqual([])
+        ).resolves.toEqual({
+            warnings: [],
+            quotationId: 42,
+        })
 
         expect(updateQuotationMock).toHaveBeenCalledOnce()
         expect(store.getState().budgetForm.quotationInfo[editScope].id).toBe(42)

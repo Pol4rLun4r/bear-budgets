@@ -7,11 +7,13 @@ import { createBrowserPreviewApi } from "./browserApi";
 describe("createBrowserPreviewApi", () => {
     it("provides dashboard examples with valid SQLite dates and status filters", async () => {
         const api = createBrowserPreviewApi();
+        const nextQuotationId = await api.quotation.getNextId();
         const dashboardMetrics = await api.quotation.getDashboardMetrics("2026-08");
         const allQuotations = await api.quotation.getAllSummary({});
         const approvedQuotations = await api.quotation.getAllSummary({ status: 1 });
 
         expect(dashboardMetrics).toMatchObject({ success: true });
+        expect(nextQuotationId).toEqual({ success: true, data: 1006 });
         expect(allQuotations).toMatchObject({ success: true });
         expect(approvedQuotations).toMatchObject({ success: true });
         if (!dashboardMetrics.success || !allQuotations.success || !approvedQuotations.success) return;
@@ -36,6 +38,7 @@ describe("createBrowserPreviewApi", () => {
 
         const settings = await api.settings.update({
             appearance: { colorScheme: "dark" },
+            interface: { budgetCustomizationPosition: "afterId" },
         });
         const aliases = await api.quotationStatusAliases.set({
             status: 1,
@@ -44,6 +47,8 @@ describe("createBrowserPreviewApi", () => {
 
         expect(settings.appearance.colorScheme).toBe("dark");
         expect((await api.settings.get()).appearance.colorScheme).toBe("dark");
+        expect(settings.interface.budgetCustomizationPosition).toBe("afterId");
+        expect((await api.settings.get()).interface.budgetCustomizationPosition).toBe("afterId");
         expect(aliases[1]).toBe("Aprovado");
         expect((await api.quotationStatusAliases.get())[1]).toBe("Aprovado");
         expect(await api.updates.getState()).toEqual({ status: "unsupported" });

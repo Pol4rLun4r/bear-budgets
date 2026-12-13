@@ -122,7 +122,7 @@ const MenuBudget = ({ open, children }: MenuBudgetType) => {
                 loading: false,
                 color: 'green',
                 title: 'Orçamento duplicado',
-                message: `Foi criada uma cópia como orçamento ${String(quotation.quotation.id).padStart(6, "0")}.`,
+                message: `Foi criada uma cópia como orçamento ${quotation.quotation.id}.`,
                 autoClose: 4000,
                 allowClose: true,
                 position: 'bottom-right'
@@ -174,7 +174,7 @@ const MenuBudget = ({ open, children }: MenuBudgetType) => {
                 loading: false,
                 color: "green",
                 title: "Orçamento excluído",
-                message: `O orçamento ${String(quotationId).padStart(6, "0")} foi removido.`,
+                message: `O orçamento ${quotationId} foi removido.`,
                 autoClose: 4000,
                 allowClose: true,
                 position: "bottom-right",
@@ -205,7 +205,7 @@ const MenuBudget = ({ open, children }: MenuBudgetType) => {
     // função para renderizar o botão de ver orçamento
     const seeBudget: seeBudgetType = (quotationId) => (
         <ActionIcon
-            aria-label={`Abrir orçamento ${String(quotationId).padStart(6, "0")}`}
+            aria-label={`Abrir orçamento ${quotationId}`}
             onClick={(event) => {
                 event.stopPropagation();
                 handleSeeData(quotationId);
@@ -266,7 +266,7 @@ const MenuBudget = ({ open, children }: MenuBudgetType) => {
                 <Text>
                     Orçamento {selectedQuotationId === undefined
                         ? ""
-                        : String(selectedQuotationId).padStart(6, "0")}
+                        : String(selectedQuotationId)}
                 </Text>
                 <Text c="dimmed" size="sm" mt="xs">
                     Os dados e itens deste orçamento serão copiados para um novo orçamento.
@@ -293,7 +293,7 @@ const MenuBudget = ({ open, children }: MenuBudgetType) => {
                 <Text>
                     Orçamento {selectedQuotationId === undefined
                         ? ""
-                        : String(selectedQuotationId).padStart(6, "0")}
+                        : String(selectedQuotationId)}
                 </Text>
                 <Text c="dimmed" size="sm" mt="xs">
                     Os valores dos itens exclusivos deste orçamento serão apagados. As referências

@@ -43,7 +43,8 @@
     "postinstall": "npx @electron/rebuild",
     "rebuild:node": "npm rebuild better-sqlite3",
     "rebuild:electron": "electron-rebuild -f -w better-sqlite3",
-    "prepare": "husky"
+    "prepare": "husky",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@blackglory/better-sqlite3-migrations": "^0.2.2",

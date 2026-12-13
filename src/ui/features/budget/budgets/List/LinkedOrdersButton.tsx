@@ -37,7 +37,7 @@ const LinkedOrdersButton = ({ orders }: { orders: Order[] }) => {
                 <UnstyledButton
                     type="button"
                     className={classes.linkedOrdersTrigger}
-                    aria-label={`Ver ${orders.length} pedidos vinculados`}
+                    aria-label={`Ver ${orders.length} pedidos`}
                     onClick={(event) => event.stopPropagation()}
                 >
                     <IconLink size={17} aria-hidden="true" />
@@ -47,7 +47,7 @@ const LinkedOrdersButton = ({ orders }: { orders: Order[] }) => {
             <Popover.Dropdown p="xs" miw={280} maw={360}>
                 <Stack gap={4}>
                     <Text size="xs" fw={700} c="dimmed" px={6} pb={4}>
-                        Pedidos vinculados
+                        Pedidos
                     </Text>
                     {orders.map((order) => (
                         <UnstyledButton

@@ -35,7 +35,7 @@ export const createSettingsStore = (filePath: string) => {
         const settings = validateSettings(parsedSettings);
 
         // regrava somente arquivos antigos que foram convertidos para a versão atual
-        if (isRecord(parsedSettings) && parsedSettings.version !== 18) {
+        if (isRecord(parsedSettings) && parsedSettings.version !== 19) {
             store.store = settings;
         }
         currentSettings = settings;
@@ -61,6 +61,21 @@ export const createSettingsStore = (filePath: string) => {
             const appearanceUpdate = settingsUpdate.appearance;
             const interfaceAutoScaleUpdate = settingsUpdate.interface?.autoScale;
             const interfaceScaleUpdate = settingsUpdate.interface?.scalePercent;
+            const budgetHeaderPositionUpdate = settingsUpdate.interface?.budgetHeaderPosition;
+            const budgetCustomizationPositionUpdate =
+                settingsUpdate.interface?.budgetCustomizationPosition;
+            const budgetAttachmentsPositionUpdate =
+                settingsUpdate.interface?.budgetAttachmentsPosition;
+            const showCreateOrderButtonUpdate = settingsUpdate.interface?.showCreateOrderButton;
+            const showBudgetHeaderTitleUpdate = settingsUpdate.interface?.showBudgetHeaderTitle;
+            const showBudgetHeaderDescriptionUpdate =
+                settingsUpdate.interface?.showBudgetHeaderDescription;
+            const budgetHeaderCustomizationIconOnlyUpdate =
+                settingsUpdate.interface?.budgetHeaderCustomizationIconOnly;
+            const budgetHeaderSaveContinueIconOnlyUpdate =
+                settingsUpdate.interface?.budgetHeaderSaveContinueIconOnly;
+            const budgetHeaderSavePrimaryIconOnlyUpdate =
+                settingsUpdate.interface?.budgetHeaderSavePrimaryIconOnly;
             const budgetTableUpdate = settingsUpdate.interface?.budgetTable;
             const itemFormUpdate = settingsUpdate.interface?.itemForm;
             const nextSettings = validateSettings({
@@ -84,6 +99,33 @@ export const createSettingsStore = (filePath: string) => {
                     }),
                     ...(interfaceScaleUpdate !== undefined && {
                         scalePercent: interfaceScaleUpdate,
+                    }),
+                    ...(budgetHeaderPositionUpdate !== undefined && {
+                        budgetHeaderPosition: budgetHeaderPositionUpdate,
+                    }),
+                    ...(budgetCustomizationPositionUpdate !== undefined && {
+                        budgetCustomizationPosition: budgetCustomizationPositionUpdate,
+                    }),
+                    ...(budgetAttachmentsPositionUpdate !== undefined && {
+                        budgetAttachmentsPosition: budgetAttachmentsPositionUpdate,
+                    }),
+                    ...(showCreateOrderButtonUpdate !== undefined && {
+                        showCreateOrderButton: showCreateOrderButtonUpdate,
+                    }),
+                    ...(showBudgetHeaderTitleUpdate !== undefined && {
+                        showBudgetHeaderTitle: showBudgetHeaderTitleUpdate,
+                    }),
+                    ...(showBudgetHeaderDescriptionUpdate !== undefined && {
+                        showBudgetHeaderDescription: showBudgetHeaderDescriptionUpdate,
+                    }),
+                    ...(budgetHeaderCustomizationIconOnlyUpdate !== undefined && {
+                        budgetHeaderCustomizationIconOnly: budgetHeaderCustomizationIconOnlyUpdate,
+                    }),
+                    ...(budgetHeaderSaveContinueIconOnlyUpdate !== undefined && {
+                        budgetHeaderSaveContinueIconOnly: budgetHeaderSaveContinueIconOnlyUpdate,
+                    }),
+                    ...(budgetHeaderSavePrimaryIconOnlyUpdate !== undefined && {
+                        budgetHeaderSavePrimaryIconOnly: budgetHeaderSavePrimaryIconOnlyUpdate,
                     }),
                     ...(budgetTableUpdate && {
                         budgetTable: {
