@@ -53,6 +53,7 @@ const List = ({
         <Row
             key={item.temp_id}
             item={item}
+            scope={scope}
             index={index}
             visibleColumns={visibleColumns}
             tagEditingEnabled={tagEditingEnabled}

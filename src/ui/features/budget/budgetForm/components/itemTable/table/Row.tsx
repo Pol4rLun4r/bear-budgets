@@ -23,6 +23,7 @@ import RowContent from "@/shared/RowContent/RowContent";
 // style
 import classes from './Row.module.css';
 import { useAppSelector } from "@/app/reduxHooks";
+import type { BudgetFormScope } from "../../../store/@rootReducer";
 import { budgetTableColumns } from "../budgetTableColumns";
 import type { ReactNode } from "react";
 import ItemTagControl from "./ItemTagControl";
@@ -34,6 +35,7 @@ const brl = new Intl.NumberFormat("pt-BR", {
 
 interface RowProps {
     item: ItemFormState;
+    scope: BudgetFormScope;
     index: number;
     visibleColumns: ReadonlySet<BudgetTableColumn>;
     tagEditingEnabled: boolean;
@@ -44,6 +46,7 @@ interface RowProps {
 
 const Row = ({
     item,
+    scope,
     index,
     visibleColumns,
     tagEditingEnabled,
@@ -74,6 +77,17 @@ const Row = ({
 
     const unitValue = calcItem.finalUnitValue;
     const total = calcItem.totalWithAll;
+    const renderCopyableValue = (
+        fieldId: BudgetTableColumn,
+        label: ReactNode,
+        options: { onlyNumbers?: boolean; value?: string } = {},
+    ) => (
+        <RowContent
+            {...options}
+            label={label}
+            copyFeedbackField={{ scope, itemId: item.temp_id, fieldId }}
+        />
+    );
 
     const baseDate = new Date();
     const { deliveryDateLabel, deliveryDate, hasDeliveryDate } = useAppSelector(
@@ -81,30 +95,51 @@ const Row = ({
     );
 
     const columnContent: Record<BudgetTableColumn, () => ReactNode> = {
-        description: () => <RowContent label={item.item_reference.description} />,
-        brand: () => <RowContent label={item.item_reference.brand_name} />,
-        internalCode: () => <RowContent label={item.item_reference.internal_code} />,
-        unitPrice: () => <RowContent onlyNumbers label={brl.format(unitValue)} />,
-        quantity: () => <RowContent label={item.item_values.quantity} />,
-        totalWithAdditions: () => <RowContent onlyNumbers label={brl.format(total)} />,
-        shippingAndDelivery: () => (
-            <RowContent
-                label={deliveryDateLabel}
-                value={hasDeliveryDate ? deliveryDate : ''}
-            />
+        description: () => renderCopyableValue("description", item.item_reference.description),
+        brand: () => renderCopyableValue("brand", item.item_reference.brand_name),
+        internalCode: () => renderCopyableValue("internalCode", item.item_reference.internal_code),
+        unitPrice: () => renderCopyableValue("unitPrice", brl.format(unitValue), { onlyNumbers: true }),
+        quantity: () => renderCopyableValue("quantity", item.item_values.quantity),
+        totalWithAdditions: () => renderCopyableValue("totalWithAdditions", brl.format(total), { onlyNumbers: true }),
+        shippingAndDelivery: () => renderCopyableValue(
+            "shippingAndDelivery",
+            deliveryDateLabel,
+            { value: hasDeliveryDate ? deliveryDate : "" },
         ),
-        markupPercentage: () => <RowContent label={convertMarkupValue(item.item_values.markup) + "%"} />,
-        totalWithoutAdditions: () => <RowContent label={brl.format(calcItem.totalWithoutTaxes)} />,
-        unitPriceWithoutAdditions: () => <RowContent onlyNumbers label={brl.format(calcItem.unitPriceWithoutAdditions)} />,
-        unitMarkup: () => <RowContent label={brl.format(calcItem.markupUnitValue)} />,
-        totalMarkup: () => <RowContent label={brl.format(calcItem.markupValue)} />,
-        st: () => <RowContent label={brl.format(!item.item_values.st ? 0 : item.item_values.st)} />,
-        ipiPercentage: () => <RowContent label={(!item.item_values.ipi ? 0 : item.item_values.ipi) + "%"} />,
-        ipiValue: () => <RowContent label={brl.format(calcItem.ipiValue)} />,
-        purchaseShipping: () => <RowContent label={brl.format(!item.item_values.purchase_shipping ? 0 : item.item_values.purchase_shipping)} />,
-        customerShipping: () => <RowContent label={brl.format(!item.item_values.customer_shipping ? 0 : item.item_values.customer_shipping)} />,
-        extraValue: () => <RowContent label={brl.format(!item.item_values.extra_value ? 0 : item.item_values.extra_value)} />,
-        totalWithIpiAndSt: () => <RowContent label={brl.format(calcItem.totalWithIPIandST)} />,
+        markupPercentage: () => renderCopyableValue(
+            "markupPercentage",
+            `${convertMarkupValue(item.item_values.markup)}%`,
+        ),
+        totalWithoutAdditions: () => renderCopyableValue(
+            "totalWithoutAdditions",
+            brl.format(calcItem.totalWithoutTaxes),
+        ),
+        unitPriceWithoutAdditions: () => renderCopyableValue(
+            "unitPriceWithoutAdditions",
+            brl.format(calcItem.unitPriceWithoutAdditions),
+            { onlyNumbers: true },
+        ),
+        unitMarkup: () => renderCopyableValue("unitMarkup", brl.format(calcItem.markupUnitValue)),
+        totalMarkup: () => renderCopyableValue("totalMarkup", brl.format(calcItem.markupValue)),
+        st: () => renderCopyableValue("st", brl.format(!item.item_values.st ? 0 : item.item_values.st)),
+        ipiPercentage: () => renderCopyableValue("ipiPercentage", `${!item.item_values.ipi ? 0 : item.item_values.ipi}%`),
+        ipiValue: () => renderCopyableValue("ipiValue", brl.format(calcItem.ipiValue)),
+        purchaseShipping: () => renderCopyableValue(
+            "purchaseShipping",
+            brl.format(!item.item_values.purchase_shipping ? 0 : item.item_values.purchase_shipping),
+        ),
+        customerShipping: () => renderCopyableValue(
+            "customerShipping",
+            brl.format(!item.item_values.customer_shipping ? 0 : item.item_values.customer_shipping),
+        ),
+        extraValue: () => renderCopyableValue(
+            "extraValue",
+            brl.format(!item.item_values.extra_value ? 0 : item.item_values.extra_value),
+        ),
+        totalWithIpiAndSt: () => renderCopyableValue(
+            "totalWithIpiAndSt",
+            brl.format(calcItem.totalWithIPIandST),
+        ),
     };
 
     return (

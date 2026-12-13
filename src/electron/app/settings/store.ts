@@ -71,6 +71,8 @@ export const createSettingsStore = (filePath: string) => {
             const showBudgetHeaderTitleUpdate = settingsUpdate.interface?.showBudgetHeaderTitle;
             const showBudgetHeaderDescriptionUpdate =
                 settingsUpdate.interface?.showBudgetHeaderDescription;
+            const showCopiedFieldFeedbackUpdate =
+                settingsUpdate.interface?.showCopiedFieldFeedback;
             const budgetHeaderCustomizationIconOnlyUpdate =
                 settingsUpdate.interface?.budgetHeaderCustomizationIconOnly;
             const budgetHeaderSaveContinueIconOnlyUpdate =
@@ -121,6 +123,9 @@ export const createSettingsStore = (filePath: string) => {
                     }),
                     ...(showBudgetHeaderDescriptionUpdate !== undefined && {
                         showBudgetHeaderDescription: showBudgetHeaderDescriptionUpdate,
+                    }),
+                    ...(showCopiedFieldFeedbackUpdate !== undefined && {
+                        showCopiedFieldFeedback: showCopiedFieldFeedbackUpdate,
                     }),
                     ...(budgetHeaderCustomizationIconOnlyUpdate !== undefined && {
                         budgetHeaderCustomizationIconOnly: budgetHeaderCustomizationIconOnlyUpdate,

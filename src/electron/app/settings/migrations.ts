@@ -7,6 +7,9 @@ export const migrateSettings = (settings: AppSettings, version: number): AppSett
         ...settings,
         interface: {
             ...settings.interface,
+            showCopiedFieldFeedback: version >= 25
+                ? settings.interface.showCopiedFieldFeedback
+                : DEFAULT_APP_SETTINGS.interface.showCopiedFieldFeedback,
             itemForm: {
                 ...settings.interface.itemForm,
                 itemValues: {

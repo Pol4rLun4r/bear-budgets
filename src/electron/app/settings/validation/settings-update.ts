@@ -191,6 +191,9 @@ const settingsUpdateSchema = z.strictObject(
                 showBudgetHeaderDescription: z.boolean({
                     error: "Invalid settings update: showBudgetHeaderDescription must be a boolean.",
                 }).optional(),
+                showCopiedFieldFeedback: z.boolean({
+                    error: "Invalid settings update: showCopiedFieldFeedback must be a boolean.",
+                }).optional(),
                 budgetHeaderCustomizationIconOnly: z.boolean().optional(),
                 budgetHeaderSaveContinueIconOnly: z.boolean().optional(),
                 budgetHeaderSavePrimaryIconOnly: z.boolean().optional(),
@@ -214,6 +217,7 @@ const settingsUpdateSchema = z.strictObject(
         settings.interface?.showCreateOrderButton !== undefined ||
         settings.interface?.showBudgetHeaderTitle !== undefined ||
         settings.interface?.showBudgetHeaderDescription !== undefined ||
+        settings.interface?.showCopiedFieldFeedback !== undefined ||
         settings.interface?.budgetHeaderCustomizationIconOnly !== undefined ||
         settings.interface?.budgetHeaderSaveContinueIconOnly !== undefined ||
         settings.interface?.budgetHeaderSavePrimaryIconOnly !== undefined ||
@@ -241,6 +245,8 @@ const strictObjectErrorMessages: Record<string, string> = {
     "interface.showBudgetHeaderTitle":
         "Invalid settings update: invalid interface settings.",
     "interface.showBudgetHeaderDescription":
+        "Invalid settings update: invalid interface settings.",
+    "interface.showCopiedFieldFeedback":
         "Invalid settings update: invalid interface settings.",
     "interface.budgetTable": "Invalid settings update: invalid budget table settings.",
     "interface.itemForm": "Invalid settings update: invalid item form settings.",

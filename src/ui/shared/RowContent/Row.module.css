@@ -5,6 +5,76 @@
     white-space: nowrap;
 }
 
+.copyFeedback {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.copyFeedbackIcon {
+    box-sizing: content-box;
+    flex: 0 0 0;
+    width: 0;
+    margin-right: 0;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateX(-8px);
+    transition:
+        width 220ms ease,
+        margin-right 220ms ease,
+        opacity 160ms ease,
+        transform 220ms ease;
+}
+
+.copyFeedbackIconVisible {
+    flex-basis: 14px;
+    width: 14px;
+    margin-right: 4px;
+    color: var(--mantine-color-teal-6);
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.copyFeedbackLabel {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.copyFeedbackLabel:focus-visible {
+    outline: 2px solid var(--mantine-primary-color-filled);
+    outline-offset: 2px;
+    border-radius: var(--mantine-radius-xs);
+}
+
+.copyAction {
+    flex: 0 0 auto;
+    margin-left: 4px;
+    cursor: pointer;
+    transition: filter 140ms ease, transform 140ms ease;
+}
+
+.copyAction:hover {
+    filter: brightness(1.12);
+    transform: translateY(-1px);
+}
+
+.copyAction:focus-visible {
+    outline: 2px solid var(--mantine-primary-color-filled);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .copyFeedbackIcon,
+    .copyAction {
+        transition-duration: 0.01ms;
+    }
+}
+
 .rowContainer {
     overflow: hidden;
     vertical-align: middle;

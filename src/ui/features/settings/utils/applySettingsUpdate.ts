@@ -51,6 +51,10 @@ const applySettingsUpdate = (
         nextInterface.showBudgetHeaderDescription = interfaceUpdate.showBudgetHeaderDescription;
     }
 
+    if (interfaceUpdate.showCopiedFieldFeedback !== undefined) {
+        nextInterface.showCopiedFieldFeedback = interfaceUpdate.showCopiedFieldFeedback;
+    }
+
     if (interfaceUpdate.budgetHeaderCustomizationIconOnly !== undefined) {
         nextInterface.budgetHeaderCustomizationIconOnly =
             interfaceUpdate.budgetHeaderCustomizationIconOnly;

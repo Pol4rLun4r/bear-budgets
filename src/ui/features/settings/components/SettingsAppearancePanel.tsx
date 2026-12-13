@@ -22,7 +22,10 @@ import classes from '../Settings.module.css';
 
 interface SettingsAppearancePanelProps {
     settings?: AppSettings['appearance'];
-    interfaceSettings?: Pick<AppSettings['interface'], 'autoScale' | 'scalePercent'>;
+    interfaceSettings?: Pick<
+        AppSettings['interface'],
+        'autoScale' | 'scalePercent'
+    >;
     dirty: boolean;
     saving: boolean;
     onChange: (update: AppSettingsUpdate) => void;

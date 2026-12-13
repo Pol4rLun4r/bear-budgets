@@ -6,6 +6,11 @@ import { useHover } from "@mantine/hooks";
 // icons
 import { IconCheck, IconCopy } from "@tabler/icons-react";
 
+// redux
+import { useAppDispatch, useAppSelector } from "@/app/reduxHooks";
+import { markFieldCopied } from "@/features/budget/budgetForm/store/copiedFields.slice";
+import type { BudgetFormScope } from "@/features/budget/budgetForm/store/@rootReducer";
+
 // style
 import classes from './Row.module.css';
 
@@ -18,10 +23,31 @@ interface RowContentProps {
     onlyNumbers?: boolean;
     /** texto extra ao copiar o valor */
     extraText?: string;
+    copyFeedbackField?: {
+        scope: BudgetFormScope;
+        itemId: string;
+        fieldId: string;
+    };
 }
 
-const RowContent = ({ label, value, disableCopyButton, extraText, onlyNumbers }: RowContentProps) => {
+const RowContent = ({
+    label,
+    value,
+    disableCopyButton,
+    extraText,
+    onlyNumbers,
+    copyFeedbackField,
+}: RowContentProps) => {
     const { hovered, ref } = useHover();
+    const dispatch = useAppDispatch();
+    const copyFeedbackEnabled = useAppSelector(
+        (state) => state.settings.value?.interface.showCopiedFieldFeedback ?? false,
+    );
+    const trackedCopied = useAppSelector((state) => {
+        if (!copyFeedbackField) return false;
+        const { scope, itemId, fieldId } = copyFeedbackField;
+        return state.budgetForm.copiedFields[scope][`${itemId}:${fieldId}`] === true;
+    });
 
     const rowContentProps = {
         className: classes.row,
@@ -64,20 +90,82 @@ const RowContent = ({ label, value, disableCopyButton, extraText, onlyNumbers }:
             ? normalizeOnlyNumbers(normalizedLabel)
             : normalizedLabel
 
+    const copyFeedbackActive = Boolean(copyFeedbackEnabled && copyFeedbackField);
+
     return (
         <Tooltip label={copyValue} withArrow multiline maw={'40%'}>
             <span ref={ref} {...rowContentProps}>
                 {disableCopyButton ? (
                     label
-                ) : hovered ? (
+                ) : copyFeedbackActive || hovered ? (
                     <CopyButton value={copyValue}>
-                        {({ copied, copy }) => (
-                            <Button fullWidth size="compact-xs" color={copied ? 'teal' : 'var(--mantine-primary-color-filled)'} onClick={copy}>
-                                {copied ? <IconCheck size={iconsSize} /> : <IconCopy size={iconsSize} />}
-                            </Button>
-                        )}
+                        {({ copied, copy }) => {
+                            const showCopied = copyFeedbackActive ? trackedCopied : copied;
+                            const handleCopy = () => {
+                                copy();
+                                if (copyFeedbackActive && copyFeedbackField) {
+                                    dispatch(markFieldCopied(copyFeedbackField));
+                                }
+                            };
+
+                            if (copyFeedbackActive) {
+                                const handleValueKeyDown = (
+                                    event: React.KeyboardEvent<HTMLSpanElement>,
+                                ) => {
+                                    if (event.key !== "Enter" && event.key !== " ") return;
+                                    event.preventDefault();
+                                    handleCopy();
+                                };
+
+                                return (
+                                    <span className={classes.copyFeedback}>
+                                        <IconCheck
+                                            aria-hidden="true"
+                                            className={`${classes.copyFeedbackIcon} ${trackedCopied ? classes.copyFeedbackIconVisible : ""}`}
+                                            size={14}
+                                        />
+                                        <span
+                                            className={classes.copyFeedbackLabel}
+                                            role="button"
+                                            tabIndex={0}
+                                            aria-label="Copiar valor"
+                                            onClick={handleCopy}
+                                            onKeyDown={handleValueKeyDown}
+                                        >
+                                            {label}
+                                        </span>
+                                        {hovered && (
+                                            <Button
+                                                className={classes.copyAction}
+                                                size="compact-xs"
+                                                color="var(--mantine-primary-color-filled)"
+                                                aria-label="Copiar valor"
+                                                title="Clique para copiar"
+                                                onClick={handleCopy}
+                                            >
+                                                <IconCopy size={iconsSize} />
+                                            </Button>
+                                        )}
+                                    </span>
+                                );
+                            }
+
+                            return (
+                                hovered ? (
+                                    <Button
+                                        fullWidth
+                                        size="compact-xs"
+                                        color={showCopied ? 'teal' : 'var(--mantine-primary-color-filled)'}
+                                        aria-label={showCopied ? "Campo copiado" : "Copiar valor"}
+                                        onClick={handleCopy}
+                                    >
+                                        {showCopied ? <IconCheck size={iconsSize} /> : <IconCopy size={iconsSize} />}
+                                    </Button>
+                                ) : label
+                            );
+                        }}
                     </CopyButton>
-                ) : (label)
+                ) : label
                 }
             </span>
         </Tooltip>

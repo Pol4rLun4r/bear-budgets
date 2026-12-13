@@ -136,12 +136,14 @@ const SettingsInterfacePanel = ({
     const itemFormSettings = settings?.itemForm;
     const autoScale = settings?.autoScale;
     const scalePercent = settings?.scalePercent;
+    const showCopiedFieldFeedback = settings?.showCopiedFieldFeedback;
 
     if (
         !categorySettings ||
         !itemFormSettings ||
         autoScale === undefined ||
-        scalePercent === undefined
+        scalePercent === undefined ||
+        showCopiedFieldFeedback === undefined
     ) return null;
 
     const visibleColumns = new Set(categorySettings.simpleModeVisibleColumns);
@@ -169,7 +171,8 @@ const SettingsInterfacePanel = ({
         valuesSettings.defaultBoardingMode === "calendarDays" &&
         valuesSettings.defaultDelivery === 3 &&
         !valuesSettings.defaultPurchaseShippingBeforeMarkup &&
-        !valuesSettings.defaultCustomerShippingBeforeMarkup;
+        !valuesSettings.defaultCustomerShippingBeforeMarkup &&
+        !showCopiedFieldFeedback;
 
     const isBudgetDefaults = categorySettings.defaultSimpleMode
         && categorySettings.defaultTagEditingEnabled
@@ -218,6 +221,7 @@ const SettingsInterfacePanel = ({
                     defaultQuotationStatus: 0,
                     simpleModeVisibleColumns: defaultSimpleModeVisibleColumns,
                 },
+                showCopiedFieldFeedback: false,
                 itemForm: {
                     itemReference: {
                         defaultSimpleMode: false,

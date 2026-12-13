@@ -126,6 +126,18 @@ describe("applySettingsUpdate", () => {
         expect(settings.interface.showBudgetHeaderDescription).toBe(true);
     });
 
+    it("updates copied-field feedback without changing other interface preferences", () => {
+        const settings = cloneSettings(DEFAULT_APP_SETTINGS);
+
+        const result = applySettingsUpdate(settings, {
+            interface: { showCopiedFieldFeedback: true },
+        });
+
+        expect(result.interface.showCopiedFieldFeedback).toBe(true);
+        expect(result.interface.budgetTable).toEqual(settings.interface.budgetTable);
+        expect(settings.interface.showCopiedFieldFeedback).toBe(false);
+    });
+
     it("updates each budget header button icon preference independently", () => {
         const settings = cloneSettings(DEFAULT_APP_SETTINGS);
 

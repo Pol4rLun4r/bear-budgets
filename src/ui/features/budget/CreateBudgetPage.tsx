@@ -83,6 +83,9 @@ const CreateBudget = () => {
   const showBudgetHeaderDescription = useAppSelector(
     (state) => state.settings.value?.interface.showBudgetHeaderDescription ?? true,
   );
+  const showCopiedFieldFeedback = useAppSelector(
+    (state) => state.settings.value?.interface.showCopiedFieldFeedback ?? false,
+  );
   const customizationIconOnly = useAppSelector(
     (state) => state.settings.value?.interface.budgetHeaderCustomizationIconOnly ?? false,
   );
@@ -234,6 +237,21 @@ const CreateBudget = () => {
     }
   };
 
+  const changeCopiedFieldFeedbackVisibility = async (show: boolean) => {
+    try {
+      await dispatch(updateSettings({
+        interface: { showCopiedFieldFeedback: show },
+      })).unwrap();
+    } catch (error) {
+      notifications.show({
+        title: "Não foi possível salvar a preferência de cópia",
+        message: error instanceof Error ? error.message : "Ocorreu um erro desconhecido.",
+        color: "red",
+        position: "bottom-right",
+      });
+    }
+  };
+
   const changeHeaderButtonIconOnly = async (
     preference:
       | "budgetHeaderCustomizationIconOnly"
@@ -359,6 +377,14 @@ const CreateBudget = () => {
           >
             Ordem dos cards
           </Button>
+          <Divider my={4} />
+          <SettingsOption
+            label="Feedback visual de cópia"
+            description="Mantém um check nos campos copiados durante esta sessão."
+            checked={showCopiedFieldFeedback}
+            disabled={pendingSettingsWrites > 0}
+            onChange={(checked) => void changeCopiedFieldFeedbackVisibility(checked)}
+          />
         </Stack>
       </Popover.Dropdown>
     </Popover>

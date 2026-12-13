@@ -35,7 +35,7 @@ export const defaultItemValueModeOptions = {
 
 /** configuração inicial completa usada na primeira execução do aplicativo */
 export const DEFAULT_APP_SETTINGS: AppSettings = {
-    version: 24,
+    version: 25,
     sans: false,
     updatePending: false,
     general: {
@@ -57,6 +57,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
         showCreateOrderButton: false,
         showBudgetHeaderTitle: true,
         showBudgetHeaderDescription: true,
+        showCopiedFieldFeedback: false,
         budgetHeaderCustomizationIconOnly: false,
         budgetHeaderSaveContinueIconOnly: false,
         budgetHeaderSavePrimaryIconOnly: false,
@@ -117,6 +118,7 @@ export const cloneSettings = (settings: AppSettings): AppSettings => ({
         showCreateOrderButton: settings.interface.showCreateOrderButton,
         showBudgetHeaderTitle: settings.interface.showBudgetHeaderTitle,
         showBudgetHeaderDescription: settings.interface.showBudgetHeaderDescription,
+        showCopiedFieldFeedback: settings.interface.showCopiedFieldFeedback,
         budgetHeaderCustomizationIconOnly: settings.interface.budgetHeaderCustomizationIconOnly,
         budgetHeaderSaveContinueIconOnly: settings.interface.budgetHeaderSaveContinueIconOnly,
         budgetHeaderSavePrimaryIconOnly: settings.interface.budgetHeaderSavePrimaryIconOnly,

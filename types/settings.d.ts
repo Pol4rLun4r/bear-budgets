@@ -75,7 +75,7 @@ type BudgetAttachmentsPosition = "itemActions" | "quotationFreight" | "saveButto
 
 /** configurações completas do aplicativo, com todos os valores definidos. */
 type AppSettings = {
-    version: 24;
+    version: 25;
     sans: boolean;
     updatePending: boolean;
     general: {
@@ -97,6 +97,7 @@ type AppSettings = {
         showCreateOrderButton: boolean;
         showBudgetHeaderTitle: boolean;
         showBudgetHeaderDescription: boolean;
+        showCopiedFieldFeedback: boolean;
         budgetHeaderCustomizationIconOnly: boolean;
         budgetHeaderSaveContinueIconOnly: boolean;
         budgetHeaderSavePrimaryIconOnly: boolean;
@@ -147,6 +148,7 @@ type AppSettingsUpdate = {
         showCreateOrderButton?: boolean;
         showBudgetHeaderTitle?: boolean;
         showBudgetHeaderDescription?: boolean;
+        showCopiedFieldFeedback?: boolean;
         budgetHeaderCustomizationIconOnly?: boolean;
         budgetHeaderSaveContinueIconOnly?: boolean;
         budgetHeaderSavePrimaryIconOnly?: boolean;

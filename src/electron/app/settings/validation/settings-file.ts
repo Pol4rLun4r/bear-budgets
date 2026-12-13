@@ -76,7 +76,7 @@ const settingsFileSchema = z.strictObject(
             error: fileSchemaError,
         }).int({
             error: fileSchemaError,
-        }).refine((version) => version >= 1 && version <= 24, {
+        }).refine((version) => version >= 1 && version <= 25, {
             error: fileSchemaError,
         }),
         sans: z.boolean().optional(),
@@ -138,6 +138,7 @@ const settingsFileSchema = z.strictObject(
                 showCreateOrderButton: z.boolean().optional(),
                 showBudgetHeaderTitle: z.boolean().optional(),
                 showBudgetHeaderDescription: z.boolean().optional(),
+                showCopiedFieldFeedback: z.boolean().optional(),
                 budgetHeaderCustomizationIconOnly: z.boolean().optional(),
                 budgetHeaderSaveContinueIconOnly: z.boolean().optional(),
                 budgetHeaderSavePrimaryIconOnly: z.boolean().optional(),
@@ -322,6 +323,14 @@ const settingsFileSchema = z.strictObject(
         });
     }
 
+    if (version >= 25 && interfaceSettings.showCopiedFieldFeedback === undefined) {
+        context.addIssue({
+            code: "custom",
+            path: ["interface", "showCopiedFieldFeedback"],
+            message: "Invalid settings file: invalid interface settings.",
+        });
+    }
+
     if (version >= 4 && budgetTable.defaultTagEditingEnabled === undefined) {
         context.addIssue({
             code: "custom",
@@ -426,7 +435,7 @@ export const validateSettings = (value: unknown): AppSettings => {
 
     // completa campos introduzidos em versões posteriores e padroniza a versão atual
     const validatedSettings: AppSettings = {
-        version: 24,
+        version: 25,
         sans: result.data.sans ?? DEFAULT_APP_SETTINGS.sans,
         updatePending: result.data.updatePending ?? DEFAULT_APP_SETTINGS.updatePending,
         general: {
@@ -462,6 +471,8 @@ export const validateSettings = (value: unknown): AppSettings => {
                 DEFAULT_APP_SETTINGS.interface.showBudgetHeaderTitle,
             showBudgetHeaderDescription: interfaceSettings.showBudgetHeaderDescription ??
                 DEFAULT_APP_SETTINGS.interface.showBudgetHeaderDescription,
+            showCopiedFieldFeedback: interfaceSettings.showCopiedFieldFeedback ??
+                DEFAULT_APP_SETTINGS.interface.showCopiedFieldFeedback,
             budgetHeaderCustomizationIconOnly: interfaceSettings.budgetHeaderCustomizationIconOnly ??
                 DEFAULT_APP_SETTINGS.interface.budgetHeaderCustomizationIconOnly,
             budgetHeaderSaveContinueIconOnly: interfaceSettings.budgetHeaderSaveContinueIconOnly ??
