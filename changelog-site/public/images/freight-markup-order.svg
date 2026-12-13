@@ -18,7 +18,7 @@
   <text x="480" y="92" fill="#ADB5BD" font-family="Arial, sans-serif" font-size="14" text-anchor="middle">Escolha como cada frete participa do cálculo da margem</text>
 
   <rect x="44" y="124" width="872" height="184" rx="18" fill="#202124" stroke="#0CA678" stroke-opacity=".65" stroke-width="2"/>
-  <rect x="68" y="144" width="132" height="28" rx="14" fill="#0CA678" fill-opacity=".18"/>
+  <rect x="68" y="144" width="190" height="28" rx="14" fill="#0CA678" fill-opacity=".18"/>
   <path d="M88 158h-9m0 0 4-4m-4 4 4 4" stroke="#63E6BE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="102" y="163" fill="#63E6BE" font-family="Arial, sans-serif" font-size="12" font-weight="700">ANTES DA MARGEM</text>
   <text x="68" y="196" fill="#E9ECEF" font-family="Arial, sans-serif" font-size="13">O frete entra na base da margem, depois dos impostos.</text>
@@ -40,7 +40,7 @@
   <text x="825" y="265" fill="#F1F3F5" font-family="Arial, sans-serif" font-size="14" font-weight="700" text-anchor="middle">calculada</text>
 
   <rect x="44" y="332" width="872" height="184" rx="18" fill="#202124" stroke="#7950F2" stroke-opacity=".65" stroke-width="2"/>
-  <rect x="68" y="352" width="132" height="28" rx="14" fill="#7950F2" fill-opacity=".2"/>
+  <rect x="68" y="352" width="190" height="28" rx="14" fill="#7950F2" fill-opacity=".2"/>
   <path d="M80 366h9m0 0-4-4m4 4-4 4" stroke="#D0BFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="102" y="371" fill="#D0BFFF" font-family="Arial, sans-serif" font-size="12" font-weight="700">DEPOIS DA MARGEM</text>
   <text x="68" y="404" fill="#E9ECEF" font-family="Arial, sans-serif" font-size="13">O frete é acrescentado depois de calcular a margem.</text>
