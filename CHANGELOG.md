@@ -1,3 +1,20 @@
+# [6.1.0](https://github.com/Pol4rLun4r/bear-budgets/compare/v6.0.0...v6.1.0) (2026-12-13)
+
+
+### Bug Fixes
+
+* **backups:** store backups in dedicated user data folder ([d7585ac](https://github.com/Pol4rLun4r/bear-budgets/commit/d7585acdef5cc45acbc6279ca9b9e067e8682276))
+* **budget:** preserve quotation IDs when saving ([270d9dc](https://github.com/Pol4rLun4r/bear-budgets/commit/270d9dca8126789c3e0c31f007f81d8c2b29dd62))
+* **changelog:** expand freight order labels ([084b1dc](https://github.com/Pol4rLun4r/bear-budgets/commit/084b1dc7d85b9a6e433ed5f1b24b039295f309bf))
+
+
+### Features
+
+* **budget:** allow reordering summary cards ([1a6c73f](https://github.com/Pol4rLun4r/bear-budgets/commit/1a6c73f7df936ea1eda1c42aa75dd46d16d76f2b))
+* **budget:** control freight placement around markup ([8ff6830](https://github.com/Pol4rLun4r/bear-budgets/commit/8ff6830f2644f1a7f4a3276bebb8d2cee2dd1cbe))
+* **budget:** customize the budget header workflow ([25e366a](https://github.com/Pol4rLun4r/bear-budgets/commit/25e366aead147e530073814be6a9bafdb2cbbbf9))
+* **budget:** show copied fields in budget table ([34c831e](https://github.com/Pol4rLun4r/bear-budgets/commit/34c831e883c6498b1689b35f9c5fef266b939630))
+
 # [6.0.0](https://github.com/Pol4rLun4r/bear-budgets/compare/v5.1.1...v6.0.0) (2026-12-11)
 
 
