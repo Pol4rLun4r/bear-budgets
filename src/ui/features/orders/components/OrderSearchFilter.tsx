@@ -19,11 +19,9 @@ export const OrderSearchFilter = ({
     onChange: (fields: OrderSearchField[]) => void;
 }) => {
     const [opened, setOpened] = useState(false);
-    const [selectedFields, setSelectedFields] = useState(fields);
     const allFields = ORDER_SEARCH_OPTIONS.map(({ value }) => value);
 
     const updateFields = (nextFields: OrderSearchField[]) => {
-        setSelectedFields(nextFields);
         onChange(nextFields);
     };
 
@@ -37,7 +35,7 @@ export const OrderSearchFilter = ({
         >
             <Popover.Target>
                 <ActionIcon
-                    variant={selectedFields.length > 0 ? 'light' : 'default'}
+                    variant={fields.length > 0 ? 'light' : 'default'}
                     size={42}
                     aria-label="Filtrar campos da pesquisa"
                     aria-expanded={opened}
@@ -89,16 +87,16 @@ export const OrderSearchFilter = ({
                         <Checkbox
                             key={value}
                             label={label}
-                            checked={selectedFields.includes(value)}
+                            checked={fields.includes(value)}
                             onChange={(event) => {
                                 const nextFields = event.currentTarget.checked
-                                    ? [...selectedFields, value]
-                                    : selectedFields.filter((field) => field !== value);
+                                    ? [...fields, value]
+                                    : fields.filter((field) => field !== value);
                                 updateFields(nextFields);
                             }}
                         />
                     ))}
-                    {selectedFields.length === 0 && (
+                    {fields.length === 0 && (
                         <Text size="xs" c="dimmed">
                             Selecione um campo para pesquisar.
                         </Text>

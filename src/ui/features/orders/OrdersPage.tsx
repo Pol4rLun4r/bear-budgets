@@ -70,6 +70,65 @@ import { hasOrderDraftContent, orderToDraft, toOrderPayload, toOrderView, type O
 type ViewMode = 'list' | 'kanban' | 'calendar';
 
 const KANBAN_COLLAPSED_COLUMNS_STORAGE_KEY = 'bear-budgets.orders.kanban.collapsed-columns';
+const ORDER_FILTERS_STORAGE_KEY = 'bear-budgets.orders.filters';
+const DEFAULT_ORDER_SEARCH_FIELDS: OrderSearchField[] = [
+    'number',
+    'description',
+    'brand',
+    'supplier',
+    'notes',
+    'external_reference',
+];
+
+type OrderFilters = {
+    query: string;
+    searchFields: OrderSearchField[];
+    filterStatusId: string | null;
+    deliverySort: OrderDeliverySort;
+};
+
+const isOrderSearchField = (value: unknown): value is OrderSearchField =>
+    DEFAULT_ORDER_SEARCH_FIELDS.some((field) => field === value);
+
+const createDefaultOrderFilters = (): OrderFilters => ({
+    query: '',
+    searchFields: [...DEFAULT_ORDER_SEARCH_FIELDS],
+    filterStatusId: null,
+    deliverySort: 'nearest',
+});
+
+const readStoredOrderFilters = (): OrderFilters => {
+    const storedFilters = window.localStorage.getItem(ORDER_FILTERS_STORAGE_KEY);
+    if (!storedFilters) return createDefaultOrderFilters();
+
+    try {
+        const parsedFilters: unknown = JSON.parse(storedFilters);
+        if (typeof parsedFilters !== 'object' || parsedFilters === null) {
+            console.error('Os filtros salvos dos pedidos têm um formato inválido.');
+            return createDefaultOrderFilters();
+        }
+
+        return {
+            query: 'query' in parsedFilters && typeof parsedFilters.query === 'string'
+                ? parsedFilters.query
+                : '',
+            searchFields: 'searchFields' in parsedFilters && Array.isArray(parsedFilters.searchFields)
+                ? parsedFilters.searchFields.filter(isOrderSearchField)
+                : [...DEFAULT_ORDER_SEARCH_FIELDS],
+            filterStatusId: 'filterStatusId' in parsedFilters
+                && typeof parsedFilters.filterStatusId === 'string'
+                ? parsedFilters.filterStatusId
+                : null,
+            deliverySort: 'deliverySort' in parsedFilters
+                && parsedFilters.deliverySort === 'farthest'
+                ? 'farthest'
+                : 'nearest',
+        };
+    } catch (error) {
+        console.error('Não foi possível ler os filtros salvos dos pedidos.', error);
+        return createDefaultOrderFilters();
+    }
+};
 
 const DEFAULT_ORDER_EMAIL_SETTINGS: OrderEmailSettings = {
     subject: 'Pedido de venda',
@@ -126,22 +185,27 @@ const OrdersPage = () => {
             ? new Set(parsedColumns.filter((statusId): statusId is string => typeof statusId === 'string'))
             : new Set();
     });
-    const [query, setQuery] = useState('');
-    const [filterStatusId, setFilterStatusId] = useState<string | null>(null);
-    const [deliverySort, setDeliverySort] = useState<OrderDeliverySort>('nearest');
-    const [searchFields, setSearchFields] = useState<OrderSearchField[]>([
-        'number',
-        'description',
-        'brand',
-        'supplier',
-        'notes',
-        'external_reference',
-    ]);
+    const [storedOrderFilters] = useState(readStoredOrderFilters);
+    const [query, setQuery] = useState(storedOrderFilters.query);
+    const [filterStatusId, setFilterStatusId] = useState<string | null>(
+        storedOrderFilters.filterStatusId,
+    );
+    const [deliverySort, setDeliverySort] = useState<OrderDeliverySort>(
+        storedOrderFilters.deliverySort,
+    );
+    const [searchFields, setSearchFields] = useState<OrderSearchField[]>(
+        storedOrderFilters.searchFields,
+    );
     const [calendarMonth, setCalendarMonth] = useState(() => {
         const today = new Date();
         return new Date(today.getFullYear(), today.getMonth(), 1);
     });
     const [debouncedQuery] = useDebouncedValue(query, 250);
+    const hasActiveFilters = query.trim().length > 0
+        || filterStatusId !== null
+        || deliverySort !== 'nearest'
+        || searchFields.length !== DEFAULT_ORDER_SEARCH_FIELDS.length
+        || DEFAULT_ORDER_SEARCH_FIELDS.some((field) => !searchFields.includes(field));
     const calendarMonthKey = `${calendarMonth.getFullYear()}-${String(calendarMonth.getMonth() + 1).padStart(2, '0')}`;
     const ordersFilterKey = JSON.stringify([
         debouncedQuery.trim(),
@@ -180,6 +244,15 @@ const OrdersPage = () => {
     const statusSaveQueue = useRef(Promise.resolve());
     const loadedOrdersFilterKeyRef = useRef<string | null>(null);
     const kanbanPagesRef = useRef<Record<string, number>>({});
+
+    useEffect(() => {
+        window.localStorage.setItem(ORDER_FILTERS_STORAGE_KEY, JSON.stringify({
+            query,
+            searchFields,
+            filterStatusId,
+            deliverySort,
+        }));
+    }, [deliverySort, filterStatusId, query, searchFields]);
     const searchCriteria = useMemo(() => ({
         query: debouncedQuery.trim(),
         searchFields,
@@ -972,10 +1045,19 @@ const OrdersPage = () => {
                 deliverySort={deliverySort}
                 statuses={statuses}
                 view={view}
+                hasActiveFilters={hasActiveFilters}
                 onQueryChange={(value) => { setQuery(value); setListPage(1); setArchivedPage(1); }}
                 onSearchFieldsChange={(fields) => { startTransition(() => { setSearchFields(fields); setListPage(1); setArchivedPage(1); }); }}
                 onFilterStatusChange={(statusId) => { setFilterStatusId(statusId); setListPage(1); setArchivedPage(1); }}
                 onDeliverySortChange={(sort) => { setDeliverySort(sort); setListPage(1); }}
+                onClearFilters={() => {
+                    setQuery('');
+                    setSearchFields(DEFAULT_ORDER_SEARCH_FIELDS);
+                    setFilterStatusId(null);
+                    setDeliverySort('nearest');
+                    setListPage(1);
+                    setArchivedPage(1);
+                }}
                 onViewChange={(nextView) => setView(nextView)}
             />
 

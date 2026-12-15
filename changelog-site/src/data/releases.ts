@@ -11,9 +11,9 @@ export const releases: Release[] = [
         version: "6.2.0",
         date: "2026-12-14",
         dateLabel: "14 de dezembro de 2026",
-        title: "Diagnóstico, criação e recuperação de orçamentos",
+        title: "Melhorias em orçamentos e pedidos",
         summary:
-            "Investigue problemas em produção, inicie outro orçamento após salvar e preserve os dados se o ID original não for encontrado.",
+            "Investigue problemas, crie e recupere orçamentos com mais segurança e mantenha os filtros de pedidos entre sessões.",
         content: releaseContent["../content/6.2.0.md"],
         isDraft: true,
     },

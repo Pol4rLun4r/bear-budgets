@@ -1,5 +1,5 @@
-import { SegmentedControl, Select, TextInput } from '@mantine/core';
-import { IconSearch } from '@tabler/icons-react';
+import { Button, SegmentedControl, Select, TextInput } from '@mantine/core';
+import { IconEraser, IconSearch } from '@tabler/icons-react';
 import { IconCalendar, IconLayoutKanban, IconList } from '@tabler/icons-react';
 
 import type { OrderStatus } from '../ordersData';
@@ -11,6 +11,7 @@ export type OrdersViewMode = 'list' | 'kanban' | 'calendar';
 interface OrdersToolbarProps {
     query: string;
     loadingOrders: boolean;
+    hasActiveFilters: boolean;
     searchFields: OrderSearchField[];
     filterStatusId: string | null;
     deliverySort: OrderDeliverySort;
@@ -20,6 +21,7 @@ interface OrdersToolbarProps {
     onSearchFieldsChange: (fields: OrderSearchField[]) => void;
     onFilterStatusChange: (statusId: string | null) => void;
     onDeliverySortChange: (sort: OrderDeliverySort) => void;
+    onClearFilters: () => void;
     onViewChange: (view: OrdersViewMode) => void;
 }
 
@@ -32,6 +34,7 @@ const viewOptions = [
 export const OrdersToolbar = ({
     query,
     loadingOrders,
+    hasActiveFilters,
     searchFields,
     filterStatusId,
     deliverySort,
@@ -41,6 +44,7 @@ export const OrdersToolbar = ({
     onSearchFieldsChange,
     onFilterStatusChange,
     onDeliverySortChange,
+    onClearFilters,
     onViewChange,
 }: OrdersToolbarProps) => (
 <section className={classes.toolbar} aria-label="Pesquisa e visualização dos pedidos">
@@ -74,6 +78,15 @@ export const OrdersToolbar = ({
                     }}
                     clearable
                 />
+                <Button
+                    variant="default"
+                    size="md"
+                    leftSection={<IconEraser size={17} />}
+                    disabled={!hasActiveFilters}
+                    onClick={onClearFilters}
+                >
+                    Limpar filtros
+                </Button>
                 {view === 'list' && (
                     <Select
                         className={classes.deliverySort}
