@@ -1,3 +1,16 @@
+# [6.2.0](https://github.com/Pol4rLun4r/bear-budgets/compare/v6.1.1...v6.2.0) (2026-12-15)
+
+
+### Bug Fixes
+
+* **budget:** recover when quotation ID is missing ([19cb260](https://github.com/Pol4rLun4r/bear-budgets/commit/19cb260e55f6caee537cb86cff1002d310a77d06))
+
+
+### Features
+
+* **budget:** improve saved budget actions and enable production devtools ([57c8d4e](https://github.com/Pol4rLun4r/bear-budgets/commit/57c8d4ec5bc1958355128964acbf06a8da2e8fa0))
+* **orders:** persist and clear order filters ([249149e](https://github.com/Pol4rLun4r/bear-budgets/commit/249149e37edbb85b6dcf6ed9b9f3e706a05b2c18))
+
 ## [6.1.1](https://github.com/Pol4rLun4r/bear-budgets/compare/v6.1.0...v6.1.1) (2026-12-13)
 
 
