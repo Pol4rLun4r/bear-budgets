@@ -6,7 +6,13 @@ import { IconCircleCheck, IconDeviceFloppy, IconFilePlus } from "@tabler/icons-r
 // redux
 import { useAppDispatch, useAppSelector } from "@/app/reduxHooks";
 import type { BudgetFormScope } from "../../store/@rootReducer";
-import { selectCanSubmitBudget, selectBudgetQuotation } from "../../store/budgetForm.selectors";
+import {
+    selectBudgetAttachmentsBusy,
+    selectBudgetHasChanges,
+    selectCanSubmitBudget,
+    selectBudgetQuotation,
+} from "../../store/budgetForm.selectors";
+import { resetAllBudgetData } from "../../store/resetAllBudgetData.thunk";
 import { submitBudget } from "../../store/submitBudget.thunk";
 
 /** botão para lidar com a criação e edição de um orçamento */
@@ -24,11 +30,27 @@ const ButtonHandleBudget = ({
     const dispatch = useAppDispatch();
     const canSubmit = useAppSelector((state) => selectCanSubmitBudget(state, scope));
     const quotation = useAppSelector((state) => selectBudgetQuotation(state, scope));
+    const hasBudgetChanges = useAppSelector((state) => selectBudgetHasChanges(state, scope));
+    const attachmentsBusy = useAppSelector((state) => selectBudgetAttachmentsBusy(state, scope));
     const isNewBudget = scope === "budget_form_create" && quotation.id === undefined;
     const isEditing = scope === "budget_form_edit";
     const isCreateScope = scope === "budget_form_create";
+    const isSavedAndUnchanged = isCreateScope && quotation.id !== undefined && !hasBudgetChanges;
+    const canStartNewBudget = isSavedAndUnchanged && !attachmentsBusy;
+    const primaryActionLabel = isNewBudget
+        ? "Criar orçamento"
+        : isSavedAndUnchanged
+            ? "Novo orçamento"
+            : isEditing
+                ? "Salvar e fechar"
+                : "Salvar e Novo";
 
     const handleBudget = async (keepOpen: boolean) => {
+        if (canStartNewBudget && !keepOpen) {
+            await dispatch(resetAllBudgetData()).unwrap();
+            return;
+        }
+
         try {
             const { warnings, quotationId } = await dispatch(
                 submitBudget({ scope, keepOpen }),
@@ -91,12 +113,8 @@ const ButtonHandleBudget = ({
                         ? <IconCircleCheck size={17} />
                         : undefined
             )}
-            aria-label={isNewBudget
-                ? "Criar orçamento"
-                : isEditing
-                    ? "Salvar e fechar"
-                    : "Salvar e Novo"}
-            disabled={!canSubmit}
+            aria-label={primaryActionLabel}
+            disabled={!canSubmit && !canStartNewBudget}
             onClick={() => void handleBudget(false)}
         >
             {saveIconOnly ? (
@@ -105,9 +123,7 @@ const ButtonHandleBudget = ({
                     : <IconCircleCheck size={22} aria-hidden="true" />
             ) : isNewBudget
                 ? "Criar Orçamento"
-                : isEditing
-                    ? "Salvar e fechar"
-                    : "Salvar e Novo"}
+                : primaryActionLabel}
         </Button>
     );
 
@@ -119,10 +135,10 @@ const ButtonHandleBudget = ({
             {isCreateScope ? (
                 <Tooltip
                     label={saveIconOnly
-                        ? isNewBudget
-                            ? "Criar orçamento"
-                            : "Salvar e Novo"
-                        : "Salva este orçamento e limpa o formulário para começar outro."}
+                        ? primaryActionLabel
+                        : isSavedAndUnchanged
+                            ? "Limpa o formulário para começar um novo orçamento."
+                            : "Salva este orçamento e limpa o formulário para começar outro."}
                     withArrow
                 >
                     <span style={{ display: "inline-flex" }}>{saveAndCloseButton}</span>

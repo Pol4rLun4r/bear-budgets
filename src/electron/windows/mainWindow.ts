@@ -2,7 +2,7 @@
 import { BrowserWindow, Menu, MenuItem } from "electron";
 
 // utils
-import { isDev, isTestDatabase } from "../utils/env.js";
+import { isDev } from "../utils/env.js";
 import { getPreloadPath, getUIPath } from "../utils/pathResolver.js";
 import { getApplicationZoomFactor } from "./applicationScale.js";
 
@@ -50,7 +50,7 @@ export const createMainWindow = () => {
             sandbox: true,
             webSecurity: true,
             preload: getPreloadPath(), // caminho para o arquivo preload, que é responsável por expor as APIs do Electron para o renderer process de forma segura
-            devTools: isDev() || isTestDatabase(),
+            devTools: true,
             spellcheck: true
         },
 
