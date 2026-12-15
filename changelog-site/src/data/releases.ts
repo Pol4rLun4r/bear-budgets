@@ -8,12 +8,22 @@ const releaseContent = import.meta.glob("../content/*.md", {
 
 export const releases: Release[] = [
     {
-        version: "6.1.1",
+        version: "6.2.0",
         date: "2026-12-14",
         dateLabel: "14 de dezembro de 2026",
         title: "Diagnóstico e criação de orçamentos",
         summary:
-            "Abra as ferramentas de desenvolvedor em produção e inicie um novo orçamento a partir de um orçamento já salvo; a versão também reúne personalizações do resumo e do formulário.",
+            "Abra as ferramentas de desenvolvedor em produção e inicie um novo orçamento a partir de um orçamento já salvo.",
+        content: releaseContent["../content/6.2.0.md"],
+        isDraft: true,
+    },
+    {
+        version: "6.1.1",
+        date: "2026-12-13",
+        dateLabel: "13 de dezembro de 2026",
+        title: "Personalize o resumo e a criação de orçamentos",
+        summary:
+            "Reordene os cards de cálculo, escolha como os fretes entram na base da margem e identifique os campos copiados; personalize também o cabeçalho e as ações.",
         content: releaseContent["../content/6.1.1.md"],
     },
     {
