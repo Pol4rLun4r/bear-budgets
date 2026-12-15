@@ -35,7 +35,7 @@ const updateBase = ({
 
     // validar se a cotação existe
     if (!quotationExists) {
-        return failure(rulesCode.QUOTATION_NOT_FOUND(id));
+        return failure(rulesCode.QUOTATION_NOT_FOUND(id), "QUOTATION_NOT_FOUND");
     }
 
     // validar quantidade

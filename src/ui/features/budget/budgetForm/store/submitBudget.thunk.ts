@@ -22,6 +22,7 @@ interface SubmitBudgetArgs {
 interface SubmitBudgetResult {
     warnings: string[];
     quotationId: number;
+    recoveredFromQuotationId?: number;
 }
 
 const getErrorMessage = (error: unknown) => {
@@ -38,6 +39,12 @@ const getErrorMessage = (error: unknown) => {
 
     return "Ocorreu um erro desconhecido ao salvar o orçamento.";
 };
+
+const isQuotationNotFoundError = (error: unknown) =>
+    typeof error === "object"
+    && error !== null
+    && "code" in error
+    && error.code === "QUOTATION_NOT_FOUND";
 
 export const submitBudget = createAsyncThunk<
     SubmitBudgetResult,
@@ -133,6 +140,58 @@ export const submitBudget = createAsyncThunk<
                 quotationId,
             };
         } catch (error) {
+            if (scope === "budget_form_create" && quotationId !== undefined && isQuotationNotFoundError(error)) {
+                const recoveryNote = `Recuperação automática: o orçamento original de ID ${quotationId} não foi encontrado. Um novo orçamento foi criado para preservar os dados.`;
+                const notes = [quotation.notes?.trim(), recoveryNote]
+                    .filter((note): note is string => Boolean(note))
+                    .join("\n\n");
+
+                try {
+                    const result = await dispatch(quotationApi.endpoints.createQuotation.initiate({
+                        quotation: {
+                            notes,
+                            status: quotation.status ?? 0,
+                            amount: quotation.amount,
+                            total_value: quotation.total_value,
+                            quotation_freight: quotation.quotation_freight ?? 0,
+                        },
+                        ...(attachmentState.draftId
+                            ? { attachmentDraftId: attachmentState.draftId }
+                            : {}),
+                        items,
+                    })).unwrap();
+
+                    if (!Number.isSafeInteger(result.data?.quotationId) || result.data.quotationId <= 0) {
+                        return rejectWithValue("Não foi possível identificar o orçamento recriado.");
+                    }
+
+                    dispatch(resetBudgetsPageIfUnfiltered());
+                    dispatch(resetItemsPageIfUnfiltered(
+                        Boolean(getState().items.search?.trim()),
+                    ));
+
+                    if (keepOpen) {
+                        const savedQuotation = { ...quotation, id: result.data.quotationId, notes };
+                        dispatch(setQuotation({ scope, data: savedQuotation }));
+                        dispatch(setOriginalBudget({
+                            scope,
+                            data: { quotation: savedQuotation, items },
+                        }));
+                        dispatch(resetBudgetAttachments(scope));
+                    } else {
+                        dispatch(resetAllBudgetData());
+                    }
+
+                    return {
+                        warnings: result.warnings ?? [],
+                        quotationId: result.data.quotationId,
+                        recoveredFromQuotationId: quotationId,
+                    };
+                } catch (recoveryError) {
+                    return rejectWithValue(getErrorMessage(recoveryError));
+                }
+            }
+
             return rejectWithValue(getErrorMessage(error));
         }
     },

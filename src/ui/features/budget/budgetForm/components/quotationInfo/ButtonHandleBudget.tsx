@@ -52,20 +52,27 @@ const ButtonHandleBudget = ({
         }
 
         try {
-            const { warnings, quotationId } = await dispatch(
+            const { warnings, quotationId, recoveredFromQuotationId } = await dispatch(
                 submitBudget({ scope, keepOpen }),
             ).unwrap();
-            const savedMessage = isNewBudget
-                ? "Orçamento criado com sucesso!"
-                : "Orçamento editado com sucesso!";
+            const savedMessage = recoveredFromQuotationId !== undefined
+                ? `O orçamento original de ID ${recoveredFromQuotationId} não foi encontrado. Para preservar seus dados, um novo orçamento foi criado.`
+                : isNewBudget
+                    ? "Orçamento criado com sucesso!"
+                    : "Orçamento editado com sucesso!";
             notifications.show({
-                title: isNewBudget ? "Criado" : "Editado",
+                title: recoveredFromQuotationId !== undefined
+                    ? "Orçamento recuperado"
+                    : isNewBudget ? "Criado" : "Editado",
                 message: [
-                    ...(warnings.length > 0 ? warnings : [savedMessage]),
+                    ...(recoveredFromQuotationId !== undefined ? [savedMessage] : []),
+                    ...(warnings.length > 0
+                        ? warnings
+                        : recoveredFromQuotationId === undefined ? [savedMessage] : []),
                     `ID do orçamento: ${quotationId}`,
                 ].join("\n"),
                 position: "bottom-right",
-                color: warnings.length > 0 ? "yellow" : "teal",
+                color: warnings.length > 0 || recoveredFromQuotationId !== undefined ? "yellow" : "teal",
             });
 
             if (scope === "budget_form_edit" && !keepOpen) {
