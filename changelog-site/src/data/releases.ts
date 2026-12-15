@@ -15,7 +15,6 @@ export const releases: Release[] = [
         summary:
             "Investigue problemas, crie e recupere orçamentos com mais segurança e mantenha os filtros de pedidos entre sessões.",
         content: releaseContent["../content/6.2.0.md"],
-        isDraft: true,
     },
     {
         version: "6.1.1",
